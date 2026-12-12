@@ -12,6 +12,11 @@ import { Net, cleanCode } from './core/net.js';
 import { CoopHost, CoopClient, applyEcon } from './core/coop.js';
 import { Play } from './games/runtime.js';
 import { ArcadeRoom } from './core/arcade-room.js';
+// iOS-appen Computer Store Tycoon: applaget, anonym statistik och självuppdatering (js/core/applage.js, matt.js)
+import { APPLAGE } from './core/applage.js';
+import { VERSION } from './version.js';
+import * as Matt from './core/matt.js';
+import { startaAppuppdatering } from './core/appuppdatering.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = UI.esc;
@@ -691,6 +696,11 @@ renderMenu().then(() => {
   if (room.length === 4) requireName(() => joinRoom(room));
 });
 requestAnimationFrame(loop);
+
+// appen: statistik (bara i appen eller med ?stats8=1), självuppdatering när första skärmen står och inget 3D-läge
+Matt.starta({ version: VERSION, spel: () => game });
+startaAppuppdatering(() => !!game || !!document.querySelector('#menu')?.children.length);
+if (APPLAGE) { want3d = false; hudHandlers.view3d = () => {}; }
 
 // för test/felsökning
 window.PV = { get game() { return game; }, get build() { return build; }, get floor() { return floor; }, get view3d() { return view3d; }, enable3D, disable3D, get net() { return net; }, get coop() { return coop; }, get play() { return play; }, openBuild, startPlay, fmt };

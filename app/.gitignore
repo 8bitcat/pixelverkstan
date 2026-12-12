@@ -1,0 +1,4 @@
+# appen (Capacitor): beroenden, byggt innehåll och paket – källan är spelet självt (node app/build.mjs)
+node_modules/
+www/
+out/

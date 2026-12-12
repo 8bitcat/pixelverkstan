@@ -1,0 +1,121 @@
+// Bygger app/www/ – spelet som det ligger i iOS-appen Computer Store Tycoon (Capacitor):
+//   - bara Datorbutiken i 2D: js/3d/, assets/3d/ och Hamburgerbaren (js/shops/restaurang/) följer inte med, och
+//     registret js/shops/index.js skrivs om i KOPIAN så att bara datorbutiken finns kvar (källan är orörd)
+//   - index.html: allt mellan <!-- webb --> och <!-- /webb --> stryks (Google Fonts, three.js-importmappen, 3D-canvasen
+//     och 3D-kontrollerna); typsnitten VT323 och Jersey 10 ligger lokalt (app/vendor/fonts → www/fonts);
+//     window.PV_APPLAGE = 'app' skrivs före spelets skript (js/core/applage.js)
+//   - inga externa adresser får finnas kvar utom vitlistan nedan – bygget stoppar annars
+// Webbversionen (GitHub Pages, gren main) påverkas inte: den läser repot direkt.
+//   node app/build.mjs          (körs av "npm run build" / "npm run sync" i app/ och i codemagic.yaml)
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const APP = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(APP, '..');
+const WWW = path.join(APP, 'www');
+const FONTS = path.join(APP, 'vendor', 'fonts');
+
+// det som bara behövs på webben (relativt repots rot)
+const BARA_WEBB = ['js/3d', 'js/shops/restaurang'];
+const fel = [], varningar = [];
+// raden börjar med en kommentar (// … eller ett /* … */-block) före träffen
+const kommentar = (t, i) => /^\s*(\/\/|\*|\/\*)/.test(t.slice(t.lastIndexOf('\n', i) + 1, i)) || /\/\/[^'"`]*$/.test(t.slice(t.lastIndexOf('\n', i) + 1, i));
+
+fs.rmSync(WWW, { recursive: true, force: true });
+fs.mkdirSync(WWW, { recursive: true });
+for (const rel of ['index.html', 'css', 'js']) {
+  const src = path.join(ROOT, rel);
+  if (!fs.existsSync(src)) throw new Error(`saknas i spelet: ${rel}`);
+  fs.cpSync(src, path.join(WWW, rel), {
+    recursive: true,
+    filter: (p) => { const r = path.relative(ROOT, p).split(path.sep).join('/'); return !BARA_WEBB.some((b) => r === b || r.startsWith(b + '/')); },
+  });
+}
+for (const b of BARA_WEBB) if (fs.existsSync(path.join(WWW, b))) throw new Error(`${b} kom med i appen`);
+// typsnitten lokalt
+fs.cpSync(FONTS, path.join(WWW, 'fonts'), { recursive: true });
+
+// ---------- registret över verksamheter: bara Datorbutiken
+const regFil = path.join(WWW, 'js', 'shops', 'index.js');
+let reg = fs.readFileSync(regFil, 'utf8');
+reg = reg.split(/\r?\n/).filter((rad) => !/restaurang|bilverkstad/.test(rad)).join('\n');
+if (/restaurang|bilverkstad/.test(reg) || !/id: 'dator'/.test(reg) || !/import dator from/.test(reg)) {
+  throw new Error('js/shops/index.js: kunde inte skriva om registret till bara Datorbutiken – uppdatera app/build.mjs');
+}
+fs.writeFileSync(regFil, '// app/build.mjs: appen Computer Store Tycoon har bara Datorbutiken\n' + reg);
+// ingen annan fil får ladda det som togs bort
+(function gå(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { gå(p); continue; }
+    if (!/\.js$/.test(e.name)) continue;
+    const t = fs.readFileSync(p, 'utf8');
+    for (const m of t.matchAll(/(?:from\s+|import\s*\(\s*)['"`]([^'"`]+)['"`]/g)) {
+      const mal = m[1];
+      if (kommentar(t, m.index)) continue;
+      if (!mal.startsWith('.')) { if (!/^three/.test(mal) || !p.includes(`${path.sep}3d${path.sep}`)) fel.push(`${path.relative(WWW, p)}: importerar «${mal}» utifrån`); continue; }
+      if (mal.includes('${')) continue;   // dynamisk sökväg (delarna laddas per kategori)
+      const abs = path.resolve(path.dirname(p), mal);
+      if (fs.existsSync(abs)) continue;
+      const relRot = path.relative(WWW, abs).split(path.sep).join('/');
+      // 3D-läget laddas bara när man slår på det (main.js enable3D), och det går inte i appen
+      if (relRot.startsWith('js/3d/')) { varningar.push(`${path.relative(WWW, p).split(path.sep).join('/')}: ${mal} finns inte i appen (3D-läget är avstängt där)`); continue; }
+      fel.push(`${path.relative(WWW, p)}: importerar ${mal}, som inte finns i appen`);
+    }
+  }
+})(path.join(WWW, 'js'));
+
+// ---------- index.html
+const idx = path.join(WWW, 'index.html');
+let html = fs.readFileSync(idx, 'utf8');
+html = html.replace(/[ \t]*<!-- webb -->[\s\S]*?<!-- \/webb -->[ \t]*\r?\n?/g, '');
+for (const [vad, re] of [['Google Fonts', /fonts\.(googleapis|gstatic)\.com/], ['three.js-importmappen', /importmap/], ['3D-canvasen', /id="floor3d"/], ['3D-kontrollerna', /id="hud3d"/]]) {
+  if (re.test(html)) fel.push(`index.html: ${vad} kom med i appen – lägg raden i ett <!-- webb -->-block`);
+}
+// webbläsarikonen (svg-data med w3.org-namnrymd) behövs inte i appen
+html = html.replace(/^[ \t]*<link rel="icon".*\r?\n/m, '');
+// typsnitten lokalt + 3D-knappen dold (main.js stänger av 3D-läget när applaget är satt)
+html = html.replace('<link rel="stylesheet" href="css/style.css">', `<link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>/* appen: inget 3D-läge */ [data-h="view3d"], [data-q="view3d"] { display: none !important; }</style>`);
+if (!html.includes('fonts/fonts.css')) fel.push('index.html: hittade inte css/style.css-raden för typsnitten');
+html = html.replace('<title>Pixelverkstan</title>', '<title>Computer Store Tycoon</title>');
+const mainRad = /<script src="js\/stats8\.js"><\/script>|<script type="module" src="js\/main\.js"><\/script>/;
+html = html.replace(mainRad, (m) => `<script>window.PV_APPLAGE = 'app';</script>\n  ${m}`);
+if (!html.includes("window.PV_APPLAGE = 'app'")) fel.push('index.html: hittade inte main.js-raden för applaget');
+if (!html.includes('js/stats8.js')) fel.push('index.html: js/stats8.js laddas inte (statistiken)');
+fs.writeFileSync(idx, html);
+
+// ---------- externa adresser
+// Inget i appen får hämta något utifrån utom: länkar till App Store (öppnas i App Store-appen), vår egen server för
+// kompisar och samarbetsläget (pixelverkstan.8bitcat.io), den anonyma statistiken (js/stats8.js → stats.8bitcat.io)
+// och självuppdateringen (js/core/appuppdatering.js: version.json på Pages + paketet på GitHub-releasen).
+const VITLISTA = ['https://apps.apple.com/', 'https://pixelverkstan.8bitcat.io', 'wss://pixelverkstan.8bitcat.io', 'https://stats.8bitcat.io/', 'https://8bitcat.github.io/pixelverkstan/'];
+const OTA = ['https://api.github.com/repos/8bitcat/pixelverkstan/', 'https://github.com/8bitcat/pixelverkstan/releases/'];
+// net.js laddar MQTT från jsdelivr för samarbetsläget – byts mot reläet på pixelverkstan.8bitcat.io (etapp 6, APP-PLAN.md)
+const VARNA_BARA = ['js/core/net.js'];
+(function gå(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { gå(p); continue; }
+    if (!/\.(js|mjs|css|html)$/.test(e.name)) continue;
+    const rel = path.relative(WWW, p).split(path.sep).join('/');
+    const t = fs.readFileSync(p, 'utf8');
+    for (const m of t.matchAll(/\b(?:https?|wss?):\/\/[^\s'"`)<>\\]+/g)) {
+      if (kommentar(t, m.index)) continue;
+      const u = m[0];
+      if (VITLISTA.some((v) => u.startsWith(v))) continue;
+      if (rel === 'js/core/appuppdatering.js' && OTA.some((v) => u.startsWith(v))) continue;
+      if (VARNA_BARA.includes(rel)) { varningar.push(`${rel}: ${u} (byts mot reläet på pixelverkstan.8bitcat.io)`); continue; }
+      fel.push(`${rel}: ${u}`);
+    }
+  }
+})(WWW);
+
+for (const v of varningar) console.warn('VARNING ' + v);
+if (fel.length) throw new Error('app/www går inte att bygga:\n  ' + fel.join('\n  '));
+
+const antal = (function räkna(dir) { let k = 0; for (const e of fs.readdirSync(dir, { withFileTypes: true })) k += e.isDirectory() ? räkna(path.join(dir, e.name)) : 1; return k; })(WWW);
+const ver = fs.readFileSync(path.join(ROOT, 'js', 'version.js'), 'utf8').match(/VERSION = '([^']+)'/)?.[1];
+console.log(`app/www: Computer Store Tycoon v${ver} – Datorbutiken i 2D, ${antal} filer, typsnitten lokalt, ${varningar.length} varningar`);

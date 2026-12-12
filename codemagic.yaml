@@ -1,0 +1,62 @@
+# Codemagic: Computer Store Tycoon (iOS-appen av Pixelverkstan, bara Datorbutiken i 2D) → TestFlight.
+# Samma upplägg som Smartphone Empire (8bitcat/mobilfabriken), se D:\GamesProjects\APPSTORE-AUTOMATION.md:
+# app/build.mjs kopierar spelet till app/www (utan 3D och Hamburgerbaren) och Capacitor lägger det i Xcode-projektet.
+#   Starta (bara på Carls ja): node D:\GamesProjects\snabbfilen\app\tools\codemagic.mjs start 6b1dd2314902dca61eed25b6 ios-testflight <gren>
+#   Signering helt automatisk: bygget hämtar eller skapar App ID och App Store-profil själv via App Store Connect API
+#   (integrationen "Codemagic") med certifikatet "Apple Distribution" XVHF37T5LZ. Dess privata nyckel ligger som hemlig
+#   variabel CERTIFICATE_PRIVATE_KEY i gruppen apple_signing på Codemagic-appen. Inget ios_signing-block.
+#   APP_STORE_APPLE_ID = App Store Connect → appen → App Information → Apple ID.
+workflows:
+  ios-testflight:
+    name: iOS → TestFlight (Computer Store Tycoon)
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Codemagic        # API-nyckelns namn i Codemagic (Integrations → Developer Portal)
+    environment:
+      groups:
+        - apple_signing                   # CERTIFICATE_PRIVATE_KEY (hemlig)
+      vars:
+        BUNDLE_ID: io.eightbitcat.computerstoretycoon
+        APP_STORE_APPLE_ID: 6846566603    # Computer Store Tycoon i App Store Connect
+        XCODE_PROJECT: App.xcodeproj
+        XCODE_SCHEME: App
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Installera
+        script: cd app && npm ci
+      - name: Spelet in i appen
+        script: cd app && node build.mjs && npx cap sync ios
+      - name: Signering (App ID, profil och certifikat hämtas eller skapas via API)
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create --certificate-key=@env:CERTIFICATE_PRIVATE_KEY
+          keychain add-certificates
+          xcode-project use-profiles
+      - name: Version och byggnummer
+        script: |
+          # appens version i App Store = app/package.json appVersion; byggnumret = senaste TestFlight-bygge + 1
+          VERSION=$(node -p "require('./app/package.json').appVersion")
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          BUILD=$((LATEST + 1))
+          echo "Computer Store Tycoon $VERSION (bygge $BUILD)"
+          sed -i '' -E "s/MARKETING_VERSION = [^;]+;/MARKETING_VERSION = $VERSION;/; s/CURRENT_PROJECT_VERSION = [^;]+;/CURRENT_PROJECT_VERSION = $BUILD;/" app/ios/App/App.xcodeproj/project.pbxproj
+      - name: Bygg ipa
+        script: |
+          cd app/ios/App
+          # går arkiveringen fel skrivs Xcodes egna felrader ut här (annars syns bara "Failed to archive")
+          xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME" || {
+            echo "--- felen från xcodebuild ---"
+            grep -h -E "error:|Provisioning profile|doesn't (include|support|match)" /tmp/xcodebuild_logs/*.log | sort -u | head -40
+            exit 1
+          }
+    artifacts:
+      - app/ios/App/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        # bara uppladdning: interna testare (Carl) får bygget direkt i TestFlight
+        submit_to_testflight: false
+        submit_to_app_store: false

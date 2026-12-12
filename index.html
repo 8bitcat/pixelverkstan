@@ -5,27 +5,33 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
   <title>Pixelverkstan</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>">
+  <!-- webb -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=VT323&family=Jersey+10&display=swap" rel="stylesheet">
+  <!-- /webb -->
   <link rel="stylesheet" href="css/style.css">
+  <!-- webb -->
   <script type="importmap">
   { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
   </script>
+  <!-- /webb -->
 </head>
 <body>
   <div id="app">
     <!-- 3D-läget ritar under skärmarna: butiken (förstaperson) och byggvyn (arbetsbänken) -->
-    <canvas id="floor3d" class="hidden"></canvas>
+    <!-- webb --><canvas id="floor3d" class="hidden"></canvas><!-- /webb -->
     <!-- Butiksgolvet -->
     <section id="shop" class="screen hidden">
       <canvas id="floor"></canvas>
+      <!-- webb -->
       <div id="hud3d" class="hidden">
         <div id="cross3d"></div>
         <div id="hint3d"></div>
         <div id="pad3d"><div class="dpad"><button data-k="up">▲</button><button data-k="left">◀</button><button data-k="right">▶</button><button data-k="down">▼</button></div><button class="use" data-k="use">Använd</button></div>
         <div id="load3d" class="hidden"></div>
       </div>
+      <!-- /webb -->
       <header id="hud"></header>
       <aside id="orders"></aside>
     </section>
@@ -75,6 +81,7 @@
     <div id="toasts"></div>
     <div id="drag-ghost" class="hidden"></div>
   </div>
+  <script src="js/stats8.js"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
