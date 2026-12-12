@@ -1,0 +1,27 @@
+# Computer Store Tycoon (Pixelverkstan) – egen server: relä för samarbetsläget (WebSocket, rum per kod) och kompisar
+# + push. Driftsätt: bash tools/server-deploy.sh   (första gången: bash tools/server-deploy.sh --secrets)
+# Hemligheten APNS_KEY = Apples .p8 (teamnyckeln LSUKCX663J), läggs med --secrets och skrivs aldrig ut.
+name = "pixelverkstan"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+workers_dev = true
+routes = [{ pattern = "pixelverkstan.8bitcat.io", custom_domain = true }]
+
+[vars]
+TEAM_ID = "GYTVJ3CTBJ"                              # Apple Developer Team ID (8bitcat)
+TOPIC = "io.eightbitcat.computerstoretycoon"        # appens bundle-id
+APNS_KEY_ID = "LSUKCX663J"                          # teamets APNs-nyckel (Key ID, inte hemligt)
+
+# ett rum (fyra bokstäver) per Durable Object
+[[durable_objects.bindings]]
+name = "RUM"
+class_name = "Rum"
+
+# alla spelares kompiskoder i ett Durable Object ('alla')
+[[durable_objects.bindings]]
+name = "KOMPISAR"
+class_name = "Kompisar"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Rum", "Kompisar"]
