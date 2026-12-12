@@ -32,10 +32,10 @@ export function renderTray(view) {
   const hint = view.help ? view.nextStep() : null;
   let lastGroup = null;
   for (const e of entries) {
-    const group = e.kind === 'part' ? (e.choice ? 'choice:' + e.part.cat : 'parts') : e.kind;
+    const group = e.group || (e.kind === 'part' ? (e.choice ? 'choice:' + e.part.cat : 'parts') : e.kind);
     if (group !== lastGroup) {
       lastGroup = group;
-      const title = e.kind === 'cable' ? '🔌 Kablar:' : e.kind === 'plug' ? '🖱️ Koppla in:' : e.choice ? `Välj ${esc(view.shop.cats[e.part.cat].name.toLowerCase())}:` : '';
+      const title = e.groupTitle || (e.kind === 'cable' ? '🔌 Kablar:' : e.kind === 'plug' ? '🖱️ Koppla in:' : e.choice ? `Välj ${esc(view.shop.cats[e.part.cat].name.toLowerCase())}:` : '');
       if (title) { const lab = document.createElement('div'); lab.className = 'tray-empty'; lab.innerHTML = title; tray.append(lab); }
     }
     const el = document.createElement('div');
@@ -43,7 +43,7 @@ export function renderTray(view) {
     el.className = 'tray-item' + (e.choice ? ' choice' : '') + (e.kind !== 'part' ? ' cable' : '') + (view.selected === e.key ? ' sel' : '') + (isHint ? ' hint' : '');
     el.append(view.entryIcon(e, 64, 54));
     const tag = e.kind === 'part' ? view.shop.partTag?.(e.part) : '';
-    const sub = e.kind === 'part' ? (e.choice ? `i lager: ${e.count}` : tag || view.shop.cats[e.part.cat].name) : (e.sub || '');
+    const sub = e.sub != null ? e.sub : e.kind === 'part' ? (e.choice ? `i lager: ${e.count}` : tag || view.shop.cats[e.part.cat].name) : (e.sub || '');
     el.insertAdjacentHTML('beforeend', `<div class="nm">${esc(e.name)}</div><div class="ct">${esc(sub)}</div>`);
     el.addEventListener('pointerdown', (ev) => view.onTrayDown(ev, e));
     tray.append(el);
@@ -64,15 +64,18 @@ export function renderSheet(view) {
   const step = (done, now, text, extra = '') => `<div class="step ${done ? 'done' : now ? 'now' : ''}"><span class="bx">${done ? '✓' : ''}</span><span>${text}</span>${extra}</div>`;
   const placed = view.itemsPlaced();
   const doneN = placed.filter(Boolean).length;
-  let h = `<div class="sheet-sum"><span>📋 ${doneN}/${o.items.length} delar · ${Math.floor(b.time)} s · ${b.errors} fel</span><button class="btn btn-small" id="sheet-toggle">${view.sheetOpen ? 'Dölj ▴' : 'Lista ▾'}</button></div>`;
+  const own = view.finale?.sheetHtml?.(step);   // konsolbänken har en egen checklista
+  let h = `<div class="sheet-sum"><span>${own ? own.sum : `📋 ${doneN}/${o.items.length} delar · ${Math.floor(b.time)} s · ${b.errors} fel`}</span><button class="btn btn-small" id="sheet-toggle">${view.sheetOpen ? 'Dölj ▴' : 'Lista ▾'}</button></div>`;
   h += `<div class="sheet-h">Beställning</div><div class="who" style="margin-bottom:6px"><span id="sheet-face"></span><div><b>${esc(o.name)}</b><br><small>${esc(o.title)}</small><br><small>${b.help ? '🧑‍🔧 Med hjälp' : '😎 Utan hjälp'}</small></div></div>`;
-  h += `<div class="sheet-h">Delar</div>`;
-  o.items.forEach((it, i) => {
+  if (own) h += own.body;
+  else h += `<div class="sheet-h">Delar</div>`;
+  if (!own) o.items.forEach((it, i) => {
     const pp = it.part ? view.shop.part[it.part] : null, tag = pp ? view.shop.partTag?.(pp) : '';
     const name = pp ? pp.name + (tag ? ` · ${tag}` : '') : (o.chosen[it.cat] ? view.shop.part[o.chosen[it.cat]].name + ' (ditt val)' : `Valfri: ${view.shop.cats[it.cat].name.toLowerCase()}`);
     h += step(placed[i], false, esc(name));
   });
-  if (b.help) {
+  if (own) { /* stegen står redan i checklistan */ }
+  else if (b.help) {
     const steps = view.steps().filter((s) => s.kind !== 'slot');
     const next = view.nextStep();
     const acts = steps.filter((s) => s.kind === 'act'), cables = steps.filter((s) => s.kind === 'cable');
@@ -90,6 +93,7 @@ export function renderSheet(view) {
   if (!b.help) h += `<div class="step"><span>😎 Proffsbonus</span><b style="margin-left:auto">+15 %</b></div>`;
   $('#build-sheet').innerHTML = h;
   $('#build-sheet').classList.toggle('open', !!view.sheetOpen);
+  view.finale?.sheetBind?.($('#build-sheet'));
   $('#sheet-toggle').onclick = () => { view.sheetOpen = !view.sheetOpen; renderSheet(view); requestAnimationFrame(() => view.resize()); };
   const cust = view.game.customers.find((c) => c.id === o.customerId);
   if (cust) $('#sheet-face').append(portrait(cust.look));

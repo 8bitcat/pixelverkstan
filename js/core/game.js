@@ -209,6 +209,7 @@ export class Game {
   demandFor(order) {
     const out = new Set();
     if (order.repair) return [];
+    if (order.consoleRepair) { const n = this.shop.consoleNeeds?.(this, order); return n ? [n] : []; }
     if (order.service) { const sv = this.serviceOf(order); return sv && !this.canDoService(order) ? [`${sv.name} (kräver ${this.shop.fit?.itemInfo?.(sv.needs)?.name || sv.needs})`] : []; }
     for (const it of order.items) if (it.part) { const n = this.needFor(this.shop.part[it.part]); if (n) out.add(n); }
     return [...out];
@@ -634,7 +635,7 @@ export class Game {
 
   // Delar som behövs men saknas för en beställning → [{id, need, have}]
   missingFor(order) {
-    if (order.repair) return [];   // kunden kommer med sina egna delar
+    if (order.repair || order.consoleRepair) return [];   // kunden kommer med sina egna delar
     const need = {};
     for (const it of order.items) if (it.part) need[it.part] = (need[it.part] || 0) + 1;
     const out = [];
@@ -642,7 +643,7 @@ export class Game {
     return out;
   }
   missingChoices(order) {
-    if (order.repair) return [];
+    if (order.repair || order.consoleRepair) return [];
     return order.items.filter((it) => it.choice && !Object.keys(this.stock).some((id) => this.stock[id] > 0 && this.shop.part[id]?.cat === it.cat)).map((it) => it.cat);
   }
   // saknade delar som inte redan är på väg
@@ -658,7 +659,7 @@ export class Game {
   // target = { customerId } (kunden står vid disken) eller { orderId } (jobbet är mottaget)
   setOpts(target, opts) {
     const o = this.orderOf(target);
-    if (!o || o.product || o.repair || o.service) return false;
+    if (!o || o.product || o.repair || o.consoleRepair || o.service) return false;
     const allowed = new Set((this.shop.optsFor ? this.shop.optsFor(this.year) : []).map((x) => x.id));
     o.opts = Object.fromEntries(Object.entries(opts || {}).filter(([k, v]) => allowed.has(k) && v).map(([k]) => [k, true]));
     this.save(); this.emit('change');
@@ -682,7 +683,7 @@ export class Game {
   isPlaced(o, partId) { return !!o.build?.placed && Object.values(o.build.placed).some((q) => q.id === partId); }
   swapItem(target, index, partId) {
     const o = this.orderOf(target), p = this.shop.part[partId];
-    if (!o || !p || o.repair || o.product) return false;
+    if (!o || !p || o.repair || o.consoleRepair || o.product) return false;
     const it = o.items[index];
     if (!it || it.cat !== p.cat || it.part === partId) return false;
     if (it.part && this.isPlaced(o, it.part)) { this.emit('toast', { text: this.shop.text?.alreadyInToast || 'Den delen sitter redan i datorn – ta ur den först.', kind: 'bad' }); return false; }
@@ -703,7 +704,7 @@ export class Game {
   }
   addItem(target, partId) {
     const o = this.orderOf(target), p = this.shop.part[partId];
-    if (!o || !p || o.repair || o.product) return false;
+    if (!o || !p || o.repair || o.consoleRepair || o.product) return false;
     if (!['gpu', 'sound'].includes(p.cat) || o.items.some((x) => x.cat === p.cat)) return false;
     const others = o.items.filter((x) => x.part).map((x) => this.shop.part[x.part]).filter(Boolean);
     if (this.shop.fitsWith && !this.shop.fitsWith(p, others, this.year)) { this.emit('toast', { text: `${p.name} passar inte i ${this.shop.text?.thisThing || 'den här datorn'}.`, kind: 'bad' }); return false; }
@@ -722,7 +723,7 @@ export class Game {
   // ---------- Kunder ----------
   // Delar som slutat säljas byts mot likvärdiga som finns i år (kunden ändrar sig)
   refreshOrder(order) {
-    if (!order || !this.shop.fixOrder || order.product || order.repair) return null;
+    if (!order || !this.shop.fixOrder || order.product || order.repair || order.consoleRepair) return null;
     return this.shop.fixOrder(order, this.year, (id) => this.stockFree(id));
   }
   hasGone(order) { return order.items.some((it) => it.gone); }
@@ -873,6 +874,7 @@ export class Game {
     if (this.missingFor(order).length || this.missingChoices(order).length) return false;
     if (!order.product && this.seatsFull) return false;   // alla bord upptagna: gästen får vänta i kön
     if (order.service && !this.canDoService(order)) return false;
+    if (order.consoleRepair && this.shop.consoleNeeds?.(this, order)) return false;   // konsolbänk och rätt skruvmejsel krävs
     // färdiga produkter säljs direkt över disk: kunden går till utlämningen och betalar
     if (order.product) {
       const id = order.product;
@@ -885,15 +887,15 @@ export class Game {
       return { id: 'sale', product: id };
     }
     const reserved = [];
-    if (!order.repair) for (const it of order.items) if (it.part) { this.stock[it.part]--; this.clampShown(it.part); reserved.push(it.part); }
+    if (!order.repair && !order.consoleRepair) for (const it of order.items) if (it.part) { this.stock[it.part]--; this.clampShown(it.part); reserved.push(it.part); }
     const nParts = order.items.length;
     const o = { id: this.nextId++, customerId: c.id, ...order, reserved, chosen: {}, build: null, startedAt: this.time };
-    if (order.repair) {
-      // datorn står på bänken med felet inlagt; diagnosavgiften betalas direkt
-      o.build = this.shop.makeRepairBuild ? this.shop.makeRepairBuild(o) : null;
+    if (order.repair || order.consoleRepair) {
+      // datorn (eller konsolen) står på bänken med felet inlagt; diagnosavgiften betalas direkt
+      o.build = order.consoleRepair ? (this.shop.makeConsoleBuild?.(o) || null) : this.shop.makeRepairBuild ? this.shop.makeRepairBuild(o) : null;
       const fee = Math.round((this.shop.diagnosisFee || 150) * this.eventMul('diag'));
       this.money += fee; this.stats.earned += fee;
-      this.emit('toast', { text: `🔧 ${c.name} lämnar in datorn. Diagnosavgift +${fmt(fee)} kr.`, kind: 'good' });
+      this.emit('toast', { text: order.consoleRepair && this.shop.konsol ? this.shop.konsol.KTEXT.acceptToast(c.name, this.shop.part[order.items[0]?.part]?.name || 'konsol', fmt(fee)) : `🔧 ${c.name} lämnar in datorn. Diagnosavgift +${fmt(fee)} kr.`, kind: 'good' });
     }
     this.orders.push(o);
     c.phase = 'waiting';
@@ -924,6 +926,7 @@ export class Game {
     const tipMul = 1 + this.rykte / 40 + (this.fit.items.kaffe ? 0.05 : 0);
     const tip = result.stars >= 3 ? Math.round(this.shop.feeFor(o) * 0.5 * tipMul / 10) * 10 : result.stars === 2 ? Math.round(this.shop.feeFor(o) * 0.2 * tipMul / 10) * 10 : 0;
     const bonus = (result.help === false ? Math.round(price * 0.15 / 10) * 10 : 0) + (this.eventVal('bonus') || 0);
+    if (o.consoleRepair) this.stats.konsolRep = (this.stats.konsolRep || 0) + 1;
     if (o.model) { const m = this.modelOf(o.model); if (m) { m.sold++; m.earned += price; m.hype = Math.min(2, m.hype + 0.03); this.stats.modelSold = (this.stats.modelSold || 0) + 1; } }
     o.payout = { price, tip, bonus, total: price + tip + bonus, xp: this.shop.xpFor(o) + result.stars * 2 + (bonus ? 5 : 0), stars: result.stars };
     this.orders = this.orders.filter((x) => x !== o);

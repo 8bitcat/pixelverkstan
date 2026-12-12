@@ -310,6 +310,7 @@ function setupGame(shopModule, opts) {
         const o = game.orders.find((x) => x.id === id);
         if (!o) return;
         if (o.tutorial !== undefined) { openBuild(o); }
+        else if (o.consoleRepair) UI.toast(game.shop.konsol?.KTEXT.benchToast || 'Konsolen ligger på konsolbänken – tryck på 🔍 Laga.', 'good');
         else if (o.repair) UI.toast('Datorn står på bänken i verkstaden – tryck på 🔍 Laga.', 'good');
         else UI.toast(game.shop.text?.acceptedToast || 'Beställningen är mottagen – tryck på 🔧 Bygg när du är redo.', 'good');
       },
@@ -368,7 +369,7 @@ function openBuild(order) {
     const me = floor.localPlayer();
     if (me) { me.path = []; me.act = null; me.x = WALK_SPOTS.workshop[0]; me.y = WALK_SPOTS.workshop[1]; me.away = 'workshop'; me.orderId = o.id; }
     act('touchOrder', { orderId: o.id });   // teknikern släpper bygget till spelaren
-    if (is3d()) {
+    if (is3d() && !o.consoleRepair) {   // konsolbänken ritas alltid i 2D
       if (game.shop.kitchen3d) { view3d.enterKitchen(build); UI.toast('🍔 Vänd dig om – köket är bakom dig. Dra i bilden för att titta.', ''); }   // restaurangen: jobba i köket med fri kamera
       else { view3d.enterBench(build); UI.toast('🔄 Dra i bilden (eller ⟲ ⟳) för att snurra kameran runt bygget.', ''); }   // datorn byggs på arbetsbänken bakom disken
     }
@@ -398,7 +399,7 @@ function benchMenu() {
   const list = game.orders.filter((o) => !o.service);
   if (!list.length) return UI.toast(game.shop.text?.noBuilds || 'Inga datorer att bygga just nu – ta emot en kund vid disken först.', '');
   if (list.length === 1) return openBuild(list[0]);
-  const body = `<p style="font-size:19px;margin-top:0">${esc(game.shop.text?.whichBuild || 'Vilken dator vill du bygga?')}</p><div class="plist">${list.map((o) => `<button class="shop-opt" data-order="${o.id}"><b>${o.repair ? '🔧 ' : ''}${esc(o.title)}</b><small>åt ${esc(o.name)}${o.repair ? ' · reparation' : ''}</small></button>`).join('')}</div>`;
+  const body = `<p style="font-size:19px;margin-top:0">${esc(game.shop.text?.whichBuild || 'Vilken dator vill du bygga?')}</p><div class="plist">${list.map((o) => `<button class="shop-opt" data-order="${o.id}"><b>${o.repair ? '🔧 ' : o.consoleRepair ? '🎮 ' : ''}${esc(o.title)}</b><small>åt ${esc(o.name)}${o.repair || o.consoleRepair ? ' · reparation' : ''}</small></button>`).join('')}</div>`;
   const dlg = UI.openModal(`${game.shop.text?.buildIcon || '🔧'} ${game.shop.text?.benchName || 'Arbetsbänken'}`, body, [{ label: 'Stäng', onClick: UI.closeModal }]);
   dlg.querySelectorAll('[data-order]').forEach((b) => (b.onclick = () => { UI.closeModal(); const o = game.orders.find((x) => String(x.id) === b.dataset.order); if (o) openBuild(o); }));
 }

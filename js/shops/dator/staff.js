@@ -3,6 +3,7 @@
 export const COURSES = [
   { id: 'dos', name: 'MS-DOS, BIOS och jumprar', stat: 'bygg', cost: 1200, time: 40, year: 1983, desc: 'Grunderna: sätta ihop en PC utan att något ryker.' },
   { id: 'lod', name: 'Lödkurs på Komvux', stat: 'service', cost: 1500, time: 45, year: 1983, desc: 'Byta kondensatorer utan att bränna kortet.' },
+  { id: 'konsol', name: 'Konsolreparation – från NES till PlayStation', stat: 'service', unlocks: 'konsol', cost: 2500, time: 50, year: 1986, desc: 'Teknikern får laga konsoler på konsolbänken (Service +1).' },
   { id: 'salj1', name: 'Säljkurs: "Har du tänkt på grafikkortet?"', stat: 'salj', cost: 2000, time: 40, year: 1983, desc: 'Merförsäljning med ett leende.' },
   { id: 'novell', name: 'Novell CNE', stat: 'service', cost: 6000, time: 60, year: 1990, desc: 'Nätverk och felsökning på riktigt.' },
   { id: 'aplus', name: 'CompTIA A+', stat: 'bygg', cost: 3500, time: 50, year: 1993, desc: 'Certifikatet varenda tekniker vill ha.' },

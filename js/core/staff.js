@@ -56,7 +56,8 @@ export function train(game, id, courseId) {
   const s = game.staff.find((x) => x.id === id), c = coursesFor(game).find((x) => x.id === courseId);
   if (!s || !c) return false;
   if (s.course) { toast(game, `${s.name} går redan en kurs.`, 'bad'); return false; }
-  if (s.stats[c.stat] >= 5) { toast(game, `${s.name} kan redan allt om ${STATS[c.stat].name.toLowerCase()}.`, 'bad'); return false; }
+  // kurser som låser upp en färdighet (t.ex. konsolreparation) går att ta även med full stat – men bara en gång
+  if (c.unlocks ? s.skills?.[c.unlocks] : s.stats[c.stat] >= 5) { toast(game, c.unlocks ? `${s.name} har redan gått ${c.name}.` : `${s.name} kan redan allt om ${STATS[c.stat].name.toLowerCase()}.`, 'bad'); return false; }
   if (game.money < c.cost) { toast(game, 'Inte tillräckligt med pengar!', 'bad'); return false; }
   game.money -= c.cost;
   release(game, s);
@@ -83,6 +84,14 @@ function levelUp(game, s) {
 function pickJob(game, s) {
   for (const o of game.orders) {
     if (o.touched || o.staff || o.tutorial !== undefined || o.serviceT != null) continue;
+    // konsolreparation: kräver kursen och att reservdelen finns hemma (tas ur lagret direkt)
+    if (o.consoleRepair) {
+      const K = game.shop.konsol;
+      if (!K || !s.skills?.konsol || !K.staffTake(game, o)) continue;
+      o.staff = s.id; s.job = o.id; s.progress = 0; s.pct = 0;
+      toast(game, K.KTEXT.staffTake(s.name, o.title), '');
+      return true;
+    }
     // valfria delar: ta något ur lagret som passar, annars kan hen inte bygga den
     const choice = o.items.filter((it) => !it.part && !o.chosen?.[it.cat]);
     const picks = [];
@@ -106,8 +115,8 @@ function tickTekniker(game, s, dt) {
   const o = game.orders.find((x) => x.id === s.job);
   if (!o || o.staff !== s.id) { s.job = null; s.progress = 0; return true; }
   const sv = game.serviceOf ? game.serviceOf(o) : null;
-  const stat = sv ? s.stats[sv.stat] || 1 : o.repair ? s.stats.service : s.stats.bygg;
-  const base = sv ? sv.time : o.repair ? 75 : 50 + 10 * o.items.length;   // sekunder för en ovan
+  const stat = sv ? s.stats[sv.stat] || 1 : o.repair || o.consoleRepair ? s.stats.service : s.stats.bygg;
+  const base = sv ? sv.time : o.consoleRepair ? (game.shop.konsol?.staffTime(o) || 75) : o.repair ? 75 : 50 + 10 * o.items.length;   // sekunder för en ovan
   const speed = (0.5 + 0.25 * stat) * (s.energy < 25 ? 0.5 : 1);
   s.progress += dt * speed / base;
   if (s.progress >= 1) {
@@ -118,7 +127,8 @@ function tickTekniker(game, s, dt) {
     s.energy = Math.max(0, s.energy - 18); s.xp += 8 + stars * 2; s.mood = Math.min(100, s.mood + 2);
     delete o.staff;
     game.complete(o, { stars, time: 0, errors: 0, help: true, staff: s.name });
-    toast(game, `${sv ? '🛠️' : o.repair ? '🔍' : '🔧'} ${s.name} ${sv ? 'är klar med' : o.repair ? 'lagade' : 'byggde klart'} ${o.title} ${'★'.repeat(stars)} – ${o.name} hämtar vid utlämningen.`, 'good');
+    if (o.consoleRepair && game.shop.konsol) toast(game, game.shop.konsol.KTEXT.staffDone(s.name, o.title, stars, o.name), 'good');
+    else toast(game, `${sv ? '🛠️' : o.repair ? '🔍' : '🔧'} ${s.name} ${sv ? 'är klar med' : o.repair ? 'lagade' : 'byggde klart'} ${o.title} ${'★'.repeat(stars)} – ${o.name} hämtar vid utlämningen.`, 'good');
     levelUp(game, s);
     return true;
   }
@@ -173,7 +183,7 @@ export function tickStaff(game, dt) {
   for (const s of [...staff]) {
     if (s.course) {
       s.course.left -= dt;
-      if (s.course.left <= 0) { const c = courseOf(game, s.course.id); if (c) s.stats[c.stat] = Math.min(5, s.stats[c.stat] + 1); s.course = null; toast(game, `🎓 ${s.name} är klar med ${c?.name || 'kursen'} – ${STATS[c?.stat]?.name || ''} +1.`, 'good'); changed = true; }
+      if (s.course.left <= 0) { const c = courseOf(game, s.course.id); if (c) s.stats[c.stat] = Math.min(5, s.stats[c.stat] + 1); if (c?.unlocks) (s.skills ||= {})[c.unlocks] = true; s.course = null; toast(game, `🎓 ${s.name} är klar med ${c?.name || 'kursen'} – ${STATS[c?.stat]?.name || ''} +1.`, 'good'); changed = true; }
       continue;
     }
     if (s.mood <= 0) { release(game, s); game.staff = game.staff.filter((x) => x !== s); toast(game, `🚪 ${s.name} sa upp sig – utebliven lön och ingen vila.`, 'bad'); changed = true; continue; }
@@ -186,7 +196,7 @@ export function tickStaff(game, dt) {
 }
 export function statusOf(game, s) {
   if (s.course) { const c = courseOf(game, s.course.id); return `🎓 på kurs: ${c?.name || ''} (${Math.ceil(s.course.left)} s kvar)`; }
-  if (s.job) { const o = game.orders.find((x) => x.id === s.job); return o ? `${o.repair ? '🔍 lagar' : '🔧 bygger'} ${o.title} · ${Math.round(s.progress * 100)} %` : 'på väg till verkstaden'; }
+  if (s.job) { const o = game.orders.find((x) => x.id === s.job); return o ? `${o.consoleRepair ? '🎮 lagar' : o.repair ? '🔍 lagar' : '🔧 bygger'} ${o.title} · ${Math.round(s.progress * 100)} %` : 'på väg till verkstaden'; }
   if (s.role === 'saljare') return '🛍️ står vid disken';
   return s.energy < 25 ? '😴 vilar' : '☕ väntar på jobb';
 }

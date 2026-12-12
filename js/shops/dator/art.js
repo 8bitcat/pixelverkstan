@@ -9,6 +9,7 @@ import {
 import { drawCaseStanding, standDims } from './art-case.js';
 import { productIcon } from './art-products.js';
 import { isProduct } from './products.js';
+import { spareIcon } from './konsol-art.js';
 
 export {
   drawMat, drawScrews, drawScrewHoles, drawCaseStanding, standDims,
@@ -61,6 +62,7 @@ function drawIconPart(R, part, o) {
 // Stora ikoner ritas med upp till MAX_K pixlar per enhet (full detalj).
 export function iconCanvas(part, W = 64, H = 54) {
   if (isProduct(part)) return productIcon(part, W, H);
+  if (part.cat === 'reservdel') return spareIcon(part, W, H);
   const key = part.id + ':' + W + 'x' + H;
   let src = ICONS.get(key);
   if (!src) {

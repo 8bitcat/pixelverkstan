@@ -16,7 +16,7 @@ export function newBuild() {
 // Stjärnor för ett färdigt bygge: tid och misstag, minus en per anmärkning. Guidad kund ger alltid tre.
 export function starsFor(order, warnings = []) {
   const b = order.build || { errors: 0, time: 0 };
-  const target = 60 + 30 * order.items.length;
+  const target = order.parTime || 60 + 30 * order.items.length;   // parTime: jobb med egen måltid (konsolreparation)
   let stars = 1;
   if (b.errors <= 1 && b.time <= target) stars = 3;
   else if (b.errors <= 4 && b.time <= target * 1.8) stars = 2;
@@ -66,6 +66,7 @@ export function applyBuildOp(shop, order, op) {
     case 'unplugd': delete d.plugs[op.id]; d.success = false; break;
     case 'psu': d.psuOn = !!op.on; d.success = false; break;
     case 'result': d.success = !!op.success; break;
+    default: shop.buildOp?.(order, b, op);   // butikens egna operationer (konsolbänken: t 'kon')
   }
   return b;
 }
@@ -81,6 +82,7 @@ export function serializeBuild(b) {
     actAt: JSON.parse(JSON.stringify(b.actAt || {})), placedAt: { ...(b.placedAt || {}) },
     errors: b.errors, time: b.time, help: b.help, phase: b.phase,
     desk: b.desk ? { plugs: { ...b.desk.plugs }, psuOn: b.desk.psuOn, attempts: { ...b.desk.attempts }, success: b.desk.success } : null,
+    kon: b.kon ? JSON.parse(JSON.stringify(b.kon)) : null,
   };
 }
 export function deserializeBuild(data, shop) {
@@ -92,6 +94,7 @@ export function deserializeBuild(data, shop) {
   b.station = { ...(data.station || {}) };
   b.actAt = JSON.parse(JSON.stringify(data.actAt || {})); b.placedAt = { ...(data.placedAt || {}) };
   Object.assign(b, { errors: data.errors || 0, time: data.time || 0, help: data.help ?? null, phase: data.phase || 'build' });
+  if (data.kon) b.kon = JSON.parse(JSON.stringify(data.kon));
   if (data.desk) b.desk = { plugs: { ...data.desk.plugs }, psuOn: !!data.desk.psuOn, attempts: { ...data.desk.attempts }, success: !!data.desk.success };
   return b;
 }

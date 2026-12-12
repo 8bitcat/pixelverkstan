@@ -45,6 +45,7 @@ export class BuildView {
     this.zoomUI();
     this.t = 0; this.spin = 0; this.order = null;
     this.finale = this.shop.Finale ? new this.shop.Finale(this) : null;
+    this.deskFinale = this.finale;   // konsolreparationer byter till shop.ConsoleFinale i open()
     $('#build-back').onclick = () => this.hooks.onExit();
     $('#build-boot').onclick = () => this.topAction();
     // ett nytt spel (annat startår) skapar en ny byggvy – ta bort den förras lyssnare
@@ -70,7 +71,7 @@ export class BuildView {
   // Byggreglerna för just den här beställningen (butiken kan ge en rigg per order)
   get L() { return this.rig || this.shop.layout; }
   // texter som skiljer sig mellan verksamheter (datorbutikens är standard)
-  get T() { return { ...DEFAULT_TEXT, ...(this.shop.text || {}) }; }
+  get T() { return { ...DEFAULT_TEXT, ...(this.shop.text || {}), ...(this.shop.textFor?.(this.order) || {}) }; }
 
   // Alla ändringar av bygget går via op(): körs här och delas med kompisar (hooks.onOp)
   op(o) { applyBuildOp(this.shop, this.order, o); this.hooks.onOp?.(this.order, o); }
@@ -91,11 +92,14 @@ export class BuildView {
     }
     if (o.t === 'power' && this.phase === 'desk') this.finale?.pressPower(true);
     if (o.t === 'act') { const a = this.L.ACTION[o.id]; if (a) this.toolAnim = { pt: a.points[o.i], t: 0, icon: a.icon }; }
+    if (o.t === 'kon') this.finale?.remote?.(o);
     this.refresh();
   }
 
   open(order) {
     this.order = order;
+    // konsolreparation: konsolbänken i stället för skrivbordet
+    this.finale = order.consoleRepair && this.shop.ConsoleFinale ? (this.konFinale ||= new this.shop.ConsoleFinale(this)) : this.deskFinale;
     this.rig = this.shop.layout.rigFor ? this.shop.layout.rigFor(order) : null;
     order.build ||= newBuild();
     order.build.seen ||= new Set();
@@ -308,7 +312,7 @@ export class BuildView {
 
   topAction() {
     if (!this.order) return;
-    if (this.phase === 'desk') return this.backToBuild();
+    if (this.phase === 'desk') return this.finale?.topAction ? this.finale.topAction() : this.backToBuild();
     if (!this.isBuilt()) return this.say(this.T.notAllIn, 'err');
     if (this.help && this.steps().some((s) => !s.done)) return this.say(this.T.checklistFirst, 'err');
     const probs = this.L.standCheck(this.b);
@@ -490,7 +494,7 @@ export class BuildView {
     if (!this.order) return;
     U.renderTray(this); U.renderSheet(this); U.renderGuide(this);
     const btn = $('#build-boot');
-    if (this.phase === 'desk') { btn.textContent = this.T.openBtn; btn.disabled = false; btn.classList.remove('btn-go'); }
+    if (this.phase === 'desk') { btn.textContent = this.finale?.topLabel?.() || this.T.openBtn; btn.disabled = false; btn.classList.remove('btn-go'); }
     else {
       btn.textContent = this.T.standBtn; btn.classList.add('btn-go');
       btn.disabled = !this.isBuilt() || this.b.help === null;

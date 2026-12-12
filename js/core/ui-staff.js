@@ -15,7 +15,7 @@ function card(game, s, hired) {
   return `<div class="scard" data-s="${s.id}"><span data-face="${s.id}"></span><div>
       <div class="nm">${esc(s.name)} <small>${role.icon} ${esc(role.name)}${hired ? ` · nivå ${s.level}` : ''}</small></div>
       <div class="sp">${statRow(s.stats)}</div>
-      ${hired ? `<div class="sp">⚡ energi ${bar(s.energy)} 😊 humör ${bar(s.mood, 100, s.mood < 30 ? 'low' : '')}</div><div class="sp">${esc(statusOf(game, s))}${s.jobs ? ` · ${s.jobs} jobb` : ''}${s.sales ? ` · ${s.sales} kunder` : ''}${s.upsells ? ` · ${s.upsells} påslag` : ''}</div>` : `<div class="sp">${esc(role.desc)}</div>`}
+      ${hired ? `<div class="sp">⚡ energi ${bar(s.energy)} 😊 humör ${bar(s.mood, 100, s.mood < 30 ? 'low' : '')}</div><div class="sp">${esc(statusOf(game, s))}${s.jobs ? ` · ${s.jobs} jobb` : ''}${s.sales ? ` · ${s.sales} kunder` : ''}${s.upsells ? ` · ${s.upsells} påslag` : ''}${s.skills?.konsol ? ' · 🎮 lagar konsoler' : ''}</div>` : `<div class="sp">${esc(role.desc)}</div>`}
       <div class="sp">💸 <b>${fmt(s.lon)} kr</b> i månaden</div>
     </div><div class="mbtns">
       ${hired ? `<button class="btn btn-small btn-gold" data-course="${s.id}" ${s.course ? 'disabled' : ''}>🎓 Kurs</button><button class="btn btn-small btn-red" data-fire="${s.id}">Sparka</button>`
@@ -58,8 +58,8 @@ function openCourses(game, id, back) {
   const s = (game.staff || []).find((x) => x.id === id);
   if (!s) return back();
   const list = coursesFor(game);
-  const rows = list.map((c) => { const full = s.stats[c.stat] >= 5; return `<div class="prow" style="grid-template-columns:44px 1fr auto"><span style="font-size:28px;text-align:center">${STATS[c.stat].icon}</span><div><div class="nm">${esc(c.name)}</div><div class="sp">${esc(c.desc || '')} · ${esc(STATS[c.stat].name)} +1 · ${c.time} s borta</div></div>
-    <button class="btn btn-small btn-gold" data-take="${c.id}" ${full || c.cost > game.money ? 'disabled' : ''} title="${full ? 'kan redan allt' : ''}">${full ? '✓ max' : `${fmt(c.cost)} kr`}</button></div>`; }).join('');
+  const rows = list.map((c) => { const full = c.unlocks ? !!s.skills?.[c.unlocks] : s.stats[c.stat] >= 5; return `<div class="prow" style="grid-template-columns:44px 1fr auto"><span style="font-size:28px;text-align:center">${STATS[c.stat].icon}</span><div><div class="nm">${esc(c.name)}</div><div class="sp">${esc(c.desc || '')} · ${esc(STATS[c.stat].name)} +1 · ${c.time} s borta</div></div>
+    <button class="btn btn-small btn-gold" data-take="${c.id}" ${full || c.cost > game.money ? 'disabled' : ''} title="${full ? 'kan redan allt' : ''}">${full ? (c.unlocks ? '✓ klar' : '✓ max') : `${fmt(c.cost)} kr`}</button></div>`; }).join('');
   const dlg = openModal(`🎓 Kurs för ${esc(s.name)}`, `<p style="font-size:17px;margin:0 0 8px">${statRow(s.stats)}</p><div class="plist">${rows}</div>`, [{ label: '← Tillbaka', onClick: back }]);
   dlg.classList.add('dlg-wide');
   dlg.querySelectorAll('[data-take]').forEach((b) => (b.onclick = () => { act('train', { id, course: b.dataset.take }); back(); }));

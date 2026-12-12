@@ -18,9 +18,11 @@ export const CATS = {
   konsol:  { name: 'Konsoler', icon: '🕹️', color: '#e23b5a' },
   spel:    { name: 'Spel', icon: '🎮', color: '#3a78d8' },
   arkad:   { name: 'Arkadmaskiner', icon: '👾', color: '#f0e030' },
+  // reservdelar till konsolreparationer (konsol-fel.js) – köps hos grossisten, byggs aldrig in i en dator
+  reservdel: { name: 'Reservdelar', icon: '🧩', color: '#8a8f9c', spare: true },
 };
 
-export const CAT_ORDER = ['case', 'mb', 'cpu', 'cooler', 'ram', 'storage', 'media', 'gpu', 'sound', 'psu', 'fans', 'konsol', 'spel'];
+export const CAT_ORDER = ['case', 'mb', 'cpu', 'cooler', 'ram', 'storage', 'media', 'gpu', 'sound', 'psu', 'fans', 'konsol', 'spel', 'reservdel'];
 export const PRODUCT_CATS = ['konsol', 'spel', 'arkad'];
 
 // Epoker (visas i HUD och när ett nytt år börjar)
@@ -150,6 +152,7 @@ const mhzText = (m) => m >= 1000 ? `${(m / 1000).toFixed(m % 1000 ? 1 : 0)} GHz`
 export function specLine(p) {
   const rgb = p.rgb ? ' · RGB' : '';
   switch (p.cat) {
+    case 'reservdel': return p.label || 'Reservdel';
     case 'cpu': return `${socketName(p.socket)} · ${mhzText(p.mhz)} · ${p.cores} ${p.cores === 1 ? 'kärna' : 'kärnor'} · ${p.watt} W${p.igpu ? ' · inbyggd grafik' : ''}`;
     case 'mb': return `${socketName(p.socket)} · ${p.chipset ? p.chipset + ' · ' : ''}${p.ram} · ${p.form}${rgb}`;
     case 'ram': return `${p.type} · ${sizeText(p.mb)}${p.sticks > 1 ? ` (${p.sticks} st)` : ''} · ${p.speed}${rgb}`;

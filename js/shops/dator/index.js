@@ -14,6 +14,8 @@ import * as suppliers from './suppliers.js';
 import * as services from './services.js';
 import { iconCanvas } from './art.js';
 import { Desk } from './desk.js';
+import * as konsol from './konsolrep.js';
+import { ConsoleFinale } from './konsol-bench.js';
 import { DB, loadParts, onSale } from './parts/index.js';
 import { FIRST_YEAR, LAST_YEAR } from './parts/canon.js';
 
@@ -44,6 +46,17 @@ export default {
   makeRepairBuild: faults.makeRepairBuild,
   faults,
   diagnosisFee: orders.DIAGNOSIS_FEE,
+  // konsolreparation: kund med trasig konsol, lagas på konsolbänken (konsolrep.js, konsol-bench.js)
+  konsol,
+  consoleRepairOrder: konsol.consoleRepairOrder,
+  consoleRepairChance: konsol.consoleRepairChance,
+  consoleRepairLevel: konsol.consoleRepairLevel,
+  makeConsoleBuild: konsol.makeConsoleBuild,
+  consoleNeeds: konsol.consoleNeeds,
+  konsolPart: konsol.konsolPart,
+  buildOp: (order, b, op) => (op.t === 'kon' ? konsol.applyKonOp(order, b, op) : null),
+  textFor: konsol.textFor,
+  ConsoleFinale,
   // egna datormodeller och händelser med val (models.js, events.js)
   models,
   events,

@@ -5,6 +5,7 @@ import { DB, onSale } from './parts/index.js';
 import * as C from './compat.js';
 import { KONSOLER, SPEL, hypeAt, valueAt, PLATFORM_NAME } from './products.js';
 import { priceFor as indexPrice } from './upgrades.js';
+import { konFee, konXp } from './konsolrep.js';
 
 // gpu: 'need' = alltid grafikkort, 'auto' = bara om kortet/processorn saknar grafik
 const TEMPLATES = [
@@ -195,6 +196,8 @@ export function generateOrder(game, names) {
   // var femte kund kommer med en trasig dator (faults.js kopplas in av butiksmodulen) – fler under vissa händelser
   const repairShare = (game.eventVal ? game.eventVal('repair') : null) ?? 0.2;
   if (game.shop.repairOrder && Math.random() < repairShare) { const o = game.shop.repairOrder(game, names); if (o) return o; }
+  // trasiga konsoler (konsolrep.js): ofta när butiken har en konsolbänk, annars ibland (efterfrågantavlan)
+  if (game.shop.consoleRepairOrder && Math.random() < (game.shop.consoleRepairChance?.(game) ?? 0)) { const o = game.shop.consoleRepairOrder(game, names); if (o) return o; }
   // tjänster: hjälp med datorn man har (kräver verkstadsprylar)
   if (game.shop.serviceOrder && Math.random() < 0.15) { const o = game.shop.serviceOrder(game, names); if (o) return o; }
   const pool = templatesFor(year);
@@ -351,8 +354,8 @@ export function fixOrder(order, year, stockFree = () => 0) {
 }
 
 export const DIAGNOSIS_FEE = 150;
-export function feeFor(order) { return order.service ? (order.price || 300) : order.model ? (order.fee || 700) : order.product ? 0 : order.repair ? 300 + 120 * (order.repair.stars || 1) : (TEMPLATE[order.template]?.fee || 700); }
-export function xpFor(order) { return order.service ? 10 : order.model ? 18 : order.product ? (DB.part[order.product]?.cat === 'konsol' ? 6 : 3) : order.repair ? 10 + 4 * (order.repair.stars || 1) : (TEMPLATE[order.template]?.xp || 14); }
+export function feeFor(order) { return order.consoleRepair ? konFee(order) : order.service ? (order.price || 300) : order.model ? (order.fee || 700) : order.product ? 0 : order.repair ? 300 + 120 * (order.repair.stars || 1) : (TEMPLATE[order.template]?.fee || 700); }
+export function xpFor(order) { return order.consoleRepair ? konXp(order) : order.service ? 10 : order.model ? 18 : order.product ? (DB.part[order.product]?.cat === 'konsol' ? 6 : 3) : order.repair ? 10 + 4 * (order.repair.stars || 1) : (TEMPLATE[order.template]?.xp || 14); }
 
 // Vad kunden betalar: delarnas butikspris + montering (produkter: pris × värdefaktor för året)
 // tillval på ett bygge: överklockning +12 %, garanti +8 %, burn-in-test fast avgift
@@ -366,7 +369,7 @@ export function priceFor(order, chosen = {}) {
   if (order.service) return order.price || 0;   // tjänst: fast pris
   if (order.model) return order.price || 0;   // egen modell: fast pris
   if (order.product) { const p = DB.part[order.product]; return p ? Math.round(retail(p) * valueAt(p, order.year || p.year) / 10) * 10 : 0; }
-  if (order.repair) return feeFor(order);   // delarna är kundens egna; diagnosavgiften betalades vid inlämningen
+  if (order.repair || order.consoleRepair) return feeFor(order);   // delarna är kundens egna; diagnosavgiften betalades vid inlämningen
   let sum = feeFor(order);
   for (const it of order.items) {
     const id = it.part || chosen[it.cat];

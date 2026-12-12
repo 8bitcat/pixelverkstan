@@ -126,6 +126,12 @@ export const ITEMS = [
   { id: 'antivirus', name: 'Antivirus-licens', icon: '🦠', group: 'verkstad', year: 1996, cost: 1500, desc: 'Sanera kundernas datorer – tjänsten Virussanering låses upp.' },
   { id: 'natverkskit', name: 'Nätverksväska', icon: '🔌', group: 'verkstad', year: 1998, cost: 2500, desc: 'Kablar, kontakter och en switch – tjänsten Nätverksinstallation låses upp.' },
   { id: 'kylstation', name: 'Kylstation', icon: '💧', group: 'verkstad', year: 2008, cost: 5000, desc: 'Fyll och trycktesta vattenkylning – tjänsten Vattenkylning låses upp.' },
+  // konsolreparation (konsolrep.js): bänken låser upp jobben, specialmejslarna öppnar fler konsoler
+  { id: 'konsolbank', name: 'Konsolbänk', icon: '🎮', group: 'verkstad', year: 1983, cost: 2500, desc: 'En egen bänk med TV, lupp och multimeter – kunderna lämnar in trasiga konsoler.' },
+  { id: 'triwing', name: 'Tri-wing-mejsel', icon: '🔺', group: 'verkstad', year: 1989, cost: 400, needs: 'konsolbank', desc: 'Nintendos trevingade skruvar: Game Boy, DS, Wii och Switch.' },
+  { id: 'gamebit', name: 'Gamebit-bits', icon: '🔩', group: 'verkstad', year: 1991, cost: 450, needs: 'konsolbank', desc: 'Säkerhetsskruvarna i SNES, N64 och GameCube.' },
+  { id: 'torx', name: 'Torx-mejslar', icon: '⭐', group: 'verkstad', year: 2001, cost: 500, needs: 'konsolbank', desc: 'Stjärnskruvarna i Xbox och PlayStation.' },
+  { id: 'varmluft', name: 'Varmluftsstation', icon: '♨️', group: 'verkstad', year: 1995, cost: 3500, needs: 'konsolbank', desc: 'Värmer upp lödningar under kretsar – gula lampan och röda ringen.' },
   // lagerhyllan bakom disken (nivåer)
   { id: 'lager2', name: 'Lagerhylla nivå 2', icon: '🗄️', group: 'lager', year: 1983, cost: 4500, lager: 2, desc: 'Mellanklassens chassin, moderkort, nätagg och kylare får plats (tier 3).' },
   { id: 'lager3', name: 'Lagerhylla nivå 3', icon: '🗄️', group: 'lager', year: 1983, cost: 12000, lager: 3, needs: 'lager2', desc: 'Entusiastdelarna (tier 4).' },

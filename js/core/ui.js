@@ -170,10 +170,10 @@ export function renderOrders(game, onBuild, players = []) {
     const builders = players.filter((p) => p.away === 'workshop' && p.orderId === o.id);
     const who = builders.length ? ` · ${game.shop.text?.buildIcon || '🔧'} ${builders.map((p) => `<i style="color:${esc(p.color || '#555')};font-style:normal">■</i>${esc(p.name)}`).join(' ')}` : '';
     const st = o.staff ? (game.staff || []).find((x) => x.id === o.staff) : null;
-    const who2 = st ? ` · ${o.repair ? '🔍' : (game.shop.text?.buildIcon || '🔧')} ${esc(st.name.split(' ')[0])} ${Math.round((st.progress || 0) * 100)} %` : '';
-    cards.push({ o, c, html: `<div><b>${esc(o.title)}</b><small>${esc(o.name)} · ${n}/${o.items.length} delar${who}${who2}</small>
+    const who2 = st ? ` · ${o.consoleRepair ? '🎮' : o.repair ? '🔍' : (game.shop.text?.buildIcon || '🔧')} ${esc(st.name.split(' ')[0])} ${Math.round((st.progress || 0) * 100)} %` : '';
+    cards.push({ o, c, html: `<div><b>${esc(o.title)}</b><small>${esc(o.name)} · ${o.consoleRepair ? `🎮 ${o.build?.kon?.ok ? 'lagad' : 'på konsolbänken'}` : `${n}/${o.items.length} delar`}${who}${who2}</small>
       <div class="pbar ${f < 0.35 ? 'low' : ''}"><i style="width:${Math.round(f * 100)}%"></i></div></div>
-      <button class="btn btn-go btn-small" ${o.service && o.serviceT != null ? 'disabled' : ''}>${o.service ? (o.serviceT != null ? `⏳ ${Math.round(o.serviceT / (game.serviceOf(o)?.time || 1) * 100)} %` : st ? '👀 Ta över' : '🛠️ Utför') : st ? '👀 Ta över' : o.repair ? (game.shop.text?.repairBtn || '🔍 Laga') : (game.shop.text?.buildBtn || '🔧 Bygg')}</button>` });
+      <button class="btn btn-go btn-small" ${o.service && o.serviceT != null ? 'disabled' : ''}>${o.service ? (o.serviceT != null ? `⏳ ${Math.round(o.serviceT / (game.serviceOf(o)?.time || 1) * 100)} %` : st ? '👀 Ta över' : '🛠️ Utför') : st ? '👀 Ta över' : o.repair || o.consoleRepair ? (game.shop.text?.repairBtn || '🔍 Laga') : (game.shop.text?.buildBtn || '🔧 Bygg')}</button>` });
   }
   const front = game.queue()[0];
   const gd = game.guide ? game.guide() : null;
@@ -229,9 +229,10 @@ export function openOrderDialog(game, c, h) {
       }
     }
     const locked = miss.filter((m) => game.onSale(shop.part[m.id]) && !game.canSell(shop.part[m.id])).map((m) => game.needFor(shop.part[m.id]));
-    const repair = !!o.repair, svc = game.serviceOf ? game.serviceOf(o) : null, canSvc = svc ? game.canDoService(o) : false;
+    const kr = !!o.consoleRepair, krNeed = kr ? (shop.consoleNeeds?.(game, o) || '') : '', KT = shop.konsol?.KTEXT;
+    const repair = !!o.repair || kr, svc = game.serviceOf ? game.serviceOf(o) : null, canSvc = svc ? game.canDoService(o) : false;
     if (svc) rows = `<div class="prow" style="grid-template-columns:44px 1fr auto"><span style="font-size:30px;text-align:center">${svc.icon}</span><div><div class="nm">${esc(svc.name)}</div><div class="sp">${esc(svc.desc)} · ca ${svc.time} s</div></div><div class="st ${canSvc ? 'ok' : 'bad'}">${canSvc ? '✓ utrustning finns' : `🔒 kräver ${esc(shop.fit?.itemInfo?.(svc.needs)?.name || svc.needs)}<br><small>🏪 Butiken → Verkstad</small>`}</div></div>`;
-    if (repair) rows = o.items.map((it) => { const p = shop.part[it.part]; return p ? `<div class="prow"><span data-icon="${p.id}"></span><div><div class="nm">${esc(p.name)}</div><div class="sp">${esc(shop.cats[p.cat].name)} · ${esc(shop.specLine(p))}</div></div><div class="st">kundens</div></div>` : ''; }).join('');
+    if (repair) rows = o.items.map((it) => { const p = shop.part[it.part]; return p ? `<div class="prow"><span data-icon="${p.id}"></span><div><div class="nm">${esc(p.name)}</div><div class="sp">${esc(shop.cats[p.cat].name)} · ${esc(shop.specLine(p))}</div></div><div class="st ${krNeed ? 'bad' : ''}">${krNeed ? `🔒 ${esc(krNeed)}<br><small>🏪 Butiken → Verkstad</small>` : 'kundens'}</div></div>` : ''; }).join('');
     const gone = game.hasGone(o) || miss.some((m) => !game.onSale(shop.part[m.id]));
     const waiting = miss.length && !toBuy.length && !gone && !locked.length;
     const full = !o.product && game.seatsFull, seats = full ? game.seatInfo() : null;
@@ -244,6 +245,7 @@ export function openOrderDialog(game, c, h) {
     else if (waiting) tip = '🚚 Delarna är på väg. Packa upp lådan vid dörren när den kommit – sedan kan du ta emot beställningen.';
     else if (prod && !miss.length) tip = '💰 Färdig vara – sälj direkt över disk, kunden hämtar vid utlämningen.';
     else if (svc) tip = canSvc ? `🛠️ Ta emot jobbet – utför det från beställningskortet (eller låt en tekniker göra det). Fast pris.` : `🔒 Butiken saknar utrustningen. Köp den under 🏪 Butiken → Verkstad, eller tacka nej – önskemålet hamnar på efterfrågantavlan.`;
+    else if (kr) tip = krNeed ? `🔒 ${esc(krNeed)}. Köp det under 🏪 Butiken → Verkstad, eller tacka nej – önskemålet hamnar på efterfrågantavlan.` : `🎮 ${esc(KT.dialogTip(fmt(shop.diagnosisFee || 150), o.consoleRepair.diff || 1))} ${esc(KT.dialogRow)}`;
     else if (repair) tip = `🔧 Kunden lämnar in datorn. Diagnosavgiften (${fmt(shop.diagnosisFee || 150)} kr) får du direkt, resten när den fungerar. Ställ den på bänken, koppla in och starta – symptomet visar var felet sitter. Svårighet: ${'★'.repeat(o.repair.stars || 1)}`;
     else if (toBuy.length && buyCost > game.money) tip = `😬 Du har inte råd att köpa in det som saknas (${fmt(buyCost)} kr). Tacka nej, eller sälj fler ${game.shop.text?.things || 'datorer'} först.`;
     const price = shop.priceFor(o, {});
@@ -258,14 +260,14 @@ export function openOrderDialog(game, c, h) {
       ${optBar}
       ${canEdit ? `<div class="swapbar"><button class="btn btn-small" data-stockpick>${esc(shop.text?.swapBtn || '📦 Byt del ur lagret')}</button>${!hasGpu && shop.cats.gpu ? '<button class="btn btn-small btn-gold" data-addgpu>➕ Lägg till grafikkort</button>' : ''}<small>${esc(shop.text?.swapNote || 'Kunden betalar delarnas pris – ett bättre kort ger mer betalt.')}</small></div>` : ''}
       <div class="sum"><span>Kunden betalar${o.items.some((i) => i.choice) ? ' ca' : ''}${repair ? ' när den är lagad' : ''}</span><b>${fmt(price)} kr</b></div>
-      <div class="sp" style="color:var(--muted)">${svc ? 'Fast pris för tjänsten.' : prod ? `${esc(shop.specLine(prod))}${shop.products && shop.products.valueAt(prod, game.year) < 1 ? ' · <b>värdet har sjunkit</b> – gammalt lager' : ''}` : repair ? 'Arbetskostnad efter svårighet – delarna är kundens egna.' : o.model ? '🧩 Din egen modell – fast pris, som i Datormagazin.' : `Delarnas pris + ${fmt(shop.feeFor(o))} kr i montering.`}</div>
+      <div class="sp" style="color:var(--muted)">${svc ? 'Fast pris för tjänsten.' : prod ? `${esc(shop.specLine(prod))}${shop.products && shop.products.valueAt(prod, game.year) < 1 ? ' · <b>värdet har sjunkit</b> – gammalt lager' : ''}` : repair ? (kr ? 'Arbete efter svårighet + reservdelar.' : 'Arbetskostnad efter svårighet – delarna är kundens egna.') : o.model ? '🧩 Din egen modell – fast pris, som i Datormagazin.' : `Delarnas pris + ${fmt(shop.feeFor(o))} kr i montering.`}</div>
       ${tip ? `<div class="speech" style="margin:10px 0 0;background:#fff4c7">${tip}</div>` : ''}`;
     const buttons = [
       { label: 'Tacka nej', cls: 'btn-red', onClick: () => { closeModal(); h.onDecline(c); } },
       { label: `🛒 Köp in det som saknas (${fmt(buyCost)} kr)`, cls: 'btn-gold', hidden: !toBuy.length, disabled: buyCost > game.money,
         onClick: () => { act('buyMissing', { customerId: c.id }); render(); } },
       { label: '🛒 Till grossisten', hidden: !missChoice.length, onClick: () => h.onShop(missChoice[0], () => openOrderDialog(game, c, h)) },
-      { label: gone ? '🛑 Går inte att bygga' : locked.length ? '🔒 Får inte säljas' : waiting ? '🚚 Väntar på lådan …' : prod ? `💰 Sälj för ${fmt(price)} kr` : svc ? (canSvc ? '🛠️ Ta emot jobbet' : '🔒 Saknar utrustning') : repair ? '🔧 Ta emot jobbet' : full ? '🪑 Inget ledigt bord' : '✓ Ta emot beställningen', cls: 'btn-go', disabled: miss.length || missChoice.length || (svc && !canSvc) || full, onClick: () => { closeModal(); h.onAccept(c); } },
+      { label: gone ? '🛑 Går inte att bygga' : locked.length ? '🔒 Får inte säljas' : waiting ? '🚚 Väntar på lådan …' : prod ? `💰 Sälj för ${fmt(price)} kr` : svc ? (canSvc ? '🛠️ Ta emot jobbet' : '🔒 Saknar utrustning') : repair ? (kr ? (krNeed ? '🔒 Saknar utrustning' : KT.acceptBtn) : '🔧 Ta emot jobbet') : full ? '🪑 Inget ledigt bord' : '✓ Ta emot beställningen', cls: 'btn-go', disabled: miss.length || missChoice.length || (svc && !canSvc) || full || !!krNeed, onClick: () => { closeModal(); h.onAccept(c); } },
     ];
     const dlg = openModal(`Ny kund: ${esc(c.name)}`, body, buttons);
     dlg.querySelector('[data-face]').replaceWith(portrait(c.look));
@@ -283,7 +285,7 @@ export function openOrderDialog(game, c, h) {
 // opts: { order, target: { customerId } | { orderId }, cats?, add?, onDone }
 export function openPartPicker(game, opts) {
   const shop = game.shop, o = opts.order, y = game.year;
-  const cats = opts.cats || shop.catOrder.filter((c) => !(shop.productCats || []).includes(c));
+  const cats = opts.cats || shop.catOrder.filter((c) => !(shop.productCats || []).includes(c) && !shop.cats[c]?.spare);
   const owned = Object.keys(game.stock).filter((id) => game.stockFree(id) > 0).map((id) => shop.part[id]).filter((p) => p && cats.includes(p.cat));
   const groups = cats.map((cat) => [cat, owned.filter((p) => p.cat === cat).sort((a, b) => b.cost - a.cost)]).filter(([, l]) => l.length);
   const rowsFor = (cat, list) => list.map((p) => {
@@ -456,18 +458,19 @@ export function openShop(game, tab = null, onClose = null) {
 
 // ---------- Resultat ----------
 export function showResult(order, payout, result, onClose, game = null) {
+  const tx = { ...(game?.shop.text || {}), ...(game?.shop.textFor?.(order) || {}) };   // konsolreparation har egna texter
   const stars = '⭐'.repeat(payout.stars) + '<span style="opacity:.25">' + '⭐'.repeat(3 - payout.stars) + '</span>';
   const body = `<div style="text-align:center;font-size:44px;letter-spacing:4px">${stars}</div>
-    <p style="text-align:center;font-size:18px;margin:6px 0 14px">${esc(game?.shop.text?.pickup ? game.shop.text.pickup(order.name) : `${order.name} kommer och hämtar datorn vid utlämningen.`)}</p>
+    <p style="text-align:center;font-size:18px;margin:6px 0 14px">${esc(tx.pickup ? tx.pickup(order.name) : `${order.name} kommer och hämtar datorn vid utlämningen.`)}</p>
     <div class="plist">
-      <div class="prow" style="grid-template-columns:1fr auto"><span>${esc(game?.shop.text?.resultParts || 'Delar + montering')}</span><b>${fmt(payout.price)} kr</b></div>
+      <div class="prow" style="grid-template-columns:1fr auto"><span>${esc(tx.resultParts || 'Delar + montering')}</span><b>${fmt(payout.price)} kr</b></div>
       <div class="prow" style="grid-template-columns:1fr auto"><span>Dricks ${payout.stars >= 3 ? '(snabbt och felfritt!)' : payout.stars === 2 ? '(bra jobbat)' : ''}</span><b>${fmt(payout.tip)} kr</b></div>
       ${payout.bonus ? `<div class="prow" style="grid-template-columns:1fr auto"><span>😎 Proffsbonus (utan hjälp)</span><b>${fmt(payout.bonus)} kr</b></div>` : ''}
       <div class="prow" style="grid-template-columns:1fr auto"><span>Erfarenhet</span><b>+${payout.xp} XP</b></div>
     </div>
     ${result.warnings?.length ? `<p class="sp" style="color:var(--red2);margin-top:10px">⚠️ ${result.warnings.map(esc).join(' ')}</p>` : ''}
-    <p class="sp" style="color:var(--muted);margin-top:10px">${esc(game?.shop.text?.resultTime || 'Byggtid')} ${Math.round(result.time)} s · ${result.errors} misstag · ${result.help ? 'med hjälp' : 'utan hjälp'}</p>`;
-  openModal(game?.shop.text?.resultTitle || '🎉 Datorn fungerar!', body, [{ label: 'Till butiken', cls: 'btn-go', onClick: () => { closeModal(); onClose?.(); } }]);
+    <p class="sp" style="color:var(--muted);margin-top:10px">${esc(tx.resultTime || 'Byggtid')} ${Math.round(result.time)} s · ${result.errors} misstag · ${result.help ? 'med hjälp' : 'utan hjälp'}</p>`;
+  openModal(tx.resultTitle || '🎉 Datorn fungerar!', body, [{ label: 'Till butiken', cls: 'btn-go', onClick: () => { closeModal(); onClose?.(); } }]);
 }
 
 export function showLevelUp(game, info) {

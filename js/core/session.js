@@ -57,6 +57,8 @@ export const COMMANDS = {
   leavePartner: (g, { brand }) => g.leavePartner(String(brand)),
   // tjänster och tillval
   doService: (g, { orderId }) => g.doService(orderId | 0),
+  // konsolbänken: en reservdel tas ur lagret när den byts in (shops/dator/konsolrep.js)
+  konsolPart: (g, { orderId, part }) => (g.shop.konsolPart ? g.shop.konsolPart(g, orderId | 0, String(part)) : false),
   setOpts: (g, { customerId, orderId, opts }) => g.setOpts({ customerId, orderId }, opts || {}),
   complete: (g, { orderId, result }) => {
     const o = g.orders.find((x) => x.id === orderId);
