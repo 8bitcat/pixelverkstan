@@ -1,0 +1,148 @@
+// 🤝 Kompisar i Computer Store Tycoon – klienten till https://pixelverkstan.8bitcat.io (server/src/kompisar.js).
+// Varje spelare har en identitet {pid, hemlig, kod} i localStorage ('pixelverkstan.kompis'), som skapas första gången
+// något här anropas. Kompiskoden (sex tecken) eller länken kompisLank(kod) kopplar ihop två spelare åt båda hållen.
+// Läget (år, lokal, rykte, pengar-nivå, om man spelar nu och ev. öppen rumskod) skickas med rapporteraStatus; börjar
+// man spela, eller öppnar ett rum (oppnatRum), får kompisarna notisen «<namn> spelar Computer Store Tycoon nu – hjälp
+// till i butiken» (högst en per kompis och två timmar).
+//
+//   installera({ namn, sprak, token })   namnet (avatarens), språket och iPhone-pushkoden; skickas med nästa anrop
+//   jag()            → { pid, hemlig, kod, namn }   skapar eller synkar identiteten
+//   minKod()         → kod | null                   utan nät (det som är sparat)
+//   kompisLank(kod?) → 'https://pixelverkstan.8bitcat.io/k/<kod>'
+//   kodUrLank(text)  → kod | null                   ur computerstoretycoon://kompis/<kod>, …/k/<kod> eller bara koden
+//   kompisar()       → [{ pid, kod, namn, spelarNu, sedd, lage: { ar, lokal, butik, rykte, pengar, spelar, rum } }]
+//   bjud(kod)        → { ny, kompis }               blir kompisar åt båda hållen
+//   taBort(pid)
+//   rapporteraStatus(lage, { tvinga })  → { ok, hoppad? }   högst var STATUS_MS (direkt med tvinga, eller när rum/spelar
+//                    ändras). Bara den som redan har en identitet syns (har öppnat Kompisar eller blivit inbjuden).
+//   oppnatRum(kod)   rummet syns hos kompisarna och de får notisen
+//   registreraPush(token) · glom()
+//   pengarNiva(kr)   → 0–12 (tiopotensen: 0 = under 1 000 kr, 1 = under 10 000 …)
+// Utan nät eller när servern svarar fel kastar funktionerna KompisFel (e.fel = 'nat' | 'kod' | 'egen' | 'full' |
+// 'manga' | …, e.message = en svensk text som UI:t kan visa). I spelslingan: rapporteraStatus(…).catch(() => {}).
+
+export const SERVER = 'https://pixelverkstan.8bitcat.io';
+export const APPSTORE = 'https://apps.apple.com/app/id6846566603';
+export const SCHEMA = 'computerstoretycoon';
+const NYCKEL = 'pixelverkstan.kompis';
+const TID_MS = 8000;
+export const STATUS_MS = 60 * 1000;
+const KOD_RE = /^[A-HJ-NP-Z2-9]{6}$/;
+
+// Spelartexterna samlade (lätta att översätta)
+export const TEXT = {
+  nat: 'Servern svarar inte just nu. Kolla internet och försök igen.',
+  kod: 'Hittar ingen spelare med den koden. Kolla att den stämmer.',
+  egen: 'Det där är din egen kod – ge den till en kompis i stället.',
+  full: 'Kompislistan är full (högst 50 kompisar).',
+  manga: 'För många försök. Vänta en stund och prova igen.',
+  nyckel: 'Din kompisidentitet känns inte igen. Försök igen.',
+  server: 'Något gick fel hos servern. Försök igen om en stund.',
+};
+export class KompisFel extends Error {
+  constructor(fel) { super(TEXT[fel] || TEXT.server); this.name = 'KompisFel'; this.fel = fel; }
+}
+
+let server = SERVER;
+export function sattServer(url) { server = String(url || SERVER).replace(/\/$/, ''); }   // testerna
+let lagring = null;                                                                   // testerna: egen lagring
+export function sattLagring(l) { lagring = l; }
+const store = () => lagring || (typeof localStorage !== 'undefined' ? localStorage : null);
+function las() { try { return JSON.parse(store()?.getItem(NYCKEL) || 'null'); } catch { return null; } }
+function skriv(o) { try { if (o) store()?.setItem(NYCKEL, JSON.stringify(o)); else store()?.removeItem(NYCKEL); } catch { /* privat läge */ } }
+
+async function post(vag, data, ms = TID_MS) {
+  const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const t = setTimeout(() => ac?.abort(), ms);
+  let r;
+  try { r = await fetch(server + vag, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data), signal: ac?.signal }); }
+  catch { throw new KompisFel('nat'); }
+  finally { clearTimeout(t); }
+  const d = await r.json().catch(() => null);
+  if (!d) throw new KompisFel(r.status >= 500 ? 'nat' : 'server');
+  if (!d.ok) throw new KompisFel(d.fel || 'server');
+  return d;
+}
+
+const inst = { namn: '', sprak: 'sv', token: null };
+let synkad = false;
+export function installera({ namn, sprak, token } = {}) {
+  if (namn !== undefined && String(namn) !== inst.namn) { inst.namn = String(namn || '').slice(0, 16); synkad = false; }
+  if (sprak && sprak !== inst.sprak) { inst.sprak = sprak; synkad = false; }
+  if (token !== undefined && token !== inst.token) { inst.token = token; synkad = false; }
+}
+
+let pagar = null;
+export async function jag(opts) {
+  if (opts) installera(opts);
+  const id = las();
+  if (id?.pid && synkad) return id;
+  if (pagar) return pagar;
+  pagar = (async () => {
+    const namn = inst.namn || id?.namn || 'Kompis';
+    const r = await post('/spelare', { pid: id?.pid, hemlig: id?.hemlig, namn, sprak: inst.sprak, ...(inst.token !== null ? { token: inst.token } : {}) });
+    const ny = { pid: r.pid, hemlig: r.hemlig || id?.hemlig, kod: r.kod, namn: r.namn };
+    skriv(ny); synkad = true;
+    return ny;
+  })();
+  try { return await pagar; } finally { pagar = null; }
+}
+const auth = async () => { const id = await jag(); return { pid: id.pid, hemlig: id.hemlig }; };
+// ett anrop som kräver identiteten; känner servern inte igen den (t.ex. efter glom på en annan enhet) skapas en ny
+async function medId(vag, data = {}) {
+  try { return await post(vag, { ...(await auth()), ...data }); }
+  catch (e) {
+    if (e.fel !== 'nyckel') throw e;
+    skriv(null); synkad = false;
+    return post(vag, { ...(await auth()), ...data });
+  }
+}
+
+export const minKod = () => las()?.kod || null;
+export const kompisLank = (kod = minKod()) => `${SERVER}/k/${kod}`;
+export function kodUrLank(text) {
+  const s = String(text || '').trim();
+  const m = /(?:kompis|\/k)\/([A-Za-z0-9]{6})\b/.exec(s);
+  const kod = (m ? m[1] : s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return KOD_RE.test(kod) ? kod : null;
+}
+export const pengarNiva = (kr) => { const x = Number(kr); return Number.isFinite(x) && x >= 1000 ? Math.min(12, Math.floor(Math.log10(x)) - 2) : 0; };
+
+export async function kompisar() { return (await medId('/kompisar')).kompisar || []; }
+export async function bjud(kod) {
+  const k = kodUrLank(kod);
+  if (!k) throw new KompisFel('kod');
+  const r = await medId('/bjud', { kod: k });
+  return { ny: r.ny, kompis: r.kompis };
+}
+export async function taBort(pid) { await medId('/ta-bort', { kompis: String(pid || '') }); return true; }
+
+let statusT = 0, forra = null;
+export async function rapporteraStatus(lage = {}, { tvinga = false } = {}) {
+  if (!las()?.pid && !tvinga) return { ok: true, hoppad: 'ingen-identitet' };
+  const l = { ...lage };
+  const viktigt = !forra || forra.rum !== (l.rum ?? null) || forra.spelar !== (l.spelar !== false);
+  if (!tvinga && !viktigt && Date.now() - statusT < STATUS_MS) return { ok: true, hoppad: 'nyss' };
+  statusT = Date.now(); forra = { rum: l.rum ?? null, spelar: l.spelar !== false };
+  try { return await medId('/status', { lage: { ...l, rum: l.rum ?? null } }); }
+  catch (e) { statusT = 0; forra = null; throw e; }
+}
+export async function oppnatRum(kod) {
+  if (!las()?.pid) return { ok: true, hoppad: 'ingen-identitet' };   // inga kompisar att säga det till
+  const r = await medId('/oppnat', { rum: String(kod || '').toUpperCase() });
+  statusT = Date.now(); forra = { rum: String(kod || '').toUpperCase(), spelar: true };
+  return r;
+}
+export async function registreraPush(token) {
+  installera({ token: token || null });
+  if (!las()?.pid) return { ok: true, hoppad: 'ingen-identitet' };      // skickas med när identiteten skapas
+  return medId('/registrera', { token: token || null, sprak: inst.sprak });
+}
+export async function glom() {
+  const id = las();
+  if (!id?.pid) return { ok: true };
+  try { await post('/glom', { pid: id.pid, hemlig: id.hemlig }); }
+  catch (e) { if (e.fel !== 'nyckel') throw e; }          // redan borta hos servern
+  skriv(null); synkad = false; forra = null;
+  return { ok: true };
+}
