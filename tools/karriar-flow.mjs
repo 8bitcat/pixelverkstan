@@ -38,7 +38,7 @@ await page.exposeFunction('__glad', (o) => glad.push(o));
 await page.evaluate(() => PV.game.on((t, d) => { if (t === 'glad') window.__glad(d.orsak); }));
 
 // ---------- HUD ----------
-const hud = await page.evaluate(() => ({ kar: !!document.querySelector('#hud [data-h="karriar"].kar-btn'), chip: document.querySelector('#hud .kar-mal-chip')?.textContent.trim(), gava: !!document.querySelector('#hud [data-h="gava"]'), prick: !!document.querySelector('#hud [data-h="gava"] .kar-prick'), streak: document.querySelector('#hud [data-h="gava"] small')?.textContent }));
+const hud = await page.evaluate(() => ({ kar: !!document.querySelector('#hud [data-h="karriar"].kar-btn'), chip: document.querySelector('#hud .kar-mal-chip')?.textContent.trim(), gava: !!document.querySelector('#hud [data-h="gava"]'), prick: !!document.querySelector('#hud [data-h="gava"] .kar-prick'), streak: (() => { const e = document.querySelector('#hud [data-h="gava"] small'); return e ? [...e.childNodes].map((n) => n.alt || n.textContent).join('') : null; })() }));   // 🔥 är en pixelikon (img alt) sedan 2026-12-13
 ok(hud.kar && hud.gava, 'HUD: 🏆 Karriär och 🎁');
 ok(!!hud.chip && hud.chip.length > 4, `HUD: nästa mål-chippet «${hud.chip}»`);
 ok(hud.prick && hud.streak === '🔥1', `HUD: prick på 🎁 och streaken ${hud.streak}`);
@@ -68,7 +68,7 @@ ok(res.gava.n === 7 && res.gava.nu === 1 && res.gava.take, 'Belöning: sju kort,
 // köpknappen leder till befintlig köpvy
 await page.evaluate(() => document.querySelector('.dlg [data-tab="lokal"]').click()); await page.waitForTimeout(200);
 await page.evaluate(() => document.querySelector('[data-lokalbuy]').click()); await page.waitForTimeout(250);
-ok(/Lager & lokal/.test(await page.evaluate(() => document.querySelector('.dlg .tab.on')?.textContent || '')), 'Till köpet → Butiken, fliken Lager & lokal');
+ok(/Lokalen|Lager & lokal/.test(await page.evaluate(() => document.querySelector('.dlg .tab.on')?.textContent || '')), 'Till köpet → Butiken, fliken Lokalen');
 await closeDlg();
 
 // ---------- Dagens belöning ----------

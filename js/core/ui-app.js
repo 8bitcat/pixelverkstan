@@ -17,6 +17,7 @@ import * as KA from './karriar.js';
 import * as Matt from './matt.js';
 import * as Ljud from './ljud.js';
 import { openFlerspel } from './flerspel.js';
+import { ikonHtml, delaIkon } from './pixikon.js';
 import { djuplankInit } from './djuplank.js';
 import { $t, $n, LANG, LANGS, setLang } from './i18n.js';
 
@@ -49,19 +50,27 @@ export function init(a) {
 export function renderStart() {
   const s = api.senaste?.() || null;   // { year, money, lokalNamn } för den senaste sparningen
   const gava = KA.gavaKlar(), streak = KA.streakNu();
-  const btn = (id, label, sub, extra = '') => `<button class="app-tile" id="${id}"><span>${label}</span><small>${sub}</small>${extra}</button>`;
+  // varje ruta: pixelikonen i en egen nedsänkt ruta, rubrik och rad under (css/app.css .app-tile)
+  const btn = (id, label, sub, extra = '') => {
+    const [ik, txt] = delaIkon(label);
+    return `<button class="app-tile" id="${id}"><span class="tile-ikon">${ik ? ikonHtml(ik) : ''}</span><span class="tile-txt"><b>${txt}</b><small>${sub}</small></span>${extra}</button>`;
+  };
+  const prick = '<i class="tile-prick">!</i>';
   const spelarNu = kompisCache.filter((k) => k.spelarNu).length;
+  const [, spelaTxt] = delaIkon(T.spela);
+  const rad = s ? `${ikonHtml('kalender')}${s.year} ${ikonHtml('butik')}${esc(s.lokalNamn)} ${ikonHtml('pengar')}${fmt(s.money)} kr` : T.spelaNy;   // i18n-ok (ikonnamn)
+  $('#menu').classList.add('app-meny');
   $('#menu').innerHTML = `<div class="app-start">
     <div class="app-vanster">
       <img class="app-logga" src="assets/app/logga.png" alt="${esc(APP.namn)}" width="585" height="292">
-      <button class="btn btn-go app-spela" id="a-spela">${T.spela}<small>${s ? esc(T.spelaFortsatt(s.year, s.lokalNamn, fmt(s.money))) : T.spelaNy}</small></button>
-      <button class="app-lank" id="a-ar">${T.bytAr}</button>
+      <button class="app-spela" id="a-spela"><span class="spela-ikon">${ikonHtml('play')}</span><span class="spela-txt"><b>${spelaTxt}</b><small>${rad}</small></span></button>
+      <button class="btn app-ar" id="a-ar">${T.bytAr}</button>
     </div>
     <div class="app-grid">
-      ${btn('a-gava', T.gava, streak ? `🔥 ${streak} · ${gava ? T.gavaKlar : T.gavaTagen}` : gava ? T.gavaKlar : T.gavaTagen, gava ? '<i class="kar-prick"></i>' : '')}
+      ${btn('a-gava', T.gava, streak ? `🔥${streak} · ${gava ? T.gavaKlar : T.gavaTagen}` : gava ? T.gavaKlar : T.gavaTagen, gava ? prick : '')}
       ${btn('a-karriar', T.karriar, T.karriarSub)}
       ${btn('a-extra', T.extra, T.extraSub)}
-      ${btn('a-kompisar', T.kompisar, spelarNu ? T.kompisarSpelar(spelarNu) : T.kompisarSub, spelarNu ? '<i class="kar-prick gron"></i>' : '')}
+      ${btn('a-kompisar', T.kompisar, spelarNu ? T.kompisarSpelar(spelarNu) : T.kompisarSub, spelarNu ? '<i class="tile-prick gron">●</i>' : '')}
       ${btn('a-inst', T.installningar, T.installningarSub)}
       ${btn('a-fler', T.flerspel, T.flerspelSub)}
     </div>

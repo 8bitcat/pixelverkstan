@@ -116,6 +116,23 @@
 }
 @keyframes lara-studs { 50% { transform: translateY(5px); } }
 #hud .hud-r .lara-mal, #hud .lara-mal { overflow: visible; }
+/* tipset inne i en öppen ruta (js/core/lara.js tips): strålkastare, pil och Sunes pratbubbla, ovanför rutan */
+#lara-tips { position: fixed; inset: 0; z-index: 85; pointer-events: none; font-family: var(--font); color: var(--ink); }
+.lt-spot { position: fixed; box-shadow: 0 0 0 200vmax rgba(12, 10, 18, .5); outline: 4px dashed #f6d03f; outline-offset: 0; animation: lt-spot .9s steps(2) infinite; }
+@keyframes lt-spot { 50% { outline-color: #fff6d6; } }
+.lt-pil { position: fixed; width: 32px; height: 32px; image-rendering: pixelated; animation: lara-studs .6s steps(2) infinite;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2716%27%20height%3D%2716%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20d%3D%27M5%201h6v5h3v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h3z%27%20fill%3D%27%2317151a%27/%3E%3Cpath%20d%3D%27M6%202h4v5h2v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-1h2z%27%20fill%3D%27%23f6d03f%27/%3E%3C/svg%3E") center / 32px 32px no-repeat; }
+.lt-pil.upp { transform: rotate(180deg); animation-name: lt-studs-upp; }
+@keyframes lt-studs-upp { 0%, 100% { transform: rotate(180deg); } 50% { transform: rotate(180deg) translateY(5px); } }
+.lt-bubbla {
+  position: fixed; display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 8px; align-items: center;
+  background: #fff6d6; padding: 6px 10px 7px 6px; border: 4px solid transparent; background-clip: padding-box;
+  border-image: var(--px-ram) 2 3 3 2 / 8px 12px 12px 8px / 0 4px 4px 0 stretch; animation: lara-in .22s steps(3) both;
+}
+.lt-portratt { width: 44px; height: 53px; image-rendering: pixelated; border: 3px solid var(--ink); background: #9fd0e8; display: block; }
+.lt-bubbla p { margin: 0; font-size: 19px; line-height: 1.05; }
+.lt-bubbla small { display: block; font: 14px var(--head); letter-spacing: 1px; color: #9c6a10; }
+.lara-mal-inne { position: relative; z-index: 2; }
 
 /* ---------- Butiken → Lokalen: trappan genom lokalerna ---------- */
 .lok-trappa { display: flex; flex-direction: column; gap: 7px; }
@@ -140,3 +157,8 @@
 .lok-rad.sen { opacity: .55; }
 .lok-las .pxi { width: 32px; height: 32px; }
 body.lara-aktiv #hud .kar-mal-chip { display: none; }
+
+/* emoji som blivit pixelikoner inne i rutorna (pixikon.js byter allt i #modal): stora där emojin var en bild */
+.extra-ikon .pxi, .prow .ico .pxi, .slot-closed .pxi, .fit-head b .pxi, .kit b .pxi { width: 32px; height: 32px; vertical-align: -8px; }
+.dlg-body .pxi { vertical-align: -3px; }
+.inst-rad .pxi { width: 32px; height: 32px; vertical-align: -9px; margin-right: 4px; }

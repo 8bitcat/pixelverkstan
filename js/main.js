@@ -800,6 +800,7 @@ const laraUi = {
   synlig: () => screen === 'shop' && !UI.modalOpen() && !is3d(),
   // golvets ruta på skärmen (floor.resize: offX/offY/scale i canvasens koordinater)
   golv: () => { const r = $('#floor').getBoundingClientRect(); return { x: r.left + floor.offX, y: r.top + floor.offY, w: 512 * floor.scale, h: 480 * floor.scale }; },
+  dialog: () => (screen === 'shop' && UI.modalOpen() && !is3d() ? document.querySelector('#modal .dlg') : null),
   oppna: (m) => { if (m.mal === 'fit' && m.flik) UI.openFittings(game, m.flik); else hudHandlers[m.mal]?.(); },
 };
 

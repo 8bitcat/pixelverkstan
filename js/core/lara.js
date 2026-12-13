@@ -26,6 +26,7 @@ export const MAL = [
   { id: 'kop', ikon: '🛒', mal: 'shop', belon: 0,
     titel: () => $t('Butiken är tom!'),
     text: () => $t('Tryck på Grossist och köp Startpaketet. Då får du delar till de första datorerna.'),
+    inne: (d) => tryck(d, '[data-kit]', $t('Startpaketet har allt till de första kunderna. Tryck på Köp!')),
     klar: (g) => g.deliveries.length > 0 || harLager(g) || g.stats.served > 0 },
   { id: 'packa', ikon: '📦', mal: null, belon: 300,
     titel: () => $t('Packa upp lådan'),
@@ -36,6 +37,7 @@ export const MAL = [
   { id: 'kund', ikon: '😊', mal: null, belon: 300,
     titel: () => $t('Ta emot din första kund'),
     text: () => $t('När en kund står vid BESTÄLL med ett ❗ – tryck på kunden och ta emot beställningen.'),
+    inne: (d) => tryck(d, '[data-btn="accept"]', $t('Tryck här och ta emot beställningen. Sedan bygger du datorn.')),
     klar: (g) => g.orders.length > 0 || g.stats.served > 0 },
   { id: 'bygg', ikon: '🔧', mal: 'order', belon: 600,
     titel: () => $t('Bygg din första dator'),
@@ -48,20 +50,36 @@ export const MAL = [
   { id: 'monter', ikon: '🏪', mal: 'fit', belon: 1500,
     titel: () => $t('Ställ ut fler varor'),
     text: () => $t('Kunderna köper det de ser. Tryck på Butiken och ställ en ny monter på en ledig plats.'),
+    inne: (d) => tryck(d, '[data-tab="platser"]:not(.on)', $t('Tryck på Platser.'))
+      || tryck(d, '.slot-card.empty', $t('Tryck på en ledig plats.'))
+      || tryck(d, '[data-opt^="cat:"]', $t('Välj en hylla och tryck på Köp. Den ställs ut direkt.'))
+      || tryck(d, '[data-opt]', $t('Välj något att ställa ut och tryck på Köp.')),
     klar: (g) => fyllda(g) >= 4 || g.lokal >= 2 },
   { id: 'gatu', ikon: '🏗️', mal: 'fit', flik: 'lokal', belon: 2500,
     titel: () => $t('Bygg ut butiken'),
     text: () => $t('Källarhålan är trång. Tryck på Butiken → Lokalen och flytta upp till Gatuplan: fler platser, fler kunder och plats för personal.'),
+    inne: (d, g) => tryck(d, '[data-tab="lokal"]:not(.on)', $t('Tryck på Lokalen.'))   // i18n-ok (flikens id)
+      || tryck(d, '.lok-rad.nasta [data-item]', $t('Tryck på Flytta hit!'))
+      || tryck(d, '.lok-rad.nasta', $t`Spara ihop till flytten först – du har ${$kr(g.money)}. Sälj fler datorer!`, true),
     klar: (g) => g.lokal >= 2 },
   { id: 'anstall', ikon: '👥', mal: 'staff', belon: 2000,
     titel: () => $t('Anställ din första medarbetare'),
     text: () => $t('En tekniker bygger datorer åt dig medan du tar hand om kunderna. Tryck på Personal.'),
+    inne: (d) => tryck(d, '[data-hire]', $t('Välj en tekniker och tryck på Anställ.'))
+      || tryck(d, '[data-tab="sokande"]:not(.on)', $t('Tryck på Sökande.'))
+      || tryck(d, '[data-hire]', $t('Lönen kostar varje månad – spara ihop lite mer först, eller flytta till en större lokal.'), true),
     klar: (g) => (g.staff || []).length >= 1 },
   { id: 'karriar', ikon: '🏆', mal: 'karriar', belon: 3000,
     titel: () => $t('Nu klarar du dig själv!'),
     text: () => $t('Karriären visar målen för varje årtionde. Gå om konkurrenterna i staden och bygg ett imperium. Tryck på Karriär.'),
     klar: (g) => !!g.lara?.karriar },
 ];
+
+// målet inne i en öppen ruta: första synliga träffen (en avstängd knapp räknas inte, utom med ocksaAv)
+function tryck(dlg, sel, text, ocksaAv = false) {
+  for (const el of dlg.querySelectorAll(sel)) if ((ocksaAv || !el.disabled) && el.offsetParent) return { el, text };
+  return null;
+}
 
 export function ensureLara(game, sparad = null) {
   if (sparad && typeof sparad === 'object') { game.lara = { i: Math.max(0, Math.min(MAL.length, sparad.i | 0)), visad: sparad.visad ?? -1, karriar: !!sparad.karriar, klar: !!sparad.klar }; return; }
@@ -73,7 +91,7 @@ export function ensureLara(game, sparad = null) {
 // ---------- logiken: körs varje bildruta i butiken (main.js) ----------
 let fira = null;   // { mal, belon, t } – ✓-kortet efter ett klart mål
 export function tick(game, dt, ui) {
-  if (AV || !game || game.mirror || !game.lara || game.shop?.id !== 'dator') return gom();   // målen gäller datorbutiken
+  if (AV || !game || game.mirror || !game.lara || game.shop?.id !== 'dator') { tipsDolj(); return gom(); }   // målen gäller datorbutiken
   const L = game.lara;
   if (fira) { fira.t -= dt; if (fira.t <= 0) fira = null; }
   if (!L.klar) {
@@ -90,6 +108,7 @@ export function tick(game, dt, ui) {
   }
   if (WEB) document.body.classList.toggle('lara-aktiv', !L.klar);   // Karriärens målchip väntar tills lärlingsmålen är klara (css/pixel.css)
   rita(game, ui);
+  tips(game, ui);
 }
 
 // ---------- kortet och raden ----------
@@ -112,7 +131,7 @@ function el() {
   document.body.append(rot);
   return rot;
 }
-export const dolj = () => gom();
+export const dolj = () => { tipsDolj(); gom(); };
 function gom() {
   if (WEB && document.body.classList.contains('lara-aktiv') && !(rot?._game?.lara && !rot._game.lara.klar)) document.body.classList.remove('lara-aktiv'); if (rot && rot.style.display !== 'none') { rot.style.display = 'none'; sig = ''; } markera(null); }
 
@@ -168,4 +187,51 @@ function rita(game, ui) {
   // båda förankras i golvets nederkant: disken, dörren och kön (överst på golvet) ska alltid gå att trycka på
   if (stor) { r.style.transform = 'translateY(-100%)'; r.style.top = Math.round(g.y + g.h - 6) + 'px'; }
   else { r.style.transform = 'translateY(-100%)'; r.style.top = Math.round(g.y + g.h - 6) + 'px'; }
+}
+
+// ---------- tipset inne i rutorna (Carl 2026-12-13: «sen när man öppnar är det lätt att missa knappen») ----------
+// När en ruta är öppen och målet har en knapp där: strålkastare på knappen (resten tonas ner), en studsande pil och
+// en pratbubbla från Sune. Allt i ett eget lager över rutan, utan klick (pointer-events: none) – knappen trycks som vanligt.
+let tipsEl = null, tipsTxt = '', tipsMal = null, sunePortratt = null;
+function tipsDolj() {
+  if (tipsEl && tipsEl.style.display !== 'none') tipsEl.style.display = 'none';
+  tipsTxt = '';
+  if (tipsMal) { tipsMal.classList.remove('lara-mal-inne'); tipsMal = null; }
+}
+function tips(game, ui) {
+  const L = game.lara, m = MAL[L.i];
+  const dlg = !L.klar && !fira && m?.inne && ui?.dialog ? ui.dialog() : null;
+  const t = dlg ? m.inne(dlg, game) : null;
+  if (!t) return tipsDolj();
+  if (!tipsEl) {
+    tipsEl = document.createElement('div'); tipsEl.id = 'lara-tips';
+    tipsEl.innerHTML = '<div class="lt-spot"></div><div class="lt-pil"></div><div class="lt-bubbla"><div class="lt-sune"></div><p></p></div>';
+    try { sunePortratt = portrait(MENTOR, '#9fd0e8'); sunePortratt.classList.add('lt-portratt'); tipsEl.querySelector('.lt-sune').append(sunePortratt); } catch { /* ingen bild */ }
+    document.body.append(tipsEl);
+  }
+  if (tipsEl.style.display === 'none') tipsEl.style.display = '';
+  if (tipsMal !== t.el) {
+    tipsMal?.classList.remove('lara-mal-inne');
+    tipsMal = t.el; t.el.classList.add('lara-mal-inne');
+    try { t.el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch { /* gammal webbläsare */ }
+  }
+  if (tipsTxt !== t.text) {
+    tipsTxt = t.text;
+    const p = tipsEl.querySelector('.lt-bubbla p');
+    p.innerHTML = `<small>${$t('Sune')} · ${L.i + 1}/${MAL.length}</small>${t.text}`;
+    pixlaEmoji(p);
+  }
+  // placering varje bildruta (rutan rullar, telefonen vrids)
+  const r = t.el.getBoundingClientRect(), W = innerWidth, H = innerHeight, pad = 5;
+  const spot = tipsEl.querySelector('.lt-spot'), pil = tipsEl.querySelector('.lt-pil'), bub = tipsEl.querySelector('.lt-bubbla');
+  Object.assign(spot.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
+  const bw = Math.min(340, W - 16);
+  bub.style.width = bw + 'px';
+  const bh = bub.offsetHeight, ovan = r.top > H * 0.5 || r.bottom + 40 + bh > H;
+  const cx = r.left + r.width / 2;
+  pil.classList.toggle('upp', !ovan);
+  pil.style.left = Math.round(cx - 16) + 'px';
+  pil.style.top = Math.round(ovan ? r.top - pad - 34 : r.bottom + pad + 2) + 'px';
+  bub.style.left = Math.round(Math.max(8, Math.min(W - bw - 8, cx - bw / 2))) + 'px';
+  bub.style.top = Math.round(ovan ? Math.max(4, r.top - pad - 34 - bh) : Math.min(H - bh - 4, r.bottom + pad + 34)) + 'px';
 }

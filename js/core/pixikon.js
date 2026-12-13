@@ -479,6 +479,150 @@ export const IKONER = {
     '..kk............',
     '................',
   ],
+  spel: [
+    '................',
+    '................',
+    '................',
+    '................',
+    '...kkkkkkkkkk...',
+    '..kllllllllllk..',
+    '.kllkllllllbllk.',
+    '.klkkkllllrlrlk.',
+    '.kllkllllllgllk.',
+    '.kllllmmmmllllk.',
+    '.kllmk....kmllk.',
+    '..kkk......kkk..',
+    '................',
+    '................',
+    '................',
+    '................',
+  ],
+  kugge: [
+    '................',
+    '......kkkk......',
+    '......kllk......',
+    '..kk.kkllkk.kk..',
+    '..kllkllllkllk..',
+    '...kllllllllk...',
+    '.kkkllkkkkllkkk.',
+    '.kllllk..kllllk.',
+    '.kmmllk..kllmmk.',
+    '.kkkmmkkkkmmkkk.',
+    '...kmmmmmmmmk...',
+    '..kmmkmmmmkmmk..',
+    '..kk.kkmmkk.kk..',
+    '......kmmk......',
+    '......kkkk......',
+    '................',
+  ],
+  eld: [
+    '................',
+    '.......k........',
+    '......kok.......',
+    '......kook......',
+    '.....kooook..k..',
+    '.....kooook.kok.',
+    '....kooooooooook',
+    '...kooooyoooook.',
+    '...kooyyyooooook',
+    '...kooyyyyyoook.',
+    '...koyyywyyyook.',
+    '...koyywwwyyok..',
+    '....koywwwyyok..',
+    '....kooyyyyook..',
+    '.....kkkkkkkk...',
+    '................',
+  ],
+  play: [
+    '................',
+    '....kk..........',
+    '....kwk.........',
+    '....kwwk........',
+    '....kwwwk.......',
+    '....kwwwwk......',
+    '....kwwwwwk.....',
+    '....kwwwwwwk....',
+    '....kwwwwwwwk...',
+    '....klllllllk...',
+    '....kllllllk....',
+    '....klllllk.....',
+    '....kllllk......',
+    '....klllk.......',
+    '....kllk........',
+    '....kkk.........',
+  ],
+  jordglob: [
+    '................',
+    '.....kkkkkk.....',
+    '...kkbbbbbbkk...',
+    '..kkbgggbbbbkk..',
+    '..kbcggggbbbbk..',
+    '.kbbccgggbbggbk.',
+    '.kbbbbbgbbbggbk.',
+    '.kbbbbbbbbbbbbk.',
+    '.kbgggbbbbbbbbk.',
+    '.kgggggbbbgggBk.',
+    '.kbggggbbbggGGk.',
+    '..kbggbbbbbGGk..',
+    '..kkbbbbbgGBkk..',
+    '...kkbbbbBBkk...',
+    '.....kkkkkk.....',
+    '................',
+  ],
+  musik: [
+    '................',
+    '......kkkkkkkk..',
+    '......kPPPPPPk..',
+    '......kpppppppk.',
+    '......kkkkkkkpk.',
+    '......kpk...kpk.',
+    '......kpk...kpk.',
+    '......kpk...kpk.',
+    '......kpk...kpk.',
+    '...kkkkpk.kkkpk.',
+    '..kpppppkkppppk.',
+    '.kpppppppkpppPk.',
+    '.kppppPPkkpPPk..',
+    '..kPPPPk..kkk...',
+    '...kkkk.........',
+    '................',
+  ],
+  ljud: [
+    '................',
+    '.......kk.......',
+    '......kmk...k...',
+    '.....kmlk....k..',
+    'kkkkkmllk.k...k.',
+    'klllmlllk..k..k.',
+    'klllllllk..k...k',
+    'klllllllk..k...k',
+    'kmmmmlllk..k...k',
+    'kmmmmmllk..k..k.',
+    'kkkkkmmmk.k...k.',
+    '.....kmmk....k..',
+    '......kmk...k...',
+    '.......kk.......',
+    '................',
+    '................',
+  ],
+  klocka: [
+    '.......kk.......',
+    '......kyyk......',
+    '.....kyyyyk.....',
+    '....kyywyyyk....',
+    '....kywyyyyk....',
+    '...kyywyyyyyk...',
+    '...kywyyyyyyk...',
+    '...kyyyyyyyyk...',
+    '...kyyyyyyyYk...',
+    '..kyyyyyyyyYYk..',
+    '..kyyyyyyyYYYk..',
+    '.kyyyyyyyyYYYYk.',
+    '.kkkkkkkkkkkkkk.',
+    '......kYYk......',
+    '.......kk.......',
+    '................',
+  ],
 };
 // mellanslag i en rad räknas som genomskinligt (lättare att rita i)
 for (const k in IKONER) IKONER[k] = IKONER[k].map((r) => r.replace(/ /g, '.').padEnd(16, '.').slice(0, 16));
@@ -488,6 +632,7 @@ export const EMOJI = {
   '💰': 'pengar', '📅': 'kalender', '🎯': 'mal', '😊': 'kund', '🪧': 'skylt', '⭐': 'stjarna', '🏙': 'staden', '🏙️': 'staden',
   '🏆': 'karriar', '🎁': 'gava', '💎': 'extra', '🏪': 'butik', '🧩': 'modeller', '👥': 'personal', '📦': 'lager', '🛒': 'grossist',
   '☰': 'meny', '🧊': 'kub', '🕹️': 'arkad', '🕹': 'arkad', '📰': 'nyheter', '🔒': 'las', '🏗️': 'bygg', '🏗': 'bygg', '🚚': 'bil', '💬': 'chatt', '🔧': 'verktyg', '🛠️': 'verktyg', '🏬': 'butik', '🗄️': 'lager', '🗄': 'lager',
+  '🎮': 'spel', '⚙️': 'kugge', '⚙': 'kugge', '🔥': 'eld', '▶️': 'play', '▶': 'play', '🌐': 'jordglob', '🎵': 'musik', '🎶': 'musik', '🔊': 'ljud', '🔔': 'klocka',
 };
 const WEB = typeof document !== 'undefined';
 const CACHE = new Map();
@@ -529,3 +674,25 @@ export function pixlaEmoji(rot) {
     n.replaceWith(frag);
   }
 }
+
+// «🎁 Dagens belöning» → ['gava', 'Dagens belöning'] (ikonen först på en knapp, texten bredvid). Utan känd emoji: [null, text].
+export function delaIkon(text) {
+  const t = String(text || ''); RE.lastIndex = 0;
+  const m = RE.exec(t);
+  if (!m || m.index !== 0) return [null, t];
+  return [EMOJI[m[0]], t.slice(m[0].length).replace(/^️/, '').trim()];
+}
+
+// Allt som läggs i rutorna och på startskärmen får pixelikoner, även när en ruta ritar om sin kropp själv
+// (innerHTML i Extra, Grossisten och Butiken). Körs en gång när modulen laddas.
+if (WEB && typeof MutationObserver !== 'undefined') {
+  const mo = new MutationObserver((lista) => {
+    for (const l of lista) for (const n of l.addedNodes) {
+      if (n.nodeType === 1) pixlaEmoji(n);
+      else if (n.nodeType === 3 && n.parentElement) pixlaEmoji(n.parentElement);
+    }
+  });
+  const koppla = () => ['#modal', '#menu'].forEach((s) => { const e = document.querySelector(s); if (e) mo.observe(e, { childList: true, subtree: true }); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', koppla); else koppla();
+}
+

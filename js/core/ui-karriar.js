@@ -330,7 +330,7 @@ export function openKarriar(game, tab = null) {
   dlg.querySelectorAll('[data-icon]').forEach((el) => { const p = game.shop.part[el.dataset.icon]; if (p) el.replaceWith(game.shop.icon(p, 44, 38)); });
   US.mount(dlg, game, { act: hooks.act, redraw: () => { if (dlg.isConnected) openKarriar(game); } });   // slutspelets ritningar och knappar
   dlg.querySelector('[data-city]')?.addEventListener('click', () => { closeModal(); openCity(game); });
-  dlg.querySelector('[data-lokalbuy]')?.addEventListener('click', () => { closeModal(); hooks.openFittings?.(game, 'lager'); });
+  dlg.querySelector('[data-lokalbuy]')?.addEventListener('click', () => { closeModal(); hooks.openFittings?.(game, 'lokal'); });
   dlg.querySelectorAll('[data-claim]').forEach((b) => (b.onclick = () => {
     const r = KA.hamtaUppdrag(game, b.dataset.claim);
     if (!r) return;

@@ -2,40 +2,103 @@
    Samma pixelformspråk som resten av spelet: bläckkontur, hårda skuggor, VT323/Jersey 10, pappersbeige och guld.
    Pekskärm: knapparna är minst 44 px höga, inget under notchen (safe-area), iPhone 13 mini liggande (812×375). */
 
-/* ---------- startskärmen ---------- */
+/* ---------- startskärmen (Carl 2026-12-13: «menyerna måste bli lika snygga som inne i spelet») ----------
+   Samma formspråk som HUD:en: pixelramar (css/pixel.css), pixelikoner (js/core/pixikon.js) i en nedsänkt ruta,
+   en färg per knapp. Bakgrunden: butikens kvällsfönster – rutmönster, ljusslinga högst upp och golvet längst ner. */
+#menu.app-meny {
+  background:
+    linear-gradient(#241f2c, rgba(36, 31, 44, 0) 30%),
+    repeating-conic-gradient(#2a2434 0 25%, #241f2c 0 50%) 0 0 / 16px 16px;
+}
+#menu.app-meny::before {   /* ljusslingan: tre färger som byter plats, steg för steg */
+  content: ''; position: fixed; left: 0; right: 0; top: max(6px, env(safe-area-inset-top)); height: 14px; pointer-events: none;
+  background:
+    linear-gradient(#17151a, #17151a) 0 3px / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 18px, #f6d03f 18px 26px, transparent 26px 72px) 0 6px / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 42px, #e2433f 42px 50px, transparent 50px 72px) 0 6px / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 66px, #56c25e 66px 72px) 0 6px / 100% 8px no-repeat;
+  animation: app-slinga 1.2s steps(1) infinite;
+}
+@keyframes app-slinga { 50% { filter: hue-rotate(120deg) brightness(1.15); } }
+#menu.app-meny::after {    /* golvet */
+  content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 26px; pointer-events: none;
+  border-top: 4px solid #17151a;
+  background: repeating-conic-gradient(#5a4632 0 25%, #4a3828 0 50%) 0 0 / 26px 26px;
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, .08);
+}
 #menu .app-start {
-  display: grid; grid-template-columns: minmax(240px, 1fr) minmax(280px, 1.15fr); gap: 18px; align-items: center;
-  width: min(980px, 100%); padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: minmax(240px, 1fr) minmax(300px, 1.2fr); gap: 20px; align-items: center;
+  width: min(1000px, 100%); padding: 14px env(safe-area-inset-right) 30px env(safe-area-inset-left);
 }
 .app-vanster { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
 .app-logga { width: 100%; max-width: 420px; height: auto; image-rendering: pixelated; align-self: center; filter: drop-shadow(4px 4px 0 #0e0c12); }
-.app-spela { font-size: 34px; padding: 10px 16px 8px; min-height: 78px; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: 5px 5px 0 var(--ink); }
-.app-spela small { font: 18px var(--font); text-shadow: none; opacity: .95; }
-.app-lank { background: none; border: 0; color: #d8cfbf; font: 18px var(--font); text-decoration: underline; cursor: pointer; min-height: 44px; }
-.app-lank:hover { color: #fff; }
-.app-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.app-tile {
-  position: relative; text-align: left; background: var(--paper); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
-  padding: 8px 12px; min-height: 64px; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 2px; color: var(--ink);
+
+/* Spela: stor grön knapp, play-ikonen i en mörk ruta, året/lokalen/pengarna med ikoner under */
+.app-spela {
+  display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; min-height: 78px; cursor: pointer; color: #fff; text-align: left;
+  background-color: #3fae5c; border: 4px solid transparent; background-clip: padding-box;
+  border-image: var(--px-ram) 2 3 3 2 / 8px 12px 12px 8px / 0 4px 4px 0 stretch;
+  background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, .06) 0 2px, transparent 2px 4px);
+  animation: app-spela 1.6s steps(1) infinite;
 }
-.app-tile span { font: 23px var(--head); letter-spacing: .5px; line-height: 1; }
-.app-tile small { font: 17px var(--font); color: var(--muted); line-height: 1; }
-.app-tile:hover { background: #fffbe8; }
-.app-tile:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
-.app-tile .kar-prick, .app-start .kar-prick { position: absolute; top: -6px; right: -6px; }
-.kar-prick.gron { background: var(--green2); }
-#a-gava { background: #fff3c4; }
-#a-extra { background: #f3e7ff; }
+@keyframes app-spela { 50% { background-color: #4cbf69; } }
+.app-spela:active { transform: translate(4px, 4px); border-image: var(--px-ram-in) 2 3 3 2 / 8px 12px 12px 8px / 0 0 0 0 stretch; }
+.spela-ikon { flex: none; width: 58px; height: 58px; display: grid; place-items: center; background: #1e6b33;
+  border: 3px solid transparent; background-clip: padding-box; border-image: var(--px-ram-in) 2 3 3 2 / 6px 9px 9px 6px / 0 stretch; }
+.spela-ikon .pxi { width: 32px; height: 32px; }
+.spela-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.spela-txt b { font: 42px var(--head); font-weight: 400; line-height: .9; letter-spacing: 1px; text-shadow: 3px 3px 0 #17151a; }
+.spela-txt small { font: 19px var(--font); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 2px 2px 0 rgba(23, 21, 26, .55); }
+.spela-txt small .pxi { width: 16px; height: 16px; vertical-align: -2px; margin: 0 3px 0 0; }
+.app-ar { align-self: center; font-size: 18px; min-height: 44px; padding: 4px 14px; background-color: #d8d4cc; }
+.app-ar .pxi { width: 16px; height: 16px; vertical-align: -2px; margin-right: 4px; }
+
+/* rutorna till höger */
+.app-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.app-tile {
+  position: relative; display: flex; flex-direction: row; align-items: center; gap: 10px; text-align: left; cursor: pointer; color: var(--ink);
+  padding: 6px 10px 6px 6px; min-height: 70px; background-color: var(--tf, var(--paper));
+  background-image: linear-gradient(rgba(255, 255, 255, .22), rgba(255, 255, 255, .22)); background-size: 100% 6px; background-repeat: no-repeat;
+}
+.app-tile:hover { filter: brightness(1.05); }
+.tile-ikon { flex: none; width: 54px; height: 54px; display: grid; place-items: center; background: rgba(23, 21, 26, .14);
+  border: 3px solid transparent; background-clip: padding-box; border-image: var(--px-ram-in) 2 3 3 2 / 6px 9px 9px 6px / 0 stretch; }
+.tile-ikon .pxi { width: 32px; height: 32px; }
+.tile-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tile-txt b { font: 25px var(--head); font-weight: 400; letter-spacing: .5px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile-txt small { font: 17px var(--font); color: rgba(23, 21, 26, .72); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile-txt small .pxi { width: 16px; height: 16px; vertical-align: -3px; }
+#a-gava { --tf: #f7a88e; }
+#a-karriar { --tf: #f8de78; }
+#a-extra { --tf: #d6bdf5; }
+#a-kompisar { --tf: #a9c8f5; }
+#a-inst { --tf: #d8d4cc; }
+#a-fler { --tf: #a9e8d2; }
+/* pricken: ett pixel-«!» som blinkar (en belöning väntar), grön när en kompis spelar */
+.tile-prick {
+  position: absolute; top: -10px; right: -8px; width: 26px; height: 26px; display: grid; place-items: center;
+  font: 22px var(--head); font-style: normal; color: #fff; background-color: #e2433f; text-shadow: 2px 2px 0 #9c2224;
+  border: 3px solid transparent; background-clip: padding-box; border-image: var(--px-ram) 2 3 3 2 / 6px 9px 9px 6px / 0 3px 3px 0 stretch;
+  animation: tile-prick .8s steps(1) infinite;
+}
+@keyframes tile-prick { 50% { transform: translateY(-3px); } }
+.tile-prick.gron { background-color: #3fae5c; text-shadow: none; font-size: 14px; animation: none; }
 @media (max-width: 700px) and (orientation: portrait) { #menu .app-start { grid-template-columns: 1fr; } }
 @media (max-height: 430px) {
   #menu { padding: 8px 12px; }
-  #menu .app-start { gap: 14px; }
-  .app-logga { max-width: 330px; }
-  .app-spela { min-height: 64px; font-size: 30px; }
-  .app-tile { min-height: 54px; padding: 6px 10px; }
-  .app-tile span { font-size: 21px; }
-  .app-tile small { font-size: 15px; }
-  .app-grid { gap: 8px; }
+  #menu .app-start { gap: 14px; padding-top: 18px; padding-bottom: 24px; }
+  #menu.app-meny::after { height: 16px; background-size: 16px 16px; }
+  .app-logga { max-width: 300px; }
+  .app-spela { min-height: 64px; padding: 6px 12px 6px 6px; }
+  .spela-ikon { width: 48px; height: 48px; }
+  .spela-txt b { font-size: 36px; }
+  .spela-txt small { font-size: 17px; }
+  .app-tile { min-height: 58px; padding: 4px 8px 4px 4px; gap: 8px; }
+  .tile-ikon { width: 46px; height: 46px; }
+  .tile-txt b { font-size: 22px; }
+  .tile-txt small { font-size: 15px; }
+  .app-grid { gap: 9px; }
 }
 
 /* ---------- dialogerna ---------- */
