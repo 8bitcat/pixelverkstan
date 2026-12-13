@@ -1,5 +1,6 @@
 // Pixelmålare för butiksgolvet: färgverktyg, en ImageData-baserad penna med
 // alfablandning och dithering, samt två pixeltypsnitt (3×5 och 5×7).
+import { textFilter } from './pixfont.js';   // appen: parodinamnen (shops/dator/parodi.js)
 
 export const hex = (s, fb = 0x888888) => (typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s) ? parseInt(s.slice(1), 16) : fb);
 export const css = (c) => '#' + (c & 0xffffff).toString(16).padStart(6, '0');
@@ -169,13 +170,13 @@ export const BIG = {
 const glyph = (F, ch) => F[ch] || F[ch.toUpperCase()] || F['?'];
 export function textW(F, s, scale = 1) {
   let w = 0;
-  for (const ch of String(s).toUpperCase()) w += glyph(F, ch).w + 1;
+  for (const ch of textFilter(s).toUpperCase()) w += glyph(F, ch).w + 1;
   return Math.max(0, w - 1) * scale;
 }
 // Ritar text med övre vänstra hörnet av versalhöjden i (x, y). fn(x, y) anropas per tänd pixel.
 export function eachTextPixel(F, s, x, y, scale, fn) {
   let cx = Math.round(x);
-  for (const ch of String(s).toUpperCase()) {
+  for (const ch of textFilter(s).toUpperCase()) {
     const G = glyph(F, ch);
     const rows = [...G.up, ...G.rows], y0 = Math.round(y) - G.up.length * scale;
     rows.forEach((row, j) => {

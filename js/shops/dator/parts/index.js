@@ -4,6 +4,9 @@ import * as K from './canon.js';
 import { PARTS as LEGACY } from '../catalog.js';
 import { PRODUCTS } from '../products.js';
 import { RESERVDELAR } from '../konsol-fel.js';
+// appen Computer Store Tycoon: parodinamn på märken, serier och spel (../parodi.js, Carls beslut 2026-12-12)
+import { APPLAGE } from '../../../core/applage.js';
+import { parodiDel } from '../parodi.js';
 
 export const DB = { parts: [], part: {}, byYear: new Map(), loaded: false };
 
@@ -45,6 +48,8 @@ export async function loadParts() {
   for (const p of PRODUCTS) out.push({ rgb: false, lvl: 1, ...p });
   // reservdelar till konsolreparationer (säljs hos grossisten, byggs aldrig in)
   for (const p of RESERVDELAR) out.push({ rgb: false, lvl: 1, ...p });
+  // appen: varje del och produkt får sitt parodinamn (originalet ligger kvar i p.ekta för logiken)
+  if (APPLAGE) { for (const p of out) parodiDel(p); for (const p of PRODUCTS) parodiDel(p); }
   DB.parts = out;
   DB.part = Object.fromEntries(out.map((p) => [p.id, p]));
   DB.byYear = new Map();

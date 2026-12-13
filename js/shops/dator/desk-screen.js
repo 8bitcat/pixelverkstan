@@ -4,6 +4,7 @@
 // Färgerna går genom skärmens palett: grön fosfor (mono), CGA (4 färger i grafik,
 // 16 i text), EGA (16 färger). Bildrör får sveplinjer, vinjett och rundade hörn.
 import { rainbow, mix, shade } from '../../core/raster.js';
+import { textFilter } from '../../core/pixfont.js';
 
 // ---------- Typsnitt: 3×5 som pixfont, plus tecken som behövs på en datorskärm ----------
 const G = {
@@ -25,7 +26,7 @@ const G = {
   '↑': '010111010010010', '↓': '010010010111010', '→': '0010000010111110001000100', '←': '0010001000111110100000100',
 };
 const gw = (g) => g.length / 5;
-const up = (s) => String(s).toUpperCase();
+const up = (s) => textFilter(s).toUpperCase();   // textFilter: appens parodinamn (core/pixfont.js)
 export function tw(s) { let w = 0; for (const ch of up(s)) w += gw(G[ch] || G['?']) + 1; return Math.max(0, w - 1); }
 
 // ---------- Paletter ----------

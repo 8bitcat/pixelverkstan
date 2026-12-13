@@ -26,6 +26,7 @@
 //               standard FAN_SLOTS.top1, face 'left', step [5.6, 0, 0]
 // o.loose (standard = o.showroom): delen ligger lös – stift och kontaktfingrar under den syns.
 import { hex, shade, mix } from '../../core/raster.js';
+import { ektaNamn, ektaMarke } from './parodi.js';   // appen: det riktiga namnet för logiken (parodinamnet visas)
 import { G, BOARD_TOP, GPU_LEN, SCREWS, FAN_SLOTS } from './geom.js';
 import {
   C, fan, blower, honeycomb, hash, led, isLit, screwHead, brushed, smd, barcode, fineLines, sticker, matrix,
@@ -91,7 +92,7 @@ function pgaPins(R, u0, u1, v0, v1, z0, z1, id) {
 
 // Modern kapsel med värmespridare (LGA, AM4/AM5, P4, Threadripper)
 function cpuIhs(R, p, o, at, k) {
-  const [cu, cv, z] = at, L = p.look || {}, id = o.id, s = p.socket || '', name = p.name || '';
+  const [cu, cv, z] = at, L = p.look || {}, id = o.id, s = p.socket || '', name = ektaNamn(p);
   const intel = k === 'lga' || k === 'p4' || (k !== 'am-pga' && k !== 'am-lga' && k !== 'tr' && L.brand === 'intel');
   let hu = 1.55, hv = 1.55;
   if (k === 'lga') {
@@ -146,7 +147,7 @@ function cpuIhs(R, p, o, at, k) {
 
 // 386/486/Pentium/K6/Pentium Pro/Pentium III FC-PGA/Athlon XP
 function cpuPga(R, p, o, at, k) {
-  const [cu, cv, z] = at, L = p.look || {}, id = o.id, s = p.socket, name = p.name || '', brand = L.brand || 'intel';
+  const [cu, cv, z] = at, L = p.look || {}, id = o.id, s = p.socket, name = ektaNamn(p), brand = L.brand || 'intel';
   let hu = 1.75, hv = 1.75;
   if (k === 'ceramic') hu = hv = s === 'S286' ? 1.0 : s === 'S386' ? 1.3 : 1.55;
   if (k === 'ppro') { hu = 2.2; hv = 1.75; }
@@ -223,7 +224,7 @@ function cpuPga(R, p, o, at, k) {
 
 // 40-pin DIP (8088, 8086, V20)
 function cpuDip(R, p, o, at) {
-  const [cu, cv, z] = at, L = p.look || {}, id = o.id, name = p.name || '';
+  const [cu, cv, z] = at, L = p.look || {}, id = o.id, name = ektaNamn(p);
   const hu = 1.85, hv = 0.34;
   const ceramic = /\b[CD]8\d/.test(name) || /ceramic/i.test(name);
   const body = ceramic ? 0x6a4a6e : hx(L.color, 0x1c1c1f);
@@ -284,7 +285,7 @@ function cpuPlcc(R, p, o, at) {
 
 // Slot 1 / Slot A: kassett som står upp i sloten
 function cpuSlot(R, p, o, at) {
-  const [cu, cv, z] = at, L = p.look || {}, id = o.id, name = p.name || '';
+  const [cu, cv, z] = at, L = p.look || {}, id = o.id, name = ektaNamn(p);
   const amd = L.brand === 'amd', sepp = !amd && /celeron/i.test(name), p3 = /\bIII\b|pentium 3/i.test(name);
   const hv = 3.2, z0 = z + 0.35, z1 = z + 3.35;
   const loose = looseOf(o);
@@ -861,7 +862,7 @@ function rearPorts(iface, a, b, A, B, small) {
 
 function driveTex(p, st, o) {
   const L = p.look || {}, lab = hx(L.label, 0x3f9b3a), iface = p.iface || (st === 'mfm-fh' || st === 'hdd-hh' ? 'MFM' : 'SATA');
-  const name = p.name || '';
+  const name = ektaNamn(p);
   const bmBrand = TB((p.brand || name.split(' ')[0] || 'DISK'), 10), bmModel = TB(modelText(p, 12) || 'SSD');
   const bmCap = TB(p.mb ? (p.mb >= 1000000 ? Math.round(p.mb / 1000000) + ' TB' : p.mb >= 1000 ? Math.round(p.mb / 1000) + ' GB' : Math.round(p.mb) + ' MB') : (p.gb ? p.gb + ' GB' : ''), 8);
   const old = iface === 'MFM' || iface === 'IDE';
@@ -1533,14 +1534,14 @@ export function drawSound(R, p, o) {
   const [u, v, z] = at;
   const st = L.style || (p.bus === 'PCI' ? 'pci' : p.bus === 'PCIe' ? 'pcie' : 'isa');
   const pcb = hx(L.pcb, st === 'pcie' ? 0x1a1a1c : C.pcbGreen), acc = hx(L.accent, 0xc9323a);
-  const name = p.name || '', isa8 = p.bus === 'ISA8';
+  const name = ektaNamn(p), isa8 = p.bus === 'ISA8';
   const blaster = /blaster|awe|gravis|ultrasound|pro audio|ess|aztech|galaxy/i.test(name);
   const U = st === 'pcie' ? 6.2 : st === 'pci' ? 7.2 : isa8 ? (blaster ? 8.2 : 6.2) : /awe/i.test(name) ? 12.5 : 10.2;
   const bus = st === 'pcie' ? 'PCIe1' : st === 'pci' ? 'PCI' : isa8 ? 'ISA8' : 'ISA16';
   bracket(R, at, false, null, id);
   cardPcb(R, at, U, pcb, bus, loose, [TB(p.brand || '', 14), TB(modelText(p, 12))], id);
   const c = { u, v: v + 0.05, z, id };
-  const bmA = TB(p.brand === 'Creative' || /blaster/i.test(name) ? 'CREATIVE' : (p.brand || 'AUDIO'), 9);
+  const bmA = TB(ektaMarke(p) === 'Creative' || /blaster/i.test(name) ? 'CREATIVE' : (p.brand || 'AUDIO'), 9);
   if (st === 'isa') {
     // jack + volymhjul + ev. gameport (DA-15)
     portBody(R, c, 2.75, 0.34, 0.34, 0x1a1a1a, 'jack');

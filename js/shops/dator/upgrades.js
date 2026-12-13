@@ -62,7 +62,7 @@ const BRAND_ALIAS = { 'western digital': 'wd', 'g.skill': 'gskill', 'g skill': '
 export function brandKey(p) {
   if (!p) return null;
   if (p.cat === 'gpu' || p.cat === 'cpu') return p.look?.brand || null;
-  const k = String(p.brand || '').toLowerCase().trim();
+  const k = String(p.ekta?.brand ?? p.brand ?? '').toLowerCase().trim();   // appen: märket före parodinamnet
   return BRAND_ALIAS[k] || k || null;
 }
 

@@ -13,12 +13,16 @@ const G = {
 };
 
 const wOf = (g) => g.length / 5;
-export function textWidth(s, scale = 1) { let w = 0; for (const ch of s.toUpperCase()) w += wOf(G[ch] || G['?']) + 1; return (w - 1) * scale; }
+// Textfilter för allt som ritas med pixeltypsnitten (appen: parodinamnen i shops/dator/parodi.js). Webben: ingenting.
+let filter = null;
+export function setTextFilter(fn) { filter = typeof fn === 'function' ? fn : null; }
+export const textFilter = (s) => (filter ? filter(String(s)) : String(s));
+export function textWidth(s, scale = 1) { let w = 0; for (const ch of textFilter(s).toUpperCase()) w += wOf(G[ch] || G['?']) + 1; return (w - 1) * scale; }
 
 export function drawText(ctx, s, x, y, color, scale = 1) {
   ctx.fillStyle = color;
   let cx = Math.round(x);
-  for (const ch of s.toUpperCase()) {
+  for (const ch of textFilter(s).toUpperCase()) {
     const g = G[ch] || G['?'];
     const w = wOf(g);
     for (let i = 0; i < g.length; i++) if (g[i] === '1') ctx.fillRect(cx + (i % w) * scale, Math.round(y) + ((i / w) | 0) * scale, scale, scale);
@@ -29,6 +33,7 @@ export function drawText(ctx, s, x, y, color, scale = 1) {
 // Text som bitmapp (för att stämpla text i texturer): { w, h, on(x, y) }
 const BITMAPS = new Map();
 export function textBitmap(s) {
+  s = textFilter(s);
   let bm = BITMAPS.get(s);
   if (bm) return bm;
   const w = Math.max(1, textWidth(s)), h = 5, data = new Uint8Array(w * h);

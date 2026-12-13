@@ -7,6 +7,7 @@ import { DB, onSale } from './parts/index.js';
 import * as C from './compat.js';
 import { composeBuild, fitsWith, fixOrder } from './orders.js';
 import { priceFor as indexPrice } from './upgrades.js';
+import { parodi } from './parodi.js';
 
 // vikterna säger vad kritikerna tittar på; tier = vilka delar auto-förslaget siktar på
 export const USES = [
@@ -187,7 +188,9 @@ const FAMILY = [/(?:80)?(286|386|486)\w*/, /Pentium\s?(III|II|4|D|Pro|M|MMX)?/, 
 export function nameFor(ids, use, brand = 'Pixel') {
   const P = byCat(partsOf(ids)), cpu = P.cpu;
   let fam = '';
-  if (cpu) for (const r of FAMILY) { const mm = cpu.name.match(r); if (mm) { fam = mm[0].replace(/^80(\d86)/, '$1'); break; } }
+  const cpuNamn = cpu?.ekta?.name ?? cpu?.name ?? '';   // appen: familjen ur det riktiga namnet, visas som parodi
+  if (cpu) for (const r of FAMILY) { const mm = cpuNamn.match(r); if (mm) { fam = mm[0].replace(/^80(\d86)/, '$1'); break; } }
+  if (fam && cpu?.ekta) fam = parodi(fam);
   if (!fam && cpu) fam = cpu.name.split(' ').slice(1, 3).join(' ');
   return `${brand} ${fam} ${USE[use]?.suffix || ''}`.replace(/\s+/g, ' ').trim();
 }
