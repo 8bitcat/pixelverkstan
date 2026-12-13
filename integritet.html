@@ -26,29 +26,42 @@
 <body>
 <main>
   <h1>Computer Store <span>Tycoon</span></h1>
-  <nav><a href="#sv">Svenska</a><a href="#en">English</a></nav>
+  <nav><a href="#sv">Svenska</a><a href="#en">English</a><a href="support.html">Support</a></nav>
 
   <section id="sv" lang="sv">
     <h2>Integritet</h2>
     <p>Computer Store Tycoon (appen) och Pixelverkstan (webbspelet) görs av 8bitcat. Spelet sparas i din telefon eller
       webbläsare. Vi har inga konton, ingen reklam och säljer inga uppgifter.</p>
     <h3>Anonym statistik</h3>
-    <p>Appen skickar anonym användningsstatistik (ett slumpat id, vilka dagar appen används och vilka steg i spelet som
-      nås) till vår egen server för att förbättra spelet. Inget kopplas till dig.</p>
-    <h3>Kompisar och att spela ihop</h3>
-    <p>Spelar du med en kompis sparas din kompiskod, det namn du själv väljer i spelet och butikens läge (år och lokal)
-      på vår egen server, så att ni hittar varandra och kan spela i samma butik.</p>
+    <p>Appen skickar anonym användningsstatistik till vår egen server (stats.8bitcat.io) för att vi ska kunna förbättra
+      spelet: ett slumpat id som appen själv skapar, vilka dagar appen används, appens version, telefonens språk och
+      vilka steg i spelet som nås (till exempel «första datorn byggd»). Inget av det kopplas till dig. Webbspelet skickar
+      ingen statistik.</p>
+    <h3>Kompisar</h3>
+    <p>Öppnar du Kompisar eller lägger till en kompis sparas det här på vår egen server (pixelverkstan.8bitcat.io):
+      ett slumpat id och din kompiskod, namnet du själv valt till din figur i spelet (högst 16 tecken), språket, vilka
+      som är dina kompisar, när du senast spelade och butikens läge (år, lokal, butikens namn, rykte och ungefär hur
+      mycket pengar den har). Det är det dina kompisar ser i sin lista. Använder du inte Kompisar sparas inget av det.</p>
+    <h3>Spela ihop</h3>
+    <p>När ni spelar i samma butik skickas spelets drag och chattmeddelandena mellan er via vår server. Servern skickar
+      dem bara vidare och sparar dem inte. Bara den som har rummets kod kan gå med. (I webbspelet Pixelverkstan går
+      samarbetsläget via publika MQTT-servrar.)</p>
     <h3>Notiser</h3>
-    <p>Säger du ja till notiser sparas telefonens push-token på vår server, så att vi kan skicka påminnelser och
-      «din kompis spelar nu». Säger du nej sparas ingen token. Du kan stänga av notiserna i iPhonens inställningar.</p>
+    <p>Säger du ja till notiser sparas telefonens push-kod på vår server, så att vi kan skicka «din kompis spelar nu».
+      Påminnelserna om dagens belöning planeras i telefonen. Säger du nej sparas ingen push-kod. Du kan stänga av
+      notiserna i spelets inställningar eller i iPhonens inställningar.</p>
+    <h3>Ta bort dina uppgifter</h3>
+    <p>Kompisuppgifterna sparas så länge du använder Kompisar. Vill du att vi tar bort dem: mejla
+      <a href="mailto:hello@8bitcat.io">hello@8bitcat.io</a> med din kompiskod, så tar vi bort allt om dig. Tar du bort
+      appen ligger din sparning och ditt slumpade id bara kvar i telefonen tills appen raderas.</p>
     <h3>Det här gör vi inte</h3>
     <ul>
       <li>Vi säljer eller delar inga uppgifter.</li>
       <li>Ingen spårning mellan appar eller webbplatser och inget reklam-id.</li>
-      <li>Inget namn, ingen e-post, ingen position och inga kontakter.</li>
+      <li>Inget riktigt namn, ingen e-post, ingen position, inga kontakter och ingen IP-adress sparas.</li>
     </ul>
     <h3>Köp i appen</h3>
-    <p>Köp går via Apple. Vi får aldrig se dina betalningsuppgifter.</p>
+    <p>Köp går via Apple och sparas bara i spelet. Vi får aldrig se dina betalningsuppgifter.</p>
     <p>Frågor: <a href="mailto:hello@8bitcat.io">hello@8bitcat.io</a></p>
     <p><small>Senast ändrad 13 december 2026.</small></p>
   </section>
@@ -58,23 +71,36 @@
     <p>Computer Store Tycoon (the app) and Pixelverkstan (the web game) are made by 8bitcat. Your game is saved on your
       phone or in your browser. There are no accounts, no ads, and we do not sell any data.</p>
     <h3>Anonymous statistics</h3>
-    <p>The app sends anonymous usage statistics (a random ID, which days the app is used and which steps in the game
-      are reached) to our own server to improve the game. Nothing is linked to you.</p>
-    <h3>Friends and playing together</h3>
-    <p>If you play with a friend, your friend code, the name you choose in the game and your store's progress (year and
-      premises) are stored on our own server so that you can find each other and play in the same store.</p>
+    <p>The app sends anonymous usage statistics to our own server (stats.8bitcat.io) so we can improve the game: a
+      random ID created by the app, which days the app is used, the app version, the phone's language and which steps in
+      the game are reached (for example "first computer built"). None of it is linked to you. The web game sends no
+      statistics.</p>
+    <h3>Friends</h3>
+    <p>If you open Friends or add a friend, the following is stored on our own server (pixelverkstan.8bitcat.io): a
+      random ID and your friend code, the name you chose for your character in the game (max 16 characters), the
+      language, who your friends are, when you last played and your store's progress (year, premises, store name,
+      reputation and roughly how much money it has). This is what your friends see in their list. If you never use
+      Friends, none of this is stored.</p>
+    <h3>Playing together</h3>
+    <p>When you play in the same store, the game's moves and chat messages are sent between you through our server. The
+      server only passes them on and does not store them. Only people with the room code can join. (In the web game
+      Pixelverkstan, co-op goes through public MQTT servers.)</p>
     <h3>Notifications</h3>
-    <p>If you allow notifications, your phone's push token is stored on our server so we can send reminders and
-      "your friend is playing now". If you decline, no token is stored. You can turn notifications off in your iPhone's
-      Settings.</p>
+    <p>If you allow notifications, your phone's push token is stored on our server so that we can send "your friend is
+      playing now". Daily reward reminders are scheduled on the phone. If you decline, no push token is stored. You can
+      turn notifications off in the game's settings or in your iPhone's Settings.</p>
+    <h3>Deleting your data</h3>
+    <p>Friend data is kept for as long as you use Friends. To have it deleted, e-mail
+      <a href="mailto:hello@8bitcat.io">hello@8bitcat.io</a> with your friend code and we will delete everything about
+      you. Your saved game and random ID stay on your phone until the app is deleted.</p>
     <h3>What we do not do</h3>
     <ul>
       <li>We do not sell or share any data.</li>
       <li>No tracking across apps or websites and no advertising ID.</li>
-      <li>No name, email, location or contacts.</li>
+      <li>No real name, e-mail, location, contacts or IP address is stored.</li>
     </ul>
     <h3>In-app purchases</h3>
-    <p>Purchases are handled by Apple. We never see your payment details.</p>
+    <p>Purchases are handled by Apple and recorded only in the game. We never see your payment details.</p>
     <p>Questions: <a href="mailto:hello@8bitcat.io">hello@8bitcat.io</a></p>
     <p><small>Last updated 13 December 2026.</small></p>
   </section>
