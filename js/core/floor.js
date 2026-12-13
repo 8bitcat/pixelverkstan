@@ -17,6 +17,7 @@ import { telefon, golvYta } from './mobil.js';
 import { consoleSprite, coverSprite, spineSprite, cabinetSprite, cabinetScreen, attractFrame, ATTRACT_FOR_ENGINE, CONSOLE_BOX, COVER_BOX, CAB_BOX } from '../shops/dator/art-products.js';
 import { fardigSprite, kartongSprite, FARDIG_BOX, KARTONG_BOX } from '../shops/dator/art-fardig.js';
 import { $t } from './i18n.js';
+import { APPLAGE } from './applage.js';
 
 export const FW = LY.FW, FH = LY.FH;
 const SPEED = 58, OUT_SPEED = 66;
@@ -1300,7 +1301,10 @@ export class Floor {
 }
 
 // korta namn på skyltarna under konsolerna
-const PLATE = { atari2600: 'ATARI', c64: 'C64', amiga500: 'AMIGA', nes: 'NES', sms: 'MASTER', gameboy: 'G.BOY', megadrive: 'MEGA D', gamegear: 'G.GEAR', neogeo: 'NEOGEO', snes: 'SNES', playstation: 'PS1', saturn: 'SATURN', n64: 'N64', gbc: 'GBC', dreamcast: 'DREAMC', ps2: 'PS2', gba: 'GBA', gamecube: 'G.CUBE', xbox: 'XBOX', ds: 'DS', psp: 'PSP', xbox360: 'X360', wii: 'WII', ps3: 'PS3', '3ds': '3DS', wiiu: 'WII U', ps4: 'PS4', xboxone: 'XB ONE', switch: 'SWITCH', quest2: 'QUEST', ps5: 'PS5', seriesx: 'SERIES', steamdeck: 'DECK', switch2: 'SW 2' };
+const PLATE_EKTA = { atari2600: 'ATARI', c64: 'C64', amiga500: 'AMIGA', nes: 'NES', sms: 'MASTER', gameboy: 'G.BOY', megadrive: 'MEGA D', gamegear: 'G.GEAR', neogeo: 'NEOGEO', snes: 'SNES', playstation: 'PS1', saturn: 'SATURN', n64: 'N64', gbc: 'GBC', dreamcast: 'DREAMC', ps2: 'PS2', gba: 'GBA', gamecube: 'G.CUBE', xbox: 'XBOX', ds: 'DS', psp: 'PSP', xbox360: 'X360', wii: 'WII', ps3: 'PS3', '3ds': '3DS', wiiu: 'WII U', ps4: 'PS4', xboxone: 'XB ONE', switch: 'SWITCH', quest2: 'QUEST', ps5: 'PS5', seriesx: 'SERIES', steamdeck: 'DECK', switch2: 'SW 2' };
+// i appen (parodinamn, Carls beslut 12-12): skyltarna följer parodinamnen i parodi.js – inga riktiga konsolnamn
+const PLATE_APP = { atari2600: 'ATORI', amiga500: 'AMIGO', sms: 'MÄSTER', gameboy: 'G.BOI', megadrive: 'DRAJV', gamegear: 'G.GIR', neogeo: 'NEOGIO', snes: 'S.NINT', playstation: 'PS1', dreamcast: 'DREAMK', gamecube: 'G.KUB', xbox: 'XBAX', psp: 'PZP', xbox360: 'XBX360', wii: 'WEE', wiiu: 'WEE U', xboxone: 'XBAX 1', quest2: 'KVEST', steamdeck: 'STIM D' };
+const PLATE = APPLAGE === 'app' ? { ...PLATE_EKTA, ...PLATE_APP } : PLATE_EKTA;
 
 // "ASUS ROG Astral GeForce RTX 5080 OC" → ["RTX 5080 OC", "ASUS ROG ASTRAL"]
 function heroTitle(name) {
