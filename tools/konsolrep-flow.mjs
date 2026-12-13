@@ -1,12 +1,14 @@
 // Konsolreparation i webbläsaren, i hjälpläge och proffsläge: kund med trasig konsol → ta emot
 // (diagnosavgift) → konsolbänken → testa på TV:n → skruva loss → lyft locket → mät/titta → byt
 // reservdelen → lock och skruvar → testa → lämna tillbaka → betalt. Skärmdumpar av varje steg i tools/out/.
-// node tools/konsolrep-flow.mjs [url]
+// node tools/konsolrep-flow.mjs [url]   (url med ?lang=en: samma flöde på engelska – knapparna hittas via data-btn)
 import { createRequire } from "module";
 const require = createRequire("D:/Qisy/QISYFrontend/QISYFrontend-1/package.json");
 const { chromium } = require("playwright");
 const OUT = "D:/GamesProjects/pixelverkstan/tools/out/";
-const URL = process.argv[2] || "http://localhost:8783/index.html";
+const URL = process.argv[2] || process.env.PV_URL || "http://localhost:8783/index.html";
+const EN = /[?&]lang=en\b/.test(URL);
+const sv = (svRe, enRe) => (EN ? enRe : svRe);   // texten som kontrolleras, på sidans språk
 const browser = await chromium.launch();
 const errors = [];
 const ok = (c, m) => { console.log((c ? 'OK   ' : 'FEL  ') + m); if (!c) errors.push(m); };
@@ -37,7 +39,7 @@ for (const R of RUNS) {
     const c = g.spawn(o); c.phase = 'queue'; c.x = 318; c.y = 176; c._fl = true; c._path = []; c._tkey = 'q0'; g.emit('change');
     return { title: o.title, msg: o.msg, locked, fee: g.shop.feeFor(o) };
   }, R);
-  ok(r0.locked.length === 1 && /konsolbänk/.test(r0.locked[0]), `${R.mode}: utan konsolbänk hamnar kunden på efterfrågantavlan (${r0.locked[0]})`);
+  ok(r0.locked.length === 1 && sv(/konsolbänk/, /console bench/).test(r0.locked[0]), `${R.mode}: utan konsolbänk hamnar kunden på efterfrågantavlan (${r0.locked[0]})`);
   ok(r0.fee > 0, `${R.mode}: kund: ${r0.title} «${r0.msg}» – betalar ${r0.fee} kr`);
   await page.waitForTimeout(600);
   await page.screenshot({ path: OUT + tag + "0-kund.png" });
@@ -45,14 +47,15 @@ for (const R of RUNS) {
   await page.waitForSelector('.dlg', { timeout: 5000 }); await page.waitForTimeout(250);
   await page.screenshot({ path: OUT + tag + "1-dialog.png" });
   const money0 = await page.evaluate(() => PV.game.money);
-  await page.click('button:has-text("Ta emot konsolen")'); await page.waitForTimeout(400);
+  await page.click('#modal [data-btn="accept"]'); await page.waitForTimeout(400);
+  await page.waitForFunction(() => !!document.querySelector('#orders .ocard button')?.textContent, null, { timeout: 4000 }).catch(() => {});   // kortet ritas om med en liten fördröjning
   const r1 = await page.evaluate(() => { const o = PV.game.orders[0]; return { n: PV.game.orders.length, phase: o?.build?.phase, kon: !!o?.build?.kon, money: PV.game.money, card: document.querySelector('#orders .ocard button')?.textContent || '' }; });
-  ok(r1.n === 1 && r1.phase === 'desk' && r1.kon && r1.money === money0 + 150 && /Laga/.test(r1.card), `${R.mode}: konsolen mottagen, diagnosavgift +150 kr, kortet visar 🔍 Laga (${JSON.stringify(r1)})`);
+  ok(r1.n === 1 && r1.phase === 'desk' && r1.kon && r1.money === money0 + 150 && sv(/Laga/, /Repair/).test(r1.card), `${R.mode}: konsolen mottagen, diagnosavgift +150 kr, kortet visar 🔍 Laga (${JSON.stringify(r1)})`);
 
   await page.evaluate(() => PV.openBuild(PV.game.orders[0]));
   await page.waitForTimeout(400);
   await page.screenshot({ path: OUT + tag + "2-lage.png" });
-  await page.click(R.mode === 'help' ? '.dlg button:has-text("Med hjälp")' : '.dlg button:has-text("Utan hjälp")'); await page.waitForTimeout(500);
+  await page.click(R.mode === 'help' ? '.dlg [data-btn="help"]' : '.dlg [data-btn="pro"]'); await page.waitForTimeout(500);
   ok(await page.evaluate((h) => PV.build.finale?.constructor?.name === 'ConsoleFinale' && PV.build.b.help === h, R.mode === 'help'), `${R.mode}: konsolbänken visas (${R.mode === 'help' ? 'med hjälp' : 'proffsläge'})`);
   await page.screenshot({ path: OUT + tag + "3-bank.png" });
 
@@ -71,7 +74,7 @@ for (const R of RUNS) {
   const screwKey = 'tool:' + await page.evaluate(() => PV.build.finale.screwType);
 
   // 1) testa på TV:n
-  if (R.mode === 'help') ok((await kon()).hint.includes('strömknapp'), `${R.mode}: tipset säger åt mig att trycka på strömknappen`);
+  if (R.mode === 'help') ok(sv(/strömknapp/, /power button/i).test((await kon()).hint), `${R.mode}: tipset säger åt mig att trycka på strömknappen`);
   await click('power'); await page.waitForTimeout(500);
   await page.screenshot({ path: OUT + tag + "4-uppstart.png" });
   await page.waitForTimeout(1300);
@@ -87,7 +90,7 @@ for (const R of RUNS) {
   if (R.mode === 'pro') {
     await tray('tool:phillips'); await click('screw:0');
     k = await kon();
-    ok(k.screws[0] && /passar inte/.test(k.msg), `${R.mode}: krysspårmejseln passar inte Gamebit-skruvarna («${k.msg.slice(0, 60)}»)`);
+    ok(k.screws[0] && sv(/passar inte/, /doesn't fit/).test(k.msg), `${R.mode}: krysspårmejseln passar inte Gamebit-skruvarna («${k.msg.slice(0, 60)}»)`);
     await tray('tool:phillips');   // lägg tillbaka
   }
   await tray(screwKey);
@@ -145,7 +148,7 @@ for (const R of RUNS) {
   ok(k.ok && k.lastTest === 'ok', `${R.mode}: konsolen fungerar: «${k.msg.slice(0, 80)}»`);
   await page.screenshot({ path: OUT + tag + "10-fungerar.png" });
   const sheet = await page.evaluate(() => document.querySelector('#build-sheet')?.textContent || '');
-  ok(/steg/.test(sheet) && /Kunden betalar/.test(sheet), `${R.mode}: checklistan visar stegen och priset`);
+  ok(sv(/steg/, /step/).test(sheet) && sv(/Kunden betalar/, /Customer pays/).test(sheet), `${R.mode}: checklistan visar stegen och priset`);
   // 8) lämna tillbaka → betalt
   const deliver = await page.$('[data-act="deliver"]');
   ok(!!deliver, `${R.mode}: knappen Lämna tillbaka finns`);
@@ -154,11 +157,11 @@ for (const R of RUNS) {
   await page.screenshot({ path: OUT + tag + "11-resultat.png" });
   const res = await page.evaluate(() => ({ title: document.querySelector('.dlg h2, .dlg .dlg-title, .dlg header')?.textContent || document.querySelector('.dlg')?.textContent.slice(0, 40), c: PV.game.customers.find((x) => x.payout) }));
   const pay = res.c?.payout;
-  ok(/Konsolen fungerar/.test(res.title || ''), `${R.mode}: resultatrutan: ${String(res.title).trim().slice(0, 40)}`);
+  ok(sv(/Konsolen fungerar/, /console works/).test(res.title || ''), `${R.mode}: resultatrutan: ${String(res.title).trim().slice(0, 40)}`);
   ok(pay && pay.price === r0.fee, `${R.mode}: kunden betalar ${pay?.price} kr + dricks ${pay?.tip} + bonus ${pay?.bonus} = ${pay?.total} kr, ${pay?.stars} ⭐, +${pay?.xp} XP`);
   if (R.mode === 'pro') ok(pay && pay.bonus > 0 && pay.stars <= 2, `${R.mode}: proffsbonus ${pay?.bonus} kr (+15 %) och en stjärna mindre för felgreppet (${pay?.stars} ⭐)`);
   else ok(pay && pay.bonus === 0 && pay.stars === 3, `${R.mode}: ingen proffsbonus i hjälpläget, ${pay?.stars} ⭐`);
-  await page.click('button:has-text("Till butiken")'); await page.waitForTimeout(300);
+  await page.click('#modal [data-btn="tillbutiken"]'); await page.waitForTimeout(300);
   for (let i = 0; i < 80; i++) { if (await page.evaluate((b) => PV.game.money > b, before.money)) break; await page.waitForTimeout(250); }
   const r2 = await page.evaluate(() => ({ money: PV.game.money, xp: PV.game.xp, orders: PV.game.orders.length, rep: PV.game.stats.konsolRep }));
   ok(r2.money === before.money + pay.total && r2.xp > before.xp && r2.orders === 0 && r2.rep === 1, `${R.mode}: betalt och klart (${JSON.stringify(r2)})`);
@@ -181,7 +184,7 @@ for (const R of RUNS) {
   const rows = await page.evaluate(() => [...document.querySelectorAll('.dlg .shoprow .nm')].map((e) => e.textContent));
   ok(!!tab && rows.length >= 10, `grossisten har fliken Reservdelar (${rows.length} st 1999: ${rows.slice(0, 4).join(', ')} …)`);
   await page.screenshot({ path: OUT + "konsol-grossist.png" });
-  await page.click('.dlg button:has-text("Stäng")').catch(() => {});
+  await page.click('.dlg [data-close]').catch(() => {});
   const r = await page.evaluate(async () => {
     const g = PV.game; Object.assign(g.fit.items, { konsolbank: 1, gamebit: 1, lokal2: 1, lokal3: 1 });
     const S = await import('./js/core/staff.js');
@@ -224,7 +227,7 @@ for (const R of RUNS) {
     return !!acc;
   });
   await page.waitForTimeout(300);
-  await page.click('.dlg button:has-text("Med hjälp")'); await page.waitForTimeout(400);
+  await page.click('.dlg [data-btn="help"]'); await page.waitForTimeout(400);
   await page.evaluate(() => PV.build.finale.pressPower()); await page.waitForTimeout(1700);
   const m = await page.evaluate(() => { const f = PV.build.finale, v = PV.build; return { s: f.s, ox: f.ox, oy: f.oy, w: v.cw, h: v.ch, show: v.b.kon.lastTest }; });
   ok(r && m.ox >= 0 && m.oy >= 0 && m.ox + 320 * m.s <= m.w + 1 && m.oy + 180 * m.s <= m.h + 1 && m.show === 'rrod', `telefon: bänken ryms (${JSON.stringify(m)}) och röda ringen syns`);

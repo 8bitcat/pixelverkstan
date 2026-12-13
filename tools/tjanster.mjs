@@ -20,6 +20,7 @@ await page.evaluate(() => localStorage.clear()); await page.reload(); await page
 await page.click('[data-shop="dator"]'); await page.click(`[data-year="${YEAR}"]`);
 await page.waitForFunction(() => window.PV?.game, null, { timeout: 30000 }); await page.waitForTimeout(800);
 await page.evaluate(() => { const g = PV.game; g.money = 300000; g.tutorialStep = 99; for (const e of g.shop.events.EVENTS) if (!g.events.seen.includes(e.id)) g.events.seen.push(e.id); g.emit('change'); });
+await page.evaluate(() => { PV.game.career && (PV.game.career.mark = { lokal: 9, niva: 99, passed: 99 }); return import('./js/core/ui-karriar.js').then((m) => m.tomKo()); });   // inga välkomstrutor i vägen
 await page.waitForTimeout(300);
 // 1) virussanering utan antivirus: låst i dialogen, tacka nej → efterfrågantavlan
 const o1 = await page.evaluate(() => { const g = PV.game; const S = g.shop.services; return { template: 'tjanst', service: 'virus', title: 'Virussanering', name: 'Bosse', msg: S.SERVICE.virus.msgs[0], items: [], year: g.year, price: 500 }; });
@@ -47,6 +48,7 @@ const r3 = await page.evaluate(() => { const c = PV.game.customers.find((x) => x
 ok(r3.ready && r3.total >= 500, `klar: kunden betalar ${r3.total} kr`);
 // 3) teknikern utför nästa tjänst själv
 await page.evaluate(() => { const g = PV.game; g.customers = []; g.career.mark = { lokal: 9, niva: 99, passed: 99 }; g.buyItem('lokal2'); });   // utan Karriärens välkomstruta
+await page.evaluate(() => import('./js/core/ui-karriar.js').then((m) => m.tomKo()));   // och en som redan står i kön stängs
 await page.evaluate(() => import('./js/core/staff.js').then((S) => { const g = PV.game; const c = S.candidatesFor(g).find((x) => x.role === 'tekniker'); g.hire(c.id); }));
 const o2 = { ...o1, name: 'Stina', price: 500 };
 const cid = await spawnFront(o2);

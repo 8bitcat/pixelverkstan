@@ -113,7 +113,7 @@ for (const [y, upplast] of [[1990, true], [2005, true], [2020, true], [2020, fal
 console.log(`\nNode: ${oks} OK, ${fails} FEL`);
 
 // ---------- 5. webbläsaren ----------
-const URL = process.argv[2] || 'http://localhost:8793/index.html';
+const URL = process.argv[2] || process.env.PV_URL || 'http://localhost:8793/index.html';   // ?lang=en går också
 if (URL !== '-') {
   const { createRequire } = await import('module');
   const require = createRequire('D:/Qisy/QISYFrontend/QISYFrontend-1/package.json');
@@ -162,8 +162,8 @@ if (URL !== '-') {
   await page.waitForTimeout(400);
   await page.evaluate(() => PV.floor.onCustomerClick(window.__c));
   await page.waitForTimeout(600);
-  const tip = await page.evaluate(() => document.querySelector('#modal')?.innerText || '');
-  ok(/Färdigbyggd/.test(tip) && /eget bygge/.test(tip), 'orderdialogen visar vinsten mot ett eget bygge');
+  const tip = await page.evaluate(() => document.querySelector('#modal [data-fardig-jamf]')?.innerText || '');
+  ok(/\+.*kr.*\+.*kr/.test(tip), `orderdialogen visar vinsten mot ett eget bygge («${tip.replace(/\s+/g, ' ').slice(0, 110)}»)`);
   await page.screenshot({ path: OUT + 'fardiga-order.png' });
   await quiet();
   // iPhone 13 mini liggande: orderdialogen och Butikens lista

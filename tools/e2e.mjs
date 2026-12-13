@@ -1,5 +1,7 @@
 // Spelar en hel beställning via riktiga klick/drag: montering, skruvar, kablar,
-// skrivbord, inkoppling, start, leverans och betalning. node tools/e2e.mjs [prefix]
+// skrivbord, inkoppling, start, leverans och betalning. node tools/e2e.mjs [prefix] [bredd] [höjd]
+// PV_URL=http://127.0.0.1:<port>/index.html (porten, och gärna ?lang=en eller ?applage=app) · PV_LANG=en lägger till ?lang=en.
+// Knapparna hittas via data-btn (språkoberoende), så testet går på svenska och engelska.
 import { createRequire } from "module";
 const require = createRequire("D:/Qisy/QISYFrontend/QISYFrontend-1/package.json");
 const { chromium } = require("playwright");
@@ -10,7 +12,10 @@ const page = await browser.newPage({ viewport: { width: +W, height: +H } });
 const errors = [];
 page.on("pageerror", (e) => errors.push(`[pageerror] ${e.message}\n${e.stack}`));
 page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-await page.goto((process.env.PV_URL || "http://localhost:8777/index.html") + "?year=2024");
+const url = new URL(process.env.PV_URL || "http://localhost:8777/index.html");
+url.searchParams.set("year", "2024");
+if (process.env.PV_LANG) url.searchParams.set("lang", process.env.PV_LANG);
+await page.goto(url.href);
 await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForTimeout(500);
 await page.click('[data-shop="dator"]'); await page.waitForFunction(() => window.PV?.game, null, { timeout: 30000 }); await page.waitForTimeout(300);
 // butiken börjar tom: lägg in startpaketet direkt
@@ -20,7 +25,7 @@ for (let i = 0; i < 80; i++) { if (await page.evaluate(() => { const c = PV.game
 const cpos = await page.evaluate(() => { const f = PV.floor, c = PV.game.queue()[0], r = f.canvas.getBoundingClientRect(); return { x: r.left + f.offX + c.x * f.scale, y: r.top + f.offY + (c.y - 12) * f.scale }; });
 await page.mouse.click(cpos.x, cpos.y); await page.waitForTimeout(400);
 await page.screenshot({ path: OUT + prefix + "a-order.png" });
-await page.click('button:has-text("Ta emot")'); await page.waitForTimeout(500);
+await page.click('#modal [data-btn="accept"]'); await page.waitForTimeout(500);
 
 const box = async (key) => { const els = await page.$$('.tray-item'); const keys = await page.evaluate(() => PV.build.trayEntries().map((e) => e.key)); const i = keys.indexOf(key); return i >= 0 ? await els[i].boundingBox() : null; };
 async function drag(key, t) {
@@ -77,7 +82,7 @@ const deliver = await page.$('[data-act="deliver"]');
 await deliver.click(); await page.waitForTimeout(500);
 await page.screenshot({ path: OUT + prefix + '5-result.png' });
 const before = await page.evaluate(() => PV.game.money);
-await page.click('button:has-text("Till butiken")');
+await page.click('#modal [data-btn="tillbutiken"]');
 for (let i = 0; i < 80; i++) { if (await page.evaluate((b) => PV.game.money > b, before)) break; await page.waitForTimeout(250); }
 await page.waitForTimeout(800);
 await page.screenshot({ path: OUT + prefix + '6-paid.png' });

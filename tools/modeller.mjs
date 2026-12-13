@@ -20,6 +20,8 @@ await page.waitForFunction(() => window.PV?.game, null, { timeout: 30000 }); awa
 // pengar, hoppa över guiden, större lokal – och håll händelserna borta tills vi testar dem
 await page.evaluate(() => { const g = PV.game; g.money = 200000; g.tutorialStep = 99; g.stats.served = 5; g.career.mark = { lokal: 9, niva: 99, passed: 99 }; g.buyItem('lokal2'); g.buyItem('lokal3'); for (const e of g.shop.events.EVENTS) if (e.year <= g.year && !g.events.seen.includes(e.id)) g.events.seen.push(e.id); g.emit('change'); });
 await page.waitForTimeout(300);
+// Karriärens välkomstrutor («Välkommen till Gatuplan/Kvartersbutiken») får inte stå i vägen för klicken
+await page.evaluate(() => import('./js/core/ui-karriar.js').then((m) => m.tomKo()));
 // 1) guiden
 ok(!!(await page.$('[data-h="models"]')), 'knappen 🧩 Modeller finns i HUD:en');
 await page.click('[data-h="models"]'); await page.waitForSelector('.dlg'); await page.waitForTimeout(150);

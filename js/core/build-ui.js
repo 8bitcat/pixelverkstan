@@ -21,8 +21,8 @@ export function chooseMode(view, onPick) {
     </div>`;
   const pick = (m) => { try { localStorage.setItem(PREF, m); } catch {} closeModal(); onPick(m === 'help'); };
   openModal(T.modeTitle || $t('Välj byggläge'), body, [
-    { label: $t`${T.guideFace || '🧑‍🔧'} Med hjälp`, cls: pref === 'help' ? 'btn-go' : '', onClick: () => pick('help') },
-    { label: $t('😎 Utan hjälp'), cls: pref === 'pro' ? 'btn-go' : 'btn-gold', onClick: () => pick('pro') },
+    { label: $t`${T.guideFace || '🧑‍🔧'} Med hjälp`, id: 'help', cls: pref === 'help' ? 'btn-go' : '', onClick: () => pick('help') },
+    { label: $t('😎 Utan hjälp'), id: 'pro', cls: pref === 'pro' ? 'btn-go' : 'btn-gold', onClick: () => pick('pro') },
   ], { closable: false });
 }
 
