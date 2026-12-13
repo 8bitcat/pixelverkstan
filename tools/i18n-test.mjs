@@ -33,7 +33,9 @@ const enOrd = new Set(Object.values(allEn).flatMap(ordOf));
 const ENGELSKA = new Set(('the and for you your with are not can all new now one two has have this that what when from more less out off min max ' +
   'bar box pro tip top hot game games play start stop next back menu store shop stock items item part parts order orders level tier ' +
   'service model models hype demo sale fps cpu gpu ram mhz ghz kbd small style class font var color px auto none ok hall fame lobby ' +
-  'tycoon computer pixel arcade cool super mega ultra turbo power plus deluxe classic retro intel amd nvidia ati via ibm').split(' '));
+  'tycoon computer pixel arcade cool super mega ultra turbo power plus deluxe classic retro intel amd nvidia ati via ibm ' +
+  // de andra spelens namn i 🎮 Fler spel (Imperium: Laws & Nations, 2011 Jupiter Incident Lite)
+  'imperium lite').split(' '));
 const grupper = {};   // ord → grupper där ordet förekommer i svensk text
 const SV = new Set();
 for (const f of scan) {

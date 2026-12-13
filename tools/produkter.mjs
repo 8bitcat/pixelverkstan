@@ -17,7 +17,7 @@ await page.click('[data-shop="dator"]'); await page.click(`[data-year="${YEAR}"]
 await page.waitForFunction(() => window.PV?.game, null, { timeout: 30000 }); await page.waitForTimeout(1200);
 // pengar, renovering, TV-hörna, spelhylla, spelbord och en arkadmaskin
 const r0 = await page.evaluate(() => {
-  const g = PV.game; g.money = 400000;
+  const g = PV.game; g.money = 400000; g.career.mark = { lokal: 9, niva: 99, passed: 99 };
   g.buyItem('lokal2'); g.buyItem('lokal3'); g.buyItem('lokal4'); g.buyItem('lokal5');
   const F = g.shop.fit, y = g.year;
   const opt = (i, re) => F.optionsFor(g.fit, i, ['wide', 'medium', 'medium', 'medium', 'wide', 'small', 'wide', 'small'][i], y).find((o) => re.test(o.id));

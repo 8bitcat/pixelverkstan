@@ -16,7 +16,7 @@ await page.evaluate(() => localStorage.clear()); await page.reload(); await page
 await page.click('[data-shop="dator"]'); await page.click(`[data-year="${YEAR}"]`);
 await page.waitForFunction(() => window.PV?.game, null, { timeout: 30000 }); await page.waitForTimeout(1500);
 // rikedom för testet
-await page.evaluate(() => { PV.game.money = 200000; PV.game.emit('change'); });
+await page.evaluate(() => { PV.game.money = 200000; PV.game.career.mark = { lokal: 9, niva: 99, passed: 99 }; PV.game.emit('change'); });   // utan Karriärens välkomstrutor
 const f0 = await page.evaluate(() => ({ lokal: PV.floor.lokal, open: PV.floor.openSlots, units: PV.floor.units.map((u) => u.closed ? 'closed' : u.empty ? 'empty' : u.frame ? 'booth' : 'unit'), fh: PV.floor.buf.height / PV.floor.RES }));
 ok(f0.lokal === 1 && f0.open === 5 && f0.units.filter((u) => u === 'booth').length === 3 && f0.units.filter((u) => u === 'empty').length === 2, `sliten lokal med 3 hyllor och 2 lediga platser (${JSON.stringify(f0)})`);
 ok(f0.fh === 480, `golvet är 480 px högt (${f0.fh})`);

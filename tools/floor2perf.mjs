@@ -7,7 +7,8 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 860 } });
 const errors = []; page.on("pageerror", (e) => errors.push(e.message));
 await page.goto(process.env.PV_URL || "http://127.0.0.1:8778/index.html", { waitUntil: "domcontentloaded" });
 await page.evaluate(() => localStorage.clear()); await page.reload({ waitUntil: "domcontentloaded" });
-await page.waitForSelector('[data-shop="dator"]'); await page.click('[data-shop="dator"]');
+await page.waitForSelector('[data-shop="dator"]'); await page.click('[data-shop="dator"]'); await page.click('[data-year="1983"]');
+await page.waitForFunction(() => window.PV?.game, null, { timeout: 30000 });
 await page.evaluate(() => { const g = PV.game; g.tutorialStep = g.shop.tutorialCount; g.xp = 500; g.spawnTimer = 9999; for (const p of g.shop.parts) g.stock[p.id] = 3; for (let i = 0; i < 7; i++) g.spawn(g.shop.generateOrder(g, ['A', 'B'])); });
 await page.waitForTimeout(6000);
 const r = await page.evaluate(() => {
