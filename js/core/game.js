@@ -10,6 +10,7 @@ import { ensureCareer, careerPaid, careerKind, tipBonus, diagMul, tierCap, repai
 import { kedjaTick, cleanFilialer } from './kedja.js';
 // Årtiondenas kapitel: mål per årtionde och pokaler (core/artionden.js)
 import { artEvent } from './artionden.js';
+import { $t, $n, $kr } from './i18n.js';
 
 const QUEUE_PATIENCE = 75;   // sekunder i kön
 const MAX_QUEUE = 3;
@@ -176,12 +177,12 @@ export class Game {
   buyArcade(id) {
     const p = this.shop.part[id];
     if (!p || p.cat !== 'arkad' || !this.hasArcadeRoom) return false;
-    if (!this.onSale(p)) { this.emit('toast', { text: `${p.name} finns inte att köpa ${this.year}.`, kind: 'bad' }); return false; }
-    if ((this.fit.arcade || []).length >= 8) { this.emit('toast', { text: 'Arkadrummet är fullt – sälj en maskin först.', kind: 'bad' }); return false; }
-    if (p.cost > this.money) { this.emit('toast', { text: 'Inte tillräckligt med pengar!', kind: 'bad' }); return false; }
+    if (!this.onSale(p)) { this.emit('toast', { text: $t`${p.name} finns inte att köpa ${this.year}.`, kind: 'bad' }); return false; }
+    if ((this.fit.arcade || []).length >= 8) { this.emit('toast', { text: $t('Arkadrummet är fullt – sälj en maskin först.'), kind: 'bad' }); return false; }
+    if (p.cost > this.money) { this.emit('toast', { text: $t('Inte tillräckligt med pengar!'), kind: 'bad' }); return false; }
     this.money -= p.cost;
     (this.fit.arcade ||= []).push(id);
-    this.emit('toast', { text: `🕹️ ${p.name} står nu i arkadrummet!`, kind: 'good' });
+    this.emit('toast', { text: $t`🕹️ ${p.name} står nu i arkadrummet!`, kind: 'good' });
     this.emit('fit'); this.save(); this.emit('change');
     return true;
   }
@@ -190,7 +191,7 @@ export class Game {
     if (!p) return false;
     const back = Math.round(p.cost * (this.shop.hypeAt(p, this.year) > 0.5 ? 0.5 : 0.3) / 50) * 50;
     this.money += back; list.splice(i, 1);
-    this.emit('toast', { text: `${p.name} såld – ${fmt(back)} kr tillbaka.`, kind: '' });
+    this.emit('toast', { text: $t`${p.name} såld – ${$kr(back)} tillbaka.`, kind: '' });
     this.emit('fit'); this.save(); this.emit('change');
     return true;
   }
@@ -226,7 +227,7 @@ export class Game {
     const out = new Set();
     if (order.repair) return [];
     if (order.consoleRepair) { const n = this.shop.consoleNeeds?.(this, order); return n ? [n] : []; }
-    if (order.service) { const sv = this.serviceOf(order); return sv && !this.canDoService(order) ? [`${sv.name} (kräver ${this.shop.fit?.itemInfo?.(sv.needs)?.name || sv.needs})`] : []; }
+    if (order.service) { const sv = this.serviceOf(order); return sv && !this.canDoService(order) ? [$t`${sv.name} (kräver ${this.shop.fit?.itemInfo?.(sv.needs)?.name || sv.needs})`] : []; }
     for (const it of order.items) if (it.part) { const n = this.needFor(this.shop.part[it.part]); if (n) out.add(n); }
     return [...out];
   }
@@ -234,14 +235,14 @@ export class Game {
   buySlot(slotIndex, optionId) {
     const F = this.shop.fit;
     if (!F || slotIndex < 0 || slotIndex >= this.fit.slots.length) return false;
-    if (!F.slotOpen(this.fit, slotIndex)) { this.emit('toast', { text: 'Platsen hör till en större lokal – bygg ut butiken först.', kind: 'bad' }); return false; }
+    if (!F.slotOpen(this.fit, slotIndex)) { this.emit('toast', { text: $t('Platsen hör till en större lokal – bygg ut butiken först.'), kind: 'bad' }); return false; }
     const size = SLOT_SIZES[slotIndex] || 'medium';
     const o = F.optionsFor(this.fit, slotIndex, size, this.year).find((x) => x.id === optionId);
     if (!o || o.current) return false;
-    if (o.pay > this.money) { this.emit('toast', { text: 'Inte tillräckligt med pengar!', kind: 'bad' }); return false; }
+    if (o.pay > this.money) { this.emit('toast', { text: $t('Inte tillräckligt med pengar!'), kind: 'bad' }); return false; }
     this.money -= o.pay;
     F.applyOption(this.fit, slotIndex, o);
-    this.emit('toast', { text: `🏪 ${o.title} står nu på plats ${slotIndex + 1}.`, kind: 'good' });
+    this.emit('toast', { text: $t`🏪 ${o.title} står nu på plats ${slotIndex + 1}.`, kind: 'good' });
     this.emit('fit');
     this.save(); this.emit('change');
     return true;
@@ -252,7 +253,7 @@ export class Game {
     const back = Math.round(F.slotValue(s, this.year) * 0.4 / 50) * 50;
     this.money += back;
     this.fit.slots[slotIndex] = null;
-    this.emit('toast', { text: `Platsen är tom igen – du fick tillbaka ${fmt(back)} kr.`, kind: '' });
+    this.emit('toast', { text: $t`Platsen är tom igen – du fick tillbaka ${$kr(back)}.`, kind: '' });
     this.emit('fit');
     this.save(); this.emit('change');
     return true;
@@ -270,7 +271,7 @@ export class Game {
     if (probs.length) { this.emit('toast', { text: probs[0], kind: 'bad' }); return false; }
     if (!MOD.USE[spec.use] || !MOD.AUD[spec.aud]) return false;
     const camps = MOD.campaignsFor(y), camp = camps.find((c) => c.id === (spec.campaign || 'ingen')) || camps[0];
-    if (camp.cost > this.money) { this.emit('toast', { text: 'Inte tillräckligt med pengar till kampanjen!', kind: 'bad' }); return false; }
+    if (camp.cost > this.money) { this.emit('toast', { text: $t('Inte tillräckligt med pengar till kampanjen!'), kind: 'bad' }); return false; }
     const name = String(spec.name || '').trim().slice(0, 32) || MOD.nameFor(parts, spec.use);
     const list = MOD.partsOf(parts), pi = MOD.priceInfo(list, 0, spec.aud, y);
     const price = Math.max(100, Math.round((+spec.price || pi.suggested) / 10) * 10);
@@ -281,7 +282,7 @@ export class Game {
     if (prev) { prev.state = 'retired'; prev.hype = 0; }
     this.models.push(m);
     this.stats.models = (this.stats.models || 0) + 1;
-    this.emit('toast', { text: `🧩 ${m.name} är lanserad${camp.cost ? ` – ${camp.name.toLowerCase()} för ${fmt(camp.cost)} kr` : ''}. Datormagazin testar den nu.`, kind: 'good' });
+    this.emit('toast', { text: $t`🧩 ${m.name} är lanserad${camp.cost ? $t` – ${camp.name.toLowerCase()} för ${$kr(camp.cost)}` : ''}. Datormagazin testar den nu.`, kind: 'good' });
     this.save(); this.emit('change');
     return m.id;
   }
@@ -289,7 +290,7 @@ export class Game {
     const m = this.modelOf(id);
     if (!m) return false;
     m.state = 'retired'; m.hype = 0;
-    this.emit('toast', { text: `${m.name} har lagts ner.`, kind: '' });
+    this.emit('toast', { text: $t`${m.name} har lagts ner.`, kind: '' });
     this.save(); this.emit('change');
     return true;
   }
@@ -306,11 +307,11 @@ export class Game {
     const list = [];
     for (const pid of m.parts) {
       const p = this.shop.part[pid];
-      if (!this.onSale(p) || !this.canSell(p)) { this.emit('toast', { text: `${p.name} går inte att köpa ${this.year} – gör en uppföljare.`, kind: 'bad' }); return false; }
+      if (!this.onSale(p) || !this.canSell(p)) { this.emit('toast', { text: $t`${p.name} går inte att köpa ${this.year} – gör en uppföljare.`, kind: 'bad' }); return false; }
       const need = Math.max(0, n - this.stockFree(pid) - this.incoming(pid));
       if (need) list.push([pid, need]);
     }
-    if (!list.length) { this.emit('toast', { text: 'Delarna finns redan i lagret.', kind: '' }); return true; }
+    if (!list.length) { this.emit('toast', { text: $t('Delarna finns redan i lagret.'), kind: '' }); return true; }
     return this.buyMany(list);
   }
   reviewModel(m) {
@@ -345,8 +346,8 @@ export class Game {
       if (!m) continue;
       let got = 0, sum = 0;
       while (b.left > 0 && got < 3) { const p = this.sellModelUnit(m, b.mul || 0.9); if (!p) break; b.left--; got++; sum += p; }
-      if (got) notes.push(`🏢 ${b.name} hämtade ${got} st ${m.name}: +${fmt(sum)} kr${b.left ? ` (${b.left} kvar)` : ' – avtalet är klart!'}`);
-      else notes.push(`🏢 ${b.name} väntar på ${b.left} st ${m.name} – delarna saknas i lagret.`);
+      if (got) notes.push($t`🏢 ${b.name} hämtade ${got} st ${m.name}: +${$kr(sum)}${b.left ? $t` (${b.left} kvar)` : $t(' – avtalet är klart!')}`);
+      else notes.push($t`🏢 ${b.name} väntar på ${b.left} st ${m.name} – delarna saknas i lagret.`);
     }
     this.bulk = this.bulk.filter((b) => b.left > 0 && b.until >= y);
     for (const m of this.models) {
@@ -356,11 +357,11 @@ export class Game {
       if (Math.random() < rate - n) n++;
       let sold = 0, sum = 0;
       for (let i = 0; i < n; i++) { const p = this.sellModelUnit(m); if (!p) { m.lost += n - i; break; } sold++; sum += p; }
-      if (sold) { m.warned = false; notes.push(`📮 ${sold} st ${m.name} ${sold === 1 ? 'såld' : 'sålda'} via postorder: +${fmt(sum)} kr`); }
-      else if (n && !m.warned) { m.warned = true; notes.push(`⚠️ ${m.name}: kunder ville köpa, men delarna saknas i lagret.`); }
+      if (sold) { m.warned = false; notes.push($t`📮 ${sold} st ${m.name} ${sold === 1 ? $t('såld') : $t('sålda')} via postorder: +${$kr(sum)}`); }
+      else if (n && !m.warned) { m.warned = true; notes.push($t`⚠️ ${m.name}: kunder ville köpa, men delarna saknas i lagret.`); }
       m.hype = Math.max(0.15, m.hype * 0.97);
       // delar som slutat säljas: modellen går ur tiden när lagret är tomt
-      if (m.parts.some((id) => !this.onSale(this.shop.part[id])) && this.modelUnits(m) < 1) { m.state = 'utgangen'; notes.push(`🕰️ ${m.name} har gått ur tiden – gör en uppföljare med årets delar.`); }
+      if (m.parts.some((id) => !this.onSale(this.shop.part[id])) && this.modelUnits(m) < 1) { m.state = 'utgangen'; notes.push($t`🕰️ ${m.name} har gått ur tiden – gör en uppföljare med årets delar.`); }
     }
     for (const t of notes.slice(0, 3)) this.emit('toast', { text: t, kind: /^[⚠🕰]/u.test(t) ? 'bad' : 'good' });
     if (notes.length) { this.save(); this.emit('change'); }
@@ -412,14 +413,14 @@ export class Game {
     const medal = (v, g, sv, b) => (v >= g ? '🥇' : v >= sv ? '🥈' : v >= b ? '🥉' : '—');
     const lokal = this.lokal;
     const m = [
-      { name: 'Ekonomi', icon: '💰', medal: medal(profit, 200000, 60000, 1), text: `${profit >= 0 ? '+' : ''}${fmt(profit)} kr på tio år` },
-      { name: 'Service', icon: '😊', medal: served + lost ? medal(1 - lostShare, 0.9, 0.75, 0.5) : '—', text: `${served} betjänade, ${Math.round(lostShare * 100)} % tröttnade` },
-      { name: 'Rykte', icon: '⭐', medal: medal(this.rykte, 12, 6, 2), text: `⭐ ${this.rykte}` },
-      { name: 'Modeller', icon: '🧩', medal: medal((this.stats.hof || 0) * 2 + ((this.models || []).length ? 1 : 0), 4, 2, 1), text: `${(this.models || []).length} modeller, ${this.stats.hof || 0} i Hall of Fame` },
-      { name: 'Butiken', icon: '🏬', medal: medal(lokal, 5, 3, 1), text: this.shop.fit?.LOKAL_NAME?.[lokal] || `lokal ${lokal}` },
+      { name: $t('Ekonomi'), icon: '💰', medal: medal(profit, 200000, 60000, 1), text: $t`${profit >= 0 ? '+' : ''}${$kr(profit)} på tio år` },
+      { name: $t('Service'), icon: '😊', medal: served + lost ? medal(1 - lostShare, 0.9, 0.75, 0.5) : '—', text: $t`${served} betjänade, ${Math.round(lostShare * 100)} % tröttnade` },
+      { name: $t('Rykte'), icon: '⭐', medal: medal(this.rykte, 12, 6, 2), text: `⭐ ${this.rykte}` },
+      { name: $t('Modeller'), icon: '🧩', medal: medal((this.stats.hof || 0) * 2 + ((this.models || []).length ? 1 : 0), 4, 2, 1), text: $t`${(this.models || []).length} modeller, ${this.stats.hof || 0} i Hall of Fame` },
+      { name: $t('Butiken'), icon: '🏬', medal: medal(lokal, 5, 3, 1), text: this.shop.fit?.LOKAL_NAME?.[lokal] || $t`lokal ${lokal}` },
     ];
     const gold = m.filter((x) => x.medal === '🥇').length;
-    const title = gold >= 4 ? (this.shop.text?.decadeTitle || 'Decenniets datorbutik') : gold >= 2 ? 'Kvarterets stolthet' : m.some((x) => x.medal === '🥇' || x.medal === '🥈') ? 'En butik att räkna med' : 'Överlevaren';
+    const title = gold >= 4 ? (this.shop.text?.decadeTitle || $t('Decenniets datorbutik')) : gold >= 2 ? $t('Kvarterets stolthet') : m.some((x) => x.medal === '🥇' || x.medal === '🥈') ? $t('En butik att räkna med') : $t('Överlevaren');
     const a = { year, title, medals: m, gold };
     (this.awards ||= []).push(a);
     this.stats.stars = (this.stats.stars || 0) + gold * 3;
@@ -479,8 +480,8 @@ export class Game {
     if (!E || !ev || this.events.pending !== id) return false;
     const ch = ev.choices.find((c) => c.id === choiceId) || ev.choices[ev.choices.length - 1];
     const need = E.needText(ch.need, this);
-    if (need) { this.emit('toast', { text: `Går inte: ${need}.`, kind: 'bad' }); return false; }
-    if ((ch.cost || 0) > this.money) { this.emit('toast', { text: 'Inte tillräckligt med pengar!', kind: 'bad' }); return false; }
+    if (need) { this.emit('toast', { text: $t`Går inte: ${need}.`, kind: 'bad' }); return false; }
+    if ((ch.cost || 0) > this.money) { this.emit('toast', { text: $t('Inte tillräckligt med pengar!'), kind: 'bad' }); return false; }
     this.money -= ch.cost || 0;
     const eff = { ...(ev.effect || {}), ...(ch.effect || {}) };
     // det som händer direkt
@@ -513,18 +514,18 @@ export class Game {
     const C = this.shop.compat, P = {};
     for (const [cat, id] of Object.entries(parts || {})) if (id && this.shop.part[id]) P[cat] = this.shop.part[id];
     const out = [];
-    for (const cat of ['case', 'mb', 'cpu', 'ram', 'storage', 'psu']) if (!P[cat]) out.push(`saknar ${this.shop.cats[cat]?.name?.toLowerCase() || cat}`);
+    for (const cat of ['case', 'mb', 'cpu', 'ram', 'storage', 'psu']) if (!P[cat]) out.push($t`saknar ${this.shop.cats[cat]?.name?.toLowerCase() || cat}`);
     if (!C || out.length) return out;
-    if (!C.cpuFitsMb(P.cpu, P.mb)) out.push('processorn passar inte moderkortets sockel');
-    if (!C.ramFitsMb(P.ram, P.mb)) out.push('minnet är fel typ för moderkortet');
-    if (!C.caseFitsMb(P.case, P.mb)) out.push('moderkortet får inte plats i chassit');
-    if (!C.storageFitsMb(P.storage, P.mb)) out.push('lagringen passar inte moderkortet');
-    if (C.needsGpu(P.mb, P.cpu) && !P.gpu) out.push('behöver ett grafikkort (ingen inbyggd grafik)');
-    if (P.gpu && !C.cardsFit([P.gpu.bus], P.mb)) out.push('grafikkortet passar inte moderkortets kortplatser');
-    if (P.cpu.needs && P.cpu.needs !== 'none' && !P.cooler) out.push('processorn behöver en kylare');
-    if (P.cooler && !C.coolerFitsCpu(P.cooler, P.cpu)) out.push('kylaren passar inte processorn');
-    if (!C.psuFits(P.psu, P.mb, P.cpu, P.gpu).ok) out.push('nätaggregatet har fel kontakter');
-    else if (P.psu.watt < C.wattNeed(P.cpu, P.gpu, 0, this.year)) out.push('nätaggregatet är för svagt');
+    if (!C.cpuFitsMb(P.cpu, P.mb)) out.push($t('processorn passar inte moderkortets sockel'));
+    if (!C.ramFitsMb(P.ram, P.mb)) out.push($t('minnet är fel typ för moderkortet'));
+    if (!C.caseFitsMb(P.case, P.mb)) out.push($t('moderkortet får inte plats i chassit'));
+    if (!C.storageFitsMb(P.storage, P.mb)) out.push($t('lagringen passar inte moderkortet'));
+    if (C.needsGpu(P.mb, P.cpu) && !P.gpu) out.push($t('behöver ett grafikkort (ingen inbyggd grafik)'));
+    if (P.gpu && !C.cardsFit([P.gpu.bus], P.mb)) out.push($t('grafikkortet passar inte moderkortets kortplatser'));
+    if (P.cpu.needs && P.cpu.needs !== 'none' && !P.cooler) out.push($t('processorn behöver en kylare'));
+    if (P.cooler && !C.coolerFitsCpu(P.cooler, P.cpu)) out.push($t('kylaren passar inte processorn'));
+    if (!C.psuFits(P.psu, P.mb, P.cpu, P.gpu).ok) out.push($t('nätaggregatet har fel kontakter'));
+    else if (P.psu.watt < C.wattNeed(P.cpu, P.gpu, 0, this.year)) out.push($t('nätaggregatet är för svagt'));
     return out;
   }
   deskBuild(parts) {
@@ -534,7 +535,7 @@ export class Game {
     if (this.deskPc) this.deskUnbuild();
     for (const id of Object.values(clean)) this.takeStock(id);
     this.deskPc = { parts: clean };
-    this.emit('toast', { text: '🖥️ Speldatorn står på bordet – gå dit och spela!', kind: 'good' });
+    this.emit('toast', { text: $t('🖥️ Speldatorn står på bordet – gå dit och spela!'), kind: 'good' });
     this.emit('fit'); this.save(); this.emit('change');
     return true;
   }
@@ -553,10 +554,10 @@ export class Game {
     const krav = F.kravFor ? F.kravFor(it, this.kravCtx()) : '';
     if (krav) { this.emit('toast', { text: `🔒 ${it.name} ${krav}.`, kind: 'bad' }); return false; }
     const cost = F.priceFor(it.cost, this.year);
-    if (cost > this.money) { this.emit('toast', { text: 'Inte tillräckligt med pengar!', kind: 'bad' }); return false; }
+    if (cost > this.money) { this.emit('toast', { text: $t('Inte tillräckligt med pengar!'), kind: 'bad' }); return false; }
     this.money -= cost;
     this.fit.items[id] = 1;
-    this.emit('toast', { text: `✨ ${it.name} är på plats!`, kind: 'good' });
+    this.emit('toast', { text: $t`✨ ${it.name} är på plats!`, kind: 'good' });
     this.emit('fit');
     this.save(); this.emit('change');
     return true;
@@ -607,7 +608,7 @@ export class Game {
     const S = this.shop.suppliers, s = S?.SUPPLIER[id];
     if (!s || s.year > this.year) return false;
     this.supplier = id;
-    this.emit('toast', { text: `${s.icon} ${s.name} är din grossist nu.`, kind: 'good' });
+    this.emit('toast', { text: $t`${s.icon} ${s.name} är din grossist nu.`, kind: 'good' });
     this.save(); this.emit('change');
     return true;
   }
@@ -615,19 +616,19 @@ export class Game {
     const S = this.shop.suppliers, pr = S?.PARTNER[brand];
     if (!pr || pr.year > this.year || pr.until < this.year) return false;
     if ((this.partners || []).includes(brand)) return false;
-    if (!S.hasBooth(this.fit, brand)) { this.emit('toast', { text: `Kräver ett ${brand.toUpperCase()}-bås nivå 2 under 🏪 Butiken.`, kind: 'bad' }); return false; }
+    if (!S.hasBooth(this.fit, brand)) { this.emit('toast', { text: $t`Kräver ett ${brand.toUpperCase()}-bås nivå 2 under 🏪 Butiken.`, kind: 'bad' }); return false; }
     const fee = Math.round(pr.fee * this.priceIdx / 50) * 50;
-    if (this.money < fee) { this.emit('toast', { text: 'Inte tillräckligt med pengar till första avgiften!', kind: 'bad' }); return false; }
+    if (this.money < fee) { this.emit('toast', { text: $t('Inte tillräckligt med pengar till första avgiften!'), kind: 'bad' }); return false; }
     this.money -= fee;
     (this.partners ||= []).push(brand);
-    this.emit('toast', { text: `${pr.icon} Välkommen till ${pr.name}! −${Math.round(pr.disc * 100)} % på ${brand.toUpperCase()}-delar.`, kind: 'good' });
+    this.emit('toast', { text: $t`${pr.icon} Välkommen till ${pr.name}! −${Math.round(pr.disc * 100)} % på ${brand.toUpperCase()}-delar.`, kind: 'good' });
     this.emit('fit'); this.save(); this.emit('change');
     return true;
   }
   leavePartner(brand, why = '') {
     if (!(this.partners || []).includes(brand)) return false;
     this.partners = this.partners.filter((x) => x !== brand);
-    this.emit('toast', { text: `Du lämnade ${this.shop.suppliers?.PARTNER[brand]?.name || brand}${why ? ` – ${why}` : '.'}`, kind: why ? 'bad' : '' });
+    this.emit('toast', { text: $t`Du lämnade ${this.shop.suppliers?.PARTNER[brand]?.name || brand}${why ? ` – ${why}` : '.'}`, kind: why ? 'bad' : '' });
     this.emit('fit'); this.save(); this.emit('change');
     return true;
   }
@@ -636,18 +637,18 @@ export class Game {
     if (this.filialer?.length) { kedjaTick(this); this.save(); this.emit('change'); }
     const S = this.shop.suppliers;
     if (!S) return;
-    for (const b of [...(this.partners || [])]) { const pr = S.PARTNER[b]; if (!pr || pr.until < this.year) this.leavePartner(b, 'programmet finns inte längre'); else if (!S.hasBooth(this.fit, b)) this.leavePartner(b, 'märkesbåset är borta'); }
+    for (const b of [...(this.partners || [])]) { const pr = S.PARTNER[b]; if (!pr || pr.until < this.year) this.leavePartner(b, $t('programmet finns inte längre')); else if (!S.hasBooth(this.fit, b)) this.leavePartner(b, $t('märkesbåset är borta')); }
     const fee = this.monthlyFees();
     if (!fee) return;
-    if (this.money >= fee) { this.money -= fee; this.stats.fees = (this.stats.fees || 0) + fee; this.emit('toast', { text: `🤝 Avgifter: −${fmt(fee)} kr`, kind: '' }); }
-    else { this.partners = []; if (this.supplierInfo.fee) this.supplier = 'lokal'; this.emit('toast', { text: 'Avgifterna kunde inte betalas – kontona är spärrade, tillbaka till Datagrossisten.', kind: 'bad' }); this.emit('fit'); }
+    if (this.money >= fee) { this.money -= fee; this.stats.fees = (this.stats.fees || 0) + fee; this.emit('toast', { text: $t`🤝 Avgifter: −${$kr(fee)}`, kind: '' }); }
+    else { this.partners = []; if (this.supplierInfo.fee) this.supplier = 'lokal'; this.emit('toast', { text: $t('Avgifterna kunde inte betalas – kontona är spärrade, tillbaka till Datagrossisten.'), kind: 'bad' }); this.emit('fit'); }
     this.save(); this.emit('change');
   }
   buy(id, n = 1) {
     const p = this.shop.part[id], cost = this.costOf(p) * n;
-    if (!this.onSale(p)) { this.emit('toast', { text: p.year > this.year ? `${p.name} finns inte förrän ${p.year}.` : `${p.name} säljs inte längre.`, kind: 'bad' }); return false; }
+    if (!this.onSale(p)) { this.emit('toast', { text: p.year > this.year ? $t`${p.name} finns inte förrän ${p.year}.` : $t`${p.name} säljs inte längre.`, kind: 'bad' }); return false; }
     if (!this.canSell(p)) { this.emit('toast', { text: `🔒 ${p.name} ${this.needFor(p)}.`, kind: 'bad' }); return false; }
-    if (this.money < cost) { this.emit('toast', { text: 'Inte tillräckligt med pengar!', kind: 'bad' }); return false; }
+    if (this.money < cost) { this.emit('toast', { text: $t('Inte tillräckligt med pengar!'), kind: 'bad' }); return false; }
     this.money -= cost;
     let box = this.deliveries.find((d) => d.state === 'coming' && d.packUntil > this.time);
     if (!box) { box = { id: this.nextId++, items: {}, state: 'coming', eta: this.time + DELIVERY_TIME * (this.supplierInfo.time || 1) * (this.budbilMul || 1), packUntil: this.time + PACK_WINDOW }; this.deliveries.push(box); }
@@ -657,7 +658,7 @@ export class Game {
   }
   buyMany(list) {
     const cost = list.reduce((s, [id, n]) => s + this.costOf(this.shop.part[id]) * n, 0);
-    if (cost > this.money) { this.emit('toast', { text: 'Du har inte råd just nu.', kind: 'bad' }); return false; }
+    if (cost > this.money) { this.emit('toast', { text: $t('Du har inte råd just nu.'), kind: 'bad' }); return false; }
     for (const [id, n] of list) this.buy(id, n);
     return true;
   }
@@ -667,14 +668,14 @@ export class Game {
     if (!d || d.state !== 'arrived') return false;
     // billiga grossister: ibland är en del trasig – reklamerad, pengarna tillbaka
     const risk = this.supplierInfo.risk || 0;
-    if (risk > 0) for (const id of Object.keys(d.items)) if (Math.random() < risk) { const p = this.shop.part[id]; d.items[id]--; if (!d.items[id]) delete d.items[id]; if (p) { this.money += this.costOf(p); this.emit('toast', { text: `🧨 ${p.name} var trasig i lådan – reklamerad, ${fmt(this.costOf(p))} kr tillbaka.`, kind: 'bad' }); } }
+    if (risk > 0) for (const id of Object.keys(d.items)) if (Math.random() < risk) { const p = this.shop.part[id]; d.items[id]--; if (!d.items[id]) delete d.items[id]; if (p) { this.money += this.costOf(p); this.emit('toast', { text: $t`🧨 ${p.name} var trasig i lådan – reklamerad, ${$kr(this.costOf(p))} tillbaka.`, kind: 'bad' }); } }
     for (const [id, n] of Object.entries(d.items)) {
       this.stock[id] = (this.stock[id] || 0) + n;
       if (show) this.shown[id] = (this.shown[id] || 0) + n;
     }
     this.deliveries = this.deliveries.filter((x) => x !== d);
     const count = Object.values(d.items).reduce((s, n) => s + n, 0);
-    this.emit('toast', { text: show ? `📦 ${count} ${count === 1 ? 'del' : 'delar'} står nu framme i butiken.` : `📦 ${count} ${count === 1 ? 'del' : 'delar'} ligger i förrådet.`, kind: 'good' });
+    this.emit('toast', { text: show ? $t`📦 ${count} ${count === 1 ? $t('del') : $t('delar')} står nu framme i butiken.` : $t`📦 ${count} ${count === 1 ? $t('del') : $t('delar')} ligger i förrådet.`, kind: 'good' });
     this.emit('unpacked', { box: d, show });
     this.save(); this.emit('change');
     return true;
@@ -707,7 +708,7 @@ export class Game {
   buyMissing(order) {
     const miss = this.toBuyFor(order);
     if (!this.buyMany(miss.map((m) => [m.id, m.buy]))) return false;
-    this.emit('toast', { text: '🚚 Delarna är beställda – packa upp lådan när den kommer.', kind: 'good' });
+    this.emit('toast', { text: $t('🚚 Delarna är beställda – packa upp lådan när den kommer.'), kind: 'good' });
     return true;
   }
 
@@ -727,7 +728,7 @@ export class Game {
     if (!o || !o.service || o.serviceT != null) return false;
     this.touchOrder(orderId);
     o.serviceT = 0;
-    this.emit('toast', { text: `🛠️ Du sätter igång med ${o.title.toLowerCase()} åt ${o.name}.`, kind: '' });
+    this.emit('toast', { text: $t`🛠️ Du sätter igång med ${o.title.toLowerCase()} åt ${o.name}.`, kind: '' });
     this.save(); this.emit('change');
     return true;
   }
@@ -742,11 +743,11 @@ export class Game {
     if (!o || !p || o.repair || o.consoleRepair || o.product) return false;
     const it = o.items[index];
     if (!it || it.cat !== p.cat || it.part === partId) return false;
-    if (it.part && this.isPlaced(o, it.part)) { this.emit('toast', { text: this.shop.text?.alreadyInToast || 'Den delen sitter redan i datorn – ta ur den först.', kind: 'bad' }); return false; }
+    if (it.part && this.isPlaced(o, it.part)) { this.emit('toast', { text: this.shop.text?.alreadyInToast || $t('Den delen sitter redan i datorn – ta ur den först.'), kind: 'bad' }); return false; }
     const others = o.items.filter((x, i) => i !== index && x.part).map((x) => this.shop.part[x.part]).filter(Boolean);
-    if (this.shop.fitsWith && !this.shop.fitsWith(p, others, this.year)) { this.emit('toast', { text: `${p.name} passar inte ihop med de andra delarna.`, kind: 'bad' }); return false; }
+    if (this.shop.fitsWith && !this.shop.fitsWith(p, others, this.year)) { this.emit('toast', { text: $t`${p.name} passar inte ihop med de andra delarna.`, kind: 'bad' }); return false; }
     if (target.orderId != null) {
-      if (this.stockFree(partId) < 1) { this.emit('toast', { text: `${p.name} finns inte i lagret.`, kind: 'bad' }); return false; }
+      if (this.stockFree(partId) < 1) { this.emit('toast', { text: $t`${p.name} finns inte i lagret.`, kind: 'bad' }); return false; }
       const i = it.part ? o.reserved.indexOf(it.part) : -1;
       if (i >= 0) { o.reserved.splice(i, 1); this.returnStock(it.part); }
       if (o.chosen[p.cat]) { this.returnStock(o.chosen[p.cat]); delete o.chosen[p.cat]; }
@@ -754,7 +755,7 @@ export class Game {
       this.shop.layout?.resetRig?.(o);
     }
     it.part = partId; delete it.choice; delete it.gone;
-    this.emit('toast', { text: `🔁 ${p.name} i stället.`, kind: 'good' });
+    this.emit('toast', { text: $t`🔁 ${p.name} i stället.`, kind: 'good' });
     this.save(); this.emit('change');
     return true;
   }
@@ -763,15 +764,15 @@ export class Game {
     if (!o || !p || o.repair || o.consoleRepair || o.product) return false;
     if (!['gpu', 'sound'].includes(p.cat) || o.items.some((x) => x.cat === p.cat)) return false;
     const others = o.items.filter((x) => x.part).map((x) => this.shop.part[x.part]).filter(Boolean);
-    if (this.shop.fitsWith && !this.shop.fitsWith(p, others, this.year)) { this.emit('toast', { text: `${p.name} passar inte i ${this.shop.text?.thisThing || 'den här datorn'}.`, kind: 'bad' }); return false; }
+    if (this.shop.fitsWith && !this.shop.fitsWith(p, others, this.year)) { this.emit('toast', { text: $t`${p.name} passar inte i ${this.shop.text?.thisThing || $t('den här datorn')}.`, kind: 'bad' }); return false; }
     if (target.orderId != null) {
-      if (this.stockFree(partId) < 1) { this.emit('toast', { text: `${p.name} finns inte i lagret.`, kind: 'bad' }); return false; }
+      if (this.stockFree(partId) < 1) { this.emit('toast', { text: $t`${p.name} finns inte i lagret.`, kind: 'bad' }); return false; }
       this.takeStock(partId); o.reserved.push(partId);
       this.shop.layout?.resetRig?.(o);
     }
     o.items.push({ cat: p.cat, part: partId });
     o.items.sort((a, b) => this.shop.catOrder.indexOf(a.cat) - this.shop.catOrder.indexOf(b.cat));
-    this.emit('toast', { text: `➕ ${p.name} läggs till – kunden betalar ${fmt(this.shop.retail(p))} kr extra.`, kind: 'good' });
+    this.emit('toast', { text: $t`➕ ${p.name} läggs till – kunden betalar ${$kr(this.shop.retail(p))} extra.`, kind: 'good' });
     this.save(); this.emit('change');
     return true;
   }
@@ -819,7 +820,7 @@ export class Game {
           else if (this.tutorialStep > 0 || this.hasShown()) {
             // skyddsnät: kan den guidade kunden inte komma går vi vidare på egen hand
             this.tutorWait = (this.tutorWait || 0) + 2;
-            if (this.tutorWait > 90 || !o) { this.tutorialStep = this.shop.tutorialCount; this.tutorWait = 0; this.emit('toast', { text: 'Nu kör du på egen hand! Kunderna kommer – fyll på lagret hos 🛒 Grossisten.', kind: '' }); this.save(); }
+            if (this.tutorWait > 90 || !o) { this.tutorialStep = this.shop.tutorialCount; this.tutorWait = 0; this.emit('toast', { text: $t('Nu kör du på egen hand! Kunderna kommer – fyll på lagret hos 🛒 Grossisten.'), kind: '' }); this.save(); }
           }
         }
         this.spawnTimer = 2;
@@ -846,7 +847,7 @@ export class Game {
         for (const s of this.fit.slots) if (s && s.kind === 'unit' && s.unit === 'arkad') { const a = this.shop.part[s.product]; if (a) earn += Math.round(a.coin * 6 * (0.4 + this.shop.hypeAt(a, this.year))); }
         for (const id of this.fit.arcade || []) { const a = this.shop.part[id]; if (a) earn += Math.round(a.coin * 9 * (0.4 + this.shop.hypeAt(a, this.year))); }
         this.arcadeEarned = (this.arcadeEarned || 0) + earn;
-        if (earn > 0) { this.money += earn; this.stats.earned += earn; this.emit('toast', { text: `🕹️ Arkadmaskinerna drog in ${fmt(earn)} kr.`, kind: 'good' }); this.save(); this.emit('change'); }
+        if (earn > 0) { this.money += earn; this.stats.earned += earn; this.emit('toast', { text: $t`🕹️ Arkadmaskinerna drog in ${$kr(earn)}.`, kind: 'good' }); this.save(); this.emit('change'); }
       }
     }
     // egna modeller säljer via postorder och får sin recension; händelser dyker upp
@@ -863,7 +864,7 @@ export class Game {
       const sv = this.serviceOf(o); if (!sv) continue;
       o.serviceT += dt;
       const pct = Math.floor(o.serviceT / sv.time * 10);
-      if (o.serviceT >= sv.time) { this.complete(o, { stars: 3, time: sv.time, errors: 0, help: true }); this.emit('toast', { text: `✅ ${o.title} klar – ${o.name} hämtar vid utlämningen.`, kind: 'good' }); }
+      if (o.serviceT >= sv.time) { this.complete(o, { stars: 3, time: sv.time, errors: 0, help: true }); this.emit('toast', { text: $t`✅ ${o.title} klar – ${o.name} hämtar vid utlämningen.`, kind: 'good' }); }
       else if (pct !== o.servicePct) { o.servicePct = pct; this.emit('change'); }
     }
     // personalen jobbar, konkurrenten rör sig
@@ -875,7 +876,7 @@ export class Game {
     for (const d of this.deliveries) {
       if (d.state === 'coming' && this.time >= d.eta) {
         d.state = 'arrived';
-        this.emit('toast', { text: '📦 En låda från grossisten har kommit!', kind: 'good' });
+        this.emit('toast', { text: $t('📦 En låda från grossisten har kommit!'), kind: 'good' });
         this.emit('delivery', d);
         this.emit('change');
       }
@@ -902,10 +903,10 @@ export class Game {
   guide() {
     if (this.tutorialStep >= this.shop.tutorialCount && this.hasShown()) return null;
     const arrived = this.deliveries.find((d) => d.state === 'arrived');
-    if (arrived) return { icon: '📦', title: 'Lådan har kommit!', text: 'Tryck på lådan vid dörren för att packa upp den och ställa ut delarna.' };
-    if (this.deliveries.some((d) => d.state === 'coming')) return { icon: '🚚', title: 'Leveransen är på väg', text: 'Grossisten kör hit lådan – den står vid dörren om en stund.' };
-    if (!Object.keys(this.stock).some((id) => this.stock[id] > 0)) return { icon: '🛒', title: 'Butiken är tom!', text: 'Tryck på 🛒 Grossist och köp in delar – börja med Startpaketet.' };
-    if (!this.hasShown()) return { icon: '🏛️', title: 'Ställ ut delarna', text: 'Kunderna ser bara det som står framme. Tryck på 📦 Lager och ställ ut delar.' };
+    if (arrived) return { icon: '📦', title: $t('Lådan har kommit!'), text: $t('Tryck på lådan vid dörren för att packa upp den och ställa ut delarna.') };
+    if (this.deliveries.some((d) => d.state === 'coming')) return { icon: '🚚', title: $t('Leveransen är på väg'), text: $t('Grossisten kör hit lådan – den står vid dörren om en stund.') };
+    if (!Object.keys(this.stock).some((id) => this.stock[id] > 0)) return { icon: '🛒', title: $t('Butiken är tom!'), text: $t('Tryck på 🛒 Grossist och köp in delar – börja med Startpaketet.') };
+    if (!this.hasShown()) return { icon: '🏛️', title: $t('Ställ ut delarna'), text: $t('Kunderna ser bara det som står framme. Tryck på 📦 Lager och ställ ut delar.') };
     return null;
   }
 
@@ -914,10 +915,10 @@ export class Game {
       const o = this.orders.find((x) => x.customerId === c.id);
       if (o) this.cancelOrder(o);
       this.stats.lost++;
-      this.emit('toast', { text: `${c.name} tröttnade och gick!`, kind: 'bad' });
+      this.emit('toast', { text: $t`${c.name} tröttnade och gick!`, kind: 'bad' });
     } else if (mood === 'angry') {
       this.stats.lost++;
-      this.emit('toast', { text: `${c.name} tröttnade på att köa.`, kind: 'bad' });
+      this.emit('toast', { text: $t`${c.name} tröttnade på att köa.`, kind: 'bad' });
     }
     // arga kunder säger ibland vart de går i stället
     if (mood === 'angry' && this.rival && Math.random() < 0.3 + this.rival.strength * 0.5) c.say = rivalName(this);
@@ -949,7 +950,7 @@ export class Game {
         c.payout.fardig = true;
         this.stats.fardigSold = (this.stats.fardigSold || 0) + 1;
         this.stats.fardigVinst = (this.stats.fardigVinst || 0) + j.vinst;
-        this.emit('toast', { text: `🖥️ Färdigbyggd: +${fmt(j.vinst)} kr · Eget bygge hade gett ca +${fmt(j.eget)} kr`, kind: '' });
+        this.emit('toast', { text: $t`🖥️ Färdigbyggd: +${$kr(j.vinst)} · Eget bygge hade gett ca +${$kr(j.eget)}`, kind: '' });
       }
       this.save(); this.emit('change');
       return { id: 'sale', product: id };
@@ -963,7 +964,7 @@ export class Game {
       o.build = order.consoleRepair ? (this.shop.makeConsoleBuild?.(o) || null) : this.shop.makeRepairBuild ? this.shop.makeRepairBuild(o) : null;
       const fee = Math.round((this.shop.diagnosisFee || 150) * this.eventMul('diag') * (order.consoleRepair ? 1 : diagMul(this)));
       this.money += fee; this.stats.earned += fee;
-      this.emit('toast', { text: order.consoleRepair && this.shop.konsol ? this.shop.konsol.KTEXT.acceptToast(c.name, this.shop.part[order.items[0]?.part]?.name || 'konsol', fmt(fee)) : `🔧 ${c.name} lämnar in datorn. Diagnosavgift +${fmt(fee)} kr.`, kind: 'good' });
+      this.emit('toast', { text: order.consoleRepair && this.shop.konsol ? this.shop.konsol.KTEXT.acceptToast(c.name, this.shop.part[order.items[0]?.part]?.name || $t('konsol'), fmt(fee)) : $t`🔧 ${c.name} lämnar in datorn. Diagnosavgift +${$kr(fee)}.`, kind: 'good' });
     }
     this.orders.push(o);
     c.phase = 'waiting';
@@ -989,7 +990,7 @@ export class Game {
   complete(o, result) {
     const c = this.customers.find((x) => x.id === o.customerId);
     const price = this.shop.priceFor(o, o.chosen);
-    if (o.opts?.oc && !o.opts.burnin && Math.random() < 0.3) { result = { ...result, stars: Math.max(1, (result.stars || 1) - 1) }; this.emit('toast', { text: `⚡ Överklockningen är ostabil – ${o.name} muttrar. Burn-in-test nästa gång?`, kind: 'bad' }); }
+    if (o.opts?.oc && !o.opts.burnin && Math.random() < 0.3) { result = { ...result, stars: Math.max(1, (result.stars || 1) - 1) }; this.emit('toast', { text: $t`⚡ Överklockningen är ostabil – ${o.name} muttrar. Burn-in-test nästa gång?`, kind: 'bad' }); }
     if (o.opts?.garanti) this.stats.stars = (this.stats.stars || 0) + 2;
     const tipMul = (1 + this.rykte / 40 + (this.fit.items.kaffe ? 0.05 : 0)) * (1 + tipBonus(this, o));
     const tip = result.stars >= 3 ? Math.round(this.shop.feeFor(o) * 0.5 * tipMul / 10) * 10 : result.stars === 2 ? Math.round(this.shop.feeFor(o) * 0.2 * tipMul / 10) * 10 : 0;
@@ -1017,13 +1018,13 @@ export class Game {
     this.emit('betald', { p, order: c?.order || null });   // appen (core/ui-app.js): första vinsten, notisfrågan
     if (c?.order.tutorial !== undefined) {
       this.tutorialStep++;
-      if (this.tutorialStep === this.shop.tutorialCount) setTimeout(() => this.emit('toast', { text: 'Nu kör du på egen hand! Fyll på lagret hos 🛒 Grossisten.', kind: '' }), 3500);
+      if (this.tutorialStep === this.shop.tutorialCount) setTimeout(() => this.emit('toast', { text: $t('Nu kör du på egen hand! Fyll på lagret hos 🛒 Grossisten.'), kind: '' }), 3500);
     }
-    this.emit('toast', { text: `+${fmt(p.total)} kr${p.tip ? ` (varav ${fmt(p.tip)} kr dricks)` : ''}`, kind: 'good' });
+    this.emit('toast', { text: `+${$kr(p.total)}${p.tip ? $t` (varav ${$kr(p.tip)} dricks)` : ''}`, kind: 'good' });
     if (this.year > before) {
       for (const cu of this.customers) if (cu.phase === 'arriving' || cu.phase === 'queue') {
         const swaps = this.refreshOrder(cu.order);
-        if (swaps?.length) this.emit('toast', { text: `${cu.name} bytte till ${swaps[0][1]} (${swaps[0][0]} säljs inte längre).`, kind: '' });
+        if (swaps?.length) this.emit('toast', { text: $t`${cu.name} bytte till ${swaps[0][1]} (${swaps[0][0]} säljs inte längre).`, kind: '' });
       }
       this.closeYear(before);
       this.emit('levelup', { ...this.levelInfo(), from: before });
@@ -1032,4 +1033,4 @@ export class Game {
   }
 }
 
-export const fmt = (n) => Math.round(n).toLocaleString('sv-SE');
+export const fmt = (n) => $n(Math.round(n));

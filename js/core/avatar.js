@@ -8,6 +8,7 @@ import {
 } from './people.js';
 import { openModal, closeModal, toast, esc } from './ui.js';
 import { har as kopHar } from './kop.js';
+import { $t } from './i18n.js';
 
 export const AVATAR_KEY = 'pixelverkstan_avatar';
 export const NAME_MAX = 12;
@@ -123,18 +124,18 @@ export function deleteAvatar(name) {
 }
 
 // Välj vem du är: sparade avatarer + skapa ny. onPick(av) när man valt.
-export function openAvatarPicker({ title = '🧑 Vem spelar?', text = 'Välj din avatar eller skapa en ny.', onPick, onCancel } = {}) {
+export function openAvatarPicker({ title = $t('🧑 Vem spelar?'), text = $t('Välj din avatar eller skapa en ny.'), onPick, onCancel } = {}) {
   const list = listAvatars();
   if (!list.length) return openAvatarEditor({ fresh: true, onDone: onPick, onCancel });
   const cur = loadAvatar();
   const body = `<p style="font-size:19px;margin-top:0">${esc(text)}</p>
     <div class="av-pick">${list.map((a, i) => `<div class="av-card ${cur.name === a.name ? 'on' : ''}" style="--pc:${esc(avatarColor(a))}">
         <button class="av-card-main" data-pick="${i}"><span data-face="${i}"></span><b>${esc(a.name)}</b></button>
-        <div class="av-card-tools"><button class="btn btn-small" data-edit="${i}" title="Ändra ${esc(a.name)}">✏️</button><button class="btn btn-small" data-del="${i}" title="Ta bort ${esc(a.name)}">🗑</button></div>
+        <div class="av-card-tools"><button class="btn btn-small" data-edit="${i}" title="${$t`Ändra ${esc(a.name)}`}">✏️</button><button class="btn btn-small" data-del="${i}" title="${$t`Ta bort ${esc(a.name)}`}">🗑</button></div>
       </div>`).join('')}
-      <button class="av-card av-new" data-new><span>✚</span><b>Ny avatar</b></button>
+      <button class="av-card av-new" data-new><span>✚</span>${$t`<b>Ny avatar</b>`}</button>
     </div>`;
-  const dlg = openModal(title, body, [{ label: 'Avbryt', onClick: () => { closeModal(); onCancel?.(); } }]);
+  const dlg = openModal(title, body, [{ label: $t('Avbryt'), onClick: () => { closeModal(); onCancel?.(); } }]);
   dlg.classList.add('dlg-wide');
   const x = dlg.querySelector('[data-close]');
   if (x) x.onclick = () => { closeModal(); onCancel?.(); };
@@ -146,7 +147,7 @@ export function openAvatarPicker({ title = '🧑 Vem spelar?', text = 'Välj din
   }));
   dlg.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => {
     const a = list[+b.dataset.del];
-    if (!confirm(`Ta bort avataren ${a.name}?`)) return;
+    if (!confirm($t`Ta bort avataren ${a.name}?`)) return;
     deleteAvatar(a.name);
     openAvatarPicker({ title, text, onPick, onCancel });
   }));
@@ -202,30 +203,30 @@ const PAL = {
 };
 
 const TABS = [
-  { id: 'skin', icon: '✋', label: 'Hud', title: 'Hudton' },
-  { id: 'hair', icon: '💇', label: 'Hår', title: 'Hår' },
-  { id: 'face', icon: '👓', label: 'Ansikte', title: 'Ansikte' },
-  { id: 'hat', icon: '🧢', label: 'Huvud', title: 'Huvudbonad' },
-  { id: 'top', icon: '👕', label: 'Tröja', title: 'Tröja' },
-  { id: 'bottom', icon: '👖', label: 'Byxor', title: 'Byxor, kjol & klänning' },
-  { id: 'shoes', icon: '👟', label: 'Skor', title: 'Skor' },
-  { id: 'bag', icon: '🎒', label: 'Väska', title: 'Väska' },
-  { id: 'phones', icon: '🎧', label: 'Lurar', title: 'Hörlurar' },
-  { id: 'apron', icon: '🏷️', label: 'Förkläde', title: 'Förkläde' },
-  { id: 'size', icon: '📏', label: 'Storlek', title: 'Storlek' },
+  { id: 'skin', icon: '✋', label: $t('Hud'), title: $t('Hudton') },
+  { id: 'hair', icon: '💇', label: $t('Hår'), title: $t('Hår') },
+  { id: 'face', icon: '👓', label: $t('Ansikte'), title: $t('Ansikte') },
+  { id: 'hat', icon: '🧢', label: $t('Huvud'), title: $t('Huvudbonad') },
+  { id: 'top', icon: '👕', label: $t('Tröja'), title: $t('Tröja') },
+  { id: 'bottom', icon: '👖', label: $t('Byxor'), title: $t('Byxor, kjol & klänning') },
+  { id: 'shoes', icon: '👟', label: $t('Skor'), title: $t('Skor') },
+  { id: 'bag', icon: '🎒', label: $t('Väska'), title: $t('Väska') },
+  { id: 'phones', icon: '🎧', label: $t('Lurar'), title: $t('Hörlurar') },
+  { id: 'apron', icon: '🏷️', label: $t('Förkläde'), title: $t('Förkläde') },
+  { id: 'size', icon: '📏', label: $t('Storlek'), title: $t('Storlek') },
 ];
 
 const LBL = {
-  style: { short: 'Kort', side: 'Sidbena', long: 'Långt', ponytail: 'Häst\u00adsvans', bun: 'Knut', curly: 'Lockigt', afro: 'Afro', spiky: 'Taggigt', bald: 'Flint', mohawk: 'Tuppkam', bob: 'Page', buzz: 'Snaggat', braids: 'Flätor', pigtails: 'Tofsar', wavy: 'Vågigt' },
-  top: { tee: 'T-shirt', stripes: 'Randig', hoodie: 'Huv\u00adtröja', jacket: 'Jacka', sweater: 'Tröja', shirt: 'Skjorta' },
-  bottom: { jeans: 'Jeans', pants: 'Byxor', shorts: 'Shorts', skirt: 'Kjol', dress: 'Klän\u00adning' },
-  hat: { null: 'Ingen', cap: 'Keps', beanie: 'Mössa', headband: 'Hårband', bow: 'Rosett', crown: 'Krona' },
-  glasses: { false: 'Inga', square: 'Fyr\u00adkantiga', round: 'Runda', sun: 'Sol\u00adglasögon' },
-  beard: { false: 'Inget', full: 'Hel\u00adskägg', mustache: 'Mus\u00adtasch', stubble: 'Stubb', goatee: 'Pip\u00adskägg' },
+  style: { short: $t('Kort'), side: 'Sidbena', long: $t('Långt'), ponytail: $t('Häst\u00adsvans'), bun: 'Knut', curly: 'Lockigt', afro: 'Afro', spiky: 'Taggigt', bald: 'Flint', mohawk: 'Tuppkam', bob: 'Page', buzz: 'Snaggat', braids: $t('Flätor'), pigtails: 'Tofsar', wavy: $t('Vågigt') },
+  top: { tee: 'T-shirt', stripes: 'Randig', hoodie: $t('Huv\u00adtröja'), jacket: 'Jacka', sweater: $t('Tröja'), shirt: 'Skjorta' },
+  bottom: { jeans: 'Jeans', pants: 'Byxor', shorts: 'Shorts', skirt: 'Kjol', dress: $t('Klän\u00adning') },
+  hat: { null: $t('Ingen'), cap: 'Keps', beanie: $t('Mössa'), headband: $t('Hårband'), bow: 'Rosett', crown: 'Krona' },
+  glasses: { false: $t('Inga'), square: 'Fyr\u00adkantiga', round: 'Runda', sun: $t('Sol\u00adglasögon') },
+  beard: { false: $t('Inget'), full: $t('Hel\u00adskägg'), mustache: 'Mus\u00adtasch', stubble: 'Stubb', goatee: $t('Pip\u00adskägg') },
   blush: { false: 'Utan', true: 'Rosiga' },
-  bag: { null: 'Ingen', backpack: 'Rygg\u00adsäck', shoulder: 'Axel\u00adväska' },
-  phones: { false: 'Av', true: 'På' },
-  apron: { false: 'Utan', true: 'För\u00adkläde' },
+  bag: { null: $t('Ingen'), backpack: $t('Rygg\u00adsäck'), shoulder: $t('Axel\u00adväska') },
+  phones: { false: $t('Av'), true: $t('På') },
+  apron: { false: 'Utan', true: $t('För\u00adkläde') },
   kid: { false: 'Vuxen', true: 'Barn' },
   build: { 4: 'Smal', 5: 'Mellan', 6: 'Bred' },
 };
@@ -286,21 +287,21 @@ export function openAvatarEditor({ onDone, onCancel, fresh = false } = {}) {
 
   const body = `<div class="av">
     <div class="av-side">
-      <div class="av-stage"><canvas class="av-cv" aria-label="Förhandsvisning av avataren"></canvas><div class="av-tag"></div></div>
+      <div class="av-stage"><canvas class="av-cv" aria-label="${$t`Förhandsvisning av avataren`}"></canvas><div class="av-tag"></div></div>
       <div class="av-ctrl">
-        <button class="btn btn-small" data-turn="-1" title="Vrid åt vänster" aria-label="Vrid åt vänster">⟲</button>
-        <button class="btn btn-small av-play" data-play title="Pausa" aria-label="Pausa">⏸</button>
-        <button class="btn btn-small" data-turn="1" title="Vrid åt höger" aria-label="Vrid åt höger">⟳</button>
+        <button class="btn btn-small" data-turn="-1" title="${$t`Vrid åt vänster`}" aria-label="${$t`Vrid åt vänster`}">⟲</button>
+        <button class="btn btn-small av-play" data-play title="${$t`Pausa`}" aria-label="${$t`Pausa`}">⏸</button>
+        <button class="btn btn-small" data-turn="1" title="${$t`Vrid åt höger`}" aria-label="${$t`Vrid åt höger`}">⟳</button>
       </div>
       <div class="av-id">
         <div class="av-face"></div>
         <div class="av-namebox">
-          <label for="av-name" class="av-lbl">Namn</label>
-          <div class="av-namerow"><input id="av-name" type="text" maxlength="${NAME_MAX}" autocomplete="off" spellcheck="false" placeholder="Ditt namn"><button class="btn btn-small" data-suggest title="Föreslå ett namn" aria-label="Föreslå ett namn">🎲</button></div>
+          <label for="av-name" class="av-lbl">${$t`Namn`}</label>
+          <div class="av-namerow"><input id="av-name" type="text" maxlength="${NAME_MAX}" autocomplete="off" spellcheck="false" placeholder="${$t`Ditt namn`}"><button class="btn btn-small" data-suggest title="${$t`Föreslå ett namn`}" aria-label="${$t`Föreslå ett namn`}">🎲</button></div>
           <div class="av-err" aria-live="polite"></div>
         </div>
       </div>
-      <div class="av-marker"><div class="av-lbl">Namnskylt</div><div class="av-mk"></div></div>
+      <div class="av-marker"><div class="av-lbl">${$t`Namnskylt`}</div><div class="av-mk"></div></div>
     </div>
     <div class="av-main">
       <div class="av-tabs" role="tablist">${TABS.map((t) => `<button class="av-tab" role="tab" data-tab="${t.id}" title="${esc(t.title)}"><i>${t.icon}</i><span>${esc(t.label)}</span></button>`).join('')}</div>
@@ -308,11 +309,11 @@ export function openAvatarEditor({ onDone, onCancel, fresh = false } = {}) {
     </div>
   </div>`;
 
-  const dlg = openModal('🧑 Min avatar', body, [
-    { label: '🎲 Slumpa', cls: 'av-rand', onClick: () => randomize() },
-    { label: '↺ Återställ', cls: 'av-reset', onClick: () => { Object.assign(cur, start); input.value = cur.name; setErr(''); changed(); } },
-    { label: 'Avbryt', cls: 'av-cancel', onClick: () => { closeModal(); onCancel?.(); } },
-    { label: '<span class="av-ico">💾 </span>Spara', cls: 'btn-go av-save', onClick: () => save() },
+  const dlg = openModal($t('🧑 Min avatar'), body, [
+    { label: $t('🎲 Slumpa'), cls: 'av-rand', onClick: () => randomize() },
+    { label: $t('↺ Återställ'), cls: 'av-reset', onClick: () => { Object.assign(cur, start); input.value = cur.name; setErr(''); changed(); } },
+    { label: $t('Avbryt'), cls: 'av-cancel', onClick: () => { closeModal(); onCancel?.(); } },
+    { label: `<span class="av-ico">💾 </span>${$t`Spara`}`, cls: 'btn-go av-save', onClick: () => save() },
   ]);
   dlg.classList.add('dlg-avatar');
   // Klick utanför ska inte kasta bort ändringarna – stäng med ✕ eller Avbryt
@@ -371,7 +372,7 @@ export function openAvatarEditor({ onDone, onCancel, fresh = false } = {}) {
   playBtn.onclick = () => {
     playing = !playing; segT = 0; drawn = '';
     playBtn.textContent = playing ? '⏸' : '▶';
-    playBtn.title = playing ? 'Pausa' : 'Spela';
+    playBtn.title = playing ? 'Pausa' : $t('Spela');
     playBtn.setAttribute('aria-label', playBtn.title);
   };
   cv.onclick = () => turn(1);
@@ -389,7 +390,7 @@ export function openAvatarEditor({ onDone, onCancel, fresh = false } = {}) {
     tagEl.style.background = c.bg; tagEl.style.color = c.fg;
   };
   const renderMarkers = () => {
-    mk.innerHTML = MARKER_COLORS.map((c) => `<button class="av-sw ${c === cur.color ? 'on' : ''}" data-mark="${c}" style="--c:${c}" title="Markörfärg" aria-label="Markörfärg ${c}" aria-pressed="${c === cur.color}"></button>`).join('');
+    mk.innerHTML = MARKER_COLORS.map((c) => `<button class="av-sw ${c === cur.color ? 'on' : ''}" data-mark="${c}" style="--c:${c}" title="${$t`Markörfärg`}" aria-label="${$t`Markörfärg ${c}`}" aria-pressed="${c === cur.color}"></button>`).join('');
   };
   mk.onclick = (e) => { const b = e.target.closest('[data-mark]'); if (!b) return; cur.color = b.dataset.mark; renderMarkers(); updateTag(); updateFace(); };
 
@@ -416,37 +417,37 @@ export function openAvatarEditor({ onDone, onCancel, fresh = false } = {}) {
       }).join('')}</div>`;
     const swatches = (key, { dim = false, ownOnly = false } = {}) => {
       const v = L[key], pal = PAL[key], own = !pal.includes(v);
-      return `<div class="av-sws ${dim ? 'dim' : ''}">${(ownOnly ? [] : pal).map((c) => `<button class="av-sw ${c === v ? 'on' : ''}" data-k="${key}" data-v="${esc(JSON.stringify(c))}" style="--c:${c}" aria-label="Färg ${c}" aria-pressed="${c === v}"></button>`).join('')}
-        <label class="av-sw av-own ${own ? 'on' : ''}" style="--c:${own ? v : '#ffffff'}" title="Egen färg"><input type="color" data-own="${key}" value="${v}" aria-label="Egen färg"><b>${own ? '' : '+'}</b></label></div>`;
+      return `<div class="av-sws ${dim ? 'dim' : ''}">${(ownOnly ? [] : pal).map((c) => `<button class="av-sw ${c === v ? 'on' : ''}" data-k="${key}" data-v="${esc(JSON.stringify(c))}" style="--c:${c}" aria-label="${$t`Färg ${c}`}" aria-pressed="${c === v}"></button>`).join('')}
+        <label class="av-sw av-own ${own ? 'on' : ''}" style="--c:${own ? v : '#ffffff'}" title="${$t`Egen färg`}"><input type="color" data-own="${key}" value="${v}" aria-label="${$t`Egen färg`}"><b>${own ? '' : '+'}</b></label></div>`;
     };
     const sec = (title, inner, hint = '') => `<section class="av-sec"><h4>${esc(title)}</h4>${hint ? `<p class="av-hint">${hint}</p>` : ''}${inner}</section>`;
 
     let html = '';
     switch (tab) {
-      case 'skin': html = sec('Hudton', tiles('skin', PAL.skin, VIEWS.head, { labels: null })) + sec('Egen färg', swatches('skin', { ownOnly: true }), 'Grön rymdvarelse? Välj vilken färg du vill.'); break;
-      case 'hair': html = sec('Frisyr', tiles('style', HAIR_STYLES, VIEWS.head, { patch: () => ({ hat: null, phones: false }) }), L.hat || L.phones ? 'Bilderna visas utan huvudbonad och hörlurar.' : '') + sec('Hårfärg', swatches('hair'), 'Gäller även skägg och ögonbryn.'); break;
+      case 'skin': html = sec('Hudton', tiles('skin', PAL.skin, VIEWS.head, { labels: null })) + sec($t('Egen färg'), swatches('skin', { ownOnly: true }), $t('Grön rymdvarelse? Välj vilken färg du vill.')); break;
+      case 'hair': html = sec('Frisyr', tiles('style', HAIR_STYLES, VIEWS.head, { patch: () => ({ hat: null, phones: false }) }), L.hat || L.phones ? $t('Bilderna visas utan huvudbonad och hörlurar.') : '') + sec($t('Hårfärg'), swatches('hair'), $t('Gäller även skägg och ögonbryn.')); break;
       case 'face':
-        html = sec('Glasögon', tiles('glasses', GLASSES_TYPES, VIEWS.face))
-          + sec('Skägg & mustasch', tiles('beard', BEARD_TYPES, VIEWS.face, { disabled: L.kid }), L.kid ? 'Barn har inget skägg – byt till vuxen under 📏 Storlek.' : '')
+        html = sec($t('Glasögon'), tiles('glasses', GLASSES_TYPES, VIEWS.face))
+          + sec($t('Skägg & mustasch'), tiles('beard', BEARD_TYPES, VIEWS.face, { disabled: L.kid }), L.kid ? $t('Barn har inget skägg – byt till vuxen under 📏 Storlek.') : '')
           + sec('Kinder', tiles('blush', [false, true], VIEWS.face));
         break;
-      case 'hat': html = sec('Huvudbonad', tiles('hat', HAT_TYPES, VIEWS.head)) + sec('Färg', swatches('cap', { dim: !L.hat })); break;
+      case 'hat': html = sec('Huvudbonad', tiles('hat', HAT_TYPES, VIEWS.head)) + sec($t('Färg'), swatches('cap', { dim: !L.hat })); break;
       case 'top':
-        html = sec('Modell', tiles('top', TOP_TYPES, VIEWS.torso, { patch: () => ({ apron: false, bag: null }) }), L.apron ? 'Bilderna visas utan förkläde.' : '')
-          + sec('Färg', swatches('shirt'))
-          + sec('Detaljfärg', swatches('accent'), 'Ränder, dragkedja, krage, knappar och tryck.');
+        html = sec('Modell', tiles('top', TOP_TYPES, VIEWS.torso, { patch: () => ({ apron: false, bag: null }) }), L.apron ? $t('Bilderna visas utan förkläde.') : '')
+          + sec($t('Färg'), swatches('shirt'))
+          + sec($t('Detaljfärg'), swatches('accent'), $t('Ränder, dragkedja, krage, knappar och tryck.'));
         break;
       case 'bottom':
-        html = sec('Modell', tiles('bottom', BOTTOM_TYPES, VIEWS.legs, { patch: () => ({ apron: false, bag: null }) }), L.apron ? 'Bilderna visas utan förkläde.' : '')
-          + (L.bottom === 'dress' ? sec('Färg', swatches('shirt'), 'Klänningen har samma färg som tröjan.') : sec('Färg', swatches('pants')));
+        html = sec('Modell', tiles('bottom', BOTTOM_TYPES, VIEWS.legs, { patch: () => ({ apron: false, bag: null }) }), L.apron ? $t('Bilderna visas utan förkläde.') : '')
+          + (L.bottom === 'dress' ? sec($t('Färg'), swatches('shirt'), $t('Klänningen har samma färg som tröjan.')) : sec($t('Färg'), swatches('pants')));
         break;
-      case 'shoes': html = sec('Skornas färg', swatches('shoes')); break;
-      case 'bag': html = sec('Väska', tiles('bag', BAG_TYPES, VIEWS.side)) + sec('Färg', swatches('bagColor', { dim: !L.bag })); break;
-      case 'phones': html = sec('Hörlurar', tiles('phones', [false, true], VIEWS.head)) + sec('Färg', swatches('phoneColor', { dim: !L.phones })); break;
-      case 'apron': html = sec('Butiksförkläde', tiles('apron', [false, true], VIEWS.torso), 'Vitt förkläde med namnbricka – då ser alla att du jobbar här.'); break;
+      case 'shoes': html = sec($t('Skornas färg'), swatches('shoes')); break;
+      case 'bag': html = sec($t('Väska'), tiles('bag', BAG_TYPES, VIEWS.side)) + sec($t('Färg'), swatches('bagColor', { dim: !L.bag })); break;
+      case 'phones': html = sec($t('Hörlurar'), tiles('phones', [false, true], VIEWS.head)) + sec($t('Färg'), swatches('phoneColor', { dim: !L.phones })); break;
+      case 'apron': html = sec($t('Butiksförkläde'), tiles('apron', [false, true], VIEWS.torso), $t('Vitt förkläde med namnbricka – då ser alla att du jobbar här.')); break;
       case 'size':
-        html = sec('Ålder', tiles('kid', [false, true], VIEWS.full, { patch: (v) => (v ? { beard: false } : { build: adultBuild }) }))
-          + sec('Kroppsbyggnad', tiles('build', BUILDS, VIEWS.full, { disabled: L.kid, patch: () => ({ kid: false }) }), L.kid ? 'Barn har alltid samma kroppsbyggnad.' : '');
+        html = sec($t('Ålder'), tiles('kid', [false, true], VIEWS.full, { patch: (v) => (v ? { beard: false } : { build: adultBuild }) }))
+          + sec('Kroppsbyggnad', tiles('build', BUILDS, VIEWS.full, { disabled: L.kid, patch: () => ({ kid: false }) }), L.kid ? $t('Barn har alltid samma kroppsbyggnad.') : '');
         break;
     }
     // behåll fokus + scroll när panelen ritas om
@@ -504,13 +505,13 @@ export function openAvatarEditor({ onDone, onCancel, fresh = false } = {}) {
   function save() {
     const name = cleanName(input.value);
     if (!name) {
-      setErr('Skriv ett namn först!');
+      setErr($t('Skriv ett namn först!'));
       input.focus();
       return;
     }
     const av = saveAvatar({ name, look: cur.look, color: cur.color, oldName });
     closeModal();
-    try { toast(`Sparat! Hej ${av.name} 👋`, 'good'); } catch { /* ingen toast-yta */ }
+    try { toast($t`Sparat! Hej ${av.name} 👋`, 'good'); } catch { /* ingen toast-yta */ }
     onDone?.(av);
   }
 

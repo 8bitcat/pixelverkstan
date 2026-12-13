@@ -5,12 +5,13 @@
 // strikta routrar) skickas de i stället via mäklaren, så det går alltid att spela ihop.
 // Värden (host) äger spelet; klienter skickar kommandon och får läget tillbaka.
 // Meddelanden är JSON-objekt med fältet t (typ).
+import { $t } from './i18n.js';
 
 const MQTT_JS = 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';
 const BROKERS = [
   { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
   { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },
-  { name: 'Mosquitto', url: 'wss://test.mosquitto.org:8081' },
+  { name: 'Mosquitto' /* i18n-ok */, url: 'wss://test.mosquitto.org:8081' },
 ];
 const TOPIC = 'pixelverkstan/v1/';
 const VOLATILE = new Set(['tick', 'pos', 'cur', 'ping']);   // får tappas, nästa kommer strax
@@ -36,7 +37,7 @@ function loadMqtt() {
     const s = document.createElement('script');
     s.src = MQTT_JS; s.async = true;
     s.onload = () => resolve(window.mqtt);
-    s.onerror = () => { mqttLib = null; reject(new Error('Kunde inte ladda nätverksbiblioteket – är du uppkopplad?')); };
+    s.onerror = () => { mqttLib = null; reject(new Error($t('Kunde inte ladda nätverksbiblioteket – är du uppkopplad?'))); };
     document.head.append(s);
   });
   return mqttLib;
@@ -62,7 +63,7 @@ async function connectBroker(onMessage) {
     tried.push(b.name);
     try { client.end(true); } catch {}
   }
-  throw new Error(`Ingen kontakt med spelservern (${tried.join(', ')} svarade inte). Kolla internet och brandvägg.`);
+  throw new Error($t`Ingen kontakt med spelservern (${tried.join(', ')} svarade inte). Kolla internet och brandvägg.`);
 }
 
 export class Net {
@@ -123,9 +124,9 @@ export class Net {
   // vad som händer i nätet just nu (visas i lobbyn)
   status() {
     if (!this.broker) return null;
-    if (this.role === 'client') return { broker: this.broker, mode: this.hostConn?.rtc ? 'direktkoppling till värden' : 'via mäklaren' };
+    if (this.role === 'client') return { broker: this.broker, mode: this.hostConn?.rtc ? $t('direktkoppling till värden') : $t('via mäklaren') };
     const list = [...this.conns.values()];
-    return { broker: this.broker, mode: list.length ? list.map((c) => (c.rtc ? 'direkt' : 'via mäklaren')).join(', ') : '' };
+    return { broker: this.broker, mode: list.length ? list.map((c) => (c.rtc ? $t('direkt') : $t('via mäklaren'))).join(', ') : '' };
   }
   changed() { this.emit('status', this.status()); }
 
@@ -148,7 +149,7 @@ export class Net {
       this.keep = setInterval(() => this.pub(this.T + '/room', { t: 'room', at: Date.now(), host: this.myId }, true), 60000);
       return code;
     }
-    throw new Error('Kunde inte skapa ett rum just nu. Försök igen.');
+    throw new Error($t('Kunde inte skapa ett rum just nu. Försök igen.'));
   }
   onMessage(topic, payload) {
     const m = decode(payload);
@@ -221,7 +222,7 @@ export class Net {
   // ---------- Klient ----------
   async join(code) {
     code = cleanCode(code);
-    if (code.length !== 4) throw new Error('Rumskoden har fyra bokstäver.');
+    if (code.length !== 4) throw new Error($t('Rumskoden har fyra bokstäver.'));
     const bc = await connectBroker((topic, payload) => this.onMessage(topic, payload));
     this.mq = bc.client; this.broker = bc.name; this.code = code; this.role = 'client'; this.watch(this.mq);
     await this.sub(this.T + '/c/' + this.myId);
@@ -229,14 +230,14 @@ export class Net {
     // finns rummet? (värdens annons ligger kvar hos mäklaren)
     const t0 = Date.now();
     while (!(this.roomSeen && Date.now() - this.roomSeen < ROOM_TTL)) {
-      if (Date.now() - t0 > 4000) { this.close(); throw new Error(`Hittar inget rum med koden ${code}. Är värdens butik igång?`); }
+      if (Date.now() - t0 > 4000) { this.close(); throw new Error($t`Hittar inget rum med koden ${code}. Är värdens butik igång?`); }
       await new Promise((r) => setTimeout(r, 100));
     }
     const c = this.hostConn = { pc: null, dc: null, rtc: false, pending: [], send: (msg) => { if (c.rtc && c.dc?.readyState === 'open') { this.stats.rtcSent++; c.dc.send(JSON.stringify(msg)); } else this.relay(this.T + '/host', (m) => ({ t: 'data', from: this.myId, m }), msg); } };
     // säg hej tills värden svarar
     await new Promise((resolve, reject) => {
       let done = false, tries = 0;
-      const timer = setInterval(() => { if (tries++ >= 12) { clearInterval(timer); if (!done) { done = true; this.close(); reject(new Error('Fick inget svar från värden. Prova igen om en stund.')); } } else this.pub(this.T + '/host', { t: 'hello', from: this.myId }); }, 1000);
+      const timer = setInterval(() => { if (tries++ >= 12) { clearInterval(timer); if (!done) { done = true; this.close(); reject(new Error($t('Fick inget svar från värden. Prova igen om en stund.'))); } } else this.pub(this.T + '/host', { t: 'hello', from: this.myId }); }, 1000);
       this.pub(this.T + '/host', { t: 'hello', from: this.myId });
       this.waiters.welcome = () => { if (done) return; done = true; clearInterval(timer); resolve(); };
     });

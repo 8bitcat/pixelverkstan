@@ -15,6 +15,7 @@ import * as WK from './floor-walk.js';
 import { telefon, golvYta } from './mobil.js';
 import { consoleSprite, coverSprite, spineSprite, cabinetSprite, cabinetScreen, attractFrame, ATTRACT_FOR_ENGINE, CONSOLE_BOX, COVER_BOX, CAB_BOX } from '../shops/dator/art-products.js';
 import { fardigSprite, kartongSprite, FARDIG_BOX, KARTONG_BOX } from '../shops/dator/art-fardig.js';
+import { $t } from './i18n.js';
 
 export const FW = LY.FW, FH = LY.FH;
 const SPEED = 58, OUT_SPEED = 66;
@@ -106,7 +107,7 @@ export class Floor {
       rc.drawImage(ic, Math.round((x0 + x1 - 26) / 2), y0 + 5);
     }
     this.neon = neonSign(shop.sign || '', neon, 2, 4);
-    this.open = neonSign('ÖPPET', 0xff4d6d, 1, 3);
+    this.open = neonSign($t('ÖPPET'), 0xff4d6d, 1, 3);
     this.counter = PR.makeCounter(th, art, g.year, items);
     this.back = art?.makeBackCabinet ? art.makeBackCabinet(items, g.year) : PR.makeBackCabinet();
     this.furniture = [this.back, ...(LY.SOFA ? [PR.makeSofa()] : []), ...(LY.ARMCHAIR ? [PR.makeArmchair()] : []), ...(LY.TABLE ? [PR.makeTable()] : []), ...(LY.BENCH ? [PR.makeBench(LY.BENCH)] : []),
@@ -739,7 +740,7 @@ export class Floor {
       ctxText(x, SMALL, label, tx + 2, sp.y + 1, '#17151a');
       const n = g.shownFree(p.id); if (n > 1) { const t = '×' + n; ctxText(x, SMALL, t, sp.x + CONSOLE_BOX.w - textW(SMALL, t) - 1, sp.y - CONSOLE_BOX.h + 1, '#f4efe2'); }
     });
-    if (!cons.length) { const t = 'INGA KONSOLER'; x.fillStyle = 'rgba(244,239,226,.85)'; x.fillRect(Math.round((f.W - textW(SMALL, t) - 8) / 2), f.cav.y + 6, textW(SMALL, t) + 8, 9); ctxText(x, SMALL, t, Math.round((f.W - textW(SMALL, t)) / 2), f.cav.y + 8, '#9e1b22'); }
+    if (!cons.length) { const t = $t('INGA KONSOLER'); x.fillStyle = 'rgba(244,239,226,.85)'; x.fillRect(Math.round((f.W - textW(SMALL, t) - 8) / 2), f.cav.y + 6, textW(SMALL, t) + 8, 9); ctxText(x, SMALL, t, Math.round((f.W - textW(SMALL, t)) / 2), f.cav.y + 8, '#9e1b22'); }
     return c;
   }
   // färdigbyggda datorer: nyaste överst på podiet, kartongerna i facket under (×n när flera står framme)
@@ -755,7 +756,7 @@ export class Floor {
       for (let k = Math.min(2, n) - 1; k >= 0; k--) x.drawImage(kartongSprite(p, RES), bx.x + k * 3, bx.y - KARTONG_BOX.h - k, KARTONG_BOX.w, KARTONG_BOX.h);
       if (n > 1) { const t = '×' + n, tw = textW(SMALL, t); x.fillStyle = '#17151a'; x.fillRect(bx.x + KARTONG_BOX.w - tw + 1, bx.y - KARTONG_BOX.h - 3, tw + 2, 7); ctxText(x, SMALL, t, bx.x + KARTONG_BOX.w - tw + 2, bx.y - KARTONG_BOX.h - 2, '#f4efe2'); }
     });
-    if (!list.length) { const t = 'TOM MONTER'; x.fillStyle = 'rgba(244,239,226,.9)'; x.fillRect(Math.round((f.W - textW(SMALL, t) - 8) / 2), f.cav.y + 5, textW(SMALL, t) + 8, 9); ctxText(x, SMALL, t, Math.round((f.W - textW(SMALL, t)) / 2), f.cav.y + 7, '#2a4f8f'); }
+    if (!list.length) { const t = $t('TOM MONTER'); x.fillStyle = 'rgba(244,239,226,.9)'; x.fillRect(Math.round((f.W - textW(SMALL, t) - 8) / 2), f.cav.y + 5, textW(SMALL, t) + 8, 9); ctxText(x, SMALL, t, Math.round((f.W - textW(SMALL, t)) / 2), f.cav.y + 7, '#2a4f8f'); }
     return c;
   }
   renderGameShelf(u) {
@@ -844,7 +845,7 @@ export class Floor {
       x.fillStyle = '#17151a'; x.fillRect(Math.round(cx + iw / 2) - tw - 1, bottom - 7, tw + 2, 8); x.fillStyle = '#f4efe2'; x.fillRect(Math.round(cx + iw / 2) - tw, bottom - 6, tw, 6);
       ctxText(x, SMALL, label, Math.round(cx + iw / 2) - tw + 1, bottom - 6, '#17151a');
     });
-    if (!parts.length) { const t = this.shop.text?.emptyUnit || 'TOM MONTER', tw = textW(SMALL, t) + 8, tx = Math.round((W - tw) / 2), ty = G.top + Math.round(G.shelfH / 2); x.fillStyle = 'rgba(8,4,14,.35)'; x.fillRect(tx + 2, ty + 2, tw, 11); x.fillStyle = '#f4efe2'; x.fillRect(tx, ty, tw, 11); x.fillStyle = '#c9323a'; x.fillRect(tx, ty, tw, 1); x.fillRect(tx, ty + 10, tw, 1); ctxText(x, SMALL, t, tx + 4, ty + 3, '#9e1b22'); }
+    if (!parts.length) { const t = this.shop.text?.emptyUnit || $t('TOM MONTER'), tw = textW(SMALL, t) + 8, tx = Math.round((W - tw) / 2), ty = G.top + Math.round(G.shelfH / 2); x.fillStyle = 'rgba(8,4,14,.35)'; x.fillRect(tx + 2, ty + 2, tw, 11); x.fillStyle = '#f4efe2'; x.fillRect(tx, ty, tw, 11); x.fillStyle = '#c9323a'; x.fillRect(tx, ty, tw, 1); x.fillRect(tx, ty + 10, tw, 1); ctxText(x, SMALL, t, tx + 4, ty + 3, '#9e1b22'); }
     x.drawImage(frame.over, 0, 0);
     return c;
   }
@@ -879,7 +880,7 @@ export class Floor {
       ctxText(x, SMALL, label, tx + 2, ty + 1, '#17151a');
     }
     if (!parts.length) {
-      const label = this.shop.text?.emptyUnit || 'TOM MONTER', tw = textW(SMALL, label) + 8, tx = Math.round((W - tw) / 2), ty = GH + 12;
+      const label = this.shop.text?.emptyUnit || $t('TOM MONTER'), tw = textW(SMALL, label) + 8, tx = Math.round((W - tw) / 2), ty = GH + 12;
       x.fillStyle = 'rgba(8,4,14,.45)'; x.fillRect(tx + 2, ty + 2, tw, 11);
       x.fillStyle = '#f4efe2'; x.fillRect(tx, ty, tw, 11);
       x.fillStyle = '#c9323a'; x.fillRect(tx, ty, tw, 1); x.fillRect(tx, ty + 10, tw, 1);
@@ -916,7 +917,7 @@ export class Floor {
         screenAt(s.x, s.y, s.w, s.h, g ? (ATTRACT_FOR_ENGINE[g.engine] || 'default') : 'default');
         return;
       }
-      const msg = 'BYGG DIN DATOR  ', tw = textW(SMALL, msg), off = Math.round((t * 14) % tw);
+      const msg = $t('BYGG DIN DATOR  '), tw = textW(SMALL, msg), off = Math.round((t * 14) % tw);
       ctx.fillStyle = '#0b0c10'; ctx.fillRect(u.x + s.x, u.y + s.y, s.w, s.h);
       ctx.save(); ctx.beginPath(); ctx.rect(u.x + s.x, u.y + s.y, s.w, s.h); ctx.clip();
       ctxText(ctx, SMALL, msg + msg, u.x + s.x + 2 - off, u.y + s.y + Math.round(s.h / 2) - 2, Math.floor(t * 2) % 2 ? '#3fb04a' : '#8fd49a');
@@ -1016,7 +1017,7 @@ export class Floor {
       ctxText(ctx, SMALL, title, x0 + Math.round((w - textW(SMALL, title)) / 2), y1 - 7, lt % 0.8 < 0.6 ? '#76ff4a' : '#ffffff');
     } else if (scene === 1) {
       const on = lt % 0.7 < 0.5;
-      const sale = this.shop.text?.signSale || 'REA', tag = this.shop.text?.signTag || 'BYGG DIN PC';
+      const sale = this.shop.text?.signSale || $t('REA'), tag = this.shop.text?.signTag || $t('BYGG DIN PC');
       ctxText(ctx, BIG, sale, x0 + Math.round((w - textW(BIG, sale)) / 2), y0 + 5, on ? '#ffd23a' : '#ff6a6a');
       ctxText(ctx, SMALL, tag, x0 + Math.round((w - textW(SMALL, tag)) / 2), y0 + 17, '#ffffff');
     } else {
@@ -1171,8 +1172,8 @@ export class Floor {
     const shop = this.shop, INK = '#17151a';
     const lines = Object.entries(d.items).map(([id, n]) => `${n}× ${(shop.part[id]?.name || id).toUpperCase()}`.slice(0, 26));
     const shown = lines.slice(0, 6);
-    if (lines.length > 6) shown.push(`+${lines.length - 6} TILL`);
-    const head = 'FRÅN GROSSISTEN: TRYCK FÖR ATT PACKA UPP';
+    if (lines.length > 6) shown.push($t`+${lines.length - 6} TILL`);
+    const head = $t('FRÅN GROSSISTEN: TRYCK FÖR ATT PACKA UPP');
     const w = Math.max(textW(SMALL, head), ...shown.map((l) => textW(SMALL, l))) + 8, h = 9 + shown.length * 7 + 4;
     const bx = Math.max(2, Math.min(FW - w - 2, Math.round(x - w / 2))), by = Math.max(LY.WALL_Y - 30, Math.round(y - 28 - h));
     ctx.fillStyle = INK; ctx.fillRect(bx - 1, by - 1, w + 2, h + 2);
@@ -1320,7 +1321,7 @@ function heroTitle(name) {
   const brand = keep[0] || words[0] || '', model = keep.slice(1).join(' ');
   if (model && model.length <= 12) return [model, brand.slice(0, 18)];
   if (brand.length <= 12) return [brand, model.slice(0, 18)];
-  return [(keep.slice(-1)[0] || 'STJÄRNAN').slice(0, 12), brand.slice(0, 18)];
+  return [(keep.slice(-1)[0] || $t('STJÄRNAN')).slice(0, 12), brand.slice(0, 18)];
 }
 
 // neonrör: kärna + glöd, förrenderat

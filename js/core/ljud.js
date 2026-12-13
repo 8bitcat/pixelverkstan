@@ -259,7 +259,7 @@ export function nyar() {
     s.buffer = buf;
     s.connect(g).connect(inst.musik ? musikBus : sfxBus);   // musiken av men ljudet på: jingeln som ett ljud
     s.start();
-    logga('♪nyar');
+    logga('♪nyar') /* i18n-ok */;
     duckTills = t + lang;
     if (nu) {
       const gg = nu.gain.gain;

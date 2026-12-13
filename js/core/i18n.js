@@ -1,0 +1,143 @@
+// SPRÅKEN – Computer Store Tycoon ska finnas på engelska (och fler språk senare). docs/SPRAK.md har hela upplägget.
+//
+// Svenskan är källan. Varje text som spelaren ser skrivs på svenska i koden och slås upp i det valda språkets
+// ordböcker: js/i18n/<språk>/<grupp>.js, en tabell { 'svensk text': 'översättning' }. Nyckeln ÄR den svenska texten.
+// Saknas en översättning visas svenskan, så inget går sönder medan översättningen pågår.
+//
+//   $t('Grossist')                       vanlig text
+//   $t`Lönen dras: ${$kr(lon)}`          mall: nyckeln blir "Lönen dras: {0}" (uttrycken numreras från 0)
+//   $tf('Hej {namn}!', { namn })         färdig mall med namngivna platshållare (eller {0} {1} … med fler argument)
+//   $tc('knapp', 'Spara')                samma svenska ord men annan översättning: nyckeln "knapp|Spara" går före "Spara"
+//   $k('Källarhålan')                    text som också är ett id i logiken: lämnas orörd här, översätts där den visas
+//   $n(1234.5, 1)  → "1 234,5" / "1,234.5"      tal efter språk (heltal om inget antal decimaler anges)
+//   $kr(26730)     → "26 730 kr" / "26,730 kr"  pengar efter språk
+//   $ord(3)        → "3:e" / "3rd"                ordningstal
+//   LANG, LANGS, setLang(id), translateDom(rot)
+//
+// Valutan (beslut 2026-12-13): engelska visar samma KRONOR med «kr». Butiken ligger i Sverige 1983–2026, och priserna,
+// prisindexet, målen i karriären («tjäna 100 000 kr»), lönerna och det man själv skriver in är kronor. Om dollar
+// (kr / 10) ska in senare räcker det att ändra `v` för språket nedan, men först när alla belopp går genom $kr.
+//
+// Språket väljs: ?lang=xx → sparat val (pixelverkstan_lang) → testrobotar (navigator.webdriver) spelar på svenska →
+// enhetens språk: sv → svenska, allt annat → engelska. I Node (simuleringen, verktygen) alltid svenska.
+// Ordböckerna laddas med top-level await, så varje modul som importerar $t har dem redan när den körs.
+
+// sym = valutatecken, fore = före beloppet, f = kronor → valutan, tus/dec = tusentals- och decimaltecken
+const V = (sym, fore, f, tus, dec) => ({ sym, fore, f, tus, dec });
+export const LANGS = [
+  { id: 'sv', name: 'Svenska', locale: 'sv-SE', v: V('kr', false, 1, ' ', ',') },
+  { id: 'en', name: 'English', locale: 'en-US', v: V('kr', false, 1, ',', '.') },
+];
+// ordböckernas grupper (en fil per grupp i js/i18n/<språk>/, så att flera översättare kan arbeta samtidigt)
+export const GRUPPER = ['karna', 'butik', 'delar'];
+const KEY = 'pixelverkstan_lang';
+const known = (id) => LANGS.some((l) => l.id === id);
+const WEB = typeof window !== 'undefined' && typeof document !== 'undefined';
+function pick() {
+  if (!WEB) return 'sv';
+  try { const q = new URLSearchParams(location.search).get('lang'); if (known(q)) return q; } catch { /* ok */ }
+  try { const s = localStorage.getItem(KEY); if (known(s)) return s; } catch { /* privat läge */ }
+  if (typeof navigator !== 'undefined' && navigator.webdriver) return 'sv';
+  const lista = (typeof navigator !== 'undefined' && (navigator.languages?.length ? navigator.languages : [navigator.language])) || [];
+  for (const l of lista) if (String(l || '').slice(0, 2).toLowerCase() === 'sv') return 'sv';
+  return lista.length ? 'en' : 'sv';
+}
+export const LANG = pick();
+export const LANG_INFO = LANGS.find((l) => l.id === LANG);
+export const SV = LANG === 'sv';
+if (WEB) document.documentElement.lang = LANG;
+
+let DICT = {};
+if (!SV) {
+  const delar = await Promise.all(GRUPPER.map((g) => import(`../i18n/${LANG}/${g}.js`).then((m) => m.default || {}, (e) => { console.warn(`språket ${LANG}/${g} kunde inte laddas:`, e); return {}; })));
+  DICT = Object.assign({}, ...delar);
+}
+// texter som saknar översättning (tools/i18n-test.mjs läser window.__i18nMiss)
+const MISS = new Set();
+if (WEB) window.__i18nMiss = MISS;
+function look(key) {
+  const v = DICT[key];
+  if (typeof v === 'string' && v !== '') return v;
+  MISS.add(key);
+  return key;
+}
+// mallarna anropas i ritlooparna varje bildruta: översättningen per anropsställe slås upp en gång
+const keyOf = (parts) => parts.reduce((a, p, i) => a + (i ? `{${i - 1}}` : '') + p, '');
+const TPL = new WeakMap();
+function compiled(parts) {
+  let c = TPL.get(parts);
+  if (c) return c;
+  const key = keyOf(parts), tr = look(key), segs = [];
+  let last = 0;
+  tr.replace(/\{(\d+)\}/g, (m, i, at) => { segs.push(tr.slice(last, at), +i); last = at + m.length; return m; });
+  segs.push(tr.slice(last));
+  c = { segs };
+  if (typeof DICT[key] === 'string') TPL.set(parts, c);
+  return c;
+}
+const str = (v) => (v === undefined || v === null ? '' : String(v));
+export function $t(s, ...vals) {
+  if (Array.isArray(s) && s.raw) {
+    if (SV) { let out = s[0]; for (let i = 1; i < s.length; i++) out += str(vals[i - 1]) + s[i]; return out; }
+    let out = '';
+    for (const x of compiled(s).segs) out += typeof x === 'string' ? x : str(vals[x]);
+    return out;
+  }
+  if (s === undefined || s === null) return '';
+  return SV ? String(s) : look(String(s));
+}
+// {namn} ur ett objekt, eller {0} {1} … ur argumenten
+export function $tf(key, ...vals) {
+  const named = vals.length === 1 && vals[0] && typeof vals[0] === 'object';
+  return $t(key).replace(/\{(\w+)\}/g, (m, k) => (named ? (k in vals[0] ? str(vals[0][k]) : m) : (/^\d+$/.test(k) && +k < vals.length ? str(vals[+k]) : m)));
+}
+export function $tc(ctx, s) {
+  if (SV) return String(s);
+  const v = DICT[`${ctx}|${s}`];
+  return typeof v === 'string' && v !== '' ? v : $t(s);
+}
+export const $k = (s) => s;
+
+// ---------- tal och pengar ----------
+const V0 = LANG_INFO.v;
+function grupp(heltal) { return heltal.replace(/\B(?=(\d{3})+(?!\d))/g, V0.tus); }
+export function $n(x, dec = 0) {
+  x = Number(x);
+  if (!Number.isFinite(x)) return String(x);
+  if (SV && !dec) return Math.round(x).toLocaleString('sv-SE');
+  const s = Math.abs(x).toFixed(dec), [h, d] = s.split('.');
+  const neg = x < 0 && +s !== 0 ? '-' : '';
+  return neg + grupp(h) + (d ? V0.dec + d : '');
+}
+export function $kr(x, dec = 0) {
+  const n = $n(Number(x) * V0.f, dec);
+  return V0.fore ? `${V0.sym}${n}` : `${n} ${V0.sym}`;
+}
+
+// ordningstal: 1:a 2:a 3:e … 21:a / 1st 2nd 3rd 4th … 11th 21st
+export function $ord(n) {
+  n = Math.round(Number(n));
+  const t = n % 10, h = n % 100;
+  if (SV) return `${n}:${(t === 1 || t === 2) && h !== 11 && h !== 12 ? 'a' : 'e'}`;
+  return `${n}${t === 1 && h !== 11 ? 'st' : t === 2 && h !== 12 ? 'nd' : t === 3 && h !== 13 ? 'rd' : 'th'}`;
+}
+
+// ---------- byta språk ----------
+export function setLang(id) {
+  if (!known(id) || id === LANG || !WEB) return;
+  try { localStorage.setItem(KEY, id); } catch { /* ok */ }
+  const u = new URL(location.href); u.searchParams.delete('lang');
+  location.replace(u.toString());
+}
+// den statiska texten i index.html (knappar, platshållare): översätts en gång vid start
+export function translateDom(rot) {
+  if (SV || !rot) return;
+  const w = document.createTreeWalker(rot, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const t = n.nodeValue, s = t.trim();
+    if (!s || !/[A-Za-zÅÄÖåäö]{2}/.test(s) || n.parentElement?.closest('script,style')) continue;
+    const tr = $t(s);
+    if (tr !== s) n.nodeValue = t.replace(s, tr);
+  }
+  for (const a of ['placeholder', 'title', 'aria-label']) for (const el of rot.querySelectorAll(`[${a}]`)) el.setAttribute(a, $t(el.getAttribute(a)));
+}

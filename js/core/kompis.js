@@ -20,6 +20,7 @@
 //   pengarNiva(kr)   → 0–12 (tiopotensen: 0 = under 1 000 kr, 1 = under 10 000 …)
 // Utan nät eller när servern svarar fel kastar funktionerna KompisFel (e.fel = 'nat' | 'kod' | 'egen' | 'full' |
 // 'manga' | …, e.message = en svensk text som UI:t kan visa). I spelslingan: rapporteraStatus(…).catch(() => {}).
+import { $t } from './i18n.js';
 
 export const SERVER = 'https://pixelverkstan.8bitcat.io';
 export const APPSTORE = 'https://apps.apple.com/app/id6846566603';
@@ -31,13 +32,13 @@ const KOD_RE = /^[A-HJ-NP-Z2-9]{6}$/;
 
 // Spelartexterna samlade (lätta att översätta)
 export const TEXT = {
-  nat: 'Servern svarar inte just nu. Kolla internet och försök igen.',
-  kod: 'Hittar ingen spelare med den koden. Kolla att den stämmer.',
-  egen: 'Det där är din egen kod – ge den till en kompis i stället.',
-  full: 'Kompislistan är full (högst 50 kompisar).',
-  manga: 'För många försök. Vänta en stund och prova igen.',
-  nyckel: 'Din kompisidentitet känns inte igen. Försök igen.',
-  server: 'Något gick fel hos servern. Försök igen om en stund.',
+  nat: $t('Servern svarar inte just nu. Kolla internet och försök igen.'),
+  kod: $t('Hittar ingen spelare med den koden. Kolla att den stämmer.'),
+  egen: $t('Det där är din egen kod – ge den till en kompis i stället.'),
+  full: $t('Kompislistan är full (högst 50 kompisar).'),
+  manga: $t('För många försök. Vänta en stund och prova igen.'),
+  nyckel: $t('Din kompisidentitet känns inte igen. Försök igen.'),
+  server: $t('Något gick fel hos servern. Försök igen om en stund.'),
 };
 export class KompisFel extends Error {
   constructor(fel) { super(TEXT[fel] || TEXT.server); this.name = 'KompisFel'; this.fel = fel; }
@@ -79,7 +80,7 @@ export async function jag(opts) {
   if (id?.pid && synkad) return id;
   if (pagar) return pagar;
   pagar = (async () => {
-    const namn = inst.namn || id?.namn || 'Kompis';
+    const namn = inst.namn || id?.namn || $t('Kompis');
     const r = await post('/spelare', { pid: id?.pid, hemlig: id?.hemlig, namn, sprak: inst.sprak, ...(inst.token !== null ? { token: inst.token } : {}) });
     const ny = { pid: r.pid, hemlig: r.hemlig || id?.hemlig, kod: r.kod, namn: r.namn };
     skriv(ny); synkad = true;

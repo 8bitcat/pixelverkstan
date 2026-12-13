@@ -12,6 +12,7 @@ import { APP } from './applage.js';
 import * as Matt from './matt.js';
 import * as KA from './karriar.js';
 import { registreraPush } from './kompis.js';
+import { $t } from './i18n.js';
 
 const cap = () => { try { const C = window.Capacitor; return C?.isNativePlatform?.() ? C : null; } catch { return null; } };
 const LN = () => window.__notisTest?.LocalNotifications || cap()?.Plugins?.LocalNotifications || null;
@@ -37,7 +38,7 @@ export async function planeraPaminnelser() {
     if ((await P.checkPermissions())?.display !== 'granted') return [];
     const idag = KA.datumAv(), spelat = KA.lasSpelare().streak.senast === idag, streak = KA.streakNu(idag);
     const kvall = klockan(0, 18), forsta = !spelat && kvall > new Date() ? kvall : klockan(1, 18);
-    const R = T.paminnelser, lokal = las().lokal || 'Källarhålan', n = dagNr();
+    const R = T.paminnelser, lokal = las().lokal || $t('Källarhålan'), n = dagNr();
     const rot = (i) => R[(n + i) % R.length].replace('{lokal}', lokal);
     const lista = [
       { id: 101, title: APP.namn, body: streak >= 2 ? T.streakPaminnelse(streak) : rot(0), schedule: { at: forsta }, extra: { lank: 'gava' } },

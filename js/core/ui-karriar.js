@@ -10,9 +10,10 @@ import { SMALL, textW, ctxText, css, mix, mul, hash } from './floor-pix.js';
 import * as Ljud from './ljud.js';
 import * as ART from './artionden.js';
 import * as KE from './kedja.js';
+import { $t, $n, $kr } from './i18n.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmt = (n) => Math.round(n).toLocaleString('sv-SE');
+const fmt = (n) => $n(Math.round(n));
 const TX = (game) => game.shop.karriar.T;
 
 // ---------- pixelsprites (12×12, ritade för Pixelverkstan) ----------
@@ -206,7 +207,7 @@ export function hudChips(game, board = null) {
 export function hudBtns(game, kb = () => '') {
   if (!KA.harKarriar(game)) return '';
   const T = TX(game), st = KA.streakNu(), gava = !game.mirror && KA.gavaKlar(), upp = !game.mirror && KA.uppdragVantar(game);
-  return `<button class="btn kar-btn" data-h="karriar" title="Karriären – tidslinje, färdigheter, lokaler, staden och uppdrag">${T.hudKarriar}${upp ? '<i class="kar-prick"></i>' : ''}${kb('karriar')}</button>
+  return `<button class="btn kar-btn" data-h="karriar" title="${$t`Karriären – tidslinje, färdigheter, lokaler, staden och uppdrag`}">${T.hudKarriar}${upp ? '<i class="kar-prick"></i>' : ''}${kb('karriar')}</button>
     <button class="btn kar-btn kar-gava-btn" data-h="gava" title="${esc(T.gavaTitle)}">🎁${st ? `<small>🔥${st}</small>` : ''}${gava ? '<i class="kar-prick"></i>' : ''}${kb('gava')}</button>`;
 }
 
@@ -225,7 +226,7 @@ export function openGava(game, { onBack = null } = {}) {
 function gavaHtml(game, L) {
   const T = TX(game);
   const cards = L.kort.map((k) => {
-    const val = k.typ === 'pengar' ? `${fmt(k.belopp)} kr` : esc(k.info || '');
+    const val = k.typ === 'pengar' ? `${$kr(k.belopp)}` : esc(k.info || '');
     return `<div class="kar-kort${k.tagen ? ' tagen' : ''}${k.nu ? ' nu' : ''}${k.i === 6 ? ' stor' : ''}"><div class="kar-kort-dag">${T.dag(k.dag)}</div>${sprHtml(k.ikon, 3)}<b>${esc(k.namn)}</b><small>${val}</small>${k.tagen ? sprHtml('bock', 2, 'kar-kort-bock') : ''}</div>`;
   }).join('');
   const st = L.dagar;
@@ -250,9 +251,9 @@ function taGava(game) {
 export function visaBorta(game, r) {
   const T = TX(game), h = Math.floor(r.min / 60), m = r.min % 60;
   const rows = [];
-  if (r.staffKr) rows.push(`<span>${T.bortaStaff(r.staffN)}</span><b>+${fmt(r.staffKr)} kr</b>`);
-  if (r.postN) rows.push(`<span>${T.bortaPost(r.postN)}</span><b>+${fmt(r.postKr)} kr</b>`);
-  rows.push(`<span><b>${T.bortaTotal}</b></span><b class="ok">+${fmt(r.total)} kr</b>`);
+  if (r.staffKr) rows.push(`<span>${T.bortaStaff(r.staffN)}</span><b>+${$kr(r.staffKr)}</b>`);
+  if (r.postN) rows.push(`<span>${T.bortaPost(r.postN)}</span><b>+${$kr(r.postKr)}</b>`);
+  rows.push(`<span><b>${T.bortaTotal}</b></span><b class="ok">+${$kr(r.total)}</b>`);
   const body = `<div class="kar-borta"><canvas data-natt></canvas>
     <p>${T.bortaAway(T.bortaTime(h, m))}</p>
     <div class="bgrid kar-borta-rows">${rows.join('')}</div>
@@ -278,7 +279,7 @@ function nattCanvas(cv, game) {
   px(x0 + 6, 28, 40, 20, '#ffe08a'); px(x0 + 6, 28, 40, 2, '#fff4c8'); px(x0 + 54, 30, 14, 24, '#5a3a22');
   const n = Math.min(4, (game.staff || []).length);
   for (let i = 0; i < n; i++) { const sx = x0 + 10 + i * 9; px(sx, 37, 5, 11, '#3a2f2a'); px(sx + 1, 33, 3, 4, '#3a2f2a'); }
-  const sign = (game.shop.sign || 'BUTIKEN').slice(0, 14);
+  const sign = (game.shop.sign || $t('BUTIKEN')).slice(0, 14);
   px(x0 + 4, 20, w - 8, 7, '#17151a');
   ctxText(ctx, SMALL, sign, x0 + Math.round((w - textW(SMALL, sign)) / 2), 21, '#7ee8fa');
   cv.className = 'kar-natt';
@@ -323,7 +324,7 @@ export function openKarriar(game, tab = null) {
     const r = KA.hamtaUppdrag(game, b.dataset.claim);
     if (!r) return;
     closeModal();
-    visaBox(game, { title: T.uppdragKlart, text: r.text, spr: 'pokal', rows: [`💰 <b>+${fmt(r.belopp)} kr</b>`, ...(r.stars ? [`⭐ ${T.reward.stars(r.stars)}`] : [])] });
+    visaBox(game, { title: T.uppdragKlart, text: r.text, spr: 'pokal', rows: [`💰 <b>+${$kr(r.belopp)}</b>`, ...(r.stars ? [`⭐ ${T.reward.stars(r.stars)}`] : [])] });
     hooks.hud?.();
   }));
   return dlg;
@@ -338,7 +339,7 @@ function tidHtml(game) {
     const s = KA.slapps(game, yy);
     const lines = [...s.os.map((n) => `🪟 ${esc(T.osLine(n))}`), ...s.consoles.slice(0, dim ? 2 : 4).map((p) => `🎮 ${esc(T.consoleLine(p.name))}`), ...s.events.slice(0, dim ? 1 : 2).map((e) => `${e.icon} ${esc(e.title)}`)];
     const parts = s.parts.slice(0, dim ? 3 : 6);
-    return `<div class="kar-ar${dim ? ' dim' : ''}"><h4>${dim ? T.releasesLater(yy) : T.releasesNext(yy)} <small>${s.count} nyheter</small></h4>
+    return `<div class="kar-ar${dim ? ' dim' : ''}"><h4>${$t`${dim ? T.releasesLater(yy) : T.releasesNext(yy)} <small>${s.count} nyheter</small>`}</h4>
       ${parts.length ? `<div class="kar-delar">${parts.map((p) => `<div class="kar-del"><span data-icon="${p.id}"></span><small>${esc(p.name)}</small></div>`).join('')}</div>` : ''}
       ${lines.length ? `<div class="kar-rader">${lines.map((l) => `<div>${l}</div>`).join('')}</div>` : (!parts.length ? `<small>${T.nothingNew}</small>` : '')}</div>`;
   };
@@ -411,13 +412,13 @@ function brevHtml(game) {
 function lokalHtml(game) {
   const T = TX(game), list = KA.lokalStege(game);
   const rows = list.map((l) => {
-    const facts = [T.lokalSlots(l.slots), T.lokalStaff(l.staff), T.lokalAway(l.borta), ...(l.filialer ? [`${l.filialer} filialer`] : l.arcade ? [T.lokalArcade] : [])].join(' · ');
+    const facts = [T.lokalSlots(l.slots), T.lokalStaff(l.staff), T.lokalAway(l.borta), ...(l.filialer ? [$t`${l.filialer} filialer`] : l.arcade ? [T.lokalArcade] : [])].join(' · ');
     let right = '';
     if (l.status === 'nu') right = `<span class="kar-tag nu">${T.lokalNow}</span>`;
     else if (l.status === 'klar') right = `<span class="kar-tag ok">✓ ${T.lokalOwned}</span>`;
-    else if (l.status === 'nasta' && l.krav) right = `<span class="kar-pris dim">${fmt(l.cost)} kr</span><small class="kar-krav">🔒 ${esc(l.krav)}</small>`;
-    else if (l.status === 'nasta') right = `<span class="kar-pris">${fmt(l.cost)} kr</span>${l.afford ? `<small class="ok">${T.lokalAfford}</small>` : `<small>${T.lokalMoney(fmt(l.cost - game.money))}</small>`}<button class="btn btn-small ${l.afford ? 'btn-go' : ''}" data-lokalbuy>${T.lokalBuy}</button>`;
-    else right = `<span class="kar-pris dim">${fmt(l.cost)} kr</span><small>🔒 ${!l.yearOk ? T.lokalYear(l.year) : T.lokalNeeds(esc(l.needs))}</small>`;
+    else if (l.status === 'nasta' && l.krav) right = `<span class="kar-pris dim">${$kr(l.cost)}</span><small class="kar-krav">🔒 ${esc(l.krav)}</small>`;
+    else if (l.status === 'nasta') right = `<span class="kar-pris">${$kr(l.cost)}</span>${l.afford ? `<small class="ok">${T.lokalAfford}</small>` : `<small>${T.lokalMoney(fmt(l.cost - game.money))}</small>`}<button class="btn btn-small ${l.afford ? 'btn-go' : ''}" data-lokalbuy>${T.lokalBuy}</button>`;
+    else right = `<span class="kar-pris dim">${$kr(l.cost)}</span><small>🔒 ${!l.yearOk ? T.lokalYear(l.year) : T.lokalNeeds(esc(l.needs))}</small>`;
     return `<div class="kar-lokal ${l.status}"><span data-lokal="${l.n}" data-st="${l.status}"></span><div><b>${l.n}. ${esc(l.name)}</b><small>${esc(facts)}</small>${l.status === 'nasta' ? `<small class="kar-desc">${esc(l.desc)}</small>` : ''}</div><div class="kar-lokal-r">${right}</div></div>`;
   }).join('');
   return `<p class="kar-how">${T.lokalHow}</p><div class="kar-lokaler">${rows}</div>${filialHtml(game)}`;
@@ -428,12 +429,12 @@ function filialHtml(game) {
   if (!F?.FILIAL_MAX || lokal < 7) return '';
   const list = KE.filialer(game), max = KE.filialMax(game), why = KE.kanOppna(game), cands = KE.chefKandidater(game), free = KE.ledigaPlatser(game);
   const rows = list.map((f) => { const p = KE.PLATSER.find((x) => x.id === f.plats) || {}; const net = KE.filialNetto(game, f);
-    return `<div class="kar-filial"><span class="kar-filial-ikon">${p.icon || '🏙️'}</span><div><b>${esc(p.name || '')}</b><small>Butikschef ${esc(f.chef.name)} · ${net >= 0 ? '+' : '−'}${fmt(Math.abs(net))} kr/mån · sedan ${f.year}</small></div><button class="btn btn-small btn-red" data-filialstang="${f.id}">Stäng</button></div>`; }).join('');
-  const oppna = !why && free.length ? `<div class="kar-filial-ny"><small>Öppna på <b>${esc(free[0].name)}</b> för ${fmt(KE.filialCost(game))} kr – välj butikschef:</small><div class="kar-filial-chefer">${cands.map((s) => `<button class="btn btn-small btn-go" data-filial="${s.id}" data-plats="${free[0].id}">${esc(s.name.split(' ')[0])} (nivå ${s.level || 1})</button>`).join('')}</div></div>`
-    : `<small class="kar-krav">🔒 ${esc(why || 'Alla platser har en filial.')}</small>`;
-  return `<h3 class="kar-filial-rubrik">🏙️ Filialer <small>${list.length}/${max || F.FILIAL_MAX[8]}</small></h3>
-    <p class="kar-how">Varje filial drar in pengar varje månad och tar marknadsandelar i staden. En anställd på nivå 2 eller högre flyttar dit som butikschef.${list.length ? ` Just nu: <b>${KE.kedjaNetto(game) >= 0 ? '+' : '−'}${fmt(Math.abs(KE.kedjaNetto(game)))} kr/mån</b>.` : ''}</p>
-    <div class="kar-filialer">${rows}${lokal >= 8 ? oppna : `<small class="kar-krav">🔒 Filialer kräver ${esc(F.LOKAL_NAME[8])}</small>`}</div>`;
+    return `<div class="kar-filial"><span class="kar-filial-ikon">${p.icon || '🏙️'}</span><div>${$t`<b>${esc(p.name || '')}</b><small>Butikschef ${esc(f.chef.name)} · ${net >= 0 ? '+' : '−'}${$kr(Math.abs(net))}/mån · sedan ${f.year}</small>`}</div><button class="btn btn-small btn-red" data-filialstang="${f.id}">${$t`Stäng`}</button></div>`; }).join('');
+  const oppna = !why && free.length ? `<div class="kar-filial-ny">${$t`<small>Öppna på <b>${esc(free[0].name)}</b> för ${$kr(KE.filialCost(game))} – välj butikschef:</small>`}<div class="kar-filial-chefer">${cands.map((s) => `<button class="btn btn-small btn-go" data-filial="${s.id}" data-plats="${free[0].id}">${$t`${esc(s.name.split(' ')[0])} (nivå ${s.level || 1})`}</button>`).join('')}</div></div>`
+    : `<small class="kar-krav">🔒 ${esc(why || $t('Alla platser har en filial.'))}</small>`;
+  return `<h3 class="kar-filial-rubrik">${$t`🏙️ Filialer <small>${list.length}/${max || F.FILIAL_MAX[8]}</small>`}</h3>
+    <p class="kar-how">${$t`Varje filial drar in pengar varje månad och tar marknadsandelar i staden. En anställd på nivå 2 eller högre flyttar dit som butikschef.`}${list.length ? $t` Just nu: <b>${KE.kedjaNetto(game) >= 0 ? '+' : '−'}${$kr(Math.abs(KE.kedjaNetto(game)))}/mån</b>.` : ''}</p>
+    <div class="kar-filialer">${rows}${lokal >= 8 ? oppna : $t`<small class="kar-krav">🔒 Filialer kräver ${esc(F.LOKAL_NAME[8])}</small>`}</div>`;
 }
 // 📚 Årtionden: kapitlen med mål, pokal och vad som låses upp längs vägen
 function kapitelHtml(game) {
@@ -442,13 +443,13 @@ function kapitelHtml(game) {
   const tagCls = { klar: 'ok', aktiv: 'nu', fore: 'fore', stangd: 'stangd', kommande: '' };
   const kap = list.map((K) => {
     const goals = K.status === 'fore' ? '' : `<div class="kar-mal-lista">${K.mal.map((m) => `<div class="kar-mal ${m.klar ? 'klar' : ''}"><span>${m.klar ? '✅' : m.ikon}</span><div><b>${esc(m.text)}</b>${m.klar ? '' : `<div class="xpbar kar-bar"><i style="width:${Math.round((m.har / m.n) * 100)}%"></i></div>`}</div><small>${m.har}/${m.n}</small></div>`).join('')}</div>`;
-    return `<div class="kar-kapitel ${K.status}"><div class="kar-kapitel-head"><span data-pokal="${K.color}" data-st="${K.status}"></span><div><b>${esc(K.name)} <small>${K.from}–${K.to}</small></b><small>${esc(K.title)} · ${K.status === 'fore' ? 'räknas som klarat före ditt startår' : `${K.klara}/${K.mal.length} mål`}</small>${K.status === 'aktiv' ? `<small class="kar-desc">${esc(K.intro)}</small>` : ''}</div><span class="kar-tag ${tagCls[K.status] || ''}">${esc(A.AT.status[K.status])}</span></div>${K.status === 'aktiv' || K.status === 'klar' || K.status === 'stangd' ? goals : ''}</div>`;
+    return `<div class="kar-kapitel ${K.status}"><div class="kar-kapitel-head"><span data-pokal="${K.color}" data-st="${K.status}"></span><div><b>${esc(K.name)} <small>${K.from}–${K.to}</small></b><small>${esc(K.title)} · ${K.status === 'fore' ? $t('räknas som klarat före ditt startår') : $t`${K.klara}/${K.mal.length} mål`}</small>${K.status === 'aktiv' ? `<small class="kar-desc">${esc(K.intro)}</small>` : ''}</div><span class="kar-tag ${tagCls[K.status] || ''}">${esc(A.AT.status[K.status])}</span></div>${K.status === 'aktiv' || K.status === 'klar' || K.status === 'stangd' ? goals : ''}</div>`;
   }).join('');
   // upplåsningarna längs vägen: grossistavtalet, filialerna och den egna märkesserien
   const F = game.shop.fit, ctx = game.kravCtx ? game.kravCtx() : {};
   const up = ['oemavtal', 'lokal8', 'egenserie'].map((id) => F?.itemInfo?.(id)).filter(Boolean).map((it) => {
     const har = !!game.fit.items[it.id], krav = har ? '' : F.kravFor(it, ctx), ar = it.year > game.year;
-    return `<div class="kar-upplas ${har ? 'har' : ''}"><span>${it.icon}</span><div><b>${esc(it.name)}</b><small>${har ? '✓ upplåst' : ar ? `finns från ${it.year}` : krav ? `🔒 ${esc(krav)}` : 'kan köpas under 🏪 Butiken'}</small></div>${!har && !krav && !ar ? '<button class="btn btn-small btn-go" data-upplas>Till Butiken</button>' : ''}</div>`;
+    return `<div class="kar-upplas ${har ? 'har' : ''}"><span>${it.icon}</span><div><b>${esc(it.name)}</b><small>${har ? $t('✓ upplåst') : ar ? $t`finns från ${it.year}` : krav ? `🔒 ${esc(krav)}` : $t('kan köpas under 🏪 Butiken')}</small></div>${!har && !krav && !ar ? `<button class="btn btn-small btn-go" data-upplas>${$t`Till Butiken`}</button>` : ''}</div>`;
   }).join('');
   return `<p class="kar-how">${esc(A.AT.how)}</p><div class="kar-kapitlen">${kap}</div><h3 class="kar-filial-rubrik">🔓 ${esc(A.AT.unlocks)}</h3><div class="kar-upplasningar">${up}</div>`;
 }
@@ -541,8 +542,8 @@ function uppdragHtml(game) {
   const T = TX(game), u = KA.dagensUppdrag(game);
   const row = (x) => {
     const money = x.id === 'salj' || x.id === 'v_salj';
-    const prog = money ? `${fmt(x.har)}/${fmt(x.n)} kr` : `${x.har}/${x.n}`;
-    const btn = x.tagen ? `<span class="kar-tag ok">${T.claimed}</span>` : x.klar ? (game.mirror ? `<small>${T.ownShop}</small>` : `<button class="btn btn-small btn-go" data-claim="${x.vecka ? 'vecka' : x.id}">${T.claim} +${fmt(x.bel)} kr</button>`) : `<small class="kar-bel">+${fmt(x.bel)} kr${x.stars ? ` +${x.stars}⭐` : ''}</small>`;
+    const prog = money ? `${fmt(x.har)}/${$kr(x.n)}` : `${x.har}/${x.n}`;
+    const btn = x.tagen ? `<span class="kar-tag ok">${T.claimed}</span>` : x.klar ? (game.mirror ? `<small>${T.ownShop}</small>` : `<button class="btn btn-small btn-go" data-claim="${x.vecka ? 'vecka' : x.id}">${T.claim} +${$kr(x.bel)}</button>`) : `<small class="kar-bel">+${$kr(x.bel)}${x.stars ? ` +${x.stars}⭐` : ''}</small>`;
     return `<div class="kar-uppdrag${x.klar ? ' klar' : ''}${x.tagen ? ' tagen' : ''}"><span class="kar-u-ikon">${x.ikon}</span><div><b>${esc(x.text)}</b><div class="xpbar kar-bar wide"><i style="width:${Math.round(Math.min(1, x.har / x.n) * 100)}%"></i></div><small>${prog}</small></div><div class="kar-u-r">${btn}</div></div>`;
   };
   return `<p class="kar-how">${T.uppdragHow}</p><h3>${T.uppdragTitle}</h3><div class="kar-uppdragslista">${u.list.map(row).join('')}</div>

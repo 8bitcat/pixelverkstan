@@ -17,13 +17,14 @@ import { MAX_STAFF } from './staff.js';
 import { APPLAGE } from './applage.js';
 import { artKolla, artNasta } from './artionden.js';
 import { filialNetto } from './kedja.js';
+import { $t, $n, $kr } from './i18n.js';
 
 const XPY = 30;   // = XP_PER_YEAR i game.js (importeras inte – game.js importerar den här filen)
 const KEY = 'pixelverkstan_karriar';
 export const SKILL_IDS = ['bygg', 'fel', 'konsol'];
 const K = (game) => game?.shop?.karriar || null;
 export const harKarriar = (game) => !!K(game);
-const fmt = (n) => Math.round(n).toLocaleString('sv-SE');
+const fmt = (n) => $n(Math.round(n));
 const runda = (n, s = 50) => Math.max(s, Math.round(n / s) * s);
 
 // ---------- spelarens läge (localStorage) ----------
@@ -310,7 +311,7 @@ export function kollaGlad(game) {
   if (!c.mark) { c.mark = now; return out; }
   const F = game.shop.fit;
   if (now.lokal > c.mark.lokal) {
-    const name = F?.LOKAL_NAME?.[now.lokal] || `lokal ${now.lokal}`;
+    const name = F?.LOKAL_NAME?.[now.lokal] || $t`lokal ${now.lokal}`;
     out.push({ typ: 'lokal', title: D.T.lokalNy(name), text: D.T.lokalNyText(F?.SLOTS_PER_LOKAL?.[now.lokal] ?? '', MAX_STAFF[Math.min(MAX_STAFF.length - 1, now.lokal)] || 0, bortaTak(game, now.lokal)), ikon: '🏬' });
     game.emit('glad', { orsak: 'lokal', lokal: now.lokal });
   }
@@ -436,7 +437,7 @@ export function nastaMal(game, { idag = datumAv(), board = null } = {}) {
     for (const x of [...u.list, ...(u.vecka ? [u.vecka] : [])]) {
       if (x.tagen) continue;
       if (x.klar) out.push({ bana: 'uppdrag', ikon: '✅', text: T.claimGoal(x.text), frac: 2, tab: 'uppdrag' });
-      else out.push({ bana: 'uppdrag', ikon: x.ikon, text: `${x.text} (${x.id === 'salj' || x.id === 'v_salj' ? `${fmt(x.har)}/${fmt(x.n)} kr` : `${x.har}/${x.n}`})`, frac: (x.har / x.n) * 0.97, tab: 'uppdrag' });
+      else out.push({ bana: 'uppdrag', ikon: x.ikon, text: `${x.text} (${x.id === 'salj' || x.id === 'v_salj' ? `${fmt(x.har)}/${$kr(x.n)}` : `${x.har}/${x.n}`})`, frac: (x.har / x.n) * 0.97, tab: 'uppdrag' });
     }
   }
   return out.sort((a, b) => b.frac - a.frac);

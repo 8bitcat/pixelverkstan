@@ -18,10 +18,11 @@ import * as Matt from './matt.js';
 import * as Ljud from './ljud.js';
 import { openFlerspel } from './flerspel.js';
 import { djuplankInit } from './djuplank.js';
+import { $t, $n, LANG, LANGS, setLang } from './i18n.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = UI.esc;
-const fmt = (n) => Math.round(n).toLocaleString('sv-SE');
+const fmt = (n) => $n(Math.round(n));
 let api = null;
 export const INTEGRITET = 'https://8bitcat.github.io/pixelverkstan/integritet.html';
 
@@ -105,7 +106,7 @@ export async function openExtra(markera = null, { onBack = null } = {}) {
   };
   const dlg = UI.openModal(T.extraTitel, rita(), [
     { label: T.aterstall, onClick: async () => { const r = await KOP.aterstall(); if (r.text) UI.toast(r.text, r.n ? 'good' : ''); uppdatera(); } },
-    { label: onBack ? '← Tillbaka' : 'Stäng', cls: '', onClick: () => { UI.closeModal(); onBack?.(); } },
+    { label: onBack ? $t('← Tillbaka') : $t('Stäng'), cls: '', onClick: () => { UI.closeModal(); onBack?.(); } },
   ]);
   dlg.classList.add('dlg-wide', 'app-dlg', 'extra-dlg');
   const koppla = () => dlg.querySelectorAll('[data-kop]').forEach((b) => (b.onclick = async () => {
@@ -131,6 +132,7 @@ export async function openInstallningar({ onBack = null } = {}) {
       ${vippa('musik', T.musik, li.musik)}
       ${vippa('ljud', T.ljud, li.ljud)}
       ${NOT.notiserFinns() ? vippa('notiser', T.notiser, notisPa) : ''}
+      <div class="inst-rad"><span>${$t('🌐 Språk')}</span><span class="inst-sprak">${LANGS.map((l) => `<button class="btn btn-small inst-vippa ${l.id === LANG ? 'pa' : ''}" data-sprak="${l.id}" aria-pressed="${l.id === LANG}">${esc(l.name)}</button>`).join(' ')}</span></div>
     </div>
     <div class="inst-knappar">
       ${KOP.medLas() ? `<button class="btn" data-i="aterstall">${T.aterstall}</button>` : ''}
@@ -140,7 +142,7 @@ export async function openInstallningar({ onBack = null } = {}) {
       <button class="btn" data-i="integritet">${T.integritet}</button>
     </div>
     <p class="extra-not">${esc(T.version(VERSION))}</p>`;
-  const dlg = UI.openModal(T.instTitel, body, [{ label: onBack ? '← Tillbaka' : 'Stäng', onClick: () => { UI.closeModal(); onBack?.(); } }]);
+  const dlg = UI.openModal(T.instTitel, body, [{ label: onBack ? $t('← Tillbaka') : $t('Stäng'), onClick: () => { UI.closeModal(); onBack?.(); } }]);
   dlg.classList.add('app-dlg');
   const tillbaka = () => openInstallningar({ onBack });
   dlg.querySelectorAll('[data-vippa]').forEach((b) => (b.onclick = async () => {
@@ -151,6 +153,8 @@ export async function openInstallningar({ onBack = null } = {}) {
     if (id === 'notiser') { ok = await NOT.sattPa(pa); if (pa && !ok) UI.toast(T.notiserNekade, ''); if (!pa) UI.toast(T.notiserAvText, ''); }
     b.classList.toggle('pa', ok); b.setAttribute('aria-pressed', String(ok)); b.textContent = ok ? T.pa : T.av;
   }));
+  // språket: sidan laddas om på det nya språket (js/core/i18n.js)
+  dlg.querySelectorAll('[data-sprak]').forEach((b) => (b.onclick = () => setLang(b.dataset.sprak)));
   dlg.querySelectorAll('[data-i]').forEach((b) => (b.onclick = async () => {
     const i = b.dataset.i;
     if (i === 'aterstall') { const r = await KOP.aterstall(); if (r.text) UI.toast(r.text, r.n ? 'good' : ''); }
@@ -200,7 +204,7 @@ export async function openKompisar({ onBack = null, nyKod = null } = {}) {
       ${fel ? `<p class="kompis-fel">${esc(fel)}</p>` : ''}
       <div class="kompis-lista">${lista === null ? `<p class="app-intro">${T.hamtar}</p>` : !lista.length ? `<p class="app-intro">${T.ingaKompisar}</p>` : lista.map((k) => {
         const l = k.lage || {}, nu = k.spelarNu;
-        return `<div class="kompis-rad ${nu ? 'nu' : ''}"><div><b>${esc(k.namn || 'Kompis')}</b><small>${nu ? T.spelarNu : esc(T.sedd(sedanText(k.sedd)))}${l.ar || l.butik ? ' · ' + esc(T.lageRad(l.ar, l.butik)) : ''}</small></div>
+        return `<div class="kompis-rad ${nu ? 'nu' : ''}"><div><b>${esc(k.namn || $t('Kompis'))}</b><small>${nu ? T.spelarNu : esc(T.sedd(sedanText(k.sedd)))}${l.ar || l.butik ? ' · ' + esc(T.lageRad(l.ar, l.butik)) : ''}</small></div>
           ${nu && l.rum ? `<button class="btn btn-go btn-small" data-gamed="${esc(l.rum)}">${T.gaMed}</button>` : ''}
           <button class="btn btn-small kompis-x" data-tabort="${esc(k.pid)}" data-namn="${esc(k.namn || '')}" title="${T.taBort}">✕</button></div>`;
       }).join('')}</div>
@@ -212,7 +216,7 @@ export async function openKompisar({ onBack = null, nyKod = null } = {}) {
       <p class="extra-not">${T.startaRumSub}</p>`;
   };
   let st = { kod: K.minKod(), lista: null, fel: '' };
-  const dlg = UI.openModal(T.kompisTitel, rita(st), [{ label: onBack ? '← Tillbaka' : 'Stäng', onClick: () => { UI.closeModal(); onBack?.(); } }]);
+  const dlg = UI.openModal(T.kompisTitel, rita(st), [{ label: onBack ? $t('← Tillbaka') : $t('Stäng'), onClick: () => { UI.closeModal(); onBack?.(); } }]);
   dlg.classList.add('dlg-wide', 'app-dlg', 'kompis-dlg');
   const body = dlg.querySelector('.dlg-body');
   const visa = (ny) => { st = { ...st, ...ny }; if (!document.body.contains(dlg)) return; const v = body.querySelector('#k-kod')?.value || ''; body.innerHTML = rita(st); body.querySelector('#k-kod').value = v; koppla(); };
@@ -228,9 +232,9 @@ export async function openKompisar({ onBack = null, nyKod = null } = {}) {
   const laggTill = async (text) => {
     try {
       const r = await K.bjud(text);
-      UI.toast(r.ny ? T.nyKompis(r.kompis?.namn || 'Kompis') : T.redanKompis(r.kompis?.namn || 'Kompis'), 'good');
+      UI.toast(r.ny ? T.nyKompis(r.kompis?.namn || $t('Kompis')) : T.redanKompis(r.kompis?.namn || $t('Kompis')), 'good');
       await hamta();
-      if (r.ny && document.body.contains(dlg)) setTimeout(() => fragaNotiser({ kompis: r.kompis?.namn || 'Kompis', efter: () => openKompisar({ onBack }) }), 700);
+      if (r.ny && document.body.contains(dlg)) setTimeout(() => fragaNotiser({ kompis: r.kompis?.namn || $t('Kompis'), efter: () => openKompisar({ onBack }) }), 700);
     } catch (e) { visa({ fel: e.message }); }
   };
   function koppla() {

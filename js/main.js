@@ -33,6 +33,9 @@ import { parodi, parodiCanvas, startDomParodi } from './shops/dator/parodi.js';
 import * as Mob from './core/mobil.js';
 // ljud och musik (core/ljud.js) kopplat till spelets händelser (core/ljudspel.js)
 import * as LS from './core/ljudspel.js';
+import { $t, $kr, LANG, setLang, translateDom } from './core/i18n.js';   // i18n-ok: Pixel | verkstan | English | Svenska
+// språket (js/core/i18n.js, docs/SPRAK.md): den statiska texten i index.html översätts en gång här
+translateDom(document.body);
 // appen visar parodinamn på märken och spel (Intol, NVIDEA …) – i pixeltexten, på canvas och i dialogerna
 if (APPLAGE) { setTextFilter(parodi); parodiCanvas(); startDomParodi(); }
 
@@ -70,13 +73,13 @@ async function enable3D() {
   const load = $('#load3d');
   try {
     if (!view3d) {
-      load.classList.remove('hidden'); load.textContent = 'Laddar 3D-butiken …';
+      load.classList.remove('hidden'); load.textContent = $t('Laddar 3D-butiken …');
       $('#hud3d').classList.remove('hidden');
       const mod = await import('./3d/shop3d.js');
       view3d = new mod.Shop3D($('#floor3d'), hooks3d);
       view3d.attach(game, floor);
       $('#floor3d').classList.remove('hidden');
-      await view3d.init((f) => { load.textContent = `Laddar 3D-butiken … ${Math.round(f * 100)} %`; });
+      await view3d.init((f) => { load.textContent = $t`Laddar 3D-butiken … ${Math.round(f * 100)} %`; });
       load.classList.add('hidden');
     } else if (view3d.game !== game || view3d.floor !== floor) view3d.attach(game, floor);
     view3d.enter();
@@ -86,7 +89,7 @@ async function enable3D() {
   } catch (e) {
     console.error(e);
     load.classList.add('hidden'); $('#hud3d').classList.add('hidden'); $('#floor3d').classList.add('hidden');
-    UI.toast('3D-läget kunde inte startas: ' + e.message, 'bad');
+    UI.toast($t('3D-läget kunde inte startas: ') + e.message, 'bad');
     want3d = false; try { localStorage.setItem('pixelverkstan_3d', '0'); } catch {}
   }
 }
@@ -102,13 +105,13 @@ let playFrom = 'shop';   // vart man kommer tillbaka efter ett spel
 let net = null, coop = null, lobbyPlayers = [];
 // minispelen (arkadmaskiner och speldatorn)
 const play = new Play({
-  onExit: (r) => { if (screen === 'play') show(playFrom); if (r.score > 0) UI.toast(`🕹️ ${r.score} poäng!`, 'good'); },
-  onScore: (product, score, record) => { if (record) UI.toast(`🏆 Nytt rekord på ${product.name}: ${score}!`, 'good'); },
+  onExit: (r) => { if (screen === 'play') show(playFrom); if (r.score > 0) UI.toast($t`🕹️ ${r.score} poäng!`, 'good'); },
+  onScore: (product, score, record) => { if (record) UI.toast($t`🏆 Nytt rekord på ${product.name}: ${score}!`, 'good'); },
   playerName: () => myAvatar().name,
 });
 function startPlay(opts) { playFrom = screen === 'arcade' ? 'arcade' : 'shop'; show('play'); play.open(opts); }
 function openArcade() {
-  if (!game?.hasArcadeRoom) return UI.toast('Arkadrummet hör till Datorhuset – bygg ut under 🏪 Butiken.', '');
+  if (!game?.hasArcadeRoom) return UI.toast($t('Arkadrummet hör till Datorhuset – bygg ut under 🏪 Butiken.'), '');
   arcade ||= new ArcadeRoom($('#arcade-canvas'), game, {
     avatar: () => myAvatar(),
     onPlay: (p) => startPlay({ mode: 'arcade', product: p, engine: p.attract, title: p.name, skin: { title: p.name, dive: p.id === 'a-galaga' } }),
@@ -117,7 +120,7 @@ function openArcade() {
   arcade.game = game;
   show('arcade');
   const n = (game.fit.arcade || []).length;
-  $('#arcade-sub').textContent = `${n} ${n === 1 ? 'maskin' : 'maskiner'} · ${fmt(game.arcadeEarned || 0)} kr i myntinkast hittills · klicka på ett skåp för att spela`;
+  $('#arcade-sub').textContent = $t`${n} ${n === 1 ? $t('maskin') : $t('maskiner')} · ${$kr(game.arcadeEarned || 0)} i myntinkast hittills · klicka på ett skåp för att spela`;
 }
 $('#arcade-back').onclick = () => show('shop');
 $('#arcade-buy').onclick = () => UI.openFittings(game, 'arkad');
@@ -127,15 +130,15 @@ let AV = null;
 const avatarReady = import('./core/avatar.js').then((m) => (AV = m)).catch(() => null);
 function myAvatar() {
   const av = AV?.loadAvatar?.() || { name: '', look: SHOPKEEPER, color: '#7ee8fa' };
-  return { name: av.name || 'Du', look: av.look || SHOPKEEPER, color: myColor || av.color || '#7ee8fa' };
+  return { name: av.name || $t('Du'), look: av.look || SHOPKEEPER, color: myColor || av.color || '#7ee8fa' };
 }
 let myColor = null;   // färgen värden gav oss i co-op
 // en fast id per webbläsare, så att en omladdning ersätter den gamla anslutningen
 const PID = (() => { try { let v = localStorage.getItem('pixelverkstan_pid'); if (!v) { v = Math.random().toString(36).slice(2, 10); localStorage.setItem('pixelverkstan_pid', v); } return v; } catch { return Math.random().toString(36).slice(2, 10); } })();
 // i co-op väljer man alltid vem man är (sparad avatar eller en ny) – annars heter alla "Du"
-function requireName(then, text = 'Välj din avatar innan ni spelar tillsammans – så ser kompisarna vem du är.') {
+function requireName(then, text = $t('Välj din avatar innan ni spelar tillsammans – så ser kompisarna vem du är.')) {
   if (!AV?.openAvatarPicker) return then();
-  AV.openAvatarPicker({ title: '🧑 Vem spelar?', text, onPick: () => then() });
+  AV.openAvatarPicker({ title: $t('🧑 Vem spelar?'), text, onPick: () => then() });
 }
 
 // Alla ändringar av spelet går via act() (i co-op skickas de till värden)
@@ -191,20 +194,20 @@ async function renderMenu() {
   const av = myAvatar();
   $('#menu').innerHTML = `<div class="menu-card">
     <h1>Pixel<span class="r">verkstan</span></h1>
-    <p class="sub">Ta emot beställningar, bygg och laga dem själv och lär dig hur saker fungerar på riktigt.</p>
+    <p class="sub">${$t`Ta emot beställningar, bygg och laga dem själv och lär dig hur saker fungerar på riktigt.`}</p>
     <div class="shop-pick">${SHOPS.map((s) => `<button class="shop-opt ${s.module ? '' : 'locked'}" data-shop="${s.id}">
       <div class="ic">${s.icon}</div><b>${s.name}</b><small>${s.desc}</small></button>`).join('')}</div>
     ${menuGava()}
     <div class="menu-row">
-      <button class="btn menu-avatar" id="m-avatar"><span data-face></span><span><b>${AV?.loadAvatar?.().name ? esc(av.name) : 'Skapa din avatar!'}</b><small>👤 Min avatar</small></span></button>
-      <button class="btn btn-go" id="m-coop">👥 Spela tillsammans</button>
+      <button class="btn menu-avatar" id="m-avatar"><span data-face></span><span>${$t`<b>${AV?.loadAvatar?.().name ? esc(av.name) : $t('Skapa din avatar!')}</b><small>👤 Min avatar</small>`}</span></button>
+      <button class="btn btn-go" id="m-coop">${$t`👥 Spela tillsammans`}</button>
     </div>
-    <div class="menu-foot">${hasAnySave() ? '<span>💾 Varje startår sparas för sig – välj år när du öppnar butiken.</span><button class="btn btn-small" id="reset">Radera alla sparningar</button>' : '<span>Tips: Börja med datorbutiken – första kunderna visar hur man gör.</span>'}</div>
+    <div class="menu-foot">${hasAnySave() ? `<span>${$t`💾 Varje startår sparas för sig – välj år när du öppnar butiken.`}</span><button class="btn btn-small" id="reset">${$t`Radera alla sparningar`}</button>` : `<span>${$t`Tips: Börja med datorbutiken – första kunderna visar hur man gör.`}</span>`}<button class="btn btn-small" id="m-lang">🌐 ${LANG === 'sv' ? 'English' : 'Svenska'}</button></div>
   </div>`;
   $('#menu [data-face]').replaceWith(portrait(av.look));
   $('#menu').querySelectorAll('[data-shop]').forEach((b) => (b.onclick = () => {
     const s = SHOPS.find((x) => x.id === b.dataset.shop);
-    if (!s.module) { UI.toast(`${s.name} kommer snart!`); return; }
+    if (!s.module) { UI.toast($t`${s.name} kommer snart!`); return; }
     const qYear = +new URLSearchParams(location.search).get('year');   // för tester: ?year=1990
     if (!s.module.startYears) start(s.module);
     else if (qYear) start(s.module, { fresh: true, startYear: qYear, slot: qYear });
@@ -212,7 +215,7 @@ async function renderMenu() {
   }));
   $('#m-avatar').onclick = () => {
     if (!AV?.openAvatarPicker) return UI.toast('Avatarredigeraren laddas …');
-    AV.openAvatarPicker({ title: '🧑 Mina avatarer', text: 'Välj vem som spelar, ändra en avatar eller skapa en ny.', onPick: () => renderMenu(), onCancel: () => renderMenu() });
+    AV.openAvatarPicker({ title: $t('🧑 Mina avatarer'), text: $t('Välj vem som spelar, ändra en avatar eller skapa en ny.'), onPick: () => renderMenu(), onCancel: () => renderMenu() });
   };
   $('#m-coop').onclick = () => openCoopMenu();
   const mg = $('#m-gava');
@@ -225,11 +228,13 @@ async function renderMenu() {
     const sv = readSave(mod.id, y, mod.lastYear);
     start(mod, sv ? { slot: y, startYear: y, gava: true } : { fresh: true, startYear: y, slot: y, gava: true });
   };
+  const lb = $('#m-lang');
+  if (lb) lb.onclick = () => setLang(LANG === 'sv' ? 'en' : 'sv');
   const r = $('#reset');
   if (r) r.onclick = () => {
-    UI.openModal('Radera alla sparningar?', '<p style="font-size:18px">Alla butiker och alla startår nollställs – pengar, lager och årtal. Säker?</p>', [
-      { label: 'Avbryt', onClick: UI.closeModal },
-      { label: 'Ja, radera allt', cls: 'btn-red', onClick: () => { for (const k of store.keys()) if (SAVE_RE.test(k)) store.del(k); UI.closeModal(); renderMenu(); } },
+    UI.openModal($t('Radera alla sparningar?'), `<p style="font-size:18px">${$t`Alla butiker och alla startår nollställs – pengar, lager och årtal. Säker?`}</p>`, [
+      { label: $t('Avbryt'), onClick: UI.closeModal },
+      { label: $t('Ja, radera allt'), cls: 'btn-red', onClick: () => { for (const k of store.keys()) if (SAVE_RE.test(k)) store.del(k); UI.closeModal(); renderMenu(); } },
     ]);
   };
 }
@@ -241,7 +246,7 @@ function menuGava() {
   const st = KA.streakNu(), ready = KA.gavaKlar();
   return `<button class="btn btn-gold menu-gava" id="m-gava"><span>${T.menuGava}</span><small>${st ? `🔥 ${st} · ` : ''}${ready ? T.menuGavaReady : T.menuGavaDone}</small>${ready ? '<i class="kar-prick"></i>' : ''}</button>`;
 }
-function chooseStartYear(mod, onPick, title = '📅 Välj startår') {
+function chooseStartYear(mod, onPick, title = $t('📅 Välj startår')) {
   migrateSaves();
   const shopT = mod.text || {};   // verksamhetens egna ord (dator / burgare)
   const last = +store.get('pixelverkstan_last_' + mod.id);
@@ -251,14 +256,14 @@ function chooseStartYear(mod, onPick, title = '📅 Välj startår') {
     const sv = readSave(mod.id, y.year, mod.lastYear);
     if (!sv && !open.includes(y.year)) return `<div class="year-row"><button class="shop-opt year-locked" data-locked="${y.year}"><b>${y.year} – ${y.title}</b><small>${y.desc}</small><span class="slot-new">${mod.karriar.T.yearLocked}</span></button></div>`;
     const info = sv
-      ? `<span class="slot-save">▶ Fortsätt · nu år <span class="slot-year">${sv.year}</span> · ${fmt(sv.money)} kr · ${sv.served} ${sv.served === 1 ? (shopT.thing || 'dator') : (shopT.things || 'datorer')}${last === y.year ? ' · ⭐ senast' : ''}</span>`
-      : '<span class="slot-new">✚ Nytt spel</span>';
+      ? `<span class="slot-save">${$t`▶ Fortsätt · nu år`} <span class="slot-year">${sv.year}</span> · ${$kr(sv.money)} · ${sv.served} ${sv.served === 1 ? (shopT.thing || $t('dator')) : (shopT.things || $t('datorer'))}${last === y.year ? $t(' · ⭐ senast') : ''}</span>`
+      : `<span class="slot-new">${$t`✚ Nytt spel`}</span>`;
     return `<div class="year-row"><button class="shop-opt ${sv ? 'has-save' : ''}" data-year="${y.year}"><b>${y.year} – ${y.title}</b><small>${y.desc}</small>${info}</button>
-      ${sv ? `<button class="btn btn-small" data-reset="${y.year}" title="Börja om från ${y.year}">↺ Börja om</button>` : ''}</div>`;
+      ${sv ? `<button class="btn btn-small" data-reset="${y.year}" title="${$t`Börja om från ${y.year}`}">${$t`↺ Börja om`}</button>` : ''}</div>`;
   }).join('');
-  const body = `<p style="font-size:20px;margin-top:0">${esc(shopT.yearQ || 'Vilket år öppnar du butiken? Åren går framåt när du bygger datorer – och grossisten säljer bara delar som fanns just då.')} Varje startår har en egen sparning.</p>
+  const body = `<p style="font-size:20px;margin-top:0">${esc(shopT.yearQ || $t('Vilket år öppnar du butiken? Åren går framåt när du bygger datorer – och grossisten säljer bara delar som fanns just då.'))} ${$t`Varje startår har en egen sparning.`}</p>
     <div class="plist">${rows}</div>`;
-  const dlg = UI.openModal(title, body, [{ label: '← Till menyn', onClick: UI.closeModal }]);
+  const dlg = UI.openModal(title, body, [{ label: $t('← Till menyn'), onClick: UI.closeModal }]);
   dlg.classList.add('dlg-wide');
   dlg.querySelectorAll('[data-year]').forEach((b) => (b.onclick = () => {
     const y = +b.dataset.year, sv = readSave(mod.id, y, mod.lastYear);
@@ -269,9 +274,9 @@ function chooseStartYear(mod, onPick, title = '📅 Välj startår') {
   dlg.querySelectorAll('[data-locked]').forEach((b) => (b.onclick = () => { if (KA.onLastStartar?.(+b.dataset.locked) !== true) UI.toast(mod.karriar.T.yearLockedToast, ''); }));
   dlg.querySelectorAll('[data-reset]').forEach((b) => (b.onclick = () => {
     const y = +b.dataset.reset;
-    UI.openModal(`Börja om från ${y}?`, `<p style="font-size:18px">Spelet som startade ${y} nollställs – pengar, lager och årtal. De andra startåren påverkas inte.</p>`, [
-      { label: 'Avbryt', onClick: () => { UI.closeModal(); chooseStartYear(mod, onPick, title); } },
-      { label: 'Ja, börja om', cls: 'btn-red', onClick: () => { store.del(saveKeyFor(mod.id, y)); UI.closeModal(); chooseStartYear(mod, onPick, title); } },
+    UI.openModal($t`Börja om från ${y}?`, `<p style="font-size:18px">${$t`Spelet som startade ${y} nollställs – pengar, lager och årtal. De andra startåren påverkas inte.`}</p>`, [
+      { label: $t('Avbryt'), onClick: () => { UI.closeModal(); chooseStartYear(mod, onPick, title); } },
+      { label: $t('Ja, börja om'), cls: 'btn-red', onClick: () => { store.del(saveKeyFor(mod.id, y)); UI.closeModal(); chooseStartYear(mod, onPick, title); } },
     ]);
   }));
 }
@@ -287,7 +292,7 @@ const app = {
   onWelcome: (m) => startMirror(m),
   onEvent: (type, data) => { if (type === 'delivery') floor?.spawnVan(); if (type === 'levelup') setTimeout(() => UI.showLevelUp(game, data), 900); },
   onChat: (from, text) => showChat(from, text),
-  onHostLeft: (why) => { UI.toast(why === 'lost' ? 'Tappade kontakten med värden.' : 'Värden stängde butiken.', 'bad'); endCoop(); },
+  onHostLeft: (why) => { UI.toast(why === 'lost' ? $t('Tappade kontakten med värden.') : $t('Värden stängde butiken.'), 'bad'); endCoop(); },
 };
 
 function setupGame(shopModule, opts) {
@@ -311,7 +316,7 @@ function setupGame(shopModule, opts) {
       leaveWorkshop();
       show('shop');
       view3d.carry.spawnOrder(order, { held: !remote });
-      if (!remote) UI.toast(`🍽️ Brickan är klar – bär ut den till ${order.name}! Klicka på kunden, eller ställ den på bordet eller disken.`, 'good');
+      if (!remote) UI.toast($t`🍽️ Brickan är klar – bär ut den till ${order.name}! Klicka på kunden, eller ställ den på bordet eller disken.`, 'good');
       return true;
     },
     onDone: (order, result) => {
@@ -320,7 +325,7 @@ function setupGame(shopModule, opts) {
       leaveWorkshop();
       show('shop');
       if (payout) UI.showResult(order, payout, result, undefined, game);
-      else if (coop instanceof CoopClient) UI.toast(game.shop.text?.doneToast ? game.shop.text.doneToast(order.name) : `📦 Datorn är klar – ${order.name} hämtar den vid utlämningen!`, 'good');
+      else if (coop instanceof CoopClient) UI.toast(game.shop.text?.doneToast ? game.shop.text.doneToast(order.name) : $t`📦 Datorn är klar – ${order.name} hämtar den vid utlämningen!`, 'good');
     },
   });
   game.on((type, data) => {
@@ -340,13 +345,13 @@ function setupGame(shopModule, opts) {
   floor.onShowcaseClick = (what) => {
     if (UI.modalOpen()) return;
     if (what.empty) return UI.openFittings(game, 'platser', what.slot);
-    if (what.closed) { UI.toast('Den här delen av lokalen är stängd – bygg ut butiken under 🏪 Butiken.', ''); return UI.openFittings(game, 'lager'); }
+    if (what.closed) { UI.toast($t('Den här delen av lokalen är stängd – bygg ut butiken under 🏪 Butiken.'), ''); return UI.openFittings(game, 'lager'); }
     if (what.unit === 'tv') {
       const cons = floor.units[what.slot]?.shownCons || [];
       return UI.openTvMenu(game, cons, (g, con) => startPlay({ mode: 'console', product: g, console: con, engine: g.engine, title: g.name, skin: { title: g.name } }));
     }
-    if (what.unit === 'spelhylla') return UI.openShowcase(game, { cats: ['spel'], title: 'Spelhyllan' });
-    if (what.unit === 'fardig') return UI.openShowcase(game, { cats: ['fardig'], title: 'Färdiga datorer' });
+    if (what.unit === 'spelhylla') return UI.openShowcase(game, { cats: ['spel'], title: $t('Spelhyllan') });
+    if (what.unit === 'fardig') return UI.openShowcase(game, { cats: ['fardig'], title: $t('Färdiga datorer') });
     if (what.unit === 'arkad') {
       const p = game.shop.part[game.fit.slots[what.slot]?.product];
       if (!p) return;
@@ -357,7 +362,7 @@ function setupGame(shopModule, opts) {
       if (!game.deskPc) return UI.openDeskBuild(game, openMenu);
       return openMenu();
     }
-    if (what.unit) { UI.toast(what.unit === 'kaffe' ? '☕ Mmm, en kopp kaffe.' : '🍬 Nom nom.', 'good'); return; }
+    if (what.unit) { UI.toast(what.unit === 'kaffe' ? $t('☕ Mmm, en kopp kaffe.') : $t('🍬 Nom nom.'), 'good'); return; }
     UI.openShowcase(game, what);
   };
   floor.onCustomerClick = (c) => {
@@ -365,14 +370,14 @@ function setupGame(shopModule, opts) {
     UI.openOrderDialog(game, c, {
       onAccept: (cust) => {
         const id = act('accept', { customerId: cust.id });
-        if (coop instanceof CoopClient) { UI.toast('Beställningen är mottagen – den dyker upp i listan.', 'good'); return; }
-        if (id === 'sale') { UI.toast(`💰 Sålt! ${cust.name} betalar vid utlämningen.`, 'good'); return; }
+        if (coop instanceof CoopClient) { UI.toast($t('Beställningen är mottagen – den dyker upp i listan.'), 'good'); return; }
+        if (id === 'sale') { UI.toast($t`💰 Sålt! ${cust.name} betalar vid utlämningen.`, 'good'); return; }
         const o = game.orders.find((x) => x.id === id);
         if (!o) return;
         if (o.tutorial !== undefined) { openBuild(o); }
-        else if (o.consoleRepair) UI.toast(game.shop.konsol?.KTEXT.benchToast || 'Konsolen ligger på konsolbänken – tryck på 🔍 Laga.', 'good');
-        else if (o.repair) UI.toast('Datorn står på bänken i verkstaden – tryck på 🔍 Laga.', 'good');
-        else UI.toast(game.shop.text?.acceptedToast || 'Beställningen är mottagen – tryck på 🔧 Bygg när du är redo.', 'good');
+        else if (o.consoleRepair) UI.toast(game.shop.konsol?.KTEXT.benchToast || $t('Konsolen ligger på konsolbänken – tryck på 🔍 Laga.'), 'good');
+        else if (o.repair) UI.toast($t('Datorn står på bänken i verkstaden – tryck på 🔍 Laga.'), 'good');
+        else UI.toast(game.shop.text?.acceptedToast || $t('Beställningen är mottagen – tryck på 🔧 Bygg när du är redo.'), 'good');
       },
       onDecline: (cust) => act('decline', { customerId: cust.id }),
       onShop: (cat, back) => UI.openShop(game, cat, back),
@@ -381,7 +386,7 @@ function setupGame(shopModule, opts) {
 }
 
 async function start(shopModule, opts = {}) {
-  if (shopModule.init) { UI.toast('Laddar delar …'); await shopModule.init(); }
+  if (shopModule.init) { UI.toast($t('Laddar delar …')); await shopModule.init(); }
   await avatarReady;
   setupGame(shopModule, opts);
   show('shop');
@@ -396,13 +401,13 @@ async function start(shopModule, opts = {}) {
 async function startMirror(m) {
   try { await startMirrorInner(m); } catch (e) {
     console.error(e);
-    UI.toast('Kunde inte öppna butiken: ' + e.message, 'bad');
+    UI.toast($t('Kunde inte öppna butiken: ') + e.message, 'bad');
     net?.send({ t: 'err', msg: e.message });
   }
 }
 async function startMirrorInner(m) {
   const mod = SHOPS.find((s) => s.id === m.shop)?.module || mainShop();
-  if (mod.init) { UI.toast('Laddar delar …'); await mod.init(); }
+  if (mod.init) { UI.toast($t('Laddar delar …')); await mod.init(); }
   await avatarReady;
   myColor = m.color || null;
   setupGame(mod, { mirror: true, startYear: m.startYear });
@@ -414,7 +419,7 @@ async function startMirrorInner(m) {
   show('shop');
   addBuildChatButton();
   if (want3d) enable3D();
-  UI.toast(`👥 Du är med i butiken (rum ${net.code})! Tryck Enter eller 💬 för att chatta.`, 'good');
+  UI.toast($t`👥 Du är med i butiken (rum ${net.code})! Tryck Enter eller 💬 för att chatta.`, 'good');
 }
 
 function openBuild(order) {
@@ -423,7 +428,7 @@ function openBuild(order) {
   // 3D-köket: en färdig bricka byggs inte om – den står framme och ska bäras ut
   if (is3d() && game.shop.kitchen3d && view3d?.carry && order.build?.phase === 'desk') {
     view3d.carry.spawnOrder(order);
-    return UI.toast(`🍽️ Brickan till ${order.name} är klar – ta den och bär ut den.`, '');
+    return UI.toast($t`🍽️ Brickan till ${order.name} är klar – ta den och bär ut den.`, '');
   }
   const go = (o) => {
     if (!game.orders.includes(o)) return;
@@ -432,8 +437,8 @@ function openBuild(order) {
     if (me) { me.path = []; me.act = null; me.x = WALK_SPOTS.workshop[0]; me.y = WALK_SPOTS.workshop[1]; me.away = 'workshop'; me.orderId = o.id; }
     act('touchOrder', { orderId: o.id });   // teknikern släpper bygget till spelaren
     if (is3d() && !o.consoleRepair) {   // konsolbänken ritas alltid i 2D
-      if (game.shop.kitchen3d) { view3d.enterKitchen(build); UI.toast('🍔 Vänd dig om – köket är bakom dig. Dra i bilden för att titta.', ''); }   // restaurangen: jobba i köket med fri kamera
-      else { view3d.enterBench(build); UI.toast('🔄 Dra i bilden (eller ⟲ ⟳) för att snurra kameran runt bygget.', ''); }   // datorn byggs på arbetsbänken bakom disken
+      if (game.shop.kitchen3d) { view3d.enterKitchen(build); UI.toast($t('🍔 Vänd dig om – köket är bakom dig. Dra i bilden för att titta.'), ''); }   // restaurangen: jobba i köket med fri kamera
+      else { view3d.enterBench(build); UI.toast($t('🔄 Dra i bilden (eller ⟲ ⟳) för att snurra kameran runt bygget.'), ''); }   // datorn byggs på arbetsbänken bakom disken
     }
     show('build');
     build.open(o);
@@ -459,10 +464,10 @@ function leaveWorkshop() {
 function benchMenu() {
   if (!game || UI.modalOpen()) return;
   const list = game.orders.filter((o) => !o.service);
-  if (!list.length) return UI.toast(game.shop.text?.noBuilds || 'Inga datorer att bygga just nu – ta emot en kund vid disken först.', '');
+  if (!list.length) return UI.toast(game.shop.text?.noBuilds || $t('Inga datorer att bygga just nu – ta emot en kund vid disken först.'), '');
   if (list.length === 1) return openBuild(list[0]);
-  const body = `<p style="font-size:19px;margin-top:0">${esc(game.shop.text?.whichBuild || 'Vilken dator vill du bygga?')}</p><div class="plist">${list.map((o) => `<button class="shop-opt" data-order="${o.id}"><b>${o.repair ? '🔧 ' : o.consoleRepair ? '🎮 ' : ''}${esc(o.title)}</b><small>åt ${esc(o.name)}${o.repair || o.consoleRepair ? ' · reparation' : ''}</small></button>`).join('')}</div>`;
-  const dlg = UI.openModal(`${game.shop.text?.buildIcon || '🔧'} ${game.shop.text?.benchName || 'Arbetsbänken'}`, body, [{ label: 'Stäng', onClick: UI.closeModal }]);
+  const body = `<p style="font-size:19px;margin-top:0">${esc(game.shop.text?.whichBuild || $t('Vilken dator vill du bygga?'))}</p><div class="plist">${list.map((o) => `<button class="shop-opt" data-order="${o.id}">${$t`<b>${o.repair ? '🔧 ' : o.consoleRepair ? '🎮 ' : ''}${esc(o.title)}</b><small>åt ${esc(o.name)}${o.repair || o.consoleRepair ? $t(' · reparation') : ''}</small>`}</button>`).join('')}</div>`;
+  const dlg = UI.openModal(`${game.shop.text?.buildIcon || '🔧'} ${game.shop.text?.benchName || $t('Arbetsbänken')}`, body, [{ label: $t('Stäng'), onClick: UI.closeModal }]);
   dlg.querySelectorAll('[data-order]').forEach((b) => (b.onclick = () => { UI.closeModal(); const o = game.orders.find((x) => String(x.id) === b.dataset.order); if (o) openBuild(o); }));
 }
 
@@ -482,20 +487,20 @@ function openQuickMenu(from = 'key') {
   const T = game.shop.text || {}, KT = game.shop.karriar?.T;
   const rows = [
     ...(KT ? [['karriar', ...KT.quickKarriar], ['gava', ...KT.quickGava]] : []),
-    ['shop', '🛒 Grossist', 'Beställ hem varor'], ['stock', '📦 Lager', 'Förråd och skyltning'], ['fit', '🏪 Butiken', 'Inredning, utrustning och lokal'],
-    ['staff', '👥 Personal', 'Anställ, kurser och löner'], ['models', '🧩 Modeller', 'Egna modeller'], ['arcade', '🕹️ Arkad', 'Gå in och spela'],
-    ['city', '🏙 Staden', 'Konkurrenterna och din marknadsandel'], ['news', '📰 Händelser', 'Det som pågår just nu'], ['room', '👥 Rummet', 'Koden och spelarna'], ['view3d', is3d() ? '🗺️ 2D-vyn' : '🧊 3D-vyn', is3d() ? 'Tillbaka till kartan' : 'Gå in i butiken'],
+    ['shop', $t('🛒 Grossist'), $t('Beställ hem varor')], ['stock', $t('📦 Lager'), $t('Förråd och skyltning')], ['fit', $t('🏪 Butiken'), $t('Inredning, utrustning och lokal')],
+    ['staff', $t('👥 Personal'), $t('Anställ, kurser och löner')], ['models', $t('🧩 Modeller'), $t('Egna modeller')], ['arcade', $t('🕹️ Arkad'), $t('Gå in och spela')],
+    ['city', $t('🏙 Staden'), $t('Konkurrenterna och din marknadsandel')], ['news', $t('📰 Händelser'), $t('Det som pågår just nu')], ['room', $t('👥 Rummet'), $t('Koden och spelarna')], ['view3d', is3d() ? '🗺️ 2D-vyn' : '🧊 3D-vyn', is3d() ? $t('Tillbaka till kartan') : $t('Gå in i butiken')],
   ].filter(([h]) => hotAvailable(h));
   const key = (h) => HOT.find((x) => x.h === h).k;
   const orders = game.orders.filter((o) => !(o.service && o.serviceT != null)).slice(0, 9);
   const body = `<div class="quickmenu">
     ${rows.map(([h, label, sub]) => `<button class="btn" data-key="${key(h)}" data-q="${h}"><span>${label} <kbd>${key(h)}</kbd></span><small>${esc(sub)}</small></button>`).join('')}
-    ${orders.length ? `<h3>${esc(T.ordersTitle || 'Beställningar')}</h3>` + orders.map((o, i) => `<button class="btn btn-go" data-key="${i + 1}" data-order="${o.id}"><span>${esc(o.title)} <kbd>${i + 1}</kbd></span><small>åt ${esc(o.name)}</small></button>`).join('') : ''}
-    <h3>Övrigt</h3>
-    <button class="btn" data-key="H" data-q="menu"><span>☰ Huvudmenyn <kbd>H</kbd></span><small>Byt startår eller verksamhet (spelet sparas)</small></button>
+    ${orders.length ? `<h3>${esc(T.ordersTitle || $t('Beställningar'))}</h3>` + orders.map((o, i) => `<button class="btn btn-go" data-key="${i + 1}" data-order="${o.id}"><span>${esc(o.title)} <kbd>${i + 1}</kbd></span>${$t`<small>åt ${esc(o.name)}</small>`}</button>`).join('') : ''}
+    <h3>${$t`Övrigt`}</h3>
+    <button class="btn" data-key="H" data-q="menu"><span>${$t`☰ Huvudmenyn <kbd>H</kbd>`}</span>${$t`<small>Byt startår eller verksamhet (spelet sparas)</small>`}</button>
   </div>
-  <p style="margin:12px 0 0;font-size:16px;opacity:.8">Bokstäverna fungerar direkt i butiken också – menyn behöver inte vara öppen. ${is3d() ? 'Musen släpps när en ruta öppnas och låses igen när den stängs.' : ''}</p>`;
-  const dlg = UI.openModal(from === 'phone' ? '📞 Telefonen' : '📋 Meny', body, [{ label: 'Stäng', onClick: UI.closeModal }]);
+  <p style="margin:12px 0 0;font-size:16px;opacity:.8">${$t`Bokstäverna fungerar direkt i butiken också – menyn behöver inte vara öppen. ${is3d() ? $t('Musen släpps när en ruta öppnas och låses igen när den stängs.') : ''}`}</p>`;
+  const dlg = UI.openModal(from === 'phone' ? $t('📞 Telefonen') : $t('📋 Meny'), body, [{ label: $t('Stäng'), onClick: UI.closeModal }]);
   $('#modal').dataset.hotkey = 'M';
   dlg.querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => { UI.closeModal(); const h = b.dataset.q; hudHandlers[h](); if (UI.modalOpen() && h !== 'menu') $('#modal').dataset.hotkey = key(h); }));
   dlg.querySelectorAll('[data-order]').forEach((b) => (b.onclick = () => { UI.closeModal(); const o = game.orders.find((x) => String(x.id) === b.dataset.order); if (o) openBuild(o); }));
@@ -544,9 +549,9 @@ const hudHandlers = {
   chat: () => openChat(),
   menu: () => {
     if (coop) {
-      UI.openModal('Lämna butiken?', `<p style="font-size:18px">${coop instanceof CoopHost ? 'Du är värd – om du går till menyn stängs butiken för alla. Spelet sparas.' : 'Du lämnar din kompis butik.'}</p>`, [
-        { label: 'Stanna', onClick: UI.closeModal },
-        { label: coop instanceof CoopHost ? 'Stäng butiken' : 'Lämna', cls: 'btn-red', onClick: () => { UI.closeModal(); endCoop(); } },
+      UI.openModal($t('Lämna butiken?'), `<p style="font-size:18px">${coop instanceof CoopHost ? $t('Du är värd – om du går till menyn stängs butiken för alla. Spelet sparas.') : $t('Du lämnar din kompis butik.')}</p>`, [
+        { label: $t('Stanna'), onClick: UI.closeModal },
+        { label: coop instanceof CoopHost ? $t('Stäng butiken') : $t('Lämna'), cls: 'btn-red', onClick: () => { UI.closeModal(); endCoop(); } },
       ]);
       return;
     }
@@ -575,7 +580,7 @@ function sendChat(text) {
 function showChat(from, text) {
   const mine = from === 'me' || (coop instanceof CoopClient && from === coop.you);
   const info = mine ? myAvatar() : coopPlayers().find((p) => p.id === from);
-  const name = info?.name || 'Kompis', color = info?.color || '#7ee8fa';
+  const name = info?.name || $t('Kompis'), color = info?.color || '#7ee8fa';
   const pl = mine ? floor?.localPlayer() : floor?.players.find((p) => p.id === from);
   if (pl) pl.say = { text, until: performance.now() + 7000 };
   if (!mine) build?.chatCursor?.(from, text);
@@ -604,7 +609,7 @@ function updateFriendBuilds() {
     if (!order) continue;
     if (friendAt.get(p.id) !== order.id) {
       friendAt.set(p.id, order.id);
-      if (!(screen === 'build' && build.order === order)) UI.toast(`${game.shop.text?.buildIcon || '🔧'} ${p.name} började ${game.shop.text?.benchVerb || 'bygga'} ${order.title.toLowerCase()} – tryck på ${game.shop.text?.joinBtn || 'Bygg med'} för att hjälpa till!`, 'good');
+      if (!(screen === 'build' && build.order === order)) UI.toast($t`${game.shop.text?.buildIcon || '🔧'} ${p.name} började ${game.shop.text?.benchVerb || $t('bygga')} ${order.title.toLowerCase()} – tryck på ${game.shop.text?.joinBtn || $t('Bygg med')} för att hjälpa till!`, 'good');
     }
     const g = groups.get(order.id) || { order, names: [], color: p.color, text: game.shop.text, mine: screen === 'build' && build.order === order };
     g.names.push(p.name);
@@ -618,12 +623,12 @@ function updateFriendBuilds() {
 
 // ---------- Co-op: lobby ----------
 function openCoopMenu() {
-  const body = `<p style="font-size:19px;margin-top:0">Driv butiken ihop med kompisar: ta emot kunder, packa upp lådor och ${esc(game?.shop.text?.coopDo || 'bygg datorer tillsammans – ni ser varandras muspekare i verkstaden')}.</p>
+  const body = `<p style="font-size:19px;margin-top:0">${$t`Driv butiken ihop med kompisar: ta emot kunder, packa upp lådor och`} ${esc(game?.shop.text?.coopDo || $t('bygg datorer tillsammans – ni ser varandras muspekare i verkstaden'))}.</p>
     <div class="coop-pick">
-      <div class="coop-card"><b>🏠 Starta ett rum</b><small>Du blir värd. Butiken och sparningen är din – kompisarna går med med en kod.</small><button class="btn btn-go" id="c-host">Starta rum</button></div>
-      <div class="coop-card"><b>🚪 Gå med</b><small>Skriv in koden din kompis fick.</small><input id="c-code" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters"><button class="btn btn-gold" id="c-join">Gå med</button></div>
+      <div class="coop-card">${$t`<b>🏠 Starta ett rum</b><small>Du blir värd. Butiken och sparningen är din – kompisarna går med med en kod.</small>`}<button class="btn btn-go" id="c-host">${$t`Starta rum`}</button></div>
+      <div class="coop-card">${$t`<b>🚪 Gå med</b><small>Skriv in koden din kompis fick.</small>`}<input id="c-code" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters"><button class="btn btn-gold" id="c-join">${$t`Gå med`}</button></div>
     </div>`;
-  const dlg = UI.openModal('👥 Spela tillsammans', body, [{ label: 'Stäng', onClick: UI.closeModal }]);
+  const dlg = UI.openModal($t('👥 Spela tillsammans'), body, [{ label: $t('Stäng'), onClick: UI.closeModal }]);
   dlg.classList.add('dlg-wide');
   const code = dlg.querySelector('#c-code');
   code.oninput = () => { code.value = cleanCode(code.value); };
@@ -631,11 +636,11 @@ function openCoopMenu() {
   dlg.querySelector('#c-host').onclick = () => {
     const mod = mainShop();
     UI.closeModal();
-    requireName(() => chooseStartYear(mod, (opts) => hostRoom(mod, opts), '👥 Vilket spel vill ni köra?'));
+    requireName(() => chooseStartYear(mod, (opts) => hostRoom(mod, opts), $t('👥 Vilket spel vill ni köra?')));
   };
   dlg.querySelector('#c-join').onclick = () => {
     const c = cleanCode(code.value);
-    if (c.length !== 4) return UI.toast('Rumskoden har fyra bokstäver.', 'bad');
+    if (c.length !== 4) return UI.toast($t('Rumskoden har fyra bokstäver.'), 'bad');
     requireName(() => joinRoom(c));
   };
 }
@@ -653,7 +658,7 @@ async function hostRoom(mod, opts) {
 
 async function joinRoom(raw) {
   const code = cleanCode(raw);
-  if (code.length !== 4) return UI.toast('Rumskoden har fyra bokstäver.', 'bad');
+  if (code.length !== 4) return UI.toast($t('Rumskoden har fyra bokstäver.'), 'bad');
   await avatarReady;
   UI.closeModal();
   lobbyState = { host: false, code, connecting: true };
@@ -675,7 +680,7 @@ let lobbyState = null;
 function netStatusText() {
   const st = net?.status?.();
   if (!st) return '';
-  return `<p class="sub" style="font-size:15px;opacity:.75">📡 Signal via ${esc(st.broker)}${st.mode ? ' · ' + esc(st.mode) : ''}</p>`;
+  return `<p class="sub" style="font-size:15px;opacity:.75">${$t`📡 Signal via ${esc(st.broker)}${st.mode ? ' · ' + esc(st.mode) : ''}`}</p>`;
 }
 function renderLobby() {
   const L = lobbyState;
@@ -684,22 +689,22 @@ function renderLobby() {
   const link = `${location.origin}${location.pathname}?rum=${code}`;
   const players = lobbyPlayers.length ? lobbyPlayers : [{ id: 'me', ...myAvatar(), host: L.host }];
   $('#lobby').innerHTML = `<div class="menu-card lobby-card">
-    <h1>Lobby</h1>
-    <p class="sub">${L.host ? (APPLAGE ? esc(AT.lobbyVard) : 'Be kompisarna öppna Pixelverkstan, trycka på 👥 Spela tillsammans och skriva koden:') : L.connecting ? 'Ansluter till rummet …' : 'Du är med! Väntar på att värden öppnar butiken …'}</p>
+    <h1>${$t`Lobby`}</h1>
+    <p class="sub">${L.host ? (APPLAGE ? esc(AT.lobbyVard) : $t('Be kompisarna öppna Pixelverkstan, trycka på 👥 Spela tillsammans och skriva koden:')) : L.connecting ? $t('Ansluter till rummet …') : $t('Du är med! Väntar på att värden öppnar butiken …')}</p>
     <div class="room-code">${code.split('').map((c) => `<span>${c}</span>`).join('')}</div>
-    ${L.host && APPLAGE ? `<div class="room-link"><button class="btn btn-small" id="l-dela">${AT.dela}</button></div>` : L.host ? `<div class="room-link"><input readonly value="${esc(link)}"><button class="btn btn-small" id="l-copy">📋 Kopiera länk</button></div>` : ''}
+    ${L.host && APPLAGE ? `<div class="room-link"><button class="btn btn-small" id="l-dela">${AT.dela}</button></div>` : L.host ? `<div class="room-link"><input readonly value="${esc(link)}"><button class="btn btn-small" id="l-copy">${$t`📋 Kopiera länk`}</button></div>` : ''}
     ${netStatusText()}
-    <h3>Spelare (${players.length})</h3>
-    <div class="lobby-players">${players.map((p) => `<div class="lobby-player" style="--pc:${esc(p.color || '#7ee8fa')}"><span data-look="${esc(p.id)}"></span><b>${esc(p.name)}</b><small>${p.host ? '👑 värd' : 'spelare'}</small></div>`).join('')}</div>
+    <h3>${$t`Spelare (${players.length})`}</h3>
+    <div class="lobby-players">${players.map((p) => `<div class="lobby-player" style="--pc:${esc(p.color || '#7ee8fa')}"><span data-look="${esc(p.id)}"></span><b>${esc(p.name)}</b><small>${p.host ? $t('👑 värd') : $t('spelare')}</small></div>`).join('')}</div>
     <div class="menu-row">
-      <button class="btn" id="l-leave">← Lämna</button>
-      ${L.host ? `<button class="btn btn-go" id="l-start">▶ Öppna butiken</button>` : ''}
+      <button class="btn" id="l-leave">${$t`← Lämna`}</button>
+      ${L.host ? `<button class="btn btn-go" id="l-start">${$t`▶ Öppna butiken`}</button>` : ''}
     </div>
   </div>`;
   $('#lobby').querySelectorAll('[data-look]').forEach((el) => { const p = players.find((x) => String(x.id) === el.dataset.look); el.replaceWith(portrait(p?.look || SHOPKEEPER)); });
   $('#l-leave').onclick = () => endCoop();
   const copy = $('#l-copy');
-  if (copy) copy.onclick = () => { navigator.clipboard?.writeText(link).then(() => UI.toast('Länken är kopierad!', 'good'), () => {}); };
+  if (copy) copy.onclick = () => { navigator.clipboard?.writeText(link).then(() => UI.toast($t('Länken är kopierad!'), 'good'), () => {}); };
   const dela = $('#l-dela');
   if (dela) dela.onclick = async () => {
     try { if (navigator.share) return await navigator.share({ title: APP.namn, text: AT.delaText(code) }); } catch (e) { if (e?.name === 'AbortError') return; }
@@ -714,12 +719,12 @@ function openRoomInfo() {
   const list = coop instanceof CoopHost ? coop.playerList() : coop.list;
   const link = `${location.origin}${location.pathname}?rum=${net.code}`;
   const body = `<div class="room-code small">${net.code.split('').map((c) => `<span>${c}</span>`).join('')}</div>
-    ${coop instanceof CoopHost ? `<div class="room-link"><input readonly value="${esc(link)}"><button class="btn btn-small" id="r-copy">📋 Kopiera länk</button></div>` : ''}
-    <div class="lobby-players">${list.map((p) => `<div class="lobby-player" style="--pc:${esc(p.color || '#7ee8fa')}"><span data-look="${esc(p.id)}"></span><b>${esc(p.name)}</b><small>${p.host ? '👑 värd' : 'spelare'}</small></div>`).join('')}</div>`;
-  const dlg = UI.openModal('👥 Rummet', body, [{ label: 'Stäng', onClick: UI.closeModal }]);
+    ${coop instanceof CoopHost ? `<div class="room-link"><input readonly value="${esc(link)}"><button class="btn btn-small" id="r-copy">${$t`📋 Kopiera länk`}</button></div>` : ''}
+    <div class="lobby-players">${list.map((p) => `<div class="lobby-player" style="--pc:${esc(p.color || '#7ee8fa')}"><span data-look="${esc(p.id)}"></span><b>${esc(p.name)}</b><small>${p.host ? $t('👑 värd') : $t('spelare')}</small></div>`).join('')}</div>`;
+  const dlg = UI.openModal($t('👥 Rummet'), body, [{ label: $t('Stäng'), onClick: UI.closeModal }]);
   dlg.querySelectorAll('[data-look]').forEach((el) => { const p = list.find((x) => String(x.id) === el.dataset.look); el.replaceWith(portrait(p?.look || SHOPKEEPER)); });
   const copy = dlg.querySelector('#r-copy');
-  if (copy) copy.onclick = () => { navigator.clipboard?.writeText(link).then(() => UI.toast('Länken är kopierad!', 'good'), () => {}); };
+  if (copy) copy.onclick = () => { navigator.clipboard?.writeText(link).then(() => UI.toast($t('Länken är kopierad!'), 'good'), () => {}); };
 }
 
 function endCoop() {
@@ -807,9 +812,9 @@ if (APPLAGE) UIA.init({
   valjAr: () => { const mod = mainShop(); chooseStartYear(mod, (opts) => start(mod, opts)); },
   oppnaGava: async () => { if (game) return KUI.openGava(game); await appFortsatt({ gava: true }); },
   oppnaKarriar: async () => { if (!game) await appFortsatt(); if (game) KUI.openKarriar(game); },
-  avatar: (tillbaka) => AV?.openAvatarPicker?.({ title: '🧑 Mina avatarer', text: 'Välj vem som spelar, ändra en avatar eller skapa en ny.', onPick: tillbaka, onCancel: tillbaka }),
+  avatar: (tillbaka) => AV?.openAvatarPicker?.({ title: $t('🧑 Mina avatarer'), text: $t('Välj vem som spelar, ändra en avatar eller skapa en ny.'), onPick: tillbaka, onCancel: tillbaka }),
   namn: () => AV?.loadAvatar?.().name || '',
-  hostRoom: () => { if (coop) return UI.toast(AT.lamnaForst, ''); const mod = mainShop(); requireName(() => chooseStartYear(mod, (opts) => { lamnaEgetSpel(); hostRoom(mod, opts); }, '👥 Vilket spel vill ni köra?')); },
+  hostRoom: () => { if (coop) return UI.toast(AT.lamnaForst, ''); const mod = mainShop(); requireName(() => chooseStartYear(mod, (opts) => { lamnaEgetSpel(); hostRoom(mod, opts); }, $t('👥 Vilket spel vill ni köra?'))); },
   joinRoom: (kod) => { if (coop) return UI.toast(AT.lamnaForst, ''); requireName(() => { lamnaEgetSpel(); joinRoom(kod); }); },
 });
 // appen: första starten går rakt in i spelet (1983, Källarhålan, de guidade kunderna) – startskärmen kommer sedan

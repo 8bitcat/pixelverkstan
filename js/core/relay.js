@@ -14,6 +14,7 @@
 // om det. Flyktiga meddelanden skickas högst var VOL_MS (det senaste vinner) och tappas när anslutningen är nere.
 // Meddelandet på nätet: { s: { <mottagarens id>: nummer }, d: <spelets meddelande> } ({ d } för flyktiga) eller
 // kontroll { k: 'ack', n } / { k: 'igen', fran, svar }. Serverns protokoll står överst i server/src/index.js.
+import { $t } from './i18n.js';
 
 const HOST = 'pixelverkstan.8bitcat.io';
 export const SERVER_WS = 'wss://' + HOST;
@@ -29,14 +30,14 @@ const ATER_MS = [300, 1000, 2000, 3000, 5000, 5000, 8000, 10000, 10000, 10000]; 
 // Spelartexterna samlade (lätta att översätta)
 export const TEXT = {
   via: 'via servern',
-  ater: 'återansluter …',
-  vardBorta: 'värden återansluter …',
-  nat: `Ingen kontakt med servern (${HOST}). Kolla internet och försök igen.`,
-  kodLangd: 'Rumskoden har fyra bokstäver.',
-  ingen: (kod) => `Hittar inget rum med koden ${kod}. Är värdens butik igång?`,
-  full: 'Rummet är fullt (värden och fyra kompisar).',
-  upptagen: 'Kunde inte gå med i rummet just nu. Försök igen.',
-  inget: 'Kunde inte skapa ett rum just nu. Försök igen.',
+  ater: $t('återansluter …'),
+  vardBorta: $t('värden återansluter …'),
+  nat: $t`Ingen kontakt med servern (${HOST}). Kolla internet och försök igen.`,
+  kodLangd: $t('Rumskoden har fyra bokstäver.'),
+  ingen: (kod) => $t`Hittar inget rum med koden ${kod}. Är värdens butik igång?`,
+  full: $t('Rummet är fullt (värden och fyra kompisar).'),
+  upptagen: $t('Kunde inte gå med i rummet just nu. Försök igen.'),
+  inget: $t('Kunde inte skapa ett rum just nu. Försök igen.'),
 };
 
 const rnd = (n, abc = LETTERS) => Array.from({ length: n }, () => abc[Math.floor(Math.random() * abc.length)]).join('');
@@ -346,7 +347,7 @@ export class Relay {
       ws.onclose = ws.onmessage = null;
       try {
         if (ws.readyState === 1 && this.role === 'host') ws.send(JSON.stringify({ a: 'stang' }) + '\n{}');
-        if (ws.readyState <= 1) ws.close(1000, 'hej då');
+        if (ws.readyState <= 1) ws.close(1000, 'hej då' /* i18n-ok */);
       } catch { /* */ }
     }
     this.uppe = false;

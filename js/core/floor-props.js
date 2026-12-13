@@ -3,6 +3,7 @@
 // eller, för montrar, separata lager under/över innehållet.
 import { Pix, hex, mul, mix, hash, bayer, SMALL, BIG, textW, text } from './floor-pix.js';
 import { COUNTER, SOFA, ARMCHAIR, TABLE, ROPE, QUEUE } from './floor-layout.js';
+import { $t } from './i18n.js';
 
 // ---------- Museimonter (bordsmonter med glashuv) ----------
 export const VIT = { GH: 16, D: 40, BH: 20, PL: 3 };
@@ -227,7 +228,7 @@ export function makeTvCorner(W, year) {
   P.hl(3, cav1 - 1, W - 6, 0x0e0a10);
   P.rect(2, base, W - 4, 3, 0x1b1a1f); P.hl(2, base, W - 4, 0x0e0d12);
   // skylt på bänkens kant
-  const label = 'TV-HÖRNAN', tw = textW(SMALL, label) + 8, px0 = Math.round((W - tw) / 2);
+  const label = $t('TV-HÖRNAN'), tw = textW(SMALL, label) + 8, px0 = Math.round((W - tw) / 2);
   P.rect(px0, base - 4 + 1, tw, 3, 0x8a6a2a);
   P.rect(px0, cav1, tw, 4, 0xd8b85a); text(P, SMALL, label, px0 + 4, cav1 - 1, 0x3a2a10);
   let screen;
@@ -265,7 +266,7 @@ export function makeFardigMonter(W, year) {
   for (let y = 9; y < top; y++) for (let x = 2; x < W - 2; x++) P.px(x, y, ((x % 4 === 1) && (y % 4 === 1)) ? 0x1f3f78 : mix(0x2a4f8f, 0x3a68b0, (y - 9) / (top - 9) * 0.6 + (bayer(x, y) - 0.5) * 0.12));
   P.vl(2, 9, top - 9, 0x5a8ad8); P.vl(W - 3, 9, top - 9, 0x1a2a58);
   P.rect(0, 0, W, 10, 0xf4f1ea); P.hl(0, 0, W, 0xffffff); P.hl(0, 9, W, 0x8a8f9c);
-  const label = W > 140 ? 'FÄRDIGA DATORER' : 'FÄRDIGA', tw = textW(BIG, label);
+  const label = W > 140 ? $t('FÄRDIGA DATORER') : $t('FÄRDIGA'), tw = textW(BIG, label);
   text(P, BIG, label, Math.round((W - tw) / 2), 2, 0x2a4f8f);
   P.rect(3, 3, 4, 4, year >= 2000 ? 0x45e06a : 0xe8b230); P.rect(W - 7, 3, 4, 4, year >= 2000 ? 0x45e06a : 0xe8b230);
   // podiet: ljus skiva och front med öppet fack för kartongerna
@@ -296,7 +297,7 @@ export function makeGameShelf(W) {
   for (const by of boards) { P.rect(0, by, W, 2, 0xd9b98a); P.rect(0, by + 2, W, 2, 0x8a6446); P.hl(0, by + 4, W, 0x0e0a14, 0.35); }
   // toppskylt
   P.rect(0, 0, W, 8, 0x3a78d8); P.hl(0, 0, W, 0x7ab0e0); P.hl(0, 7, W, 0x1a3a78);
-  const label = 'SPEL', tw = textW(BIG, label);
+  const label = $t('SPEL'), tw = textW(BIG, label);
   text(P, BIG, label, Math.round((W - tw) / 2), 1, 0xffffff);
   P.px(3, 3, 0xf0e030); P.px(W - 4, 3, 0xf0e030);
   // led-list under varje hyllplan
@@ -340,7 +341,7 @@ export function makeEmptySlot(W, D, n) {
   const P = new Pix(W, D + 12);
   for (let x = 0; x < W; x += 3) { P.px(x, 0, 0x8a6a2a, 0.7); P.px(x, D - 1, 0x8a6a2a, 0.7); }
   for (let y = 0; y < D; y += 3) { P.px(0, y, 0x8a6a2a, 0.7); P.px(W - 1, y, 0x8a6a2a, 0.7); }
-  const label = `PLATS ${n}`, tw = textW(SMALL, label) + 8, tx = Math.round((W - tw) / 2), ty = Math.round(D / 2) - 5;
+  const label = $t`PLATS ${n}`, tw = textW(SMALL, label) + 8, tx = Math.round((W - tw) / 2), ty = Math.round(D / 2) - 5;
   P.rect(tx, ty, tw, 11, 0xf4efe2, 0.9); P.box(tx, ty, tw, 11, 0x8a6a2a);
   text(P, SMALL, label, tx + 4, ty + 3, 0x8a6a2a);
   return P.flush();
@@ -364,7 +365,7 @@ export function makeClosedSlot(W, D) {
   P.hl(6, base - 30, W - 12, 0x9aa4b0, 0.5);
   // dammlager och en skylt
   for (let i = 0; i < W; i += 2) if (hash(i, 3, 77) > 0.6) P.px(i, base - 5 - Math.floor(hash(i, 4, 78) * 30), 0xd8d2c6, 0.5);
-  const label = 'BYGG UT', tw = textW(SMALL, label) + 8, tx = Math.round((W - tw) / 2), ty = base - 16;
+  const label = $t('BYGG UT'), tw = textW(SMALL, label) + 8, tx = Math.round((W - tw) / 2), ty = base - 16;
   P.rect(tx, ty, tw, 11, 0xe8b230); P.box(tx, ty, tw, 11, 0x17151a); text(P, SMALL, label, tx + 4, ty + 3, 0x17151a);
   P.rect(tx + (tw >> 1) - 1, ty + 11, 2, 5, 0x5a3d2b);
   return P.flush();
@@ -488,8 +489,8 @@ export function makeCounter(theme, art = null, year = 1990, items = {}) {
     P.hl(px0 + 3, py0 + 12, w - 6, hex(theme && theme.neon, 0x7ee8fa), 0.7);
   };
   const flip = QUEUE[0][0] > sp;   // hamburgerbaren: kön till höger, luckan till vänster
-  plate('BESTÄLL', flip ? (sp + x1) / 2 : 360);
-  plate('UTLÄMNING', flip ? 343 : (sp + x1) / 2);
+  plate($t('BESTÄLL'), flip ? (sp + x1) / 2 : 360);
+  plate($t('UTLÄMNING'), flip ? 343 : (sp + x1) / 2);
   // saker på disken – verksamhetens egna, annars datorbutikens
   if (art?.counterItems) art.counterItems(P, COUNTER, year, items);
   else {

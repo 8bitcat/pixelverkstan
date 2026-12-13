@@ -13,6 +13,7 @@
 // Klienten skickar: hello, cmd, pos, bop, breq, cur.
 import { runCommand } from './session.js';
 import { serializeBuild, deserializeBuild } from './build-ops.js';
+import { $t } from './i18n.js';
 
 const DIRS = ['down', 'up', 'left', 'right'];
 const PHASES = ['arriving', 'queue', 'waiting', 'ready', 'leaving', 'eating'];
@@ -73,7 +74,7 @@ export class CoopHost {
       this.app.onChat?.(from, text);
     });
     net.on('bye', (m, from) => { this.net.drop(from); this.leave(from); });
-    net.on('err', (m, from) => { const p = this.players.get(from); this.app.toast?.(`⚠️ ${p?.name || 'En spelare'} fick ett fel: ${String(m.msg).slice(0, 80)}`, 'bad'); });
+    net.on('err', (m, from) => { const p = this.players.get(from); this.app.toast?.($t`⚠️ ${p?.name || $t('En spelare')} fick ett fel: ${String(m.msg).slice(0, 80)}`, 'bad'); });
     // spelare som inte hörts av på länge (stängd flik, tappad uppkoppling) tas bort
     this.seen = new Map();
     this.timer = setInterval(() => {
@@ -103,8 +104,8 @@ export class CoopHost {
     if (!color || [this.app.me().color, ...[...this.players.values()].map((p) => p.color)].includes(color)) color = this.nextColor();
     const clean = this.app.clean ? this.app.clean({ name: m.name, look: m.look, color }) : m;
     const taken = new Set([this.app.me().name, ...[...this.players.values()].map((x) => x.name)].map((n) => String(n).toLowerCase()));
-    let name = String(clean.name || '').trim().slice(0, 12) || 'Kompis';
-    for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${String(clean.name || 'Kompis').slice(0, 9)} ${n}`;
+    let name = String(clean.name || '').trim().slice(0, 12) || $t('Kompis');
+    for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${String(clean.name || $t('Kompis')).slice(0, 9)} ${n}`;
     const p = { id: from, pid: m.pid || null, name, look: clean.look, color: clean.color || color };
     this.players.set(from, p);
     this.known.set(from, new Set());
@@ -117,7 +118,7 @@ export class CoopHost {
       if (f && !f.players.some((x) => x.id === from)) f.players.push({ id: from, name: p.name, look: p.look, color: p.color, x: 206, y: 104, tx: 206, ty: 110, dir: 'down', seed: Math.random() * 6 });
     }
     else this.net.sendTo(from, { t: 'lobby', code: this.net.code, list: this.playerList() });
-    this.app.toast?.(`👋 ${p.name} är med!`);
+    this.app.toast?.($t`👋 ${p.name} är med!`);
   }
   // spelet har startat: skicka allt till en spelare
   welcome(id) {
@@ -129,7 +130,7 @@ export class CoopHost {
     });
   }
   started() { for (const id of this.players.keys()) this.welcome(id); }
-  leave(id, why = 'lämnade butiken') {
+  leave(id, why = $t('lämnade butiken')) {
     const p = this.players.get(id);
     this.players.delete(id); this.known.delete(id); this.seen.delete(id);
     this.app.floor && (this.app.floor.players = this.app.floor.players.filter((x) => x.id !== id));

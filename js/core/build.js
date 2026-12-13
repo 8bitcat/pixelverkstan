@@ -7,23 +7,24 @@ import * as U from './build-ui.js';
 import { modalOpen, closeModal, openPartPicker } from './ui.js';
 import { applyBuildOp, newBuild, starsFor } from './build-ops.js';
 import { telefon } from './mobil.js';
+import { $t } from './i18n.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = U.esc;
 export const DEFAULT_TEXT = {
-  thing: 'dator', place: 'verkstaden',
-  titleFor: (order, gen, esc) => (order.repair ? `<span class="r">🔧 ${esc(order.title)}</span> – ${esc(gen)} dator` : `<span class="r">${esc(order.title)}</span> åt ${esc(order.name)}`),
-  welcome: (name) => `Välkommen till verkstaden! Nu bygger vi ${name}s dator steg för steg. Följ de gula markeringarna.`,
-  build: (name) => `Bygg datorn åt ${name}. Dra delar och kablar från lådan till rätt plats.`,
-  pro: 'Proffsläge! Inga markeringar – du vet vad som ska göras. Lycka till!',
-  standBtn: '🖥️ Ställ upp datorn', openBtn: '🔧 Öppna datorn', standStep: '🖥️ Ställ upp datorn på skrivbordet', testHead: 'Testa datorn',
-  builtHint: 'Allt sitter i! Tryck på 🖥️ Ställ upp datorn.', doneHint: 'Allt är klart! Tryck på <b>🖥️ Ställ upp datorn</b> och testa den.',
-  finaleEmpty: 'Allt är inkopplat! Tryck på startknappen på datorn.', notAllIn: 'Alla delar sitter inte i än.', checklistFirst: 'Gör klart checklistan först (skruvar och kablar).',
-  backMsg: 'Datorn ligger på bänken igen – leta efter felet!', emptyTray: 'Lådan är tom.',
-  resultTitle: '🎉 Datorn fungerar!', pickup: (name) => `${name} kommer och hämtar datorn vid utlämningen.`,
-  doneToast: (name) => `📦 Datorn är klar – ${name} hämtar den vid utlämningen!`,
-  noBuilds: 'Inga datorer att bygga just nu – ta emot en kund vid disken först.', whichBuild: 'Vilken dator vill du bygga?',
-  buildBtn: '🔧 Bygg', repairBtn: '🔍 Laga', acceptedToast: 'Beställningen är mottagen – tryck på 🔧 Bygg när du är redo.',
+  thing: $t('dator'), place: $t('verkstaden'),
+  titleFor: (order, gen, esc) => (order.repair ? `<span class="r">🔧 ${esc(order.title)}</span> ${$t`– ${esc(gen)} dator`}` : `<span class="r">${esc(order.title)}</span> ${$t`åt ${esc(order.name)}`}`),
+  welcome: (name) => $t`Välkommen till verkstaden! Nu bygger vi ${name}s dator steg för steg. Följ de gula markeringarna.`,
+  build: (name) => $t`Bygg datorn åt ${name}. Dra delar och kablar från lådan till rätt plats.`,
+  pro: $t('Proffsläge! Inga markeringar – du vet vad som ska göras. Lycka till!'),
+  standBtn: $t('🖥️ Ställ upp datorn'), openBtn: $t('🔧 Öppna datorn'), standStep: $t('🖥️ Ställ upp datorn på skrivbordet'), testHead: $t('Testa datorn'),
+  builtHint: $t('Allt sitter i! Tryck på 🖥️ Ställ upp datorn.'), doneHint: $t('Allt är klart! Tryck på <b>🖥️ Ställ upp datorn</b> och testa den.'),
+  finaleEmpty: $t('Allt är inkopplat! Tryck på startknappen på datorn.'), notAllIn: $t('Alla delar sitter inte i än.'), checklistFirst: $t('Gör klart checklistan först (skruvar och kablar).'),
+  backMsg: $t('Datorn ligger på bänken igen – leta efter felet!'), emptyTray: $t('Lådan är tom.'),
+  resultTitle: $t('🎉 Datorn fungerar!'), pickup: (name) => $t`${name} kommer och hämtar datorn vid utlämningen.`,
+  doneToast: (name) => $t`📦 Datorn är klar – ${name} hämtar den vid utlämningen!`,
+  noBuilds: $t('Inga datorer att bygga just nu – ta emot en kund vid disken först.'), whichBuild: $t('Vilken dator vill du bygga?'),
+  buildBtn: $t('🔧 Bygg'), repairBtn: $t('🔍 Laga'), acceptedToast: $t('Beställningen är mottagen – tryck på 🔧 Bygg när du är redo.'),
 };
 
 export class BuildView {
@@ -241,11 +242,11 @@ export class BuildView {
     if (!s) return '';
     if (s.kind === 'slot') {
       const held = this.partEntries().find((e) => e.key === s.entryKey)?.part, pu = held && this.L.pickups?.(this.b).find((p) => p.part?.id === held.id);
-      if (pu) return `Ta <b>${esc(s.label)}</b> från ${esc(pu.from)} och lägg på <b>${esc(this.L.SLOT[s.id].name.toLowerCase())}</b>.`;
-      return `Dra <b>${esc(s.label)}</b> till <b>${esc(this.L.SLOT[s.id].name.toLowerCase())}</b> (gul markering).`;
+      if (pu) return $t`Ta <b>${esc(s.label)}</b> från ${esc(pu.from)} och lägg på <b>${esc(this.L.SLOT[s.id].name.toLowerCase())}</b>.`;
+      return $t`Dra <b>${esc(s.label)}</b> till <b>${esc(this.L.SLOT[s.id].name.toLowerCase())}</b> (gul markering).`;
     }
-    if (s.kind === 'act') { const a = this.L.ACTION[s.id]; return this.L.actHint?.(a, this.b) || `Tryck på ${a.icon} för att <b>${esc(a.name.toLowerCase())}</b>.`; }
-    if (s.kind === 'cable') { const c = this.L.CABLE[s.id]; return `Dra kabeln <b>${esc(c.name)}</b> till uttaget <b>${esc(c.wants.map(this.L.portLabel).join(' / '))}</b>.`; }
+    if (s.kind === 'act') { const a = this.L.ACTION[s.id]; return this.L.actHint?.(a, this.b) || $t`Tryck på ${a.icon} för att <b>${esc(a.name.toLowerCase())}</b>.`; }
+    if (s.kind === 'cable') { const c = this.L.CABLE[s.id]; return $t`Dra kabeln <b>${esc(c.name)}</b> till uttaget <b>${esc(c.wants.map(this.L.portLabel).join(' / '))}</b>.`; }
     return this.gl && this.hooks.carryOut && this.T.doneHint3d ? this.T.doneHint3d : this.T.doneHint;
   }
 
@@ -269,7 +270,7 @@ export class BuildView {
     if (this.order.chosen[part.cat] === part.id && !this.order.items.some((it) => it.part === part.id)) this.act('unchoose', { orderId: this.order.id, id: part.id });
     this.op({ t: 'remove', slot: slot.id });
     this.dirty = true; this.cablesDirty = true;
-    this.say(`${esc(part.name)} ligger i lådan igen.`, 'info');
+    this.say($t`${esc(part.name)} ligger i lådan igen.`, 'info');
     this.refresh();
   }
   doAction(a, i, part = null) {
@@ -293,14 +294,14 @@ export class BuildView {
     if (!b.seen.has(entry.conn) && this.L.fact(entry.conn)) {
       b.seen.add(entry.conn);
       this.say(`<b>${esc(this.L.CONN[entry.conn].name)}:</b> ${esc(this.L.fact(entry.conn))}`, 'fact');
-    } else this.say(`Klick! ${esc(entry.cable.name)} sitter i ${esc(this.L.portLabel(key))}.`, 'info');
+    } else this.say($t`Klick! ${esc(entry.cable.name)} sitter i ${esc(this.L.portLabel(key))}.`, 'info');
     this.refresh();
     return true;
   }
   unplug(id) {
     this.op({ t: 'unplug', id });
     this.cablesDirty = true;
-    this.say('Kabeln är urdragen och ligger i lådan igen.', 'info');
+    this.say($t('Kabeln är urdragen och ligger i lådan igen.'), 'info');
     this.refresh();
   }
   fail(msg) {
@@ -400,17 +401,17 @@ export class BuildView {
     if (entry.kind === 'cable') {
       let best = null, bd = this.help ? 44 : 24;
       for (const p of this.portsOnScreen()) { const d = Math.hypot(p.pt[0] - pt[0], p.pt[1] - pt[1]); if (d < bd) { bd = d; best = p; } }
-      if (!best) return this.say('Släpp kontakten precis på ett uttag.', 'err');
+      if (!best) return this.say($t('Släpp kontakten precis på ett uttag.'), 'err');
       return this.connect(entry, best.key);
     }
     const hit = this.slotAt(pt, entry.part);
     if (hit?.slot && this.b.placed[hit.slot.id]) { const free = this.L.slotsFor(entry.part).find((s) => !this.b.placed[s.id]); if (free) hit.slot = free; }
     // släpp på en station (brödrost, grill, fritös, dryckesmaskin …) = utför handgreppet
     if (!hit || hit.wrong) { const act = this.actionAt(pt, entry.part); if (act) return this.doAction(act.a, act.i, entry.part); }
-    if (!hit) return this.say(this.help ? 'Släpp delen på den gula markeringen.' : 'Släpp delen där den ska sitta.', 'err');
+    if (!hit) return this.say(this.help ? $t('Släpp delen på den gula markeringen.') : $t('Släpp delen där den ska sitta.'), 'err');
     if (hit.wrong) {
       const right = this.L.slotsFor(entry.part)[0];
-      return this.fail(`Fel plats! ${entry.part.name} passar inte i ${hit.wrong.name.toLowerCase()}${this.help ? ` – den ska till ${right.name.toLowerCase()}` : ''}.`);
+      return this.fail($t`Fel plats! ${entry.part.name} passar inte i ${hit.wrong.name.toLowerCase()}${this.help ? $t` – den ska till ${right.name.toLowerCase()}` : ''}.`);
     }
     this.place(entry, hit.slot);
   }
@@ -438,7 +439,7 @@ export class BuildView {
       const [x, y] = D.proj(this, ...this.L.portPos(key, this.b));
       if (Math.hypot(x - pt[0], y - pt[1]) < 12) {
         this.pending = { cable: id };
-        return this.say(`<b>${esc(this.L.CABLE[id].name)}</b> sitter i ${esc(this.L.portLabel(key))}. <button class="btn btn-small" data-act="unplug">Dra ur</button>`, 'info');
+        return this.say(`${$t`<b>${esc(this.L.CABLE[id].name)}</b> sitter i ${esc(this.L.portLabel(key))}.`} <button class="btn btn-small" data-act="unplug">${$t`Dra ur`}</button>`, 'info');
       }
     }
     let id;
@@ -451,7 +452,7 @@ export class BuildView {
       const p = this.b.placed[slot.id];
       this.pending = { slot };
       const loose = this.L.screwStatus?.(slot.id, this.b);
-      this.say(`<b>${esc(p.name)}</b> – ${esc(this.shop.specLine(p))}${loose ? `<br>🪛 ${esc(loose)}` : ''} <button class="btn btn-small" data-act="remove">Ta ur</button>`, loose ? 'err' : 'info');
+      this.say(`<b>${esc(p.name)}</b> – ${esc(this.shop.specLine(p))}${loose ? `<br>🪛 ${esc(loose)}` : ''} <button class="btn btn-small" data-act="remove">${$t`Ta ur`}</button>`, loose ? 'err' : 'info');
     }
   }
   onTrayDown(e, entry) {
@@ -480,7 +481,7 @@ export class BuildView {
     $('#drag-ghost').classList.add('hidden');
     if (!d.moved) {
       this.selected = this.selected === d.entry.key ? null : d.entry.key;
-      if (this.selected) this.say(d.station ? `Du tog <b>${esc(d.entry.name)}</b> från ${esc(d.station.from)}. Tryck där den ska ligga.` : `Tryck där <b>${esc(d.entry.name)}</b> ska ${d.entry.kind === 'part' ? 'sitta' : 'kopplas in'}.`, 'info');
+      if (this.selected) this.say(d.station ? $t`Du tog <b>${esc(d.entry.name)}</b> från ${esc(d.station.from)}. Tryck där den ska ligga.` : $t`Tryck där <b>${esc(d.entry.name)}</b> ska ${d.entry.kind === 'part' ? $t('sitta') : $t('kopplas in')}.`, 'info');
       U.renderTray(this);
       return;
     }
@@ -599,7 +600,7 @@ export class BuildView {
     box.querySelector('[data-z="out"]').onclick = () => this.zoomBy(1 / 1.6);
     box.querySelector('[data-z="fit"]').onclick = () => this.zoomFit();
     // i 3D: snurra kameran runt bygget (visas bara i bänkläget, css body.bench3d)
-    for (const [key, title, dy] of [['rotl', 'Snurra åt vänster', 0.35], ['rotr', 'Snurra åt höger', -0.35], ['up', 'Titta mer uppifrån', 0], ['down', 'Titta mer framifrån', 0]]) {
+    for (const [key, title, dy] of [['rotl', $t('Snurra åt vänster'), 0.35], ['rotr', $t('Snurra åt höger'), -0.35], ['up', $t('Titta mer uppifrån'), 0], ['down', $t('Titta mer framifrån'), 0]]) {
       const b = document.createElement('button'); b.className = 'btn btn-small rot'; b.dataset.z = key; b.title = title; b.textContent = key === 'rotl' ? '⟲' : key === 'rotr' ? '⟳' : key === 'up' ? '⤒' : '⤓';
       b.onclick = () => (key === 'up' ? this.orbit(0, 0.2) : key === 'down' ? this.orbit(0, -0.2) : this.orbit(dy));
       box.append(b);
@@ -636,7 +637,7 @@ export class BuildView {
     this.hooks.onCursor(data);
   }
   remoteCursor(id, m, info) {
-    this.cursors.set(id, { order: m.order, s: m.s, x: m.x, y: m.y, drag: m.drag, name: info?.name || 'Kompis', color: info?.color || '#7ee8fa', t: performance.now() });
+    this.cursors.set(id, { order: m.order, s: m.s, x: m.x, y: m.y, drag: m.drag, name: info?.name || $t('Kompis'), color: info?.color || '#7ee8fa', t: performance.now() });
   }
   removeCursor(id) { this.cursors.delete(id); }
   // chattmeddelande visas vid kompisens muspekare
@@ -781,7 +782,7 @@ export class BuildView {
       for (const pu of this.L.pickups(this.b)) {
         if (!tray.some((e) => e.part?.id === pu.part?.id)) continue;
         const [x, y] = D.proj(this, ...pu.at);
-        D.drawHand(ctx, x, y, this.t, this.help ? `Ta ${pu.name}` : '');
+        D.drawHand(ctx, x, y, this.t, this.help ? $t`Ta ${pu.name}` : '');
       }
     }
     if (this.flash) mark(this.flash.slot, '#45b964');

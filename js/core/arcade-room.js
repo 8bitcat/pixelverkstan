@@ -5,6 +5,7 @@
 import { drawPerson, makeLook, SHOPKEEPER } from './people.js';
 import { Pix, hex, mix, mul, hash, bayer, SMALL, BIG, textW, text, ctxText, css } from './floor-pix.js';
 import { cabinetSprite, cabinetScreen, attractFrame, CAB_BOX } from '../shops/dator/art-products.js';
+import { $t } from './i18n.js';
 
 export const AW = 512, AH = 300;
 const FLOOR_Y = 150;            // väggens fot
@@ -52,7 +53,7 @@ export class ArcadeRoom {
     P.hl(0, FLOOR_Y, AW, 0x2a2440); P.hl(0, FLOOR_Y + 1, AW, 0x05040a);
     // växlingsautomat på väggen till vänster
     P.rect(6, 88, 22, 48, 0x9a9ea6); P.hl(6, 88, 22, 0xc8ccd6); P.vl(27, 88, 48, 0x5a5f6a);
-    P.rect(9, 92, 16, 8, 0x1a1a24); text(P, SMALL, 'VÄXEL', 10, 94, 0xf0e030);
+    P.rect(9, 92, 16, 8, 0x1a1a24); text(P, SMALL, $t('VÄXEL'), 10, 94, 0xf0e030);
     P.rect(11, 104, 12, 3, 0x3a3a44); P.rect(9, 118, 16, 10, 0x2a2a34); P.rect(11, 121, 12, 6, 0x0a0a0e);
     P.px(21, 110, 0x45e06a);
     // utgången till butiken, till höger
@@ -60,7 +61,7 @@ export class ArcadeRoom {
     P.rect(474, 66, 28, 80, 0x2a2436); P.hl(474, 66, 28, 0x3a3448);
     P.rect(478, 100, 2, 6, 0xd8b24a);
     P.rect(464, 46, 48, 12, 0x1a1a24); P.box(464, 46, 48, 12, 0x3fb04a);
-    text(P, SMALL, 'BUTIKEN', 470, 49, 0x7de83a);
+    text(P, SMALL, $t('BUTIKEN'), 470, 49, 0x7de83a);
     // prisdisk-skylt och "1 KR PER SPEL"
     P.rect(300, 20, 90, 12, 0x1a1030); P.box(300, 20, 90, 12, 0xe83fb8);
     text(P, SMALL, 'ARKADRUMMET', 306, 23, 0xff8ad8);
@@ -151,7 +152,7 @@ export class ArcadeRoom {
       }]);
     });
     for (const k of this.kids) S.push([k.y, () => drawPerson(ctx, k.x, k.y, k.look, k.moving ? (k.tx > k.x ? 'right' : 'left') : 'up', k.moving ? WALK_SEQ[Math.floor(k.walk || 0) % 4] : (Math.sin(k.t * 2) > 0.6 ? 4 : 0))]);
-    const me = this.me, av = this.hooks.avatar?.() || { look: SHOPKEEPER, name: 'Du' };
+    const me = this.me, av = this.hooks.avatar?.() || { look: SHOPKEEPER, name: $t('Du') };
     S.push([me.y, () => drawPerson(ctx, me.x, me.y, av.look, me.dir, me.moving ? WALK_SEQ[Math.floor(me.walk) % 4] : 0)]);
     S.sort((a, b) => a[0] - b[0]);
     for (const s of S) s[1]();
@@ -160,7 +161,7 @@ export class ArcadeRoom {
     ctx.fillStyle = '#7ab0ff'; ctx.fillRect(0, FLOOR_Y - 20, AW, 60);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     // tom rad: skylt
-    if (!list.length) { const s = 'INGA MASKINER ÄN – KÖP UNDER 🏪 BUTIKEN'; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(120, 100, 272, 14); ctxText(ctx, SMALL, 'INGA MASKINER AN - KOP UNDER BUTIKEN', 130, 104, '#f0e030'); }
+    if (!list.length) { const s = $t('INGA MASKINER ÄN – KÖP UNDER 🏪 BUTIKEN'); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(120, 100, 272, 14); ctxText(ctx, SMALL, $t('INGA MASKINER AN - KOP UNDER BUTIKEN'), 130, 104, '#f0e030'); }
     // ut till skärmen
     const out = this.canvas.getContext('2d');
     out.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);

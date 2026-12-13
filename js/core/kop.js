@@ -16,6 +16,7 @@ import { T } from './apptext.js';
 import { APP } from './applage.js';
 import * as KA from './karriar.js';
 import * as Matt from './matt.js';
+import { $n } from './i18n.js';
 
 const SKU = APP.bundle + '.';
 export const PRODUKTER = [
@@ -134,7 +135,7 @@ export function bokfor(tx) {
   if (aktuelltSpel) { vidSpel(aktuelltSpel); try { aktuelltSpel.save?.(); aktuelltSpel.emit('change'); } catch { /* */ } }
   return { prod, kr };
 }
-const fmt = (n) => Math.round(n).toLocaleString('sv-SE');
+const fmt = (n) => $n(Math.round(n));
 export const tackText = ({ prod, kr }) => (forbruk(prod) ? (kr ? T.tackPengar(fmt(kr)) : T.tackPengarSenare) : T.tack(prod.namn));
 
 let upptagen = false;

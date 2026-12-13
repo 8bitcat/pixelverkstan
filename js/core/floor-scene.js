@@ -3,6 +3,7 @@
 // Ritas en gång till offscreen-canvasar.
 import { Pix, hex, mul, mix, hash, bayer, SMALL, textW, text } from './floor-pix.js';
 import { FW, FH, WALL_Y, DOOR, SLOTS, SLOT_DEPTH, HERO, ROPE, SOFA, TABLE, ARMCHAIR, COUNTER, QUEUE, PICKUP, BENCH } from './floor-layout.js';
+import { $t } from './i18n.js';
 
 export const WIN = [[12, 18, 87, 71], [96, 18, 171, 71]]; // glas [x0, y0, x1, y1)
 export const TRANSOM = [DOOR.x0, 12, DOOR.x1, 22];
@@ -243,7 +244,7 @@ function paintFloor(P, flA, flB, lokal = 2, items = {}, openSlots = 3) {
   const mx0 = DOOR.cx - 22, mx1 = DOOR.cx + 22;
   for (let y = WALL_Y + 1; y < WALL_Y + 16; y++) for (let x = mx0; x < mx1; x++) P.px(x, y, (x + y) % 2 ? 0x34363d : 0x2d2f35);
   P.box(mx0, WALL_Y + 1, 44, 15, 0x1f2026);
-  text(P, SMALL, 'VÄLKOMMEN', DOOR.cx - (textW(SMALL, 'VÄLKOMMEN') >> 1), WALL_Y + 6, 0xb9b3a6);
+  text(P, SMALL, $t('VÄLKOMMEN'), DOOR.cx - (textW(SMALL, $t('VÄLKOMMEN')) >> 1), WALL_Y + 6, 0xb9b3a6);
   P.hl(DOOR.x0, WALL_Y, DOOR.x1 - DOOR.x0, 0xa9aeb8);
   // museimatta under stjärnobjektet
   if (ROPE) paintRug(P, ROPE.x0 - 10, ROPE.back - 12, ROPE.x1 + 10, ROPE.front + 12, 0x5e1622, 0xd8b24a, 'museum');
@@ -377,7 +378,7 @@ function paintStorefront(P, wall, items = {}, sign = '', lokal = 3) {
     const x0 = 14, x1 = 170, y0 = 8, y1 = 17;
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) P.px(x, y, mix(0x1a1a24, 0x2a2a36, bayer(x, y)));
     P.box(x0, y0, x1 - x0, y1 - y0, 0xd8b24a);
-    const t = String(sign || 'BUTIKEN').toUpperCase(), tw = textW(SMALL, t);
+    const t = String(sign || $t('BUTIKEN')).toUpperCase(), tw = textW(SMALL, t);
     text(P, SMALL, t, Math.round((x0 + x1 - tw) / 2), y0 + 2, 0xfff2a0);
     for (let x = x0 + 3; x < x1 - 3; x += 4) P.px(x, y1 - 2, 0xffd23a);
   }
@@ -389,7 +390,7 @@ function paintStorefront(P, wall, items = {}, sign = '', lokal = 3) {
   P.erase(x0, 26, x1 - x0, WALL_Y - 26);
   P.rect(x0 - 3, 9, 3, WALL_Y - 9, 0x353a48); P.vl(x0 - 3, 9, WALL_Y - 9, 0x6d7486);
   P.rect(x1, 9, 3, WALL_Y - 9, 0x2b303b); P.vl(x1 + 2, 9, WALL_Y - 9, 0x1f232b);
-  text(P, SMALL, 'INGÅNG', DOOR.cx - 11, 15, 0xffffff, 0.75);
+  text(P, SMALL, $t('INGÅNG'), DOOR.cx - 11, 15, 0xffffff, 0.75);
   // pelare mellan skyltfönster och innervägg
   for (let y = 7; y < 86; y++) for (let x = 238; x < 250; x++) {
     let c = mix(wall, 0xffffff, 0.08);
@@ -415,7 +416,7 @@ export const WALL = {
     for (const [bx, by] of [[nx0 + 3, ny0 + 3], [nx1 - 5, ny0 + 3], [nx0 + 3, ny1 - 5], [nx1 - 5, ny1 - 5]]) { P.rect(bx, by, 2, 2, 0x8a8f9c); P.px(bx, by, 0xd0d4dc); }
   },
   // vägghylla (lådor ritas dynamiskt efter lagret) – grövre ställning med större lager
-  shelf(P, items, label = ['', 'LAGER', 'LAGER 2', 'LAGER 3', 'PROFFSLAGER']) {
+  shelf(P, items, label = ['', $t('LAGER'), $t('LAGER 2'), $t('LAGER 3'), $t('PROFFSLAGER')]) {
     const S = SHELF;
     const lager = items.lager4 ? 4 : items.lager3 ? 3 : items.lager2 ? 2 : 1;
     P.rect(S.x0 + 2, 28, 2, 52, 0x2f323b); P.rect(S.x1 - 4, 28, 2, 52, 0x2f323b); P.vl(S.x0 + 2, 28, 52, 0x5a5f6e); P.vl(S.x1 - 4, 28, 52, 0x5a5f6e);

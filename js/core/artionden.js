@@ -6,9 +6,10 @@
 //   trophiesFor(game)   pokalerna i skyltfönstret · artNasta(game) målen till «Nästa mål»
 // Ingen DOM här – körs även i Node (tools/artionden.mjs).
 import { cityBoard } from './rival.js';
+import { $n, $kr } from './i18n.js';
 
 const D = (game) => game?.shop?.artionden || null;
-const fmt = (n) => Math.round(n).toLocaleString('sv-SE');
+const fmt = (n) => $n(Math.round(n));
 const belopp = (game, bas) => { const F = game.shop.fit; const v = F?.priceFor ? F.priceFor(bas, game.year) : bas; return Math.max(50, Math.round(v * (1 + 0.15 * Math.max(0, (game.lokal || 1) - 1)) / 50) * 50); };
 
 export function ensureArt(game) {
@@ -84,7 +85,7 @@ export function artKolla(game) {
       const kr = belopp(game, A.MAL_BAS);
       game.money += kr; game.stats.earned += kr;
       out.push({ typ: 'mal', kap: K.id, mal: m.id, kr });
-      game.emit('toast', { text: `${A.AT.malKlar(m.text)} · +${fmt(kr)} kr`, kind: 'good' });
+      game.emit('toast', { text: `${A.AT.malKlar(m.text)} · +${$kr(kr)}`, kind: 'good' });
       game.emit('artionde', { typ: 'mal', kap: K.id, mal: m.id, kr });
     }
     if (!a.kap[K.id] && K.mal.every((m) => a.done[m.id])) {

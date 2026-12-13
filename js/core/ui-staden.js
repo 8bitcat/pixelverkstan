@@ -5,25 +5,26 @@ import { openModal, closeModal } from './ui.js';
 import { cityBoard, ordinal } from './rival.js';
 import * as KE from './kedja.js';
 import { SMALL, textW, ctxText, hex, css, mix, mul, bayer, hash } from './floor-pix.js';
+import { $t, $n, $kr } from './i18n.js';
 
 // all text i rutan – samlad för översättning
 export const T = {
-  title: '🏙 Staden',
-  close: 'Stäng',
-  share: (pct, rank, of) => `Du har <b>${pct} %</b> av marknaden – <b>${ordinal(rank)} av ${of}</b> i staden.`,
-  trend: (d) => (d > 0.004 ? ` <span class="ok">▲ +${Math.round(d * 100)} % på ett år</span>` : d < -0.004 ? ` <span class="bad">▼ ${Math.round(d * 100)} % på ett år</span>` : ''),
-  next: (name, pct) => `🎯 Nästa att gå om: <b>${name}</b> (${pct} %)`,
-  nextHow: 'Så går du om dem:',
-  first: '👑 Du är störst i staden! Håll ställningarna – nya kedjor öppnar med åren.',
-  how: 'Andelen räknas om varje kvartal: ditt rykte, din lokal, skyltningen, personalen, egna modeller och nöjda kunder mot konkurrenternas styrka. Den du har gått om länge kan gå i konkurs.',
+  title: $t('🏙 Staden'),
+  close: $t('Stäng'),
+  share: (pct, rank, of) => $t`Du har <b>${pct} %</b> av marknaden – <b>${ordinal(rank)} av ${of}</b> i staden.`,
+  trend: (d) => (d > 0.004 ? ` <span class="ok">${$t`▲ +${Math.round(d * 100)} % på ett år`}</span>` : d < -0.004 ? ` <span class="bad">${$t`▼ ${Math.round(d * 100)} % på ett år`}</span>` : ''),
+  next: (name, pct) => $t`🎯 Nästa att gå om: <b>${name}</b> (${pct} %)`,
+  nextHow: $t('Så går du om dem:'),
+  first: $t('👑 Du är störst i staden! Håll ställningarna – nya kedjor öppnar med åren.'),
+  how: $t('Andelen räknas om varje kvartal: ditt rykte, din lokal, skyltningen, personalen, egna modeller och nöjda kunder mot konkurrenternas styrka. Den du har gått om länge kan gå i konkurs.'),
   top: 'Topplistan',
-  passed: (y) => `✓ omsprungen ${y}`,
-  closedTitle: 'Utslagna och nedlagda',
-  konkurs: (y) => `konkurs ${y}`, nedlagd: (y) => `lade ner ${y}`,
-  logTitle: 'Senast i staden',
-  you: 'Din butik', youKind: 'det är du',
-  newsTitle: '🏙 Staden', newsLine: (pct, rank, of, next) => `Du har ${pct} % av marknaden – ${ordinal(rank)} av ${of}.${next ? ` Nästa att gå om: ${next}.` : ' Du är störst!'}`, newsBtn: 'Öppna Staden',
-  bokShare: 'Marknadsandel', bokRank: 'Placering', bokRankText: (rank, of) => `${ordinal(rank)} av ${of} i staden`, bokTop: 'Störst i staden',
+  passed: (y) => $t`✓ omsprungen ${y}`,
+  closedTitle: $t('Utslagna och nedlagda'),
+  konkurs: (y) => $t`konkurs ${y}`, nedlagd: (y) => $t`lade ner ${y}`,
+  logTitle: $t('Senast i staden'),
+  you: $t('Din butik'), youKind: $t('det är du'),
+  newsTitle: $t('🏙 Staden'), newsLine: (pct, rank, of, next) => $t`Du har ${pct} % av marknaden – ${ordinal(rank)} av ${of}.${next ? $t` Nästa att gå om: ${next}.` : $t(' Du är störst!')}`, newsBtn: $t('Öppna Staden'),
+  bokShare: $t('Marknadsandel'), bokRank: $t('Placering'), bokRankText: (rank, of) => $t`${ordinal(rank)} av ${of} i staden`, bokTop: $t('Störst i staden'),
 };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -129,13 +130,13 @@ export function openCity(game) {
   if (!b) return;
   const row = (r) => `<div class="prow stad-row${r.du ? ' du' : ''}" style="grid-template-columns:34px 1fr auto">
       <span class="stad-rank" style="background:${esc(r.color)}">${r.rank}</span>
-      <div><div class="nm">${esc(r.du ? T.you : r.name)}${r.passed ? ` <small class="ok">${T.passed(r.passedYear)}</small>` : ''}</div><div class="sp">${esc(r.du ? T.youKind : r.kind)}${r.profileName ? ` · ${r.profileIcon} ${esc(r.profileName)}` : ''}</div></div>
+      <div><div class="nm">${esc(r.du ? T.you : r.name)}${r.passed ? ` <small class="ok">${T.passed(r.passedYear)}</small>` : ''}</div><div class="sp">${esc(r.du ? T.youKind : $t(r.kind))}${r.profileName ? ` · ${r.profileIcon} ${esc(r.profileName)}` : ''}</div></div>
       <b class="stad-pct">${r.pct} %${Math.abs(r.trend) > 0.004 ? ` <span class="${r.trend > 0 ? 'ok' : 'bad'}">${r.trend > 0 ? '▲' : '▼'}</span>` : ''}</b></div>`;
   const next = b.next
     ? `<div class="news stad-next"><b>${T.next(esc(b.next.name), b.next.pct)}</b><i>${T.nextHow}</i>${b.next.needs.map((n) => `<i>${n.icon} ${esc(n.text)}</i>`).join('')}</div>`
     : `<div class="news stad-next"><b>${T.first}</b></div>`;
   const closed = b.closed.length ? `<h3>${T.closedTitle}</h3><p class="sp stad-closed">${b.closed.map((c) => `${esc(c.name)} (${c.why === 'konkurs' ? T.konkurs(c.year) : T.nedlagd(c.year)})`).join(' · ')}</p>` : '';
-  const fil = KE.filialer(game), filHtml = fil.length ? `<h3>🏙️ Dina filialer (${fil.length})</h3><p class="sp">${fil.map((f) => { const p = KE.PLATSER.find((x) => x.id === f.plats) || {}; return `${p.icon || ''} ${esc(p.name || '')} – ${esc(f.chef.name)}`; }).join(' · ')}<br>Filialerna ger <b>+${KE.kedjaPull(game).toFixed(2).replace('.', ',')}</b> i dragningskraft och <b>${Math.round(KE.kedjaNetto(game)).toLocaleString('sv-SE')} kr</b> i månaden.</p>` : '';
+  const fil = KE.filialer(game), filHtml = fil.length ? `<h3>${$t`🏙️ Dina filialer (${fil.length})`}</h3><p class="sp">${fil.map((f) => { const p = KE.PLATSER.find((x) => x.id === f.plats) || {}; return `${p.icon || ''} ${esc(p.name || '')} – ${esc(f.chef.name)}`; }).join(' · ')}${$t`<br>Filialerna ger <b>+${$n(KE.kedjaPull(game), 2)}</b> i dragningskraft och <b>${$kr(Math.round(KE.kedjaNetto(game)))}</b> i månaden.`}</p>` : '';
   const log = b.log.length ? `<h3>${T.logTitle}</h3><div class="stad-log">${b.log.slice(0, 6).map((l) => `<div><span>${l.icon}</span> ${l.y} · ${esc(l.text)}</div>`).join('')}</div>` : '';
   const body = `<div class="staden"><span data-sky></span>
     <p class="stad-sum">${T.share(b.me.pct, b.me.rank, b.of)}${T.trend(b.me.trend)}</p>

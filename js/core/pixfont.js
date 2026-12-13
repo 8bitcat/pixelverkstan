@@ -16,7 +16,9 @@ const wOf = (g) => g.length / 5;
 // Textfilter för allt som ritas med pixeltypsnitten (appen: parodinamnen i shops/dator/parodi.js). Webben: ingenting.
 let filter = null;
 export function setTextFilter(fn) { filter = typeof fn === 'function' ? fn : null; }
-export const textFilter = (s) => (filter ? filter(String(s)) : String(s));
+// tools/i18n-test.mjs fångar all pixeltext (globalThis.__i18nPix) för att hitta oöversatt svenska på canvas
+const FANGA = typeof globalThis !== 'undefined' && globalThis.__i18nPix instanceof Set ? globalThis.__i18nPix : null;
+export const textFilter = (s) => { if (FANGA && FANGA.size < 5000) FANGA.add(String(s)); return filter ? filter(String(s)) : String(s); };
 export function textWidth(s, scale = 1) { let w = 0; for (const ch of textFilter(s).toUpperCase()) w += wOf(G[ch] || G['?']) + 1; return (w - 1) * scale; }
 
 export function drawText(ctx, s, x, y, color, scale = 1) {

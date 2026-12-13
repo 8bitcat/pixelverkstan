@@ -8,21 +8,22 @@
 // och gamla sparningar har bara den. I stadsläget räknas strength ur din marknadsandel.
 // Drag blir dynamiska händelser (events.dyn) med val, samma dialog som shops/dator/events.js.
 export const STAGES = [
-  { from: 1983, name: 'Datahörnan', kind: 'lokal butik', base: 0.25, color: '#f0e030', desc: 'En liten butik två kvarter bort. Trevlig ägare, sämre sortiment.' },
-  { from: 1992, name: 'ElektroCity', kind: 'varuhuskedja', base: 0.45, color: '#e23b5a', desc: 'Kedjan öppnar ett varuhus vid infarten. Lågpris, långa köer och ingen som kan något.' },
-  { from: 2001, name: 'Kompletta.se', kind: 'nätbutik', base: 0.55, color: '#3a78d8', desc: 'Beställ på nätet, leverans i morgon. Ingen att prata med – men billigt.' },
-  { from: 2013, name: 'Amazonas', kind: 'jättesajt', base: 0.65, color: '#f0b429', desc: 'Allt finns, alltid. Butiken vinner bara på service, rykte och sådant man inte kan beställa hem.' },
+  { from: 1983, name: $t('Datahörnan'), kind: $k('lokal butik'), base: 0.25, color: '#f0e030', desc: $t('En liten butik två kvarter bort. Trevlig ägare, sämre sortiment.') },
+  { from: 1992, name: $t('ElektroCity'), kind: $k('varuhuskedja'), base: 0.45, color: '#e23b5a', desc: $t('Kedjan öppnar ett varuhus vid infarten. Lågpris, långa köer och ingen som kan något.') },
+  { from: 2001, name: 'Kompletta.se', kind: $k('nätbutik'), base: 0.55, color: '#3a78d8', desc: $t('Beställ på nätet, leverans i morgon. Ingen att prata med – men billigt.') },
+  { from: 2013, name: $t('Amazonas'), kind: $k('jättesajt'), base: 0.65, color: '#f0b429', desc: $t('Allt finns, alltid. Butiken vinner bara på service, rykte och sådant man inte kan beställa hem.') },
 ];
 export const stageFor = (year) => [...STAGES].reverse().find((s) => year >= s.from) || STAGES[0];
-const fmt = (n) => Math.round(n).toLocaleString('sv-SE');
+const fmt = (n) => $n(Math.round(n));
 export const bars = (v) => '▮'.repeat(Math.round(v * 5)) + '▯'.repeat(5 - Math.round(v * 5));
 import { kedjaPull } from './kedja.js';
+import { $t, $n, $kr, $k, $ord } from './i18n.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export const hasCity = (game) => !!game?.shop?.city?.RIVALS;
 const QUARTER_XP = 30 / 4;            // game.js XP_PER_YEAR / 4 (egen konstant: rival.js ska gå att köra i Node utan game.js)
 const quarterOf = (game) => Math.floor((game.xp || 0) / QUARTER_XP);
-export const ordinal = (n) => `${n}:${n === 1 || n === 2 ? 'a' : 'e'}`;   // 1:a, 2:a, 3:e …
+export const ordinal = (n) => $ord(n);   // 1:a, 2:a, 3:e … / 1st, 2nd, 3rd (core/i18n.js)
 
 export function initRival(game) {
   const st = stageFor(game.year);
@@ -170,13 +171,13 @@ export function needsFor(game, gap) {
   if (gap <= 0) return out;
   const rykte = game.rykte || 0, lokal = game.lokal || 1, staff = (game.staff || []).length, drag = game.fitStats?.drag || 0;
   const F = game.shop.fit;
-  if (rykte < 20) { const n = Math.min(20 - rykte, Math.ceil(gap / 0.09)); out.push({ icon: '⭐', text: `+${n} i rykte (≈ ${n * 6} stjärnor från nöjda kunder)`, covers: n * 0.09 >= gap }); }
-  if (lokal < 9) { const nm = F?.LOKAL_NAME?.[lokal + 1] || `lokal ${lokal + 1}`; out.push({ icon: '🏬', text: `Flytta till ${nm}`, covers: 0.28 >= gap }); }
-  if (drag < 20) { const n = Math.min(20 - drag, 10, Math.ceil(gap / 0.025)); out.push({ icon: '🪧', text: `+${n} dragningskraft (skyltar, bås, annonser)`, covers: n * 0.025 >= gap }); }
-  if (lokal >= 8 && (game.filialer || []).length < 6) out.push({ icon: '🏙️', text: 'Öppna en filial', covers: 0.35 >= gap });
-  if (staff < 6 && game.shop.staff) out.push({ icon: '👥', text: 'Anställ en till i personalen', covers: 0.1 >= gap });
-  if (game.shop.models && (game.models || []).filter((m) => m.state === 'sale').length < 3) out.push({ icon: '🧩', text: 'Sälj en egen datormodell via postorder', covers: 0.12 >= gap });
-  out.push({ icon: '🛠️', text: 'Bygg utan misstag och låt ingen kund tröttna – tre stjärnor per jobb', covers: false });
+  if (rykte < 20) { const n = Math.min(20 - rykte, Math.ceil(gap / 0.09)); out.push({ icon: '⭐', text: $t`+${n} i rykte (≈ ${n * 6} stjärnor från nöjda kunder)`, covers: n * 0.09 >= gap }); }
+  if (lokal < 9) { const nm = F?.LOKAL_NAME?.[lokal + 1] || $t`lokal ${lokal + 1}`; out.push({ icon: '🏬', text: $t`Flytta till ${nm}`, covers: 0.28 >= gap }); }
+  if (drag < 20) { const n = Math.min(20 - drag, 10, Math.ceil(gap / 0.025)); out.push({ icon: '🪧', text: $t`+${n} dragningskraft (skyltar, bås, annonser)`, covers: n * 0.025 >= gap }); }
+  if (lokal >= 8 && (game.filialer || []).length < 6) out.push({ icon: '🏙️', text: $t('Öppna en filial'), covers: 0.35 >= gap });
+  if (staff < 6 && game.shop.staff) out.push({ icon: '👥', text: $t('Anställ en till i personalen'), covers: 0.1 >= gap });
+  if (game.shop.models && (game.models || []).filter((m) => m.state === 'sale').length < 3) out.push({ icon: '🧩', text: $t('Sälj en egen datormodell via postorder'), covers: 0.12 >= gap });
+  out.push({ icon: '🛠️', text: $t('Bygg utan misstag och låt ingen kund tröttna – tre stjärnor per jobb'), covers: false });
   return out.sort((a, b) => (b.covers ? 1 : 0) - (a.covers ? 1 : 0)).slice(0, 4);
 }
 // bokslutets rad om staden (game.closeYear)
@@ -365,20 +366,20 @@ function queueMove(game, kind, st) {
   const id = `rival:${m}:${year}`;
   if (game.events.seen.includes(id)) return;
   let ev = null;
-  if (m === 'oppnar') ev = { id, year, dur: 1, icon: '🏬', title: `${name} öppnar`, text: `${st.desc} Kunderna får ett alternativ – och du får en anledning att vara bättre.`, choices: [
-    { id: 'kampanj', label: 'Möt dem med en kampanj (2 000 kr)', cost: 2000, effect: { spawn: 1.2, stars: 3 }, text: 'Flygblad i hela kvarteret: "Vi bygger – de bara säljer."' },
-    { id: 'ok', label: 'Låt dem komma', text: 'Du fortsätter som vanligt och håller ett öga på dem.' }] };
-  else if (m === 'priskrig') ev = { id, year, dur: 1, icon: '💥', title: `${name} startar priskrig`, text: `${name} sänker priserna på allt. Kunderna jämför – och några går över gatan.`, choices: [
-    { id: 'matcha', label: 'Matcha priserna (−150 kr per jobb i år)', effect: { bonus: -150, spawn: 1.15 }, text: 'Marginalerna krymper, men kunderna stannar.' },
-    { id: 'sta', label: 'Stå fast vid priset – satsa på service', effect: { stars: 3, spawn: 0.85 }, text: 'Några går över gatan. De som stannar berättar om dig.' }] };
-  else if (m === 'reklam') ev = { id, year, dur: 1, icon: '📺', title: `${name} kör reklam`, text: `${name} syns överallt – i tidningen, på bussarna, på TV. Din butik försvinner i bruset.`, choices: [
-    { id: 'egen', label: 'Egen kampanj (3 000 kr)', cost: 3000, effect: { spawn: 1.05 }, text: 'Du hörs igen.' },
-    { id: 'ignorera', label: 'Ignorera dem', effect: { spawn: 0.75 }, text: 'Det blir tyst i butiken ett tag.' }] };
+  if (m === 'oppnar') ev = { id, year, dur: 1, icon: '🏬', title: $t`${name} öppnar`, text: $t`${st.desc} Kunderna får ett alternativ – och du får en anledning att vara bättre.`, choices: [
+    { id: 'kampanj', label: $t('Möt dem med en kampanj (2 000 kr)'), cost: 2000, effect: { spawn: 1.2, stars: 3 }, text: $t('Flygblad i hela kvarteret: "Vi bygger – de bara säljer."') },
+    { id: 'ok', label: $t('Låt dem komma'), text: $t('Du fortsätter som vanligt och håller ett öga på dem.') }] };
+  else if (m === 'priskrig') ev = { id, year, dur: 1, icon: '💥', title: $t`${name} startar priskrig`, text: $t`${name} sänker priserna på allt. Kunderna jämför – och några går över gatan.`, choices: [
+    { id: 'matcha', label: $t('Matcha priserna (−150 kr per jobb i år)'), effect: { bonus: -150, spawn: 1.15 }, text: 'Marginalerna krymper, men kunderna stannar.' },
+    { id: 'sta', label: $t('Stå fast vid priset – satsa på service'), effect: { stars: 3, spawn: 0.85 }, text: $t('Några går över gatan. De som stannar berättar om dig.') }] };
+  else if (m === 'reklam') ev = { id, year, dur: 1, icon: '📺', title: $t`${name} kör reklam`, text: $t`${name} syns överallt – i tidningen, på bussarna, på TV. Din butik försvinner i bruset.`, choices: [
+    { id: 'egen', label: $t('Egen kampanj (3 000 kr)'), cost: 3000, effect: { spawn: 1.05 }, text: $t('Du hörs igen.') },
+    { id: 'ignorera', label: $t('Ignorera dem'), effect: { spawn: 0.75 }, text: $t('Det blir tyst i butiken ett tag.') }] };
   else if (m === 'varvning') {
     const s = game.staff[Math.floor(Math.random() * game.staff.length)], first = s.name.split(' ')[0], raise = Math.round(s.lon * 0.15 / 50) * 50;
-    ev = { id, year, dur: 1, icon: '🕵️', title: `${name} försöker värva ${first}`, text: `${name} har ringt ${first} och erbjudit mer i lön. ${first} vill veta vad du säger.`, choices: [
-      { id: 'hoj', label: `Höj lönen 15 % (${fmt(raise)} kr mer i månaden)`, effect: { staffRaise: s.id }, text: `${first} stannar – med ett leende.` },
-      { id: 'lat', label: 'Låt hen gå', effect: { staffQuit: s.id }, text: `${s.name} tar sina verktyg och går över gatan.` }] };
+    ev = { id, year, dur: 1, icon: '🕵️', title: $t`${name} försöker värva ${first}`, text: $t`${name} har ringt ${first} och erbjudit mer i lön. ${first} vill veta vad du säger.`, choices: [
+      { id: 'hoj', label: $t`Höj lönen 15 % (${$kr(raise)} mer i månaden)`, effect: { staffRaise: s.id }, text: $t`${first} stannar – med ett leende.` },
+      { id: 'lat', label: $t('Låt hen gå'), effect: { staffQuit: s.id }, text: $t`${s.name} tar sina verktyg och går över gatan.` }] };
   }
   if (!ev) return;
   game.rival.lastMove = year;
