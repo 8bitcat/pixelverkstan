@@ -671,7 +671,7 @@ function makeVerkstad(p) {
   const top = H - 22;
   // bakre skylt
   P.rect(4, 0, w - 8, 9, 0x2a2c32); P.hl(4, 0, w - 8, 0x4a4d55); P.hl(4, 8, w - 8, 0x0e0d12);
-  const label = 'VERKSTAD', tw = textW(BIG, label); text(P, BIG, label, Math.round((w - tw) / 2), 1, 0xf0b030);
+  const label = $t('VERKSTAD'), tw = textW(BIG, label); text(P, BIG, label, Math.round((w - tw) / 2), 1, 0xf0b030);
   P.px(8, 4, 0x45e06a); P.px(w - 9, 4, 0x45e06a);
   // två bänkar
   const bw = Math.floor((w - 12) / 2);

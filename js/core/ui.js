@@ -498,13 +498,13 @@ export function showResult(order, payout, result, onClose, game = null) {
   const body = `<div style="text-align:center;font-size:44px;letter-spacing:4px">${stars}</div>
     <p style="text-align:center;font-size:18px;margin:6px 0 14px">${esc(tx.pickup ? tx.pickup(order.name) : $t`${order.name} kommer och hämtar datorn vid utlämningen.`)}</p>
     <div class="plist">
-      <div class="prow" style="grid-template-columns:1fr auto"><span>${esc(tx.resultParts || 'Delar + montering')}</span><b>${$kr(payout.price)}</b></div>
+      <div class="prow" style="grid-template-columns:1fr auto"><span>${esc(tx.resultParts || $t('Delar + montering'))}</span><b>${$kr(payout.price)}</b></div>
       <div class="prow" style="grid-template-columns:1fr auto"><span>${$t`Dricks ${payout.stars >= 3 ? $t('(snabbt och felfritt!)') : payout.stars === 2 ? '(bra jobbat)' : ''}`}</span><b>${$kr(payout.tip)}</b></div>
       ${payout.bonus ? `<div class="prow" style="grid-template-columns:1fr auto"><span>${$t`😎 Proffsbonus (utan hjälp)`}</span><b>${$kr(payout.bonus)}</b></div>` : ''}
       <div class="prow" style="grid-template-columns:1fr auto"><span>${$t`Erfarenhet`}</span><b>+${payout.xp} XP</b></div>
     </div>
     ${result.warnings?.length ? `<p class="sp" style="color:var(--red2);margin-top:10px">⚠️ ${result.warnings.map(esc).join(' ')}</p>` : ''}
-    <p class="sp" style="color:var(--muted);margin-top:10px">${$t`${esc(tx.resultTime || 'Byggtid')} ${Math.round(result.time)} s · ${result.errors} misstag · ${result.help ? $t('med hjälp') : $t('utan hjälp')}`}</p>`;
+    <p class="sp" style="color:var(--muted);margin-top:10px">${$t`${esc(tx.resultTime || $t('Byggtid'))} ${Math.round(result.time)} s · ${result.errors} misstag · ${result.help ? $t('med hjälp') : $t('utan hjälp')}`}</p>`;
   openModal(tx.resultTitle || $t('🎉 Datorn fungerar!'), body, [{ label: $t('Till butiken'), cls: 'btn-go', onClick: () => { closeModal(); onClose?.(); } }]);
 }
 

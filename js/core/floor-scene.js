@@ -84,7 +84,7 @@ export function paintStreet(opts = {}) {
   // trottoarskylt utanför dörren (prylen "trottoarskylt")
   if (opts.items?.askylt) {
     P.rect(141, 60, 15, 16, 0x6b4a33); P.rect(142, 61, 13, 12, 0x223328);
-    text(P, SMALL, 'NYHET', 142, 62, 0xf4efe6); P.hl(143, 69, 11, 0xe8b230); P.hl(144, 71, 8, 0x9fd8ef);
+    text(P, SMALL, $t('NYHET'), 142, 62, 0xf4efe6); P.hl(143, 69, 11, 0xe8b230); P.hl(144, 71, 8, 0x9fd8ef);
     P.vl(141, 76, 3, 0x4a3324); P.vl(155, 76, 3, 0x4a3324);
   }
   return P.flush();
@@ -370,7 +370,7 @@ function paintStorefront(P, wall, items = {}, sign = '', lokal = 3) {
     P.rect(104, 28, 30, 38, 0xf4efe2); P.box(104, 28, 30, 38, 0x17151a);
     for (let y = 30; y < 50; y++) for (let x = 106; x < 132; x++) P.px(x, y, mix(0x2c6fb7, 0x7ee8fa, (y - 30) / 20 + (bayer(x, y) - 0.5) * 0.2));
     P.rect(112, 36, 14, 9, 0x2a2d33); P.rect(114, 38, 10, 5, 0x76b900);
-    P.rect(104, 52, 30, 14, 0xc9323a); text(P, SMALL, 'NYHET!', 106, 55, 0xffffff);
+    P.rect(104, 52, 30, 14, 0xc9323a); text(P, SMALL, $t('NYHET!'), 106, 55, 0xffffff);
     P.hl(104, 27, 30, 0x8a8f9c);
   }
   // lysande fasadskylt ovanför fönstren (prylen "lysande fasadskylt" – ingår från Hörnbutiken)
@@ -435,7 +435,7 @@ export const WALL = {
     if (items.ac) { P.rect(256, 9, 32, 9, 0xe8e4da); P.hl(256, 9, 32, 0xffffff); P.hl(256, 17, 32, 0xb8b4aa); for (let x = 258; x < 286; x += 2) P.px(x, 14, 0x9aa0aa); P.px(284, 11, 0x45e06a); }
   },
   // affisch med stjärnobjektet (ikonen läggs på av floor.js)
-  poster(P, label = 'NYHET') {
+  poster(P, label = $t('NYHET')) {
     const [px0, py0, px1, py1] = POSTER;
     P.rect(px0 - 1, py0 - 1, px1 - px0 + 2, py1 - py0 + 2, 0x15151a);
     for (let y = py0; y < py1; y++) for (let x = px0; x < px1; x++) P.px(x, y, mix(0x151b3a, 0x4a1f4a, (y - py0) / (py1 - py0) + (bayer(x, y) - 0.5) * 0.15));
@@ -461,7 +461,7 @@ export const WALL = {
   },
   extinguisher(P) { P.rect(446, 60, 5, 15, 0xc9323a); P.vl(447, 61, 13, 0xe86a70); P.rect(447, 57, 3, 3, 0x2a2d36); P.rect(445, 66, 7, 2, 0x2a2d36); },
   // dörren till verkstaden/köket med fönster, varningsrand och skylt
-  door(P, sign = 'VERKSTAD') {
+  door(P, sign = $t('VERKSTAD')) {
     const dx0 = 456, dx1 = 500, dy0 = 38;
     P.rect(dx0 - 3, dy0 - 3, dx1 - dx0 + 6, WALL_Y - dy0 + 3, 0x2b2f38); P.hl(dx0 - 3, dy0 - 3, dx1 - dx0 + 6, 0x4a5060);
     for (let y = dy0; y < WALL_Y; y++) for (let x = dx0; x < dx1; x++) {
@@ -496,7 +496,7 @@ function paintWallDecor(P, wall, wallDk, theme, items = {}, lokal = 2) {
   WALL.clock(P);
   WALL.tv(P);
   WALL.extinguisher(P);
-  WALL.door(P, theme?.workshopSign || 'VERKSTAD');
+  WALL.door(P, theme?.workshopSign || $t('VERKSTAD'));
   WALL.socket(P);
   WALL.radio(P, items);
 }
@@ -514,7 +514,7 @@ function paintShabby(P) {
     P.px(x, y, c);
   }
   for (let by = y0 + 3; by < y1; by += 12) { P.px(x0, by, 0x3a3a44); P.px(x1 - 2, by, 0x3a3a44); }
-  if (x0 === WIN[1][0]) { P.rect(x0 + 8, y0 + 20, 26, 12, 0xf4efe2); P.box(x0 + 8, y0 + 20, 26, 12, 0x17151a); text(P, SMALL, 'TRASIG', x0 + 10, y0 + 23, 0xc9323a); }
+  if (x0 === WIN[1][0]) { P.rect(x0 + 8, y0 + 20, 26, 12, 0xf4efe2); P.box(x0 + 8, y0 + 20, 26, 12, 0x17151a); text(P, SMALL, $t('TRASIG'), x0 + 10, y0 + 23, 0xc9323a); }
   }
   // spindelväv i övre hörnen
   const web = (cx, cy, dir) => { for (let i = 0; i < 14; i++) { P.px(cx + dir * i, cy + Math.round(i * 0.55), 0x9a9a90, 0.5); P.px(cx + dir * Math.round(i * 0.5), cy + i, 0x9a9a90, 0.5); P.px(cx + dir * i, cy + Math.round(i * 0.2), 0x9a9a90, 0.35); } for (let i = 3; i < 13; i += 4) for (let j = 0; j <= i; j++) P.px(cx + dir * (i - Math.round(j * 0.55)), cy + Math.round(j * (i / 13) + i * 0.3), 0xb8b8b0, 0.35); };

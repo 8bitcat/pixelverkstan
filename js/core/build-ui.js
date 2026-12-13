@@ -69,7 +69,7 @@ export function renderSheet(view) {
   const own = view.finale?.sheetHtml?.(step);   // konsolbänken har en egen checklista
   // sammanfattningen (smal skärm/telefon): bitarna bryts hela, aldrig mitt i «8 s»
   const sum = (own ? own.sum : $t`📋 ${doneN}/${o.items.length} delar · ${Math.floor(b.time)} s · ${b.errors} fel`).split(' · ').map((x) => `<span class="ss">${x}</span>`).join(' · ');
-  let h = `<div class="sheet-sum"><span>${sum}</span><button class="btn btn-small" id="sheet-toggle">${view.sheetOpen ? $t('Dölj ▴') : 'Lista ▾'}</button></div>`;
+  let h = `<div class="sheet-sum"><span>${sum}</span><button class="btn btn-small" id="sheet-toggle">${view.sheetOpen ? $t('Dölj ▴') : $t('Lista ▾')}</button></div>`;
   h += `<div class="sheet-h">${$t`Beställning`}</div><div class="who" style="margin-bottom:6px"><span id="sheet-face"></span><div><b>${esc(o.name)}</b><br><small>${esc(o.title)}</small><br><small>${b.help ? $t('🧑‍🔧 Med hjälp') : $t('😎 Utan hjälp')}</small></div></div>`;
   if (own) h += own.body;
   else h += `<div class="sheet-h">${$t`Delar`}</div>`;

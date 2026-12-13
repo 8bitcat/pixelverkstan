@@ -595,7 +595,7 @@ export class BuildView {
     if (!stage) return;
     const box = document.createElement('div');
     box.id = 'zoom-ctl';
-    box.innerHTML = '<button class="btn btn-small" data-z="in" title="Zooma in">＋</button><button class="btn btn-small" data-z="out" title="Zooma ut">－</button><button class="btn btn-small" data-z="fit" title="Visa hela">⤢</button>';
+    box.innerHTML = `<button class="btn btn-small" data-z="in" title="${$t('Zooma in')}">＋</button><button class="btn btn-small" data-z="out" title="${$t('Zooma ut')}">－</button><button class="btn btn-small" data-z="fit" title="${$t('Visa hela')}">⤢</button>`;
     box.querySelector('[data-z="in"]').onclick = () => this.zoomBy(1.6);
     box.querySelector('[data-z="out"]').onclick = () => this.zoomBy(1 / 1.6);
     box.querySelector('[data-z="fit"]').onclick = () => this.zoomFit();
