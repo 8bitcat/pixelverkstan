@@ -1,5 +1,9 @@
 // Kurser för datorbutikens personal (core/staff.js sköter logiken). Priser i grundårets kronor,
 // räknas upp med prisindex. time = sekunder borta från jobbet.
+// Månadslönen (core/staff.js salaryFor): [bas, per stat-poäng] × prisindex. Med standardtalen 900/350 kostade en nyanställd
+// ~3 500 kr i minuten medan en tekniker tjänar ~2 000 kr i minuten på sina byggen – personalen gick alltid back och
+// slutade när lönen inte räckte (tools/balans.mjs). Nu går en tekniker med ett par tusen kronor plus i minuten.
+export const LON = [150, 60];
 export const COURSES = [
   { id: 'dos', name: 'MS-DOS, BIOS och jumprar', stat: 'bygg', cost: 1200, time: 40, year: 1983, desc: 'Grunderna: sätta ihop en PC utan att något ryker.' },
   { id: 'lod', name: 'Lödkurs på Komvux', stat: 'service', cost: 1500, time: 45, year: 1983, desc: 'Byta kondensatorer utan att bränna kortet.' },

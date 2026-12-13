@@ -49,11 +49,17 @@ export function ensureCity(game) {
   syncRoster(game, true);
 }
 // butiker som öppnar eller lägger ner med åren. silent = vid start/omladdning: det som redan hänt annonseras inte
+export const MIN_OPEN = 4, KONKURS_KVAR = 4, KONKURS_CHANS = 0.08;
 function syncRoster(game, silent = false) {
   const C = game.shop.city, c = game.city, y = game.year, notes = [];
+  // reservbutikerna (reserv: true) öppnar bara när staden har färre än MIN_OPEN konkurrenter, en i taget, så att det
+  // alltid finns några att tävla mot även när du har knäckt flera (tools/balans.mjs: förr fanns ibland bara två kvar)
+  let open = C.RIVALS.filter((d) => c.r[d.id]?.open && !(d.until && y >= d.until)).length;
   for (const d of C.RIVALS) {
     const st = c.r[d.id];
+    if (!st && d.reserv && open >= MIN_OPEN) continue;
     if (!st && d.from <= y && (!d.until || y < d.until)) {
+      open++;
       const st = c.r[d.id] = { open: true, from: d.from, opened: y, hurt: 1, boost: 0, lift: 1, ahead: 0, passed: false, passedYear: null, announced: silent || d.from < (game.startYear ?? y), lastMove: y, closed: null, why: null };
       // en kedja som etablerar sig medan du spelar kommer in med pengar och kampanjer: minst entry × din dragningskraft,
       // och lyftet klingar av med åren (halveras på ungefär två år) – då kan du gå om dem
@@ -267,10 +273,11 @@ function quarter(game) {
       game.emit?.('toast', { text: rank === 1 ? `${C.fill(C.TXT.gattOm, { name: r.d.name, rank: ordinal(rank) })} ${C.TXT.forst}` : C.fill(C.TXT.gattOm, { name: r.d.name, rank: ordinal(rank) }), kind: 'good' });
       addLog(game, '🏁', C.fill(C.TXT.logGattOm, { name: r.d.name }));
     }
+    // (KONKURS_KVAR: minst så många andra butiker måste finnas kvar efteråt – annars blir staden tom, tools/balans.mjs)
     // konkurs: du har varit bättre i tre år (fem för jättarna), de har mindre än 40 % av din andel och staden har
     // fler än två andra butiker kvar – en tom stad vore tråkig
     const others = s.rows.filter((o) => o !== r && !o.st.doomed).length;
-    if (!st.doomed && others >= 2 && st.ahead >= (r.d.giant ? 20 : 12) && r.share < 0.4 * s.me.share && y - st.from >= 4 && Math.random() < 0.2) st.doomed = true;
+    if (!st.doomed && others >= KONKURS_KVAR && st.ahead >= (r.d.giant ? 20 : 16) && r.share < 0.4 * s.me.share && y - st.from >= 4 && Math.random() < KONKURS_CHANS) st.doomed = true;
   }
   const s2 = cityShares(game);
   c.last = lastOf(s2);

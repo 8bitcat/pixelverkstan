@@ -128,6 +128,12 @@ export default {
   fitsWith: orders.fitsWith,
   priceFor: orders.priceFor,
   xpFor: orders.xpFor,
+  xpScale: orders.xpScale,
+  // restlagret vid årsskiftet (game.clearDeadStock): byggdelar som slutat säljas, 40 % av inköpspriset
+  restlager: (p) => !['konsol', 'spel', 'arkad', 'reservdel', 'fardig'].includes(p.cat),
+  restlagerAndel: 0.4,
+  // varje tekniker (core/staff.js) gör att kunderna kommer lite tätare (game.update)
+  staffDrag: 0.2,
   feeFor: orders.feeFor,
   optsFor: orders.optsFor,
 };

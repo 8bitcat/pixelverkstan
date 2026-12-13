@@ -7,11 +7,11 @@
 // så de följer tiden. Produkterna ligger i samma databas som konsolerna (cat 'fardig') och säljs över disk:
 // grossisten (egen flik) → låda → montern «Färdiga datorer» → kunden köper (accept → sale), utan att skruva.
 //
-// Marginalen är låg: grossisten tar delarnas pris × OEM, och butiken lägger bara på 8–15 % (eget bygge: delarna
+// Marginalen är låg: grossisten tar delarnas pris × OEM, och butiken lägger bara på 16–30 % (eget bygge: delarna
 // × 1,3 + monteringsavgiften). Andelen kunder som vill ha färdigt ökar med åren. Låses upp med föremålet
 // «Grossistavtal: färdigbyggda» (upgrades.js) från Kvartersbutiken eller Datorbygge nivå 3.
 // Ingen DOM här – körs även i Node (tools/fardiga.mjs).
-import { composeBuild, TEMPLATE } from './orders.js';
+import { composeBuild, TEMPLATE, byggAvgift } from './orders.js';
 import { retail, sizeText } from './catalog.js';
 
 // form = utseendet (art-fardig.js), tpl = vad datorn är till för (en ordermall för spec och monteringsavgift),
@@ -44,6 +44,9 @@ export const LINES = [
 ];
 export const LINE = Object.fromEntries(LINES.map((l) => [l.id, l]));
 export const OEM = 0.88;      // grossistens pris: delarna × OEM (stordrift)
+// butikens påslag = pal × PAL_SKALA (16–30 %): med 8–15 % gav en färdig dator en femtedel av ett eget bygge och gick back
+// på lagret (tools/balans.mjs). Nu ungefär en tredjedel – klart mindre, men det frigör tid.
+export const PAL_SKALA = 2;
 export const GEN = 2;         // ny modell vartannat år
 export const FORM_NAME = { klon: 'IBM-klon', hemdator: 'hemdator', varuhus: 'varuhus-PC', kontor: 'kontorsdator', familj: 'familjedator', media: 'mediacenter', laptop: 'laptop', gaming: 'gamingdator', mini: 'mini-PC' };
 
@@ -74,7 +77,7 @@ export function makeFardiga() {
       if (!build) continue;
       const delar = build.reduce((s, p) => s + (p.cost || 0), 0);
       const cost = runda(delar * OEM);
-      const pris = runda(cost * (1 + L.pal));
+      const pris = runda(cost * (1 + L.pal * PAL_SKALA));
       const cpu = build.find((p) => p.cat === 'cpu');
       const name = `${L.brand} ${L.serie} ${cpuKort(cpu)}`.trim();
       const of = (cat) => build.find((p) => p.cat === cat);
@@ -97,7 +100,7 @@ export function makeFardiga() {
 export function fardigPris(p, year, fit = null) {
   const extra = fit?.items?.egenserie ? 0.10 : 0;
   const v = year <= (p.until ?? year) ? 1 : 0.85;
-  return runda((extra ? p.cost * (1 + (p.pal || 0.1) + extra) : p.pris) * v);
+  return runda((extra ? p.cost * (1 + (p.pal || 0.1) * PAL_SKALA + extra) : p.pris) * v);
 }
 // vinsten på en färdigbyggd (kr) mot vad samma dator hade gett som eget bygge (delarnas butikspris + montering − delarna)
 export function jamforelse(p, year, fit = null, part = null) {
@@ -105,7 +108,7 @@ export function jamforelse(p, year, fit = null, part = null) {
   const delar = (p.parts || []).map((id) => part?.[id]).filter(Boolean);
   const delKost = delar.length ? delar.reduce((s, q) => s + q.cost, 0) : p.delar;
   const butik = delar.length ? delar.reduce((s, q) => s + retail(q), 0) : Math.round(p.delar * 1.3);
-  const eget = butik + (TEMPLATE[p.tpl]?.fee || 700) - delKost;
+  const eget = butik + byggAvgift(TEMPLATE[p.tpl]?.fee || 700, year) - delKost;
   return { vinst, eget: runda(eget, 100), andel: eget > 0 ? vinst / eget : 0 };
 }
 
@@ -129,9 +132,10 @@ const MSG = {
 // en kund som vill köpa en färdig dator över disk (eller null). Det som står framme efterfrågas mer.
 export function fardigOrder(game, names, products) {
   const y = game.year;
-  const list = products.filter((p) => p.cat === 'fardig' && p.year <= y && p.until >= y);
-  if (!list.length) return null;
   const shown = (p) => (game.shownFree ? game.shownFree(p.id) : 0) > 0;
+  // fjolårsmodeller som står kvar i montern går också (för 85 %, fardigPris) – annars blev de döda pengar (tools/balans.mjs)
+  const list = products.filter((p) => p.cat === 'fardig' && p.year <= y && (p.until >= y || shown(p)));
+  if (!list.length) return null;
   const w = (p) => (shown(p) ? 4 : 1) * (p.year >= y - 1 ? 1.4 : 1);
   let r = Math.random() * list.reduce((s, p) => s + w(p), 0), p = list[list.length - 1];
   for (const x of list) { r -= w(x); if (r <= 0) { p = x; break; } }

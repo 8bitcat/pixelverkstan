@@ -17,7 +17,8 @@ const fmt = (n) => Math.round(n).toLocaleString('sv-SE');
 const toast = (game, text, kind = '') => game.emit('toast', { text, kind });
 
 export const priceIdx = (game) => (game.shop.fit?.priceFor ? game.shop.fit.priceFor(1000, game.year) / 1000 : 1);
-export const salaryFor = (stats, idx) => Math.round((900 + 350 * (stats.bygg + stats.service + stats.salj)) * idx / 50) * 50;
+// lön = (bas + per stat-poäng) × prisindex; butiken kan ange egna tal (shop.staff.LON = [bas, perPoäng])
+export const salaryFor = (stats, idx, k = [900, 350]) => Math.round((k[0] + k[1] * (stats.bygg + stats.service + stats.salj)) * idx / 50) * 50;
 export const maxStaff = (game) => MAX_STAFF[Math.min(MAX_STAFF.length - 1, game.lokal || 1)] || 0;
 export const courseOf = (game, id) => (game.shop.staff?.COURSES || []).find((c) => c.id === id) || null;
 export const coursesFor = (game) => (game.shop.staff?.COURSES || []).filter((c) => !c.year || c.year <= game.year).map((c) => ({ ...c, cost: Math.round(c.cost * priceIdx(game) / 50) * 50 }));
@@ -26,7 +27,7 @@ export function makeCandidate(game, role) {
   const main = ROLES[role].main, r = () => 1 + Math.floor(Math.random() * 3);
   const stats = { bygg: r(), service: r(), salj: r() };
   stats[main] = Math.min(5, stats[main] + 1 + (Math.random() < 0.3 ? 1 : 0));
-  return { id: game.nextId++, name: `${rnd(FIRST_NAMES)} ${rnd(SURNAMES)}`, role, look: makeLook(), stats, energy: 100, mood: 80, xp: 0, level: 1, lon: salaryFor(stats, priceIdx(game)), year: game.year, job: null, progress: 0, course: null, jobs: 0, sales: 0 };
+  return { id: game.nextId++, name: `${rnd(FIRST_NAMES)} ${rnd(SURNAMES)}`, role, look: makeLook(), stats, energy: 100, mood: 80, xp: 0, level: 1, lon: salaryFor(stats, priceIdx(game), game.shop.staff?.LON), year: game.year, job: null, progress: 0, course: null, jobs: 0, sales: 0 };
 }
 // sökande: två tekniker och två säljare, nya varje år
 export function candidatesFor(game) {

@@ -21,6 +21,14 @@ export const RIVALS = [
   { id: 'amazonas', name: 'Amazonas', short: 'AMAZONAS', kind: 'nätjätte', profile: 'snabb', from: 2013, base: 3.8, peak: 5.4, entry: 1.4, color: '#f0b429', online: true, giant: true, desc: 'Allt finns, alltid. Butiken vinner bara på service, rykte och sådant man inte kan beställa hem.' },
   { id: 'pixelarena', name: 'Pixel Arena', short: 'PIXEL ARENA', kind: 'e-sportbutik', profile: 'specialist', spec: 'gpu', from: 2016, base: 2.0, peak: 3.4, entry: 0.85, color: '#ff3fa4', desc: 'RGB i taket, streamare i skyltfönstret och grafikkort till den som vill vinna.' },
   { id: 'byggbart', name: 'Byggbart', short: 'BYGGBART', kind: 'bygg-själv-studio', profile: 'kvalitet', from: 2019, base: 2.2, peak: 3.6, entry: 0.9, color: '#8be36b', desc: 'Kunderna bygger själva med en coach bredvid. Dyrt, snyggt och mycket omtyckt.' },
+  // Reserver (reserv: true, core/rival.js MIN_OPEN): öppnar bara när staden har färre än fyra konkurrenter, så att nya
+  // utmanare dyker upp när du har knäckt de gamla.
+  { id: 'datakallaren', name: 'Datakällaren', short: 'DATAKÄLLAREN', kind: 'hobbybutik', profile: 'kvalitet', from: 1984, until: 2002, reserv: true, base: 1.2, peak: 1.9, entry: 0.8, color: '#c9a66b', desc: 'Två datanördar i en källarlokal. De lödar, de kan allt – och de pratar gärna i en timme.' },
+  { id: 'kretsen', name: 'Kretsen Data', short: 'KRETSEN DATA', kind: 'datorbutik', profile: 'billig', from: 1988, until: 2010, reserv: true, base: 1.6, peak: 2.6, entry: 0.9, color: '#6bc9a6', desc: 'Grå lådor i staplar och handskrivna prislappar. Billigast i stan, säger skylten.' },
+  { id: 'pclagret', name: 'PC-Lagret', short: 'PC-LAGRET', kind: 'lagerbutik', profile: 'billig', from: 1995, reserv: true, base: 2.0, peak: 3.0, entry: 0.95, color: '#d0d4dc', desc: 'Ett lager med disk längst fram. Kartongerna står på pall och ingen hjälper dig bära.' },
+  { id: 'klick', name: 'Klick.nu', short: 'KLICK.NU', kind: 'nätbutik', profile: 'snabb', from: 2003, reserv: true, base: 2.4, peak: 3.6, entry: 1.0, color: '#4ad0f0', online: true, desc: 'Billig frakt och ett gult paket på trappan. Kundtjänsten svarar på mejl – ibland.' },
+  { id: 'respawn', name: 'Respawn', short: 'RESPAWN', kind: 'spelbutik', profile: 'specialist', spec: 'konsol', from: 2010, reserv: true, base: 1.8, peak: 3.0, entry: 0.9, color: '#a0e040', desc: 'Begagnade spel, konsoler och turneringar på lördagar.' },
+  { id: 'techtorget', name: 'TechTorget', short: 'TECHTORGET', kind: 'elektronikbutik', profile: 'kvalitet', from: 2018, reserv: true, base: 2.2, peak: 3.4, entry: 0.9, color: '#e0a0f0', desc: 'Ljusa ytor, demobord och personal i likadana tröjor.' },
 ];
 export const RIVAL = Object.fromEntries(RIVALS.map((r) => [r.id, r]));
 

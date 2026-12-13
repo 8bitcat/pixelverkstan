@@ -38,7 +38,7 @@ export const KAPITEL = [
     id: '00', name: '00-talet', title: 'Internet och Crysis', from: 2000, to: 2009, color: 0x45b964, ikon: '🌐',
     intro: 'Bredband, Counter-Strike och färdiga datorer i varuhusen. Hänger butiken med?',
     mal: [
-      { id: '00-fardig', ikon: '📦', text: 'Sälj 20 färdigbyggda datorer', typ: 'salj', n: 20, cat: 'fardig' },
+      { id: '00-fardig', ikon: '📦', text: 'Sälj 8 färdigbyggda datorer', typ: 'salj', n: 8, cat: 'fardig' },   // 20 hann ingen (tools/balans.mjs: ~10 på ett årtionde)
       { id: '00-cs', ikon: '🔫', text: 'Bygg 3 Counter-Strike-datorer', typ: 'bygg', n: 3, tpl: 'cs' },
       { id: '00-crysis', ikon: '🌴', text: 'Bygg en dator som klarar Crysis', typ: 'bygg', n: 1, tpl: 'crysis' },
       { id: '00-rrod', ikon: '🔴', text: 'Laga 3 Xbox 360 med röda ringen', typ: 'laga', n: 3, fault: 'rrod' },

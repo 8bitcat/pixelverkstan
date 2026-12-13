@@ -94,7 +94,8 @@ export const streakBonus = (dagar) => Math.min(1, Math.max(0, dagar - 1) * 0.1);
 // ---------- värden som skalar med butiken ----------
 const prisIdx = (game) => (typeof game.priceIdx === 'number' ? game.priceIdx : game.shop?.fit?.priceFor ? game.shop.fit.priceFor(1000, game.year) / 1000 : 1);
 const lokalMul = (game) => 1 + 0.4 * Math.max(0, (game.lokal || 1) - 1);
-export const skala = (game, bas) => runda(bas * prisIdx(game) * lokalMul(game));
+// BELONING (butikens karriärdata): hur mycket belöningarna är värda mot ett jobb – datorbutiken trimmar den med tools/balans.mjs
+export const skala = (game, bas) => runda(bas * prisIdx(game) * lokalMul(game) * (K(game)?.BELONING ?? 1));
 
 // ---------- dagens belöning ----------
 export const gavaKlar = (idag = datumAv()) => lasSpelare().gava.senast !== idag;

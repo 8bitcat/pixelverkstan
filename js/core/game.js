@@ -330,7 +330,7 @@ export class Game {
     if (this.modelUnits(m) < 1) return 0;
     for (const id of m.parts) { this.stock[id]--; this.clampShown(id); }
     const price = Math.round(m.price * mul / 10) * 10;
-    this.money += price; this.stats.earned += price; this.xp += 2;
+    this.money += price; this.stats.earned += price; this.xp += this.xpOf(2);
     m.sold++; m.earned += price; this.stats.modelSold = (this.stats.modelSold || 0) + 1;
     return price;
   }
@@ -368,10 +368,34 @@ export class Game {
   // ---------- Bokslut och gala ----------
   newLedger(year) { return { year, money: this.money, earned: this.stats?.earned || 0, served: this.stats?.served || 0, lost: this.stats?.lost || 0, stars: this.stats?.stars || 0, sold: this.stats?.modelSold || 0, wages: this.stats?.wages || 0 }; }
   // året som gick: intäkter, utgifter (= intäkter − kassaförändring), resultat, kunder
+  // Restlagret (tools/balans.mjs): delar som slutat säljas och inte hör till något jobb köps upp för en del av inköpspriset
+  // vid årsskiftet – annars blir gamla delar döda pengar i förrådet. shop.restlager(p) säger vad som räknas (datorbutiken:
+  // byggdelar, inte konsoler och spel som kan bli samlarobjekt eller färdiga datorer som går som fjolårsmodell) och
+  // shop.restlagerAndel hur mycket.
+  clearDeadStock() {
+    const S = this.shop;
+    if (!S.restlager || this.mirror) return null;
+    const keep = new Set();
+    for (const c of this.customers) for (const it of c.order?.items || []) if (it.part) keep.add(it.part);
+    for (const o of this.orders) for (const id of [...o.items.map((it) => it.part), ...this.heldParts(o)]) if (id) keep.add(id);
+    for (const m of this.models || []) if (m.state === 'sale' || m.state === 'recension') for (const id of m.parts) keep.add(id);
+    let n = 0, kr = 0;
+    for (const [id, cnt] of Object.entries(this.stock)) {
+      const p = S.part[id];
+      if (!p || cnt <= 0 || this.onSale(p) || keep.has(id) || !S.restlager(p)) continue;
+      const v = Math.round(p.cost * (S.restlagerAndel ?? 0.4) / 10) * 10 * cnt;
+      n += cnt; kr += v;
+      delete this.stock[id]; delete this.shown[id];
+    }
+    if (!n) return null;
+    this.money += kr; this.stats.earned += kr;
+    return { n, kr };
+  }
   closeYear(year) {
+    const rea = this.clearDeadStock();
     const L = this.ledger || this.newLedger(year);
     const revenue = (this.stats.earned || 0) - L.earned, cash = this.money - L.money;
-    const e = { year, revenue, expenses: Math.max(0, revenue - cash), profit: cash, served: this.stats.served - L.served, lost: this.stats.lost - L.lost, sold: (this.stats.modelSold || 0) - (L.sold || 0), wages: (this.stats.wages || 0) - (L.wages || 0), rykte: this.rykte, rival: this.rival ? { name: stageFor(year).name, strength: +this.rival.strength.toFixed(2) } : null, city: cityYear(this) };
+    const e = { year, revenue, expenses: Math.max(0, revenue - cash), profit: cash, served: this.stats.served - L.served, lost: this.stats.lost - L.lost, sold: (this.stats.modelSold || 0) - (L.sold || 0), wages: (this.stats.wages || 0) - (L.wages || 0), rykte: this.rykte, rival: this.rival ? { name: stageFor(year).name, strength: +this.rival.strength.toFixed(2) } : null, city: cityYear(this), ...(rea ? { rea } : {}) };
     (this.years ||= []).push(e);
     if (this.years.length > 60) this.years.shift();
     this.ledger = this.newLedger(this.year);
@@ -543,6 +567,8 @@ export class Game {
     const staff = this.staff || [];
     return { lokal: this.lokal, bygg: this.career?.skills?.bygg || 1, staff: staff.length, chef: staff.filter((s) => (s.level || 1) >= 2).length + (this.filialer || []).length, filialer: (this.filialer || []).length };
   }
+  // erfarenheten ett jobb ger: shop.xpScale jämnar ut tempot (ungefär lika många jobb per år i alla epoker, tools/balans.mjs)
+  xpOf(raw, order = null, result = null) { return this.shop.xpScale ? this.shop.xpScale(raw, order, result) : raw; }
   // hur många jobb butiken kan ha på gång: verkstadsavdelningen i Varuhuset och uppåt har fler bänkar
   get maxOrders() { return this.shop.fit?.ORDERS_PER_LOKAL?.[this.lokal] || MAX_ORDERS; }
 
@@ -805,7 +831,10 @@ export class Game {
         if (this.queue().length < this.maxQueue && this.orders.length < this.maxOrders && this.customers.length < room && (!empty || this.queue().length === 0)) {
           this.spawn(this.shop.generateOrder(this, FIRST_NAMES));
         }
-        this.spawnTimer = (Math.max(14, 40 - this.level * 5) + Math.random() * 12) * (empty ? 1.6 : 1) * this.spawnMul;
+        // fler tekniker i verkstaden = kortare väntan = fler kunder (shop.staffDrag per tekniker, tools/balans.mjs: utan det
+        // tog personalen bara jobben från spelaren och lönen åt upp vinsten)
+        const crew = this.shop.staffDrag ? 1 + this.shop.staffDrag * (this.staff || []).filter((s) => s.role === 'tekniker' && !s.course).length : 1;
+        this.spawnTimer = (Math.max(14, 40 - this.level * 5) + Math.random() * 12) * (empty ? 1.6 : 1) * this.spawnMul / crew;
       }
     }
     // arkadmaskinerna drar in mynt
@@ -910,7 +939,7 @@ export class Game {
       const id = order.product;
       this.stock[id]--; this.clampShown(id);
       const price = this.shop.priceFor(order, {});
-      c.payout = { price, tip: 0, bonus: 0, total: price, xp: this.shop.xpFor(order), stars: 3, product: true };
+      c.payout = { price, tip: 0, bonus: 0, total: price, xp: this.xpOf(this.shop.xpFor(order), order), stars: 3, product: true };
       c.phase = 'ready'; c.patience = Infinity;
       this.stats.sold = (this.stats.sold || 0) + 1;
       artEvent(this, { typ: 'salj', product: id });
@@ -967,7 +996,7 @@ export class Game {
     const bonus = (result.help === false ? Math.round(price * 0.15 / 10) * 10 : 0) + (this.eventVal('bonus') || 0);
     if (o.consoleRepair) this.stats.konsolRep = (this.stats.konsolRep || 0) + 1;
     if (o.model) { const m = this.modelOf(o.model); if (m) { m.sold++; m.earned += price; m.hype = Math.min(2, m.hype + 0.03); this.stats.modelSold = (this.stats.modelSold || 0) + 1; } }
-    o.payout = { price, tip, bonus, total: price + tip + bonus, xp: this.shop.xpFor(o) + result.stars * 2 + (bonus ? 5 : 0), stars: result.stars, kind: careerKind(o), pro: result.help === false };
+    o.payout = { price, tip, bonus, total: price + tip + bonus, xp: this.xpOf(this.shop.xpFor(o) + result.stars * 2 + (bonus ? 5 : 0), o, result), stars: result.stars, kind: careerKind(o), pro: result.help === false };
     this.orders = this.orders.filter((x) => x !== o);
     if (!o.service) artEvent(this, { typ: o.repair || o.consoleRepair ? 'laga' : 'bygg', order: o, parts: this.heldParts(o) });
     if (c) {

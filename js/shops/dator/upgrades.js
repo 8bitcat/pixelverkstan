@@ -67,9 +67,13 @@ export function brandKey(p) {
 }
 
 // ---------- Priser ----------
-// Priserna nedan är i 1990 års kronor; skalas grovt efter år
+// Priserna nedan är i «1990 års kronor» och skalas med butikens prisnivå för året. Prisnivån följer vad ett kundbygge
+// tjänar det året (tools/balans.mjs, docs/BALANS.md), inte inflationen: en 80-talsdator kostade 25 000 kr i delar och gav
+// 8 000 kr i vinst, en kontorsdator 2005 gav 2 000 kr. Med en vanlig KPI-kurva blev lokalerna gratis på 80-talet och en
+// vägg på 00-talet. Lokaler, bås, löner, belöningar och avgifter följer kurvan, så ett jobb är värt ungefär lika mycket
+// av en lokal i alla epoker. (Delarnas och konsolernas priser är de riktiga och skalas inte.)
 export function priceIndex(year) {
-  const pts = [[1983, 0.62], [1990, 1], [2000, 1.25], [2010, 1.5], [2026, 1.95]];
+  const pts = [[1983, 2.0], [1985, 1.65], [1987, 1.35], [1990, 1], [1993, 1.1], [1996, 1], [2000, 0.72], [2004, 0.6], [2008, 0.62], [2012, 0.62], [2016, 0.68], [2020, 0.88], [2023, 1.05], [2026, 1.2]];
   if (year <= pts[0][0]) return pts[0][1];
   for (let i = 1; i < pts.length; i++) if (year <= pts[i][0]) {
     const [y0, v0] = pts[i - 1], [y1, v1] = pts[i];
@@ -119,14 +123,14 @@ export const ITEMS = [
   { id: 'oemavtal', name: 'Grossistavtal: färdigbyggda', icon: '📦', group: 'lager', year: 1983, cost: 5000, krav: { lokal: 3, bygg: 3, any: true }, desc: 'Grossisten säljer färdigbyggda datorer i kartong. Du tjänar mycket mindre än på ett eget bygge – men de tar ingen tid, och säljarna kan sälja dem själva.' },
   // lokalen: alla börjar i Källarhålan och jobbar sig upp genom nio lokaler
   { id: 'lokal2', name: 'Gatuplan', icon: '🧹', group: 'lokal', year: 1983, cost: 8000, lokal: 2, desc: 'Ta bort bräderna för fönstret, skura golvet, laga taket. Fortfarande enkelt – men en plats till.' },
-  { id: 'lokal3', name: 'Kvartersbutiken', icon: '🏗️', group: 'lokal', year: 1983, cost: 18000, lokal: 3, needs: 'lokal2', desc: 'Nytt golv, målade väggar och ordentlig belysning. Fem platser.' },
+  { id: 'lokal3', name: 'Kvartersbutiken', icon: '🏗️', group: 'lokal', year: 1983, cost: 26000, lokal: 3, needs: 'lokal2', desc: 'Nytt golv, målade väggar och ordentlig belysning. Fem platser.' },
   { id: 'lokal4', name: 'Hörnbutiken', icon: '🏪', group: 'lokal', year: 1983, cost: 35000, lokal: 4, needs: 'lokal3', desc: 'Skyltfönster åt två håll, finare matta och fler spotlights. Sex platser.' },
-  { id: 'lokal5', name: 'Datorhuset', icon: '🏢', group: 'lokal', year: 1983, cost: 70000, lokal: 5, needs: 'lokal4', desc: 'Hela huset: åtta platser, stengolv och ett eget rum för arkadmaskiner.' },
-  { id: 'lokal6', name: 'Megastore', icon: '🏬', group: 'lokal', year: 1990, cost: 150000, lokal: 6, needs: 'lokal5', drag: 4, rykte: 2, desc: 'Marmor, mässing och ljus överallt. Kunderna kommer från hela stan.' },
+  { id: 'lokal5', name: 'Datorhuset', icon: '🏢', group: 'lokal', year: 1983, cost: 60000, lokal: 5, needs: 'lokal4', desc: 'Hela huset: åtta platser, stengolv och ett eget rum för arkadmaskiner.' },
+  { id: 'lokal6', name: 'Megastore', icon: '🏬', group: 'lokal', year: 1990, cost: 100000, lokal: 6, needs: 'lokal5', drag: 4, rykte: 2, desc: 'Marmor, mässing och ljus överallt. Kunderna kommer från hela stan.' },
   // efter Megastore (Carl 2026-12-13: «gör så att du kan ha en större affär») – sena mål
-  { id: 'lokal7', name: 'Varuhuset', icon: '🏢', group: 'lokal', year: 1992, cost: 320000, lokal: 7, needs: 'lokal6', drag: 2, rykte: 1, krav: { staff: 4 }, desc: 'Ett helt varuhus: fler montrar, en verkstadsavdelning med flera bänkar (fem jobb samtidigt) och en egen konsolavdelning.' },
-  { id: 'lokal8', name: 'Kedjan', icon: '🏙️', group: 'lokal', year: 1995, cost: 600000, lokal: 8, needs: 'lokal7', drag: 2, rykte: 2, krav: { chef: 2 }, desc: 'Huvudbutiken blir flaggskepp och du får öppna filialer i staden. Varje filial drar in pengar varje månad och tar marknadsandelar – men behöver en butikschef ur personalen.' },
-  { id: 'lokal9', name: 'Imperiet', icon: '🏛️', group: 'lokal', year: 2000, cost: 1200000, lokal: 9, needs: 'lokal8', drag: 3, rykte: 3, krav: { filialer: 2 }, desc: 'Huvudkontoret: guld, glas och sex filialer. Låser upp din egen märkesserie av färdigbyggda datorer.' },
+  { id: 'lokal7', name: 'Varuhuset', icon: '🏢', group: 'lokal', year: 1992, cost: 130000, lokal: 7, needs: 'lokal6', drag: 2, rykte: 1, krav: { staff: 4 }, desc: 'Ett helt varuhus: fler montrar, en verkstadsavdelning med flera bänkar (fem jobb samtidigt) och en egen konsolavdelning.' },
+  { id: 'lokal8', name: 'Kedjan', icon: '🏙️', group: 'lokal', year: 1995, cost: 200000, lokal: 8, needs: 'lokal7', drag: 2, rykte: 2, krav: { chef: 2 }, desc: 'Huvudbutiken blir flaggskepp och du får öppna filialer i staden. Varje filial drar in pengar varje månad och tar marknadsandelar – men behöver en butikschef ur personalen.' },
+  { id: 'lokal9', name: 'Imperiet', icon: '🏛️', group: 'lokal', year: 2000, cost: 400000, lokal: 9, needs: 'lokal8', drag: 3, rykte: 3, krav: { filialer: 2 }, desc: 'Huvudkontoret: guld, glas och sex filialer. Låser upp din egen märkesserie av färdigbyggda datorer.' },
   { id: 'egenserie', name: 'Egen märkesserie', icon: '👑', group: 'lager', year: 1990, cost: 40000, needs: 'oemavtal', krav: { lokal: 9 }, desc: 'Butikens eget namn på de färdigbyggda datorerna: +10 procentenheter på varje såld – och fler köper.' },
   // verkstaden
   { id: 'skruvdragare', name: 'Elektrisk skruvdragare', icon: '🪛', group: 'verkstad', year: 1990, cost: 1400, desc: 'Alla skruvar i ett moment på ett klick – bygget går fortare.' },

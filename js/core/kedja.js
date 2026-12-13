@@ -13,8 +13,8 @@ export const PLATSER = [
   { id: 'gallerian', name: 'Gallerian', icon: '🛍️', mul: 1.25 },
   { id: 'stationen', name: 'Stationen', icon: '🚉', mul: 1.1 },
 ];
-export const FILIAL_COST = 80000;     // 1990 års kronor (shop.fit.priceFor räknar om)
-export const FILIAL_BASE = 9000;      // bruttointäkt per månad och filial, 1990 års kronor
+export const FILIAL_COST = 120000;    // 1990 års kronor (shop.fit.priceFor räknar om)
+export const FILIAL_BASE = 1500;      // bruttointäkt per månad och filial, 1990 års kronor (9 000 gav sex filialer och miljoner som inte gick att använda, tools/balans.mjs)
 export const PULL_PER_FILIAL = 0.35;  // dragningskraft per filial (rival.js playerPull)
 export const CHEF_LEVEL = 2;
 

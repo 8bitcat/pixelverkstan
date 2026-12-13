@@ -192,7 +192,9 @@ export function generateOrder(game, names) {
   // konsoler och spel: oftare när det finns en TV-hörna, ibland även utan (efterfrågan)
   if (game.shop.fit) {
     const hasTv = game.shop.fit.hasUnit(game.fit, 'tv');
-    if (Math.random() < (hasTv ? 0.35 : 0.1) * em('products')) { const o = productOrder(game, names); if (o) return o; }
+    // taket: flera konsolhändelser samtidigt (NES-feber + Amiga …) får inte göra varenda kund till en produktkund –
+    // då står butiken still om man inte har råd med konsolerna (tools/balans.mjs hittade det låset)
+    if (Math.random() < Math.min(0.6, (hasTv ? 0.35 : 0.1) * em('products'))) { const o = productOrder(game, names); if (o) return o; }
   }
   // färdigbyggda datorer (fardiga.js): andelen ökar med åren; utan grossistavtal kommer de ibland ändå (efterfrågan)
   if (Math.random() < fardigAndel(year) * (fardigUpplast(game.fit) ? (game.fit?.items?.egenserie ? 1.25 : 1) : 0.25)) {
@@ -363,7 +365,21 @@ export function fixOrder(order, year, stockFree = () => 0) {
 }
 
 export const DIAGNOSIS_FEE = 150;
-export function feeFor(order) { return order.consoleRepair ? konFee(order) : order.service ? (order.price || 300) : order.model ? (order.fee || 700) : order.product ? 0 : order.repair ? 300 + 120 * (order.repair.stars || 1) : (TEMPLATE[order.template]?.fee || 700); }
+// Monteringen och verkstadsarbetet följer prisnivån (upgrades.priceIndex) och är värt ungefär lika mycket per minut som
+// ett bygges påslag (tools/balans.mjs): förr var de fasta kronor, så en lagning 2020 gav 540 kr för två minuters arbete.
+export const MONTERING = 2.5, LAGNING = [700, 350];
+export const byggAvgift = (fee, year) => indexPrice(fee * MONTERING, year || 2000);
+export function feeFor(order) { return order.consoleRepair ? konFee(order) : order.service ? (order.price || 300) : order.model ? (order.fee || 700) : order.product ? 0 : order.repair ? indexPrice(LAGNING[0] + LAGNING[1] * (order.repair.stars || 1), order.year || 2000) : byggAvgift(TEMPLATE[order.template]?.fee || 700, order.year); }
+// Tempot (tools/balans.mjs, docs/BALANS.md): ett år = 30 XP (game.js XP_PER_YEAR – ändras inte, sparningarna räknar år
+// ur XP). Jobbets råa XP (mallens xp + 2 per stjärna + 5 utan hjälp) skalas så att ett år blir ungefär sex jobb i alla
+// epoker: dyra sena byggen går inte fortare genom åren än 80-talets kontorsdatorer. Personalens jobb ger knappt en tredjedel,
+// försäljning över disk och postorder en enda.
+export const XP_SKALA = 0.14, XP_BAS = 1, XP_TAK = 6, XP_PERSONAL = 0.3;
+export function xpScale(raw, order, result) {
+  if (!order || order.product) return 1;
+  const xp = Math.max(2, Math.min(XP_TAK, Math.round(raw * XP_SKALA + XP_BAS)));
+  return result?.staff ? Math.max(1, Math.round(xp * XP_PERSONAL)) : xp;
+}
 export function xpFor(order) { return order.consoleRepair ? konXp(order) : order.service ? 10 : order.model ? 18 : order.product ? ({ konsol: 6, fardig: 4 }[DB.part[order.product]?.cat] || 3) : order.repair ? 10 + 4 * (order.repair.stars || 1) : (TEMPLATE[order.template]?.xp || 14); }
 
 // Vad kunden betalar: delarnas butikspris + montering (produkter: pris × värdefaktor för året)

@@ -78,7 +78,7 @@ export function consoleRepairOrder(game, names, opts = {}) {
 export function konFee(order) {
   const f = faultOf(order), diff = order.consoleRepair?.diff || f?.diff || 1, year = order.year || 2000;
   const parts = f ? partsOf(f.fix[0]).reduce((s, id) => s + (RESERVDEL[id] ? retailOf(RESERVDEL[id]) : 0), 0) : 0;
-  return indexPrice(250 + 110 * diff, year) + parts;
+  return indexPrice(600 + 250 * diff, year) + parts;   // arbetet: ungefär som en datorlagning per minut (tools/balans.mjs)
 }
 export const konXp = (order) => 8 + 5 * (order.consoleRepair?.diff || 1);
 

@@ -54,6 +54,9 @@ export const BORTA_MIN = 10;   // minuter borta innan något räknas
 export const OS_YEARS = [[1991, 'Windows 3.1'], [1995, 'Windows 95'], [1998, 'Windows 98'], [2001, 'Windows XP'], [2007, 'Windows Vista'], [2009, 'Windows 7'], [2015, 'Windows 10'], [2021, 'Windows 11']];
 
 // Dagens belöning: sju kort, ett per kalenderdag man spelar. bas i 1990 års kronor (skalas med året och lokalen).
+// dagens belöning, firandet och uppdragen × BELONING (core/karriar.js skala): med 1 var de drygt 1 % av intäkterna
+// när monteringen började följa prisnivån; 2,5 ger 3–4 % – värt att hämta, men inte det som bär butiken (docs/BALANS.md)
+export const BELONING = 2.5;
 export const KORT = [
   { dag: 1, typ: 'pengar', bas: 600, namn: 'Pengar', ikon: 'mynt' },
   { dag: 2, typ: 'pengar', bas: 900, namn: 'Pengar', ikon: 'mynt' },
