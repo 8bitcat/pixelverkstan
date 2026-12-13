@@ -206,7 +206,8 @@ export async function openKompisar({ onBack = null, nyKod = null } = {}) {
         const l = k.lage || {}, nu = k.spelarNu;
         return `<div class="kompis-rad ${nu ? 'nu' : ''}"><div><b>${esc(k.namn || $t('Kompis'))}</b><small>${nu ? T.spelarNu : esc(T.sedd(sedanText(k.sedd)))}${l.ar || l.butik ? ' · ' + esc(T.lageRad(l.ar, l.butik)) : ''}</small></div>
           ${nu && l.rum ? `<button class="btn btn-go btn-small" data-gamed="${esc(l.rum)}">${T.gaMed}</button>` : ''}
-          <button class="btn btn-small kompis-x" data-tabort="${esc(k.pid)}" data-namn="${esc(k.namn || '')}" title="${T.taBort}">✕</button></div>`;
+          <button class="btn btn-small kompis-x" data-tabort="${esc(k.pid)}" data-namn="${esc(k.namn || '')}" title="${T.taBort}">✕</button>
+          <button class="btn btn-small kompis-blk" data-blockera="${esc(k.pid)}" data-namn="${esc(k.namn || '')}" data-kod="${esc(k.kod || '')}" title="${T.blockera}" aria-label="${T.blockera}">${T.blockeraKort}</button></div>`;
       }).join('')}</div>
       <h3 class="kompis-h">${T.spelaIhop}</h3>
       <div class="kompis-rum">
@@ -251,6 +252,17 @@ export async function openKompisar({ onBack = null, nyKod = null } = {}) {
     body.querySelectorAll('[data-tabort]').forEach((b) => (b.onclick = () => {
       if (b.dataset.sakert !== '1') { b.dataset.sakert = '1'; b.textContent = T.taBort + '?'; b.title = T.taBortFraga(b.dataset.namn); return; }
       K.taBort(b.dataset.tabort).then(hamta, (e) => visa({ fel: e.message }));
+    }));
+    // Ta bort och blockera (App Store-riktlinje 1.2): två tryck, sedan borta åt båda hållen och spärrad (kompis.js)
+    body.querySelectorAll('[data-blockera]').forEach((b) => (b.onclick = () => {
+      if (b.dataset.sakert !== '1') {
+        b.dataset.sakert = '1'; b.textContent = T.blockera + '?'; b.title = T.blockeraFraga(b.dataset.namn);
+        const rad = b.closest('.kompis-rad'), fr = document.createElement('p');
+        fr.className = 'kompis-fel kompis-blk-fraga'; fr.textContent = T.blockeraFraga(b.dataset.namn);
+        body.querySelectorAll('.kompis-blk-fraga').forEach((x) => x.remove()); rad?.after(fr);
+        return;
+      }
+      K.blockera(b.dataset.blockera, { namn: b.dataset.namn, kod: b.dataset.kod }).then(() => { UI.toast(T.blockerad(b.dataset.namn), 'good'); visa({ fel: '' }); return hamta(); }, (e) => visa({ fel: e.message }));
     }));
     q('[data-k="vard"]').onclick = () => { UI.closeModal(); api.hostRoom(); };
     const rumIn = q('#k-rum');

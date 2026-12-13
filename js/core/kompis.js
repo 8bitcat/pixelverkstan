@@ -13,6 +13,7 @@
 //   kompisar()       → [{ pid, kod, namn, spelarNu, sedd, lage: { ar, lokal, butik, rykte, pengar, spelar, rum } }]
 //   bjud(kod)        → { ny, kompis }               blir kompisar åt båda hållen
 //   taBort(pid)
+//   blockera(pid, { namn, kod })      ta bort och blockera (blockera.js + serverns /blockera)
 //   rapporteraStatus(lage, { tvinga })  → { ok, hoppad? }   högst var STATUS_MS (direkt med tvinga, eller när rum/spelar
 //                    ändras). Bara den som redan har en identitet syns (har öppnat Kompisar eller blivit inbjuden).
 //   oppnatRum(kod)   rummet syns hos kompisarna och de får notisen
@@ -21,6 +22,8 @@
 // Utan nät eller när servern svarar fel kastar funktionerna KompisFel (e.fel = 'nat' | 'kod' | 'egen' | 'full' |
 // 'manga' | …, e.message = en svensk text som UI:t kan visa). I spelslingan: rapporteraStatus(…).catch(() => {}).
 import { $t, LANG } from './i18n.js';
+import { rensaNamn } from './namnfilter.js';
+import { blockeraKompis, kompisBlockerad, kodBlockerad } from './blockera.js';
 
 export const SERVER = 'https://pixelverkstan.8bitcat.io';
 export const APPSTORE = 'https://apps.apple.com/app/id6846566603';
@@ -37,6 +40,7 @@ export const TEXT = {
   egen: $t('Det där är din egen kod – ge den till en kompis i stället.'),
   full: $t('Kompislistan är full (högst 50 kompisar).'),
   manga: $t('För många försök. Vänta en stund och prova igen.'),
+  blockerad: $t('Du har blockerat den spelaren.'),
   nyckel: $t('Din kompisidentitet känns inte igen. Försök igen.'),
   server: $t('Något gick fel hos servern. Försök igen om en stund.'),
 };
@@ -68,7 +72,7 @@ async function post(vag, data, ms = TID_MS) {
 const inst = { namn: '', sprak: LANG, token: null };   // spelets språk: servern skriver notiserna på det (server/src/texter.js)
 let synkad = false;
 export function installera({ namn, sprak, token } = {}) {
-  if (namn !== undefined && String(namn) !== inst.namn) { inst.namn = String(namn || '').slice(0, 16); synkad = false; }
+  if (namn !== undefined && rensaNamn(namn, 16) !== inst.namn) { inst.namn = rensaNamn(namn, 16); synkad = false; }
   if (sprak && sprak !== inst.sprak) { inst.sprak = sprak; synkad = false; }
   if (token !== undefined && token !== inst.token) { inst.token = token; synkad = false; }
 }
@@ -109,14 +113,30 @@ export function kodUrLank(text) {
 }
 export const pengarNiva = (kr) => { const x = Number(kr); return Number.isFinite(x) && x >= 1000 ? Math.min(12, Math.floor(Math.log10(x)) - 2) : 0; };
 
-export async function kompisar() { return (await medId('/kompisar')).kompisar || []; }
+// blockerade kompisar (blockera.js) syns aldrig – har de lagt till en igen tas de bort i tysthet. Namnen rensas här
+// också (namnfilter.js), ifall servern är äldre än filtret.
+export async function kompisar() {
+  const lista = (await medId('/kompisar')).kompisar || [];
+  for (const k of lista) if (kompisBlockerad(k.pid)) medId('/blockera', { kompis: k.pid }).catch(() => medId('/ta-bort', { kompis: k.pid })).catch(() => {});
+  return lista.filter((k) => !kompisBlockerad(k.pid)).map((k) => ({ ...k, namn: rensaNamn(k.namn, 16, $t('Kompis')) }));
+}
 export async function bjud(kod) {
   const k = kodUrLank(kod);
   if (!k) throw new KompisFel('kod');
+  if (kodBlockerad(k)) throw new KompisFel('blockerad');
   const r = await medId('/bjud', { kod: k });
   return { ny: r.ny, kompis: r.kompis };
 }
 export async function taBort(pid) { await medId('/ta-bort', { kompis: String(pid || '') }); return true; }
+// Ta bort och blockera: borta åt båda hållen, och servern (/blockera) släpper inte igenom en ny inbjudan från den
+// spelaren. En äldre server utan /blockera: /ta-bort, och blockeringen ligger kvar här (kompisar() ovan).
+export async function blockera(pid, { namn = '', kod = '' } = {}) {
+  const id = String(pid || '');
+  blockeraKompis(id, { namn, kod });
+  try { await medId('/blockera', { kompis: id }); }
+  catch (e) { if (e.fel !== 'adress' && e.fel !== 'server') throw e; await medId('/ta-bort', { kompis: id }); }
+  return true;
+}
 
 let statusT = 0, forra = null;
 export async function rapporteraStatus(lage = {}, { tvinga = false } = {}) {

@@ -91,6 +91,9 @@
 .kompis-rad.nu { background: #f0fbe9; }
 .kompis-rad .btn { min-height: 40px; }
 .kompis-x { background: var(--paper2); }
+.kompis-blk { background: var(--paper2); }
+.kompis-blk[data-sakert="1"] { background: #ffd9d9; }
+.kompis-blk-fraga { margin: 0; font-size: 17px; }
 .kompis-h { font: 22px var(--head); margin: 12px 0 6px; font-weight: 400; }
 .kompis-rum { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
 .kompis-rum > .btn { min-height: 44px; }

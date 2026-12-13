@@ -367,4 +367,21 @@ export default {
 
   // ---------- Fler spel ----------
   "Våra andra spel och appar i App Store. Ett tryck öppnar App Store.": "Our other games and apps on the App Store. One tap opens the App Store.",
+  // ---------- Blockering och Karriärens korta flikar ----------
+  "Du har blockerat den spelaren.": "You've blocked that player.",
+  "flik|Tid": "Time",
+  "flik|Brev": "Skills",
+  "flik|Lokal": "Store",
+  "flik|Stad": "City",
+  "flik|Uppdrag": "Tasks",
+  "flik|Årtionden": "Decades",
+  "flik|Belöning": "Reward",
+  "🚫 Ta bort och blockera": "🚫 Remove and block",
+  "Ta bort och blockera {0}? Ni är inte kompisar längre och {1} kan inte lägga till dig igen.": "Remove and block {0}? You won't be friends any more and {1} can't add you again.",
+  "Tid": "Time",
+  "Brev": "Letter",
+  "Lokal": "Premises",
+  "Stad": "City",
+  "Uppdrag": "Missions",
+  "Årtionden": "Decades",
 };

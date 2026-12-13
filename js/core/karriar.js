@@ -15,7 +15,7 @@
 // firas (belöningsrutan) eller att ett uppdrag blev klart.
 import { MAX_STAFF } from './staff.js';
 import { APPLAGE } from './applage.js';
-import { artKolla, artNasta } from './artionden.js';
+import { artKolla, artNasta, kapitelText } from './artionden.js';
 import { filialNetto } from './kedja.js';
 import { $t, $n, $kr } from './i18n.js';
 
@@ -312,12 +312,12 @@ export function kollaGlad(game) {
   const F = game.shop.fit;
   if (now.lokal > c.mark.lokal) {
     const name = F?.LOKAL_NAME?.[now.lokal] || $t`lokal ${now.lokal}`;
-    out.push({ typ: 'lokal', title: D.T.lokalNy(name), text: D.T.lokalNyText(F?.SLOTS_PER_LOKAL?.[now.lokal] ?? '', MAX_STAFF[Math.min(MAX_STAFF.length - 1, now.lokal)] || 0, bortaTak(game, now.lokal)), ikon: '🏬' });
+    out.push({ typ: 'lokal', lokal: now.lokal, title: D.T.lokalNy(name), text: D.T.lokalNyText(F?.SLOTS_PER_LOKAL?.[now.lokal] ?? '', MAX_STAFF[Math.min(MAX_STAFF.length - 1, now.lokal)] || 0, bortaTak(game, now.lokal)), ikon: '🏬' });
     game.emit('glad', { orsak: 'lokal', lokal: now.lokal });
   }
   if (now.niva > c.mark.niva) {
     const title = (game.shop.levels || [])[now.niva - 1]?.title || '';
-    out.push({ typ: 'niva', title: D.T.niva(now.niva, title), text: D.T.nivaText, ikon: '⭐' });
+    out.push({ typ: 'niva', niva: now.niva, title: D.T.niva(now.niva, title), text: D.T.nivaText, ikon: '⭐' });
     game.emit('glad', { orsak: 'niva', niva: now.niva });
   }
   if (now.passed > c.mark.passed) {
@@ -330,6 +330,27 @@ export function kollaGlad(game) {
   artKolla(game);   // årtiondenas lägesmål (lokal, konkurrent, filialer, störst i staden)
   for (const x of out) game.emit('karriar', x);
   return out;
+}
+
+// Co-op: värdens firande (game.emit('karriar') hos värden, core/coop.js) med texten skriven om på gästens språk.
+// Fälten typ + lokal/niva/skill/rival/kap/kr räcker; går något inte att slå upp står värdens text kvar.
+export function karriarText(game, d) {
+  const D = K(game);
+  if (!D || !d) return d;
+  try {
+    if (d.typ === 'fardighet' && D.SKILL?.[d.skill]) {
+      const def = D.SKILL[d.skill], n = d.niva, nv = def.niva?.[n - 1];
+      if (nv) return { ...d, title: D.T.fardighet(def.name, n), text: D.T.fardighetText(nv.text, nv.more) };
+    }
+    if (d.typ === 'lokal' && d.lokal) {
+      const F = game.shop.fit, name = F?.LOKAL_NAME?.[d.lokal] || $t`lokal ${d.lokal}`;
+      return { ...d, title: D.T.lokalNy(name), text: D.T.lokalNyText(F?.SLOTS_PER_LOKAL?.[d.lokal] ?? '', MAX_STAFF[Math.min(MAX_STAFF.length - 1, d.lokal)] || 0, bortaTak(game, d.lokal)) };
+    }
+    if (d.typ === 'niva' && d.niva) return { ...d, title: D.T.niva(d.niva, (game.shop.levels || [])[d.niva - 1]?.title || ''), text: D.T.nivaText };
+    if (d.typ === 'omsprungen') return { ...d, title: D.T.omsprungen(game.shop.city?.RIVAL?.[d.rival]?.name || '') };
+    if (d.typ === 'kapitel') { const t = kapitelText(game, d.kap, d.kr); if (t) return { ...d, ...t }; }
+  } catch { /* värdens text */ }
+  return d;
 }
 
 // ---------- Medan du var borta ----------

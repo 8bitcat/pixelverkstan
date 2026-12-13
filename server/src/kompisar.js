@@ -13,21 +13,26 @@
 //   /bjud       { pid, hemlig, kod }                     → { kompis }    kompisar åt båda hållen direkt. fel: kod, egen, full
 //   /kompisar   { pid, hemlig }                          → { kod, kompisar: [{ pid, kod, namn, spelarNu, sedd, lage }] }
 //   /ta-bort    { pid, hemlig, kompis }                  tar bort kompisskapet åt båda hållen
+//   /blockera   { pid, hemlig, kompis }                  tar bort åt båda hållen och spärrar: den blockerade kan inte
+//               lägga till en igen (/bjud svarar fel 'kod', som om koden inte fanns). Bjuder man själv in en blockerad
+//               spelare hävs spärren. (App Store-riktlinje 1.2)
 //   /registrera { pid, hemlig, token, sprak? }           telefonens pushkod (hex från APNs), token: null tar bort den
 //   /glom       { pid, hemlig }                          tar bort allt om spelaren
 //   GET /k/<kod>                                         inbjudningssidan (djuplänk + App Store)
 // Notisen «{namn} spelar Computer Store Tycoon nu – hjälp till i butiken» går högst en gång per kompis och NOTIS_MS,
 // inte till den som själv spelar just nu, och bara om Apple tog emot den räknas den. Död pushkod (410, BadDeviceToken,
 // Unregistered) tas bort direkt.
-// Lagringen: p:<pid> = { h, n, sp, kod, tok, v: [pid], lage, sedd, np: { pid: t } }, k:<kod> = pid, t:<pushkod> = pid.
+// Lagringen: p:<pid> = { h, n, sp, kod, tok, v: [pid], b: [pid] (blockerade), lage, sedd, np: { pid: t } }, k:<kod> = pid, t:<pushkod> = pid.
 // Inget annat sparas: ingen e-post, ingen plats, ingen IP-adress. Hastighetsgränserna ligger bara i minnet.
 import { skickaPush } from './apns.js';
 import { text, APPNAMN, APPSTORE, SCHEMA, SPRAKEN } from './texter.js';
+import { rensaNamn } from '../../js/core/namnfilter.js';   // samma namnfilter som appen (bokstäver, siffror, inga fula ord)
 
 export const KOD_TECKEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // inga I, O, 0, 1
 export const KOD_RE = /^[A-HJ-NP-Z2-9]{6}$/;
 const PID_RE = /^[0-9a-f]{20}$/, HEM_RE = /^[0-9a-f]{32}$/, TOKEN_RE = /^[0-9a-f]{64,200}$/i, RUM_RE = /^[A-Z]{4}$/;
 export const MAX_KOMPISAR = 50;
+export const MAX_BLOCKERADE = 200;
 export const SPELAR_MS = 3 * 60 * 1000;          // «spelar nu» = sedd senare än så
 export const NOTIS_MS = 2 * 3600 * 1000;         // högst en notis per kompis och så lång tid
 const SPARA_SEDD_MS = 2 * 60 * 1000;             // «senast sedd» skrivs till lagringen högst så här ofta (annars i minnet)
@@ -36,11 +41,9 @@ const MIN = 60 * 1000, TIMME = 60 * MIN;
 export const GRANS = { ip: [1200, TIMME], ny: [10, TIMME], bjud: [20, TIMME] };
 
 const STYRTECKEN = /[\u0000-\u001f\u007f-\u009f\u200b\u2028\u2029\u202a-\u202e\u2066-\u2069\ufeff<>]/g;
-export function rentNamn(nm, reserv = '') {
-  const s = typeof nm === 'string' ? nm.normalize('NFC').replace(STYRTECKEN, '').trim().slice(0, 16).replace(/[\ud800-\udbff]$/, '').trim() : '';
-  return s || reserv;
-}
-const ren = (v, n) => rentNamn(String(v ?? ''), '').slice(0, n);
+const rentText = (nm) => (typeof nm === 'string' ? nm.normalize('NFC').replace(STYRTECKEN, '').trim().slice(0, 16).replace(/[\ud800-\udbff]$/, '').trim() : '');
+export function rentNamn(nm, reserv = '') { return rensaNamn(rentText(nm), 16, '') || reserv; }
+const ren = (v, n) => rentText(String(v ?? '')).slice(0, n);
 const tal = (v, min, max, heltal = true) => { const x = Number(v); if (!Number.isFinite(x)) return min; const y = Math.min(max, Math.max(min, x)); return heltal ? Math.round(y) : y; };
 export function rentLage(l) {
   l = l && typeof l === 'object' ? l : {};
@@ -101,6 +104,7 @@ export class KompisLogik {
       case '/bjud': return this.bjud(jag, d);
       case '/kompisar': return this.kompisar(jag);
       case '/ta-bort': return this.taBort(jag, d);
+      case '/blockera': return this.blockera(jag, d);
       case '/registrera': return this.registrera(jag, d);
       case '/glom': return this.glom(jag);
       default: return svar({ ok: false, fel: 'adress' }, 404);
@@ -182,6 +186,8 @@ export class KompisLogik {
     if (!this.tillat('bjud:' + jag.pid, GRANS.bjud)) return svar({ ok: false, fel: 'manga' }, 429);
     const pid = await this.lager.get('k:' + kod), r = pid ? await this.lager.get('p:' + pid) : null;
     if (!r) return svar({ ok: false, fel: 'kod' }, 404);
+    if ((r.b || []).includes(jag.pid)) return svar({ ok: false, fel: 'kod' }, 404);   // den andra har blockerat en
+    if ((jag.r.b || []).includes(pid)) jag.r.b = jag.r.b.filter((p) => p !== pid);   // man bjuder själv in: spärren hävs
     const ny = !jag.r.v.includes(pid);
     if (ny) {
       if (jag.r.v.length >= MAX_KOMPISAR || r.v.length >= MAX_KOMPISAR) return svar({ ok: false, fel: 'full' }, 409);
@@ -208,6 +214,19 @@ export class KompisLogik {
     jag.r.v = jag.r.v.filter((p) => p !== pid);
     const ut = { ['p:' + jag.pid]: jag.r };
     if (r) { r.v = r.v.filter((p) => p !== jag.pid); ut['p:' + pid] = r; }
+    await this.lager.put(ut);
+    return svar({ ok: true });
+  }
+
+  async blockera(jag, d) {
+    const pid = String(d.kompis ?? '');
+    if (!PID_RE.test(pid) || pid === jag.pid) return svar({ ok: false, fel: 'kompis' }, 400);
+    const r = await this.lager.get('p:' + pid);
+    jag.r.v = jag.r.v.filter((p) => p !== pid);
+    jag.r.b = [...(jag.r.b || []).filter((p) => p !== pid), pid].slice(-MAX_BLOCKERADE);
+    if (jag.r.np) delete jag.r.np[pid];
+    const ut = { ['p:' + jag.pid]: jag.r };
+    if (r) { r.v = r.v.filter((p) => p !== jag.pid); if (r.np) delete r.np[jag.pid]; ut['p:' + pid] = r; }
     await this.lager.put(ut);
     return svar({ ok: true });
   }

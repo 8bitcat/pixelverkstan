@@ -93,13 +93,20 @@ export function artKolla(game) {
       const kr = belopp(game, A.KAPITEL_BAS);
       game.money += kr; game.stats.earned += kr; game.stats.stars = (game.stats.stars || 0) + A.KAPITEL_STJARNOR;
       out.push({ typ: 'kapitel', kap: K.id, kr });
-      game.emit('karriar', { typ: 'kapitel', kap: K.id, title: A.AT.kapKlar(K.name), text: A.AT.kapKlarText(fmt(kr), A.KAPITEL_STJARNOR), ikon: '🏆', color: K.color });
+      game.emit('karriar', { typ: 'kapitel', kap: K.id, kr, title: A.AT.kapKlar(K.name), text: A.AT.kapKlarText(fmt(kr), A.KAPITEL_STJARNOR), ikon: '🏆', color: K.color });
       game.emit('glad', { orsak: 'kapitel', kap: K.id });
       game.emit('fit');   // pokalen ställs i skyltfönstret (golvet ritas om)
     }
   }
   if (out.length) { game.save?.(); game.emit('change'); }
   return out;
+}
+
+// kapitlets firandetext (co-op: gästen skriver om värdens firande på sitt språk, karriar.js karriarText)
+export function kapitelText(game, kap, kr) {
+  const A = D(game), K = A?.KAPITEL.find((x) => x.id === kap);
+  if (!K) return null;
+  return { title: A.AT.kapKlar(K.name), text: A.AT.kapKlarText(fmt(kr || 0), A.KAPITEL_STJARNOR) };
 }
 
 // ---------- visning ----------

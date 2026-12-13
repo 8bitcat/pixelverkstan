@@ -8,6 +8,7 @@ import { hex, mix, mul } from './floor-pix.js';
 import { cabinetSprite } from '../shops/dator/art-products.js';
 import { machineOf, evaluate, fmtMb } from '../games/specs.js';
 import { telefon, MAX_TOASTS, TOAST_MS } from './mobil.js';
+import * as FR from './snabbfraser.js';
 
 const $ = (s) => document.querySelector(s);
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -34,31 +35,45 @@ export function toast(text, kind = '') {
   setTimeout(() => el.remove(), tel ? TOAST_MS + 100 : 3100);
 }
 
-// ---------- Chatt (co-op) ----------
-export function chatLog(name, color, text) {
+// ---------- Chatt (co-op): bara snabbfraser och pixelemojis (core/snabbfraser.js – App Store-riktlinje 1.2) ----------
+// chatLog(namn, färg, nyckel): raden i hörnet. Texten slås upp på det här språket; en emoji visas som pixelbild.
+export function chatLog(name, color, key) {
+  const text = FR.frasText(key);
+  if (!text) return;
   const log = $('#chatlog');
   const el = document.createElement('div');
   el.className = 'chatline';
-  el.innerHTML = `<b style="background:${esc(color || '#7ee8fa')}">${esc(name)}</b> ${esc(text)}`;
+  const inner = FR.arEmoji(key) ? `<img class="pix-emoji" src="${FR.emojiUrl(key)}" alt="${esc(text)}">` : esc(text);
+  el.innerHTML = `<b style="background:${esc(color || '#7ee8fa')}">${esc(name)}</b> ${inner}`;
   log.append(el);
   while (log.children.length > 6) log.firstChild.remove();
   setTimeout(() => el.classList.add('old'), 14000);
   setTimeout(() => el.remove(), 15000);
 }
+// panelen med fraserna: ett tryck skickar (onSend(nyckel)). Siffrorna 1–9 väljer de första fraserna, Esc stänger.
 export function openChatBar(onSend) {
-  const bar = $('#chatbar'), input = $('#chat-input');
+  const bar = $('#chatbar');
+  bar.setAttribute('aria-label', $t('Snabbfraser'));
+  bar.innerHTML = `<div class="chat-head"><b>${$t`💬 Säg till kompisarna`}</b><button class="btn btn-small" data-chat-x aria-label="${$t`Stäng`}">✕</button></div>
+    <div class="chat-fraser">${FR.FRASER.map((f, i) => `<button class="btn chat-fras" data-fras="${f.k}">${i < 9 ? `<kbd>${i + 1}</kbd>` : ''}${esc(f.t)}</button>`).join('')}</div>
+    <div class="chat-emoji">${FR.EMOJI.map((e) => `<button class="btn chat-em" data-fras="${e.k}" aria-label="${esc(e.e)}"></button>`).join('')}</div>`;
+  bar.querySelectorAll('.chat-em').forEach((b) => b.append(FR.emojiBild(b.dataset.fras, 3)));
   bar.classList.remove('hidden');
-  input.value = '';
-  input.focus();
-  const send = () => { const v = input.value.trim(); if (v) onSend(v); closeChatBar(); };
-  $('#chat-send').onclick = send;
-  input.onkeydown = (e) => {
-    e.stopPropagation();
-    if (e.key === 'Enter') { e.preventDefault(); send(); }
-    if (e.key === 'Escape') closeChatBar();
+  const send = (k) => { closeChatBar(); if (FR.KANDA.has(k)) onSend(k); };
+  bar.querySelectorAll('[data-fras]').forEach((b) => (b.onclick = () => send(b.dataset.fras)));
+  bar.querySelector('[data-chat-x]').onclick = closeChatBar;
+  chatKeys = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeChatBar(); return; }
+    const d = /^Digit([1-9])$/.exec(e.code);
+    if (d && FR.FRASER[+d[1] - 1]) { e.preventDefault(); e.stopPropagation(); send(FR.FRASER[+d[1] - 1].k); }
   };
+  document.addEventListener('keydown', chatKeys, true);
 }
-export function closeChatBar() { $('#chatbar').classList.add('hidden'); $('#chat-input').blur(); }
+let chatKeys = null;
+export function closeChatBar() {
+  $('#chatbar').classList.add('hidden');
+  if (chatKeys) { document.removeEventListener('keydown', chatKeys, true); chatKeys = null; }
+}
 export const chatBarOpen = () => !$('#chatbar').classList.contains('hidden');
 
 // Kompisar som bygger just nu → kort i hörnet med "Bygg med"
@@ -93,6 +108,7 @@ export function openModal(title, bodyHtml, buttons = [], { closable = true } = {
     if (b.hidden) continue;
     const el = document.createElement('button');
     el.className = 'btn ' + (b.cls || ''); el.innerHTML = b.label; el.disabled = !!b.disabled;
+    if (b.id) el.dataset.btn = b.id;   // språkoberoende namn på knappen (testerna: [data-btn="accept"])
     el.onclick = () => b.onClick?.();
     foot.append(el);
   }
@@ -277,7 +293,7 @@ export function openOrderDialog(game, c, h) {
     else if (gone) tip = $t('🛑 En del i beställningen säljs inte längre och går inte att köpa in. Tacka nej till kunden – nya kunder kommer snart.');
     else if (locked.length) tip = $t`🔒 Kunden vill ha något finare än butiken får sälja (${esc([...new Set(locked)].join(', '))}). Tacka nej – önskemålet hamnar på efterfrågantavlan i 🏪 Butiken.`;
     else if (waiting) tip = $t('🚚 Delarna är på väg. Packa upp lådan vid dörren när den kommit – sedan kan du ta emot beställningen.');
-    else if (prod && !miss.length && o.fardig && shop.fardiga) { const j = shop.fardiga.jamforelse(prod, game.year, game.fit, shop.part); tip = $t`🖥️ Färdigbyggd – sälj direkt över disk. Du tjänar <b>+${$kr(j.vinst)}</b> · ett eget bygge med samma delar hade gett ca <b>+${$kr(j.eget)}</b>.`; }
+    else if (prod && !miss.length && o.fardig && shop.fardiga) { const j = shop.fardiga.jamforelse(prod, game.year, game.fit, shop.part); tip = `<span data-fardig-jamf>${$t`🖥️ Färdigbyggd – sälj direkt över disk. Du tjänar <b>+${$kr(j.vinst)}</b> · ett eget bygge med samma delar hade gett ca <b>+${$kr(j.eget)}</b>.`}</span>`; }
     else if (prod && !miss.length) tip = $t('💰 Färdig vara – sälj direkt över disk, kunden hämtar vid utlämningen.');
     else if (svc) tip = canSvc ? $t`🛠️ Ta emot jobbet – utför det från beställningskortet (eller låt en tekniker göra det). Fast pris.` : $t`🔒 Butiken saknar utrustningen. Köp den under 🏪 Butiken → Verkstad, eller tacka nej – önskemålet hamnar på efterfrågantavlan.`;
     else if (kr) tip = krNeed ? $t`🔒 ${esc(krNeed)}. Köp det under 🏪 Butiken → Verkstad, eller tacka nej – önskemålet hamnar på efterfrågantavlan.` : `🎮 ${esc(KT.dialogTip(fmt(shop.diagnosisFee || 150), o.consoleRepair.diff || 1))} ${esc(KT.dialogRow)}`;
@@ -302,7 +318,7 @@ export function openOrderDialog(game, c, h) {
       { label: $t`🛒 Köp in det som saknas (${$kr(buyCost)})`, cls: 'btn-gold', hidden: !toBuy.length, disabled: buyCost > game.money,
         onClick: () => { act('buyMissing', { customerId: c.id }); render(); } },
       { label: $t('🛒 Till grossisten'), hidden: !missChoice.length, onClick: () => h.onShop(missChoice[0], () => openOrderDialog(game, c, h)) },
-      { label: gone ? $t('🛑 Går inte att bygga') : locked.length ? $t('🔒 Får inte säljas') : waiting ? $t('🚚 Väntar på lådan …') : prod ? $t`💰 Sälj för ${$kr(price)}` : svc ? (canSvc ? $t('🛠️ Ta emot jobbet') : $t('🔒 Saknar utrustning')) : repair ? (kr ? (krNeed ? $t('🔒 Saknar utrustning') : KT.acceptBtn) : $t('🔧 Ta emot jobbet')) : full ? $t('🪑 Inget ledigt bord') : $t('✓ Ta emot beställningen'), cls: 'btn-go', disabled: miss.length || missChoice.length || (svc && !canSvc) || full || !!krNeed, onClick: () => { closeModal(); h.onAccept(c); } },
+      { label: gone ? $t('🛑 Går inte att bygga') : locked.length ? $t('🔒 Får inte säljas') : waiting ? $t('🚚 Väntar på lådan …') : prod ? $t`💰 Sälj för ${$kr(price)}` : svc ? (canSvc ? $t('🛠️ Ta emot jobbet') : $t('🔒 Saknar utrustning')) : repair ? (kr ? (krNeed ? $t('🔒 Saknar utrustning') : KT.acceptBtn) : $t('🔧 Ta emot jobbet')) : full ? $t('🪑 Inget ledigt bord') : $t('✓ Ta emot beställningen'), id: 'accept', cls: 'btn-go', disabled: miss.length || missChoice.length || (svc && !canSvc) || full || !!krNeed, onClick: () => { closeModal(); h.onAccept(c); } },
     ];
     const dlg = openModal($t`Ny kund: ${esc(c.name)}`, body, buttons);
     dlg.querySelector('[data-face]').replaceWith(portrait(c.look));
@@ -505,7 +521,7 @@ export function showResult(order, payout, result, onClose, game = null) {
     </div>
     ${result.warnings?.length ? `<p class="sp" style="color:var(--red2);margin-top:10px">⚠️ ${result.warnings.map(esc).join(' ')}</p>` : ''}
     <p class="sp" style="color:var(--muted);margin-top:10px">${$t`${esc(tx.resultTime || $t('Byggtid'))} ${Math.round(result.time)} s · ${result.errors} misstag · ${result.help ? $t('med hjälp') : $t('utan hjälp')}`}</p>`;
-  openModal(tx.resultTitle || $t('🎉 Datorn fungerar!'), body, [{ label: $t('Till butiken'), cls: 'btn-go', onClick: () => { closeModal(); onClose?.(); } }]);
+  openModal(tx.resultTitle || $t('🎉 Datorn fungerar!'), body, [{ label: $t('Till butiken'), id: 'tillbutiken', cls: 'btn-go', onClick: () => { closeModal(); onClose?.(); } }]);
 }
 
 export function showLevelUp(game, info) {

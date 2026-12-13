@@ -47,13 +47,15 @@ ok(hostNames === 'Ella,Liv,Noah,Pappa,Samos', `namnen stämmer (${hostNames})`);
 for (const [i, k] of kids.entries()) await k.evaluate((i) => PV.floor.goTo(120 + i * 60, 220 + (i % 2) * 40), i);
 await host.waitForTimeout(1500);
 // chatt
+// chatten är snabbfraser (ingen fritext): Enter öppnar panelen, en knapp skickar en nyckel
 await kids[0].keyboard.press('Enter');
-await kids[0].fill('#chat-input', 'Hej pappa! Jag packar upp lådan');
-await kids[0].keyboard.press('Enter');
+await kids[0].waitForSelector('#chatbar:not(.hidden) [data-fras="packa"]');
+ok(await kids[0].evaluate(() => !document.querySelector('#chatbar input, #chat-input')), 'chattpanelen har inget textfält');
+await kids[0].click('#chatbar [data-fras="packa"]');
 await host.waitForFunction(() => PV.floor.players.some((p) => p.name === 'Samos' && p.say), null, { timeout: 10000 });
 await kids[2].waitForFunction(() => PV.floor.players.some((p) => p.name === 'Samos' && p.say), null, { timeout: 10000 });
 await host.evaluate(() => { document.querySelector('[data-h="chat"]').click(); });
-await host.fill('#chat-input', 'Bra Samos!'); await host.keyboard.press('Enter');
+await host.waitForSelector('#chatbar:not(.hidden) [data-fras="bra"]'); await host.click('#chatbar [data-fras="bra"]');
 await kids[3].waitForFunction(() => PV.floor.players.some((p) => p.name === 'Pappa' && p.say), null, { timeout: 10000 });
 ok(true, 'chatten når alla som pratbubblor');
 await host.waitForTimeout(400);
@@ -77,7 +79,8 @@ const r = await kids[3].evaluate(() => { const r = PV.build.canvas.getBoundingCl
 for (let i = 0; i < 6; i++) { await kids[3].mouse.move(r.x + i * 10, r.y + i * 6); await kids[3].waitForTimeout(80); }
 await kids[1].waitForFunction(() => [...PV.build.cursors.values()].some((c) => c.name === 'Liv'), null, { timeout: 10000 });
 ok(true, 'Ella ser Livs muspekare');
-await kids[3].keyboard.press('Enter'); await kids[3].fill('#chat-input', 'Jag tar moderkortet!'); await kids[3].keyboard.press('Enter');
+await kids[3].click('#build-chat');
+await kids[3].waitForSelector('#chatbar:not(.hidden) [data-fras="bygger"]'); await kids[3].click('#chatbar [data-fras="bygger"]');
 await kids[1].waitForTimeout(700);
 await kids[1].screenshot({ path: OUT + "c5-3-build-chat.png" });
 // Noah stänger fliken utan att säga hejdå → försvinner

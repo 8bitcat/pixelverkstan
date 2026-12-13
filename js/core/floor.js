@@ -5,6 +5,7 @@
 // Koordinater: kundens (x, y) = fötterna i den logiska scenen. Skärmposition:
 //   rect.left + offX + x*scale, rect.top + offY + y*scale. Bröstet ligger ca 12–20 px
 //   ovanför fötterna (y-12 träffar kunden).
+import { emojiRit } from './snabbfraser.js';
 import { drawPerson, SHOPKEEPER, makeLook } from './people.js';
 import { streetRival } from './rival.js';
 import { Pix, hex, mix, mul, hsl, bayer, SMALL, BIG, textW, ctxText, eachTextPixel, css } from './floor-pix.js';
@@ -666,14 +667,15 @@ export class Floor {
       const sx = this.offX + px * this.scale, sy = this.offY + py * this.scale;
       const fs = Math.max(15, Math.min(22, Math.round(8 * this.scale)));
       out.font = `${fs}px "VT323", monospace`;
-      const words = String(pl.say.text).split(/\s+/), lines = [];
+      const em = pl.say.emoji ? emojiRit(pl.say.emoji, 3) : null;   // snabbfrasens pixelemoji (core/snabbfraser.js)
+      const words = em ? [] : String(pl.say.text).split(/\s+/), lines = [];
       let line = '';
       for (const w of words) {
         const test = line ? line + ' ' + w : w;
         if (out.measureText(test).width > 190 && line) { lines.push(line); line = w; } else line = test;
       }
       if (line) lines.push(line);
-      const w = Math.min(220, Math.max(...lines.map((l) => out.measureText(l).width))) + 14, h = lines.length * (fs + 1) + 10;
+      const w = em ? em.width + 14 : Math.min(220, Math.max(...lines.map((l) => out.measureText(l).width))) + 14, h = em ? em.height + 10 : lines.length * (fs + 1) + 10;
       const bx = Math.round(Math.max(4, Math.min(this.canvas.clientWidth - w - 4, sx - w / 2))), by = Math.round(sy - h - 10);
       const fade = Math.min(1, (pl.say.until - now) / 600);
       out.save(); out.globalAlpha = fade;
@@ -685,6 +687,7 @@ export class Floor {
       out.fillStyle = '#17151a'; out.fillRect(tx - 5, by + h, 10, 4); out.fillRect(tx - 3, by + h + 4, 6, 3); out.fillRect(tx - 1, by + h + 7, 2, 2);
       out.fillStyle = '#ffffff'; out.fillRect(tx - 3, by + h, 6, 3); out.fillRect(tx - 1, by + h + 3, 2, 3);
       out.fillStyle = '#17151a'; out.textBaseline = 'top';
+      if (em) out.drawImage(em, bx + 8, by + 5);
       lines.forEach((l, i) => out.fillText(l, bx + 9, by + 5 + i * (fs + 1)));
       out.restore();
     }

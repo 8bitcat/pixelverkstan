@@ -33,6 +33,8 @@ import { parodi, parodiCanvas, startDomParodi } from './shops/dator/parodi.js';
 import * as Mob from './core/mobil.js';
 // ljud och musik (core/ljud.js) kopplat till spelets händelser (core/ljudspel.js)
 import * as LS from './core/ljudspel.js';
+import * as FR from './core/snabbfraser.js';
+import * as BL from './core/blockera.js';
 import { $t, $kr, LANG, setLang, translateDom } from './core/i18n.js';   // i18n-ok: Pixel | verkstan | English | Svenska
 // språket (js/core/i18n.js, docs/SPRAK.md): den statiska texten i index.html översätts en gång här
 translateDom(document.body);
@@ -286,13 +288,25 @@ const app = {
   get game() { return game; }, get floor() { return floor; }, get build() { return build; },
   me: () => myAvatar(),
   toast: (text, kind) => UI.toast(text, kind),
-  // avatarer från nätet kontrolleras innan de används
-  clean: (p) => (AV?.cleanAvatar ? { ...p, ...AV.cleanAvatar(p) } : p),
+  pid: PID,
+  blockerad: (pid) => BL.spelareBlockerad(pid),
+  // avatarer från nätet kontrolleras innan de används; en blockerad spelares namn döljs (core/blockera.js)
+  clean: (p) => {
+    const c = AV?.cleanAvatar ? { ...p, ...AV.cleanAvatar(p) } : { ...p };
+    if (!c.name) c.name = $t('Kompis');
+    if ((p?.pid && p.pid !== PID && BL.spelareBlockerad(p.pid)) || (p?.id && BL.spelareBlockerad('id:' + p.id))) { c.name = $t('Blockerad'); c.blockerad = true; }
+    return c;
+  },
   onPlayers: (list) => { lobbyPlayers = list; if (screen === 'lobby') renderLobby(); hudDirty = true; },
   onWelcome: (m) => startMirror(m),
-  onEvent: (type, data) => { if (type === 'delivery') floor?.spawnVan(); if (type === 'levelup') setTimeout(() => UI.showLevelUp(game, data), 900); },
-  onChat: (from, text) => showChat(from, text),
-  onHostLeft: (why) => { UI.toast(why === 'lost' ? $t('Tappade kontakten med värden.') : $t('Värden stängde butiken.'), 'bad'); endCoop(); },
+  onEvent: (type, data) => {
+    if (type === 'delivery') floor?.spawnVan();
+    if (type === 'levelup') { setTimeout(() => UI.showLevelUp(game, data), 900); setTimeout(() => KUI.konfetti(70), 1100); }
+    // värdens firanden (core/coop.js): samma ruta, konfetti och ljud som hos värden, med texten på gästens språk
+    if ((type === 'karriar' || type === 'glad') && game?.mirror) game.emit(type, type === 'karriar' ? KA.karriarText(game, data) : data);
+  },
+  onChat: (from, key) => showChat(from, key),
+  onHostLeft: (why) => { UI.toast(why === 'lost' ? $t('Tappade kontakten med värden.') : why === 'kick' ? $t('Du är inte med i rummet längre.') : $t('Värden stängde butiken.'), 'bad'); endCoop(); },
 };
 
 function setupGame(shopModule, opts) {
@@ -559,32 +573,34 @@ const hudHandlers = {
   },
 };
 
-// ---------- Chatt ----------
+// ---------- Chatt: snabbfraser (core/snabbfraser.js) – över nätet går bara en nyckel, aldrig fritext ----------
 function addBuildChatButton() {
   $('#build-chat')?.remove();
   if (!coop) return;
   const b = document.createElement('button');
-  b.id = 'build-chat'; b.className = 'btn'; b.textContent = '💬'; b.title = 'Chatta (Enter)';
+  b.id = 'build-chat'; b.className = 'btn'; b.textContent = '💬'; b.title = $t('Chatta (Enter)');
   b.onclick = () => openChat();
   $('#build-boot').before(b);
 }
 const coopPlayers = () => (coop instanceof CoopHost ? coop.playerList() : coop?.list || []);
 function openChat() { if (coop) UI.openChatBar(sendChat); }
-function sendChat(text) {
-  text = String(text || '').trim().slice(0, 80);
-  if (!text || !coop) return;
-  if (coop instanceof CoopHost) net.broadcast({ t: 'chat', from: 'host', text });
-  else net.send({ t: 'chat', text });
-  showChat('me', text);
+function sendChat(key) {
+  if (!coop || !FR.KANDA.has(key)) return;
+  if (coop instanceof CoopHost) net.broadcast({ t: 'chat', from: 'host', k: key });
+  else net.send({ t: 'chat', k: key });
+  showChat('me', key);
 }
-function showChat(from, text) {
+function showChat(from, key) {
+  const text = FR.frasText(key);
+  if (!text) return;   // okänd nyckel: visas inte
   const mine = from === 'me' || (coop instanceof CoopClient && from === coop.you);
   const info = mine ? myAvatar() : coopPlayers().find((p) => p.id === from);
+  if (!mine && info?.blockerad) return;   // blockerad spelare: fraserna döljs
   const name = info?.name || $t('Kompis'), color = info?.color || '#7ee8fa';
   const pl = mine ? floor?.localPlayer() : floor?.players.find((p) => p.id === from);
-  if (pl) pl.say = { text, until: performance.now() + 7000 };
+  if (pl) pl.say = { text, emoji: FR.arEmoji(key) ? key : null, until: performance.now() + 7000 };
   if (!mine) build?.chatCursor?.(from, text);
-  UI.chatLog(name, color, text);
+  UI.chatLog(name, color, key);
 }
 document.addEventListener('keydown', (e) => {
   if (!coop || e.key !== 'Enter' || UI.modalOpen() || UI.chatBarOpen() || screen === 'play') return;
@@ -668,7 +684,7 @@ async function joinRoom(raw) {
   try { net = await gastNat(code, (n) => { net = n; n.on('status', () => { if (lobbyState) renderLobby(); }); coop = new CoopClient(n, app); }); } catch (e) { UI.toast(e.message, 'bad'); endCoop(); return; }
   if (!lobbyState) return;   // man hann lämna medan det kopplade upp
   // ta bort ?rum= så att en omladdning inte går med en gång till
-  if (location.search.includes('rum=')) history.replaceState(null, '', location.pathname);
+  if (location.search.includes('rum=')) { const q = new URLSearchParams(location.search); q.delete('rum'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); }   // ?lang= och ?applage= står kvar
   lobbyState.connecting = false;
   const av = myAvatar();
   net.send({ t: 'hello', pid: PID, name: AV?.loadAvatar?.().name || '', look: av.look, color: av.color });
@@ -695,13 +711,14 @@ function renderLobby() {
     ${L.host && APPLAGE ? `<div class="room-link"><button class="btn btn-small" id="l-dela">${AT.dela}</button></div>` : L.host ? `<div class="room-link"><input readonly value="${esc(link)}"><button class="btn btn-small" id="l-copy">${$t`📋 Kopiera länk`}</button></div>` : ''}
     ${netStatusText()}
     <h3>${$t`Spelare (${players.length})`}</h3>
-    <div class="lobby-players">${players.map((p) => `<div class="lobby-player" style="--pc:${esc(p.color || '#7ee8fa')}"><span data-look="${esc(p.id)}"></span><b>${esc(p.name)}</b><small>${p.host ? $t('👑 värd') : $t('spelare')}</small></div>`).join('')}</div>
+    <div class="lobby-players">${players.map(spelarKort).join('')}</div>
     <div class="menu-row">
       <button class="btn" id="l-leave">${$t`← Lämna`}</button>
       ${L.host ? `<button class="btn btn-go" id="l-start">${$t`▶ Öppna butiken`}</button>` : ''}
     </div>
   </div>`;
   $('#lobby').querySelectorAll('[data-look]').forEach((el) => { const p = players.find((x) => String(x.id) === el.dataset.look); el.replaceWith(portrait(p?.look || SHOPKEEPER)); });
+  kopplaBlockera($('#lobby'), players, renderLobby);
   $('#l-leave').onclick = () => endCoop();
   const copy = $('#l-copy');
   if (copy) copy.onclick = () => { navigator.clipboard?.writeText(link).then(() => UI.toast($t('Länken är kopierad!'), 'good'), () => {}); };
@@ -714,15 +731,37 @@ function renderLobby() {
   if (st) st.onclick = () => { lobbyState = null; start(L.mod, L.opts); };
 }
 
+// en spelare i lobbyn/rummet. Alla utom en själv har knappen 🚫 Blockera (App Store-riktlinje 1.2, core/blockera.js).
+const arJag = (p) => p.id === 'me' || (coop instanceof CoopHost ? p.id === 'host' : coop && p.id === coop.you);
+function spelarKort(p) {
+  const blk = !arJag(p) ? `<button class="btn btn-small lobby-blk" data-blk="${esc(p.id)}" title="${$t`Blockera – du ser inte längre spelarens namn eller fraser`}">${$t`🚫 Blockera`}</button>` : '';
+  return `<div class="lobby-player ${p.blockerad ? 'blockerad' : ''}" style="--pc:${esc(p.color || '#7ee8fa')}"><span data-look="${esc(p.id)}"></span><b>${esc(p.name)}</b><small>${p.host ? $t('👑 värd') : $t('spelare')}</small>${p.blockerad ? '' : blk}</div>`;
+}
+// två tryck: «🚫 Blockera» → «Blockera?» → blockerad. Värden kastar dessutom ut spelaren.
+function kopplaBlockera(rot, list, rita) {
+  rot.querySelectorAll('[data-blk]').forEach((b) => (b.onclick = () => {
+    const p = list.find((x) => String(x.id) === b.dataset.blk);
+    if (!p) return;
+    if (b.dataset.sakert !== '1') { b.dataset.sakert = '1'; b.textContent = $t('Blockera?'); return; }
+    BL.blockeraSpelare(p.pid || 'id:' + p.id, p.name);
+    if (coop instanceof CoopHost) coop.kick(p.id);
+    else if (coop) { coop.cache?.clear(); coop.list = coop.cleanList(coop.list.map((x) => (x.id === p.id ? { ...x, pid: p.pid || 'id:' + p.id, blockerad: true } : x))); coop.syncPlayers(); lobbyPlayers = coop.list; }
+    UI.toast($t`🚫 ${p.name} är blockerad.`, 'good');
+    hudDirty = true;
+    rita();
+  }));
+}
+
 function openRoomInfo() {
   if (!coop) return;
   const list = coop instanceof CoopHost ? coop.playerList() : coop.list;
   const link = `${location.origin}${location.pathname}?rum=${net.code}`;
   const body = `<div class="room-code small">${net.code.split('').map((c) => `<span>${c}</span>`).join('')}</div>
     ${coop instanceof CoopHost ? `<div class="room-link"><input readonly value="${esc(link)}"><button class="btn btn-small" id="r-copy">${$t`📋 Kopiera länk`}</button></div>` : ''}
-    <div class="lobby-players">${list.map((p) => `<div class="lobby-player" style="--pc:${esc(p.color || '#7ee8fa')}"><span data-look="${esc(p.id)}"></span><b>${esc(p.name)}</b><small>${p.host ? $t('👑 värd') : $t('spelare')}</small></div>`).join('')}</div>`;
+    <div class="lobby-players">${list.map(spelarKort).join('')}</div>`;
   const dlg = UI.openModal($t('👥 Rummet'), body, [{ label: $t('Stäng'), onClick: UI.closeModal }]);
   dlg.querySelectorAll('[data-look]').forEach((el) => { const p = list.find((x) => String(x.id) === el.dataset.look); el.replaceWith(portrait(p?.look || SHOPKEEPER)); });
+  kopplaBlockera(dlg, list, openRoomInfo);
   const copy = dlg.querySelector('#r-copy');
   if (copy) copy.onclick = () => { navigator.clipboard?.writeText(link).then(() => UI.toast($t('Länken är kopierad!'), 'good'), () => {}); };
 }

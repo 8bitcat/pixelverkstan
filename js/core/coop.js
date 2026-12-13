@@ -9,11 +9,14 @@
 //   bop     en byggoperation från någon spelare
 //   bsnap   hela bygget (när man kliver in i verkstaden)
 //   cur     en spelares muspekare i verkstaden
-//   toast / ev  meddelanden och händelser (låda, nytt år)
+//   toast / ev  meddelanden och händelser (låda, nytt år, Karriärens firanden, glada ögonblick)
+//   chat    en snabbfras: { k } (nyckel ur core/snabbfraser.js, aldrig fritext)
+//   kick    värden har blockerat spelaren
 // Klienten skickar: hello, cmd, pos, bop, breq, cur.
 import { runCommand } from './session.js';
 import { serializeBuild, deserializeBuild } from './build-ops.js';
 import { $t } from './i18n.js';
+import { KANDA } from './snabbfraser.js';
 
 const DIRS = ['down', 'up', 'left', 'right'];
 const PHASES = ['arriving', 'queue', 'waiting', 'ready', 'leaving', 'eating'];
@@ -67,11 +70,12 @@ export class CoopHost {
     net.on('breq', (m, from) => this.breq(m, from));
     net.on('cur', (m, from) => { this.app.build?.remoteCursor?.(from, m, this.playerInfo(from)); this.net.broadcast({ ...m, from }, from); });
     net.on('ping', (m, from) => this.seen.set(from, Date.now()));
+    // snabbfraser: bara en känd nyckel går vidare (core/snabbfraser.js) – fritext från en äldre klient släpps inte igenom
     net.on('chat', (m, from) => {
-      const text = String(m.text || '').slice(0, 80);
-      if (!text || !this.players.has(from)) return;
-      this.net.broadcast({ t: 'chat', from, text }, from);
-      this.app.onChat?.(from, text);
+      const k = String(m.k || '');
+      if (!KANDA.has(k) || !this.players.has(from)) return;
+      this.net.broadcast({ t: 'chat', from, k }, from);
+      this.app.onChat?.(from, k);
     });
     net.on('bye', (m, from) => { this.net.drop(from); this.leave(from); });
     net.on('err', (m, from) => { const p = this.players.get(from); this.app.toast?.($t`⚠️ ${p?.name || $t('En spelare')} fick ett fel: ${String(m.msg).slice(0, 80)}`, 'bad'); });
@@ -94,9 +98,18 @@ export class CoopHost {
   }
   playerList() {
     const me = this.app.me();
-    return [{ id: 'host', name: me.name, look: me.look, color: me.color, host: true }, ...[...this.players.values()]];
+    return [{ id: 'host', pid: this.app.pid || null, name: me.name, look: me.look, color: me.color, host: true }, ...[...this.players.values()]];
+  }
+  // värden blockerar en spelare: ut ur rummet (och hello släpper inte in den igen)
+  kick(id) {
+    if (!this.players.has(id)) return;
+    this.net.sendTo(id, { t: 'kick' });
+    setTimeout(() => this.net.drop(id), 300);
+    this.leave(id, null);
   }
   hello(m, from) {
+    // blockerad spelare (core/blockera.js): släpps inte in
+    if (m.pid && this.app.blockerad?.(m.pid)) { this.net.sendTo(from, { t: 'kick' }); setTimeout(() => this.net.drop(from), 300); return; }
     this.seen.set(from, Date.now());
     // samma webbläsare som anslöt igen: ta bort den gamla anslutningen
     for (const [id, p] of this.players) if (m.pid && p.pid === m.pid && id !== from) { this.net.drop(id); this.leave(id, null); }
@@ -179,6 +192,10 @@ export class CoopHost {
     if (type === 'delivery') this.net.broadcast({ t: 'ev', type: 'delivery' });
     if (type === 'meal') this.net.broadcast({ t: 'meal', id: data.id, meal: data.meal });
     if (type === 'levelup') this.net.broadcast({ t: 'ev', type: 'levelup', data });
+    // Karriärens firanden (kapitel, ny lokal, ny nivå, färdighet, omsprungen) och glada ögonblick syns hos gästerna också.
+    // Dagens uppdrag är var och ens egna och skickas inte.
+    if (type === 'karriar' && data?.typ && data.typ !== 'uppdrag') this.net.broadcast({ t: 'ev', type: 'karriar', data });
+    if (type === 'glad') this.net.broadcast({ t: 'ev', type: 'glad', data });
     return true;
   }
   update(dt) {
@@ -228,7 +245,8 @@ export class CoopClient {
     net.on('cur', (m) => app.build?.remoteCursor?.(m.from, m, this.list.find((p) => p.id === m.from)));
     net.on('host-leave', () => app.onHostLeft?.());
     net.on('bye-host', () => app.onHostLeft?.());
-    net.on('chat', (m) => app.onChat?.(m.from, String(m.text || '').slice(0, 80)));
+    net.on('chat', (m) => { if (KANDA.has(String(m.k || ''))) app.onChat?.(m.from, m.k); });
+    net.on('kick', () => app.onHostLeft?.('kick'));
     this.timer = setInterval(() => {
       if (!this.net.hostConn) return;
       this.net.send({ t: 'ping' });

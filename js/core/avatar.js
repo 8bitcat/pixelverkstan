@@ -9,6 +9,7 @@ import {
 import { openModal, closeModal, toast, esc } from './ui.js';
 import { har as kopHar } from './kop.js';
 import { $t } from './i18n.js';
+import { rensaNamn, fultNamn } from './namnfilter.js';
 
 export const AVATAR_KEY = 'pixelverkstan_avatar';
 export const NAME_MAX = 12;
@@ -21,10 +22,8 @@ const col = (v, fb) => (typeof v === 'string' && HEX.test(v) ? v.toLowerCase() :
 const oneOf = (v, list, fb) => (list.includes(v) ? v : fb);
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 
-function cleanName(v) {
-  const s = Array.from(String(v ?? '')).filter((ch) => { const c = ch.codePointAt(0); return c >= 32 && c !== 127 && ch !== '<' && ch !== '>'; }).join('').replace(/\s+/g, ' ').trim();
-  return Array.from(s).slice(0, NAME_MAX).join('').trim();
-}
+// bara bokstäver, siffror och mellanslag, och inga fula ord (core/namnfilter.js – App Store-riktlinje 1.2)
+function cleanName(v) { return rensaNamn(v, NAME_MAX, ''); }
 
 export function cleanLook(raw) {
   const L = raw && typeof raw === 'object' ? raw : {};
@@ -381,7 +380,7 @@ export function openAvatarEditor({ onDone, onCancel, fresh = false } = {}) {
   const setErr = (t) => { errEl.textContent = t; input.classList.toggle('bad', !!t); };
   input.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') input.blur(); });
   input.addEventListener('keyup', (e) => e.stopPropagation());
-  input.oninput = () => { cur.name = input.value; if (cleanName(cur.name)) setErr(''); updateTag(); };
+  input.oninput = () => { cur.name = input.value; if (cleanName(cur.name)) setErr(''); else if (fultNamn(cur.name)) setErr($t('Välj ett snällare namn!')); updateTag(); };
   $('[data-suggest]').onclick = () => { cur.name = input.value = rnd(FIRST_NAMES.filter((n) => n !== cur.name)); setErr(''); updateTag(); };
 
   const updateTag = () => {
@@ -505,7 +504,7 @@ export function openAvatarEditor({ onDone, onCancel, fresh = false } = {}) {
   function save() {
     const name = cleanName(input.value);
     if (!name) {
-      setErr($t('Skriv ett namn först!'));
+      setErr(fultNamn(input.value) ? $t('Välj ett snällare namn!') : $t('Skriv ett namn först!'));
       input.focus();
       return;
     }

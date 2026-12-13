@@ -106,6 +106,10 @@ export const T = {
   gaMed: $t('▶ Gå med'),
   taBort: $t('Ta bort'),
   taBortFraga: (namn) => $t`Ta bort ${namn} från kompislistan?`,
+  blockera: $t('🚫 Ta bort och blockera'),
+  blockeraKort: '🚫',   // i18n-ok
+  blockeraFraga: (namn) => $t`Ta bort och blockera ${namn}? Ni är inte kompisar längre och ${namn} kan inte lägga till dig igen.`,
+  blockerad: (namn) => $t`🚫 ${namn} är blockerad.`,
   nyKompis: (namn) => $t`🤝 ${namn} är din kompis nu!`,
   redanKompis: (namn) => $t`${namn} var redan din kompis.`,
   spelaIhop: $t('Spela ihop i samma butik'),

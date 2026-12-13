@@ -89,6 +89,21 @@ if (del('lokal')) {
   kolla(sv.hemlig === undefined, 'hemligheten lämnas bara ut när identiteten skapas');
   const fel1 = await anrop('/bjud', { ...id(A), kod: A.kod }), fel2 = await anrop('/status', { pid: A.pid, hemlig: '0'.repeat(32), lage: {} });
   kolla(fel1.fel === 'egen' && fel2.fel === 'nyckel', 'egen kod → egen, fel hemlighet → nyckel');
+  // namnfiltret (js/core/namnfilter.js) och blockeringen (App Store-riktlinje 1.2)
+  const ful = await anrop('/spelare', { namn: 'B1tch', sprak: 'sv' });
+  const tecken = await anrop('/spelare', { namn: '<b>Ola</b> 😀!', sprak: 'sv' });
+  kolla(ful.namn === 'Kompis' && tecken.namn === 'bOlab', `namnfiltret: «B1tch» → «${ful.namn}», «<b>Ola</b> 😀!» → «${tecken.namn}»`);
+  let kb = await anrop('/kompisar', { ...id(B) });
+  kolla(kb.kompisar.some((k) => k.pid === A.pid), 'Bosse och Alva är kompisar före blockeringen');
+  const blk = await anrop('/blockera', { ...id(A), kompis: B.pid });
+  kb = await anrop('/kompisar', { ...id(B) });
+  const ka = await anrop('/kompisar', { ...id(A) });
+  kolla(blk.ok && !kb.kompisar.some((k) => k.pid === A.pid) && !ka.kompisar.some((k) => k.pid === B.pid), 'Alva blockerar Bosse: borta åt båda hållen');
+  const igen = await anrop('/bjud', { ...id(B), kod: A.kod });
+  kolla(igen.ok === false && igen.fel === 'kod', `Bosse kan inte lägga till Alva igen (fel ${igen.fel}, som en okänd kod)`);
+  const hav = await anrop('/bjud', { ...id(A), kod: B.kod });
+  kolla(hav.ok && (await anrop('/kompisar', { ...id(B) })).kompisar.some((k) => k.pid === A.pid), 'Alva bjuder själv in Bosse: spärren hävs och de är kompisar igen');
+  kolla((await anrop('/blockera', { ...id(A), kompis: A.pid })).fel === 'kompis', 'man kan inte blockera sig själv');
   apns.close();
 }
 
