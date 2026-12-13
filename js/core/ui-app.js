@@ -102,7 +102,7 @@ export async function openExtra(markera = null, { onBack = null } = {}) {
     return `<p class="app-intro">${T.extraIntro}</p>
       <div class="extra-lista">${las.map(rad).join('')}</div>
       <div class="extra-lista">${pengar.map(rad).join('')}</div>
-      <p class="extra-not">${T.engangsrad}<br>${T.forbrukRad}</p>`;
+      <p class="extra-not"><span data-ekta>${T.engangsrad}</span><br>${T.forbrukRad}</p>`;
   };
   const dlg = UI.openModal(T.extraTitel, rita(), [
     { label: T.aterstall, onClick: async () => { const r = await KOP.aterstall(); if (r.text) UI.toast(r.text, r.n ? 'good' : ''); uppdatera(); } },

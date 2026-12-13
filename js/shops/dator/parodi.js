@@ -226,7 +226,11 @@ export const FORBJUDNA = [...new Set(fri.map(([a]) => a).filter((a) => a.length 
 
 // ---------- DOM: allt som visas (dialoger, HUD, toasts, titlar) ----------
 let obs = null;
+// element med data-ekta behåller sin text: riktiga namn som måste stå kvar, t.ex. «Apple-konto» i köptexten (App Store)
+const ekta = (el) => !!el?.closest?.('[data-ekta]');
 function tvatta(n) {
+  if (n.nodeType === 3 && ekta(n.parentElement)) return;
+  if (n.nodeType === 1 && ekta(n)) return;
   if (n.nodeType === 3) { const v = n.nodeValue, ny = parodi(v); if (ny !== v) n.nodeValue = ny; return; }
   if (n.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.nodeName)) return;
   for (const a of ['title', 'placeholder', 'aria-label']) { const v = n.getAttribute?.(a); if (v) { const ny = parodi(v); if (ny !== v) n.setAttribute(a, ny); } }
