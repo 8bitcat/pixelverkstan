@@ -175,7 +175,7 @@ await page.setViewportSize({ width: 1376, height: 1032 });
 // ---------- appläget: låsta startår ----------
 const appUrl = URL + (URL.includes('?') ? '&' : '?') + 'applage=app';
 await page.goto(appUrl); await page.waitForTimeout(400);
-await page.click('[data-shop="dator"]'); await page.waitForTimeout(300);
+await page.click('#a-ar'); await page.waitForTimeout(300);   // appens startskärm (core/ui-app.js): byt startår
 const lock = await page.evaluate(() => ({ locked: [...document.querySelectorAll('[data-locked]')].map((b) => +b.dataset.locked), open: [...document.querySelectorAll('[data-year]')].map((b) => +b.dataset.year) }));
 ok(lock.open.includes(1983) && lock.locked.length >= 3 && !lock.locked.includes(1983), `appen: 1983 öppet, låsta ${lock.locked.join(', ')} (1991 har en sparning: ${lock.open.includes(1991)})`);
 await page.evaluate(() => document.querySelector('[data-locked]').click()); await page.waitForTimeout(200);

@@ -58,7 +58,8 @@ async function oppna({ width, height, url, fore }) {
   const page = await ctx.newPage();
   const logg = { stats: [], yttre: [], lokalaTypsnitt: [], fel: [] };
   page.on('pageerror', (e) => logg.fel.push(`[pageerror] ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error') logg.fel.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) logg.fel.push(m.text()); });
+  page.on('response', (r) => { if (r.status() >= 400) logg.fel.push(`${r.status()} ${r.url().replace(BAS, '')}`); });
   await ctx.route('**/*', async (route) => {
     const req = route.request(), u = req.url();
     if (u.startsWith(BAS)) { if (/\/fonts\/.*\.woff2$/.test(u)) logg.lokalaTypsnitt.push(u.replace(BAS, '')); return route.continue(); }
@@ -78,11 +79,15 @@ const vanta = (page, fn, arg, ms = 30000) => page.waitForFunction(fn, arg, { tim
 // ---------- A. appen på iPhone (liggande)
 {
   const { ctx, page, logg } = await oppna({ width: 844, height: 390, url: '/index.html?stats8=1' });
-  await vanta(page, () => document.querySelector('#menu .shop-pick'));
+  // första starten går rakt in i Datorbutiken 1983 (core/ui-app.js); startskärmen kommer via ☰
+  await vanta(page, () => window.PV?.game && document.querySelector('#hud .btn'));
+  ok(await page.evaluate(() => PV.game.shop.id === 'dator' && PV.game.year === 1983), 'första starten: rakt in i Datorbutiken 1983 utan meny');
+  await page.evaluate(() => document.querySelector('[data-h="menu"]').click());
+  await vanta(page, () => document.querySelector('#menu #a-spela'));
   await page.evaluate(() => document.fonts.ready);
   const meny = await page.evaluate(() => ({
     applage: window.PV_APPLAGE,
-    shops: [...document.querySelectorAll('#menu [data-shop]')].map((b) => b.dataset.shop),
+    shops: document.querySelector('#menu .app-start') && !document.querySelector('#menu .shop-pick') ? ['dator'] : [...document.querySelectorAll('#menu [data-shop]')].map((b) => b.dataset.shop),
     text: document.querySelector('#menu').innerText,
     titel: document.title,
     floor3d: !!document.querySelector('#floor3d, #hud3d'),
@@ -90,16 +95,15 @@ const vanta = (page, fn, arg, ms = 30000) => page.waitForFunction(fn, arg, { tim
     vt323: document.fonts.check('20px "VT323"'), jersey: document.fonts.check('20px "Jersey 10"'),
   }));
   ok(meny.applage === 'app', `window.PV_APPLAGE = '${meny.applage}'`);
-  ok(meny.shops.length === 1 && meny.shops[0] === 'dator', `menyn har bara Datorbutiken (${meny.shops.join(', ')})`);
+  ok(meny.shops.length === 1 && meny.shops[0] === 'dator', `appens startskärm, inget verksamhetsval (${meny.shops.join(', ')})`);
   ok(!/Hamburgerbaren|Bilverkstaden/.test(meny.text), 'ingen Hamburgerbar eller Bilverkstad i menyn');
   ok(meny.titel === 'Computer Store Tycoon', `titeln är «${meny.titel}»`);
   ok(!meny.floor3d && !meny.importmap, 'ingen 3D-canvas, inga 3D-kontroller och ingen three.js-importmap i sidan');
   ok(meny.vt323 && meny.jersey && logg.lokalaTypsnitt.length >= 2, `typsnitten laddade lokalt (${logg.lokalaTypsnitt.join(', ')})`);
   await page.screenshot({ path: path.join(OUT, 'app-iphone-meny.png') });
 
-  // Datorbutiken: startår i dialogen
-  await page.click('[data-shop="dator"]');
-  await page.click('[data-year="1983"]');
+  // tillbaka in i butiken med «Spela»
+  await page.click('#a-spela');
   await vanta(page, () => window.PV?.game && document.querySelector('#hud .btn'));
   await page.waitForTimeout(600);
   const hud = await page.evaluate(() => {
@@ -167,7 +171,7 @@ const vanta = (page, fn, arg, ms = 30000) => page.waitForFunction(fn, arg, { tim
     width: 844, height: 390, url: '/index.html?stats8=1',
     fore: () => { if (!sessionStorage.getItem('fore')) { sessionStorage.setItem('fore', '1'); localStorage.clear(); localStorage.setItem('pixelverkstan_dator_1991', '{"v":0}'); } },
   });
-  await vanta(page, () => document.querySelector('#menu .shop-pick'));
+  await vanta(page, () => document.querySelector('#menu #a-spela'));   // har en sparning: appens startskärm
   await page.waitForTimeout(2600);
   ok(logg.stats.length === 1 && logg.stats[0].f === '2000-01-01', `befintlig spelare räknas inte som ny installation (f=${logg.stats[0]?.f})`);
   await ctx.close();
@@ -176,9 +180,7 @@ const vanta = (page, fn, arg, ms = 30000) => page.waitForFunction(fn, arg, { tim
 // ---------- C. appen på iPad
 {
   const { ctx, page, logg } = await oppna({ width: 1376, height: 1032, url: '/index.html?year=1999' });
-  await vanta(page, () => document.querySelector('#menu .shop-pick'));
   await page.evaluate(() => document.fonts.ready);
-  await page.click('[data-shop="dator"]');
   await vanta(page, () => window.PV?.game && document.querySelector('#hud .btn'));
   await page.waitForTimeout(1500);
   ok(logg.stats.length === 0, 'utan ?stats8=1 skickas inget från localhost');
