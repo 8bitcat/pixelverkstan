@@ -200,7 +200,10 @@ export function generateOrder(game, names) {
   if (game.shop.consoleRepairOrder && Math.random() < (game.shop.consoleRepairChance?.(game) ?? 0)) { const o = game.shop.consoleRepairOrder(game, names); if (o) return o; }
   // tjänster: hjälp med datorn man har (kräver verkstadsprylar)
   if (game.shop.serviceOrder && Math.random() < 0.15) { const o = game.shop.serviceOrder(game, names); if (o) return o; }
-  const pool = templatesFor(year);
+  // Verkstadsbrevet (core/karriar.js): Datorbygge-nivån avgör hur dyra byggen kunderna vågar beställa
+  const all = templatesFor(year), cap = game.careerTierCap ?? 5;
+  let pool = all.filter((x) => x.tier[0] <= cap);
+  if (!pool.length) { const lo = Math.min(...all.map((x) => x.tier[0])); pool = all.filter((x) => x.tier[0] === lo); }
   if (!pool.length) return null;
   const t = pickWeighted(pool, (x) => templateWeight(x, game));
   const wantMissing = Math.random() < 0.28;

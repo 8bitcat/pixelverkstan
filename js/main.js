@@ -18,6 +18,9 @@ import { VERSION } from './version.js';
 import * as Matt from './core/matt.js';
 import { cityBoard } from './core/rival.js';
 import { startaAppuppdatering } from './core/appuppdatering.js';
+// Karriären: progressionsbanorna, dagens belöning, uppdrag och «medan du var borta» (core/karriar.js, ui-karriar.js)
+import * as KA from './core/karriar.js';
+import * as KUI from './core/ui-karriar.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = UI.esc;
@@ -164,6 +167,7 @@ async function renderMenu() {
     <p class="sub">Ta emot beställningar, bygg och laga dem själv och lär dig hur saker fungerar på riktigt.</p>
     <div class="shop-pick">${SHOPS.map((s) => `<button class="shop-opt ${s.module ? '' : 'locked'}" data-shop="${s.id}">
       <div class="ic">${s.icon}</div><b>${s.name}</b><small>${s.desc}</small></button>`).join('')}</div>
+    ${menuGava()}
     <div class="menu-row">
       <button class="btn menu-avatar" id="m-avatar"><span data-face></span><span><b>${AV?.loadAvatar?.().name ? esc(av.name) : 'Skapa din avatar!'}</b><small>👤 Min avatar</small></span></button>
       <button class="btn btn-go" id="m-coop">👥 Spela tillsammans</button>
@@ -184,6 +188,16 @@ async function renderMenu() {
     AV.openAvatarPicker({ title: '🧑 Mina avatarer', text: 'Välj vem som spelar, ändra en avatar eller skapa en ny.', onPick: () => renderMenu(), onCancel: () => renderMenu() });
   };
   $('#m-coop').onclick = () => openCoopMenu();
+  const mg = $('#m-gava');
+  if (mg) mg.onclick = () => {
+    // dagens belöning hamnar i butiken man spelade senast (eller ett nytt spel från första öppna startåret)
+    const mod = mainShop(), last = +store.get('pixelverkstan_last_' + mod.id), open = KA.startarUpplasta(mod.startYears || []);
+    const y = last && readSave(mod.id, last, mod.lastYear) ? last : open[0];
+    if (!y) return;
+    store.set('pixelverkstan_last_' + mod.id, y);
+    const sv = readSave(mod.id, y, mod.lastYear);
+    start(mod, sv ? { slot: y, startYear: y, gava: true } : { fresh: true, startYear: y, slot: y, gava: true });
+  };
   const r = $('#reset');
   if (r) r.onclick = () => {
     UI.openModal('Radera alla sparningar?', '<p style="font-size:18px">Alla butiker och alla startår nollställs – pengar, lager och årtal. Säker?</p>', [
@@ -193,12 +207,22 @@ async function renderMenu() {
   };
 }
 
+// 🎁 på startskärmen: streaken och en prick när dagens belöning väntar (Datorbutikens karriär)
+function menuGava() {
+  const mod = mainShop(), T = mod?.karriar?.T;
+  if (!T) return '';
+  const st = KA.streakNu(), ready = KA.gavaKlar();
+  return `<button class="btn btn-gold menu-gava" id="m-gava"><span>${T.menuGava}</span><small>${st ? `🔥 ${st} · ` : ''}${ready ? T.menuGavaReady : T.menuGavaDone}</small>${ready ? '<i class="kar-prick"></i>' : ''}</button>`;
+}
 function chooseStartYear(mod, onPick, title = '📅 Välj startår') {
   migrateSaves();
   const shopT = mod.text || {};   // verksamhetens egna ord (dator / burgare)
   const last = +store.get('pixelverkstan_last_' + mod.id);
+  // startår som inte är upplåsta (appen: köpet «Alla startår», core/karriar.js startarUpplasta) syns med lås
+  const open = mod.karriar ? KA.startarUpplasta(mod.startYears) : mod.startYears.map((y) => y.year);
   const rows = mod.startYears.map((y) => {
     const sv = readSave(mod.id, y.year, mod.lastYear);
+    if (!sv && !open.includes(y.year)) return `<div class="year-row"><button class="shop-opt year-locked" data-locked="${y.year}"><b>${y.year} – ${y.title}</b><small>${y.desc}</small><span class="slot-new">${mod.karriar.T.yearLocked}</span></button></div>`;
     const info = sv
       ? `<span class="slot-save">▶ Fortsätt · nu år <span class="slot-year">${sv.year}</span> · ${fmt(sv.money)} kr · ${sv.served} ${sv.served === 1 ? (shopT.thing || 'dator') : (shopT.things || 'datorer')}${last === y.year ? ' · ⭐ senast' : ''}</span>`
       : '<span class="slot-new">✚ Nytt spel</span>';
@@ -215,6 +239,7 @@ function chooseStartYear(mod, onPick, title = '📅 Välj startår') {
     store.set('pixelverkstan_last_' + mod.id, y);
     onPick(sv ? { slot: y, startYear: y } : { fresh: true, startYear: y, slot: y });
   }));
+  dlg.querySelectorAll('[data-locked]').forEach((b) => (b.onclick = () => { if (KA.onLastStartar?.(+b.dataset.locked) !== true) UI.toast(mod.karriar.T.yearLockedToast, ''); }));
   dlg.querySelectorAll('[data-reset]').forEach((b) => (b.onclick = () => {
     const y = +b.dataset.reset;
     UI.openModal(`Börja om från ${y}?`, `<p style="font-size:18px">Spelet som startade ${y} nollställs – pengar, lager och årtal. De andra startåren påverkas inte.</p>`, [
@@ -278,6 +303,7 @@ function setupGame(shopModule, opts) {
     if (type === 'event') setTimeout(() => UI.openEvent(game, data), 1500);
     if (type === 'review') setTimeout(() => UI.showReview(game, data), 600);
   });
+  KUI.koppla(game, { hud: () => { hudDirty = true; } });
   floor.onBoxClick = (d) => { if (!UI.modalOpen()) UI.openDelivery(game, d); };
   floor.onShowcaseClick = (what) => {
     if (UI.modalOpen()) return;
@@ -326,6 +352,8 @@ async function start(shopModule, opts = {}) {
   await avatarReady;
   setupGame(shopModule, opts);
   show('shop');
+  KUI.vidStart(game);
+  if (opts.gava && KA.harKarriar(game)) KUI.koa({ kind: 'gava' });
   if (coop instanceof CoopHost) coop.started();
   addBuildChatButton();
   if (want3d) enable3D();
@@ -414,11 +442,13 @@ const HOT = [
   { code: 'KeyP', k: 'P', h: 'staff' }, { code: 'KeyO', k: 'O', h: 'models' }, { code: 'KeyK', k: 'K', h: 'arcade' },
   { code: 'KeyN', k: 'N', h: 'news' }, { code: 'KeyR', k: 'R', h: 'room' }, { code: 'KeyV', k: 'V', h: 'view3d' },
   { code: 'KeyM', k: 'M', h: 'quick' }, { code: 'KeyS', k: 'S', h: 'city' },
+  { code: 'KeyC', k: 'C', h: 'karriar' }, { code: 'KeyD', k: 'D', h: 'gava' },
 ];
-const hotAvailable = (h) => !!game && !!({ shop: true, stock: true, quick: true, fit: game.shop.fit, staff: game.shop.staff, models: game.shop.models, arcade: game.hasArcadeRoom, news: (game.activeEvents || []).length, room: coop, view3d: game.shop.fit, city: !!game.city }[h]);
+const hotAvailable = (h) => !!game && !!({ shop: true, stock: true, quick: true, fit: game.shop.fit, staff: game.shop.staff, models: game.shop.models, arcade: game.hasArcadeRoom, news: (game.activeEvents || []).length, room: coop, view3d: game.shop.fit, city: !!game.city, karriar: KA.harKarriar(game), gava: KA.harKarriar(game) }[h]);
 function openQuickMenu(from = 'key') {
-  const T = game.shop.text || {};
+  const T = game.shop.text || {}, KT = game.shop.karriar?.T;
   const rows = [
+    ...(KT ? [['karriar', ...KT.quickKarriar], ['gava', ...KT.quickGava]] : []),
     ['shop', '🛒 Grossist', 'Beställ hem varor'], ['stock', '📦 Lager', 'Förråd och skyltning'], ['fit', '🏪 Butiken', 'Inredning, utrustning och lokal'],
     ['staff', '👥 Personal', 'Anställ, kurser och löner'], ['models', '🧩 Modeller', 'Egna modeller'], ['arcade', '🕹️ Arkad', 'Gå in och spela'],
     ['city', '🏙 Staden', 'Konkurrenterna och din marknadsandel'], ['news', '📰 Händelser', 'Det som pågår just nu'], ['room', '👥 Rummet', 'Koden och spelarna'], ['view3d', is3d() ? '🗺️ 2D-vyn' : '🧊 3D-vyn', is3d() ? 'Tillbaka till kartan' : 'Gå in i butiken'],
@@ -438,14 +468,20 @@ function openQuickMenu(from = 'key') {
   dlg.querySelectorAll('[data-order]').forEach((b) => (b.onclick = () => { UI.closeModal(); const o = game.orders.find((x) => String(x.id) === b.dataset.order); if (o) openBuild(o); }));
 }
 document.addEventListener('keydown', (e) => {
-  if (!game || screen !== 'shop' || UI.modalOpen() || UI.chatBarOpen() || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+  const latt = game && screen === 'shop' && KUI.lattOppen();   // en firanderuta ur Karriären stängs av en genväg
+  if (!game || screen !== 'shop' || (UI.modalOpen() && !latt) || UI.chatBarOpen() || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
   if (view3d?.active && (view3d.kitchen || view3d.mode === 'bench')) return;
+  if (latt) {
+    // rutans egen knapp (t.ex. G = Grymt!) går före; annars stänger en genväg rutan och gör sitt
+    if ($('#modal').querySelector(`[data-key="${e.key.toUpperCase()}"]`) || !(HOT.some((x) => x.code === e.code) || /^Digit[1-9]$/.test(e.code))) return;
+    UI.closeModal(); e.stopPropagation();
+  }
   const d = /^Digit([1-9])$/.exec(e.code);
   if (d) { const b = document.querySelectorAll('#orders .ocard button')[+d[1] - 1]; if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }
   const hot = HOT.find((x) => x.code === e.code);
   if (!hot || !hotAvailable(hot.h)) return;
-  if (hot.code === 'KeyS' && view3d?.active) return;   // i 3D går man bakåt med S – Staden nås via M
+  if ((hot.code === 'KeyS' || hot.code === 'KeyD') && view3d?.active) return;   // i 3D går man med WASD – Staden och belöningen nås via M
   e.preventDefault();
   hudHandlers[hot.h]();
   if (UI.modalOpen()) $('#modal').dataset.hotkey = hot.k;
@@ -464,6 +500,10 @@ const hudHandlers = {
   news: () => UI.openNews(game),
   city: () => UI.openCity(game),
   cityBoard: (g) => cityBoard(g),
+  karriar: () => KUI.openKarriar(game),
+  gava: () => KUI.openGava(game),
+  karriarChips: (g) => KUI.hudChips(g, g.city ? cityBoard(g) : null),
+  karriarBtns: (g, kb) => KUI.hudBtns(g, kb),
   stock: () => UI.openStock(game),
   room: () => openRoomInfo(),
   chat: () => openChat(),
@@ -677,6 +717,7 @@ function loop(now) {
       ordersTimer -= dt;
       if (hudDirty) { UI.renderHud(game, hudHandlers, coop ? { code: net.code, count: (coop instanceof CoopHost ? coop.players.size + 1 : coop.list.length) } : null); hudDirty = false; }
       if (ordersTimer <= 0) { UI.renderOrders(game, openBuild, floor.players); ordersTimer = 0.5; }
+      KUI.tick(game, { screen });   // belöningsrutor som väntar visas när ingen annan ruta är öppen
     }
     if (screen === 'build') { build.frame(dt); if (is3d() && build.order) { if (view3d.kitchen) view3d.renderKitchen(dt); else if (view3d.mode === 'bench') view3d.renderBench(dt); } }
     if (screen === 'play') { try { play.frame(dt); } catch (e) { console.error(e); } }
@@ -706,6 +747,9 @@ requestAnimationFrame(loop);
 Matt.starta({ version: VERSION, spel: () => game });
 startaAppuppdatering(() => !!game || !!document.querySelector('#menu')?.children.length);
 if (APPLAGE) { want3d = false; hudHandlers.view3d = () => {}; }
+KUI.hooks.openFittings = (g, tab) => UI.openFittings(g, tab);
+KUI.hooks.hud = () => { hudDirty = true; };
+KUI.bevakaSynlighet(() => (coop instanceof CoopClient ? null : game));
 
 // för test/felsökning
-window.PV = { get game() { return game; }, get build() { return build; }, get floor() { return floor; }, get view3d() { return view3d; }, enable3D, disable3D, get net() { return net; }, get coop() { return coop; }, get play() { return play; }, openBuild, startPlay, fmt };
+window.PV = { get game() { return game; }, get build() { return build; }, get floor() { return floor; }, get view3d() { return view3d; }, enable3D, disable3D, get net() { return net; }, get coop() { return coop; }, get play() { return play; }, openBuild, startPlay, fmt, KA, KUI };

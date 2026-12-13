@@ -101,7 +101,9 @@ export function repairOrder(game, names) {
     const items = build.map((p) => ({ cat: p.cat, part: p.id, own: true })).sort((a, c) => CAT_ORDER.indexOf(a.cat) - CAT_ORDER.indexOf(c.cat));
     const order = { template: 'reparation', tpl: t.id, title: `Reparation: ${t.name}`, name: rnd(names), items, year: y, repair: { fault: null } };
     const full = completeBuild(order);
-    const cands = applicableFaults(order, full);
+    // Verkstadsbrevet (core/karriar.js): Felsökning-nivån avgör hur svåra fel som kommer in
+    const any = applicableFaults(order, full), cap = game.careerRepairCap ?? 9;
+    const easy = any.filter((f) => f.stars <= cap), cands = easy.length ? easy : any;
     if (!cands.length) continue;
     const f = rnd(cands);
     order.repair = { fault: f.id, stars: f.stars, name: f.name };

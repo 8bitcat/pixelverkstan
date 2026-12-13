@@ -145,9 +145,11 @@ export function renderHud(game, h, room = null) {
     ${game.shop.dineIn && game.seatInfo ? (() => { const s = game.seatInfo(); return `<button class="chip fit-chip" data-h="fit" style="${s.free <= 0 ? 'background:#e23b5a;color:#fff' : ''}" title="Sittplatser: ${s.used} av ${s.total} upptagna. Fulla bord ger kö – bygg ut under Butiken, Lokal.">🪑 ${s.used}/${s.total}</button>`; })() : ''}
     ${game.shop.fit ? `<button class="chip fit-chip" data-h="fit" title="Butiken: dragningskraft, trivsel och rykte">🪧${game.fitStats.drag} 😊${game.fitStats.trivsel} ⭐${game.rykte}</button>` : ''}
     ${game.city && h.city ? (() => { const b = h.cityBoard?.(game); return b ? `<button class="chip city-chip" data-h="city" title="Staden – konkurrenterna och din marknadsandel (${b.me.pct} %)">🏙 ${b.me.rank}/${b.of}${kb('city')}</button>` : ''; })() : ''}
+    ${h.karriarChips ? h.karriarChips(game) : ''}
     ${(game.activeEvents || []).length ? `<button class="chip news-chip" data-h="news" title="Pågående händelser">📰 ${esc(game.activeEvents[0].ev.title)}${game.activeEvents.length > 1 ? ` +${game.activeEvents.length - 1}` : ''}</button>` : ''}
     ${room ? `<button class="chip room-chip" data-h="room" title="Rummet – koden och spelarna">👥 ${esc(room.code)} · ${room.count}</button><button class="btn" data-h="chat" title="Chatta (Enter)">💬</button>` : ''}
     <div class="hud-spacer"></div>
+    ${h.karriarBtns ? h.karriarBtns(game, kb) : ''}
     ${game.shop.fit ? '<button class="btn" data-h="fit" title="Bås, hyllor, inredning och lokal">🏪 Butiken' + kb('fit') + '</button>' : ''}
     ${game.hasArcadeRoom ? '<button class="btn" data-h="arcade" title="Arkadrummet – gå in och spela">🕹️ Arkad' + kb('arcade') + '</button>' : ''}
     ${game.shop.models ? '<button class="btn" data-h="models" title="Egna datormodeller – lansera, recenseras, sälj">🧩 Modeller' + kb('models') + '</button>' : ''}

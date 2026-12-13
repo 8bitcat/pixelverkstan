@@ -4,6 +4,8 @@ import { FIRST_NAMES, makeLook } from './people.js';
 import { SLOT_SIZES, MAX_SLOTS } from './floor-plans.js';
 import { tickStaff, hire as staffHire, fire as staffFire, train as staffTrain, release as staffRelease } from './staff.js';
 import { initRival, tickRival, stageFor, ensureCity, cityYear, rivalName } from './rival.js';
+// Karriären: Verkstadsbrevets färdigheter, dagliga uppdrag och glada ögonblick (core/karriar.js)
+import { ensureCareer, careerPaid, careerKind, tipBonus, diagMul, tierCap, repairCap } from './karriar.js';
 
 const QUEUE_PATIENCE = 75;   // sekunder i kön
 const MAX_QUEUE = 3;
@@ -54,6 +56,7 @@ export class Game {
     this.years = [];        // bokslut per år som gått
     this.awards = [];       // galor: decenniets butik
     this.ledger = null;     // snapshot vid årets början
+    this.career = null;     // Karriären: färdigheter och vad som firats (core/karriar.js)
     // mirror = klient i co-op: läget kommer från värden, ingen egen simulering eller sparning
     this.mirror = !!opts.mirror;
     if (this.mirror) { this.startYear = opts.startYear ?? 2021; this.xp = 0; this.money = 0; this.stock = {}; this.stats = { served: 0, declined: 0, lost: 0, earned: 0, stars: 0 }; this.tutorialStep = 99; }
@@ -82,6 +85,7 @@ export class Game {
     this.models = []; this.bulk = []; this.staff = []; this.staffing = { cands: [], candYear: null, payT: 0 };
     initRival(this); this.years = []; this.awards = []; this.ledger = this.newLedger(startYear);
     this.supplier = 'lokal'; this.partners = [];
+    this.career = null; ensureCareer(this, { sxp: {} });
     // händelser före startåret har redan hänt
     this.events = { seen: (this.shop.events?.EVENTS || []).filter((e) => e.year < startYear).map((e) => e.id), active: [], pending: null, dyn: {} };
     this.save();
@@ -99,7 +103,8 @@ export class Game {
     const start = this.startInfo ? { template: this.startInfo.template, builds: (this.startInfo.builds || []).map((b) => (b || []).map((p) => p.id)) } : null;
     // lådor som är på väg sparas som framme
     const deliveries = this.deliveries.map((d) => ({ id: d.id, items: d.items, state: 'arrived' }));
-    const data = { v: 7, money, xp, stock, shown: this.shown, deliveries, stats: this.stats, tutorialStep, startYear: this.startYear, start, nextId: this.nextId, fit: this.fit, demand: this.demand, deskPc: this.deskPc, models: this.models, events: this.events, bulk: this.bulk, staff: this.staff, staffing: this.staffing, rival: this.rival, city: this.city, years: this.years, awards: this.awards, ledger: this.ledger, supplier: this.supplier, partners: this.partners };
+    if (this.career) this.career.seen = Date.now();   // «Medan du var borta» räknar från senaste sparningen
+    const data = { v: 7, money, xp, stock, shown: this.shown, deliveries, stats: this.stats, tutorialStep, startYear: this.startYear, start, nextId: this.nextId, fit: this.fit, demand: this.demand, deskPc: this.deskPc, models: this.models, events: this.events, bulk: this.bulk, staff: this.staff, staffing: this.staffing, rival: this.rival, city: this.city, years: this.years, awards: this.awards, ledger: this.ledger, supplier: this.supplier, partners: this.partners, career: this.career };
     try { localStorage.setItem(this.saveKey, JSON.stringify(data)); } catch { /* privat läge */ }
   }
   load() {
@@ -137,6 +142,8 @@ export class Game {
       if (d.start?.builds) this.startInfo = { template: d.start.template, builds: d.start.builds.map((ids) => ids.map((id) => this.shop.part[id]).filter(Boolean)) };
       // staden (äldre sparningar har bara game.rival: staden byggs upp för året man är på)
       try { this.city = d.city && typeof d.city === 'object' ? d.city : null; ensureCity(this); } catch (e) { console.warn('staden', e); this.city = null; }
+      // karriären (äldre sparningar får färdigheter efter det de gjort); seen = när spelet senast sparades
+      this.career = null; ensureCareer(this, d.career || null); this._seenAtLoad = this.career.seen || 0;
       return true;
     } catch { return false; }
   }
@@ -529,6 +536,9 @@ export class Game {
   get progress() { return (this.year - this.startYear) / Math.max(1, this.lastYear - this.startYear); }
   get level() { return 1 + Math.min(4, Math.floor(this.progress * 5)); }
   onSale(p) { return p.year <= this.year && (p.until ?? 9999) >= this.year; }
+  // Verkstadsbrevet: hur dyra byggen och hur svåra datorfel kunderna kommer med (orders.js, faults.js)
+  get careerTierCap() { return tierCap(this); }
+  get careerRepairCap() { return repairCap(this); }
   levelInfo() {
     const y = this.year, era = this.shop.eraOf ? this.shop.eraOf(y) : { title: '' };
     const done = y >= this.lastYear;
@@ -896,7 +906,7 @@ export class Game {
     if (order.repair || order.consoleRepair) {
       // datorn (eller konsolen) står på bänken med felet inlagt; diagnosavgiften betalas direkt
       o.build = order.consoleRepair ? (this.shop.makeConsoleBuild?.(o) || null) : this.shop.makeRepairBuild ? this.shop.makeRepairBuild(o) : null;
-      const fee = Math.round((this.shop.diagnosisFee || 150) * this.eventMul('diag'));
+      const fee = Math.round((this.shop.diagnosisFee || 150) * this.eventMul('diag') * (order.consoleRepair ? 1 : diagMul(this)));
       this.money += fee; this.stats.earned += fee;
       this.emit('toast', { text: order.consoleRepair && this.shop.konsol ? this.shop.konsol.KTEXT.acceptToast(c.name, this.shop.part[order.items[0]?.part]?.name || 'konsol', fmt(fee)) : `🔧 ${c.name} lämnar in datorn. Diagnosavgift +${fmt(fee)} kr.`, kind: 'good' });
     }
@@ -926,12 +936,12 @@ export class Game {
     const price = this.shop.priceFor(o, o.chosen);
     if (o.opts?.oc && !o.opts.burnin && Math.random() < 0.3) { result = { ...result, stars: Math.max(1, (result.stars || 1) - 1) }; this.emit('toast', { text: `⚡ Överklockningen är ostabil – ${o.name} muttrar. Burn-in-test nästa gång?`, kind: 'bad' }); }
     if (o.opts?.garanti) this.stats.stars = (this.stats.stars || 0) + 2;
-    const tipMul = 1 + this.rykte / 40 + (this.fit.items.kaffe ? 0.05 : 0);
+    const tipMul = (1 + this.rykte / 40 + (this.fit.items.kaffe ? 0.05 : 0)) * (1 + tipBonus(this, o));
     const tip = result.stars >= 3 ? Math.round(this.shop.feeFor(o) * 0.5 * tipMul / 10) * 10 : result.stars === 2 ? Math.round(this.shop.feeFor(o) * 0.2 * tipMul / 10) * 10 : 0;
     const bonus = (result.help === false ? Math.round(price * 0.15 / 10) * 10 : 0) + (this.eventVal('bonus') || 0);
     if (o.consoleRepair) this.stats.konsolRep = (this.stats.konsolRep || 0) + 1;
     if (o.model) { const m = this.modelOf(o.model); if (m) { m.sold++; m.earned += price; m.hype = Math.min(2, m.hype + 0.03); this.stats.modelSold = (this.stats.modelSold || 0) + 1; } }
-    o.payout = { price, tip, bonus, total: price + tip + bonus, xp: this.shop.xpFor(o) + result.stars * 2 + (bonus ? 5 : 0), stars: result.stars };
+    o.payout = { price, tip, bonus, total: price + tip + bonus, xp: this.shop.xpFor(o) + result.stars * 2 + (bonus ? 5 : 0), stars: result.stars, kind: careerKind(o), pro: result.help === false };
     this.orders = this.orders.filter((x) => x !== o);
     if (c) {
       c.phase = 'ready'; c.payout = o.payout; c.patience = Infinity;
@@ -947,6 +957,7 @@ export class Game {
     const before = this.year;
     this.money += p.total; this.xp += p.xp;
     this.stats.served++; this.stats.earned += p.total; this.stats.stars += p.stars;
+    careerPaid(this, p, c?.order);
     if (c?.order.tutorial !== undefined) {
       this.tutorialStep++;
       if (this.tutorialStep === this.shop.tutorialCount) setTimeout(() => this.emit('toast', { text: 'Nu kör du på egen hand! Fyll på lagret hos 🛒 Grossisten.', kind: '' }), 3500);

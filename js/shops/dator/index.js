@@ -13,6 +13,7 @@ import * as staff from './staff.js';
 import * as suppliers from './suppliers.js';
 import * as services from './services.js';
 import * as city from './konkurrenter.js';
+import * as karriar from './karriar-text.js';
 import { iconCanvas } from './art.js';
 import { Desk } from './desk.js';
 import * as konsol from './konsolrep.js';
@@ -67,6 +68,8 @@ export default {
   suppliers,
   // konkurrenterna i staden (konkurrenter.js – logiken i core/rival.js, rutan i core/ui-staden.js)
   city,
+  // Karriären: Verkstadsbrevet, dagens belöning, uppdrag och texterna (karriar-text.js – logiken i core/karriar.js)
+  karriar,
   // tjänster (services.js)
   services,
   serviceOrder: services.serviceOrder,
