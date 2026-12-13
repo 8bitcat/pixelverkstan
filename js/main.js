@@ -31,6 +31,8 @@ import { setTextFilter } from './core/pixfont.js';
 import { parodi, parodiCanvas, startDomParodi } from './shops/dator/parodi.js';
 // telefon liggande: egen layout för butiken och bygget (core/mobil.js, css/mobil.css)
 import * as Mob from './core/mobil.js';
+// ljud och musik (core/ljud.js) kopplat till spelets händelser (core/ljudspel.js)
+import * as LS from './core/ljudspel.js';
 // appen visar parodinamn på märken och spel (Intol, NVIDEA …) – i pixeltexten, på canvas och i dialogerna
 if (APPLAGE) { setTextFilter(parodi); parodiCanvas(); startDomParodi(); }
 
@@ -150,6 +152,7 @@ function queueRefresh() { if (refreshQueued) return; refreshQueued = true; reque
 function show(name) {
   screen = name;
   document.body.dataset.screen = name;
+  LS.skarm(name, game?.year || menyAr());
   for (const id of ['menu', 'shop', 'build', 'lobby', 'play', 'arcade']) $('#' + id)?.classList.toggle('hidden', id !== name);
   if (name === 'shop') { floor.resize(); if (is3d()) view3d.resize(); hudDirty = true; }
   if (name === 'play') requestAnimationFrame(() => play.resize());
@@ -157,6 +160,8 @@ function show(name) {
   if (name === 'build') { Mob.ordnaBygg(); requestAnimationFrame(() => build.resize()); }
 }
 
+// året för menymusiken innan något spel är igång: senast spelade startåret
+const menyAr = () => { try { return +localStorage.getItem('pixelverkstan_last_dator') || 1983; } catch { return 1983; } };
 const store = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
@@ -293,7 +298,10 @@ function setupGame(shopModule, opts) {
   if (view3d) view3d.attach(game, floor);
   build = new BuildView(game, {
     act,
-    onOp: (order, op) => { if (coop instanceof CoopHost) coop.localOp(order, op); else if (coop) coop.op(order, op); },
+    onOp: (order, op) => {
+      LS.byggOp(build, op);   // ljudet för handgreppet (core/ljudspel.js)
+      if (coop instanceof CoopHost) coop.localOp(order, op); else if (coop) coop.op(order, op);
+    },
     onCursor: (data) => { if (coop instanceof CoopHost) coop.localCursor(data); else if (coop) coop.cursor(data); },
     onExit: () => { leaveWorkshop(); show('shop'); },
     // 3D-köket: den färdiga brickan blir ett föremål i händerna (remote = en kompis tryckte: den ställs på disken)
@@ -326,6 +334,7 @@ function setupGame(shopModule, opts) {
     if (type === 'review') setTimeout(() => UI.showReview(game, data), 600);
   });
   KUI.koppla(game, { hud: () => { hudDirty = true; } });
+  LS.kopplaLjudTillSpel(game);
   if (APPLAGE) UIA.koppla(game);   // köpen, betygsfrågan, notisfrågan, kompisstatusen
   floor.onBoxClick = (d) => { if (!UI.modalOpen()) UI.openDelivery(game, d); };
   floor.onShowcaseClick = (what) => {
@@ -738,6 +747,7 @@ function loop(now) {
     game.update(dt, { shopVisible: screen === 'shop' && !UI.modalOpen() });
     floor.update(dt);
     coop?.update(dt);
+    LS.kundTick(game);
     // beställningen försvann (kunden gav upp eller en kompis levererade)
     if (screen === 'build' && build.order && !game.orders.includes(build.order)) { build.order = null; leaveWorkshop(); show('shop'); }
     if (screen === 'shop') {
@@ -810,6 +820,9 @@ if (APPLAGE) store.set('pixelverkstan_app_startad', '1');
   if (room.length === 4) requireName(() => joinRoom(room));
 });
 requestAnimationFrame(loop);
+// ljudet: klick på knapparna, rutorna och menymusiken (spelar först efter första trycket – iOS)
+LS.kopplaGranssnitt();
+if (screen === 'menu') LS.skarm('menu', menyAr());
 
 // appen: statistik (bara i appen eller med ?stats8=1), självuppdatering när första skärmen står och inget 3D-läge
 Matt.starta({ version: VERSION, spel: () => game });
@@ -820,4 +833,4 @@ KUI.hooks.hud = () => { hudDirty = true; };
 KUI.bevakaSynlighet(() => (coop instanceof CoopClient ? null : game));
 
 // för test/felsökning
-window.PV = { get game() { return game; }, get build() { return build; }, get floor() { return floor; }, get view3d() { return view3d; }, enable3D, disable3D, get net() { return net; }, get coop() { return coop; }, get play() { return play; }, openBuild, startPlay, fmt, KA, KUI };
+window.PV = { Ljud: LS.Ljud, get game() { return game; }, get build() { return build; }, get floor() { return floor; }, get view3d() { return view3d; }, enable3D, disable3D, get net() { return net; }, get coop() { return coop; }, get play() { return play; }, openBuild, startPlay, fmt, KA, KUI };

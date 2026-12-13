@@ -17,7 +17,7 @@
 //   lodkolv konsol_start konsol_ok            konsolbänken: löda, konsolen startar, konsolen fungerar
 //   nyttar belonning                          nivå upp / nytt år (fanfar), belöning/konfetti
 //
-// SÅ KOPPLAS DET IN (nästa steg, i main.js/ui.js – den här filen rör inget annat):
+// SÅ KOPPLAS DET IN (gjort i core/ljudspel.js, anropas från main.js – den här filen rör inget annat):
 //   main.js setupGame(), när game finns:  import * as Ljud from './core/ljud.js';
 //       Ljud.kopplaTillSpel(game);        // game.on: 'delivery' → leverans, 'unpacked' → uppackning, 'levelup' → nyar()
 //                                         //   + rätt epoks musik, 'toast' med "+… kr" → kassa, 'toast' kind 'bad' → last
@@ -71,6 +71,9 @@ let onskad = null;            // låten som ska spela (även när musiken är av
 let lage = 'butik';
 let duckTills = 0;
 const senast = new Map();     // namn → tid (samma ljud tätare än 40 ms spelas inte igen)
+// de senaste ljuden och låtarna som faktiskt startade (felsökning och tools/ljud-test.mjs)
+export const spelat = [];
+function logga(namn) { spelat.push(namn); if (spelat.length > 60) spelat.shift(); }
 
 const bas = () => { try { return new URL(MAPP, document.baseURI).href; } catch { return MAPP; } };
 
@@ -177,6 +180,7 @@ export function spela(namn, { vol = 1, fart = 1 } = {}) {
       const s = ac.createBufferSource(), g = ac.createGain();
       s.buffer = buf; s.playbackRate.value = fart; g.gain.value = vol;
       s.connect(g).connect(sfxBus); s.start();
+      logga(namn);
     } catch { /* ok */ }
   });
 }
@@ -228,6 +232,7 @@ function startaOnskad() {
     s.start();
     stoppaMusik(KORSTONING);
     nu = { namn, src: s, gain: g };
+    logga('♪' + namn);
   });
 }
 
@@ -254,6 +259,7 @@ export function nyar() {
     s.buffer = buf;
     s.connect(g).connect(inst.musik ? musikBus : sfxBus);   // musiken av men ljudet på: jingeln som ett ljud
     s.start();
+    logga('♪nyar');
     duckTills = t + lang;
     if (nu) {
       const gg = nu.gain.gain;
@@ -276,7 +282,7 @@ export function kopplaTillSpel(game, { aret = () => game.year } = {}) {
       nyar();
       if (lage !== 'verkstad') setTimeout(() => musikFor(aret(), lage), 1500);
     } else if (typ === 'toast' && data) {
-      if (data.kind === 'bad') spela('last');
+      if (data.kind === 'bad') spela(/tröttnade/.test(data.text || '') ? 'sur' : 'last');   // en kund som gick är sur, annat är nekat/låst
       else if (/^\+\s?\d/.test(data.text || '')) spela('kassa');   // "+1 200 kr" när kunden betalar (game.pay)
     }
   });
@@ -289,6 +295,9 @@ export function kopplaKnappar(rot = document) {
   knapparKopplade = true;
   rot.addEventListener('click', (e) => {
     const b = e.target && e.target.closest && e.target.closest('button, .btn, [role="button"]');
-    if (b && !b.disabled && !b.hasAttribute('data-tyst')) spela('klick', { fart: 0.97 + Math.random() * 0.06 });
+    if (!b || b.disabled || b.hasAttribute('data-tyst')) return;
+    // en låst sak (startår, lokal, hylla som inte går att köpa än) låter «nej»
+    if (b.closest('[data-locked], .year-locked, .locked, .closed')) spela('last');
+    else spela('klick', { fart: 0.97 + Math.random() * 0.06 });
   }, { capture: true, passive: true });
 }
