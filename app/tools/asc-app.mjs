@@ -14,6 +14,7 @@
 //   node app/tools/asc-app.mjs push        Push Notifications på App ID:t (bundleIdCapabilities)
 //   node app/tools/asc-app.mjs bygge       koppla senaste VALID-bygget till versionen
 //   node app/tools/asc-app.mjs skicka      Add for Review (version + köpen i samma inskick) – BARA på Carls uttryckliga ja
+//   node app/tools/asc-app.mjs avbryt      dra tillbaka inskicket som väntar (WAITING_FOR_REVIEW) för att byta bygge
 //   node app/tools/asc-app.mjs nyversion --version 1.1
 // App Privacy: app/tools/apple-privacy.rb satt + stats-server/tools/privacy-statistik.rb (Apple ID-sessionen, inget API).
 import fs from 'fs';
@@ -331,6 +332,20 @@ async function skicka() {
   await call('PATCH', `/v1/reviewSubmissions/${rs.id}`, { data: { type: 'reviewSubmissions', id: rs.id, attributes: { submitted: true } } });
   console.log(`✓ inskickad till App Review: ${v.attributes.versionString} med bygge ${b.data.attributes.version}`);
 }
+// Dra tillbaka inskicket som väntar (för att byta bygge). Bara WAITING_FOR_REVIEW – är det IN_REVIEW rörs det inte.
+async function avbryt() {
+  const app = await appen();
+  const rs = (await alla(`/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&limit=50`));
+  const gr = rs.find((r) => r.attributes.state === 'IN_REVIEW');
+  if (gr) { console.log(`- inskicket ${gr.id.slice(0, 8)} granskas redan (IN_REVIEW) – rör det inte`); return false; }
+  const v = rs.filter((r) => r.attributes.state === 'WAITING_FOR_REVIEW');
+  if (!v.length) { console.log('- inget inskick som väntar'); return false; }
+  for (const r of v) {
+    await call('PATCH', `/v1/reviewSubmissions/${r.id}`, { data: { type: 'reviewSubmissions', id: r.id, attributes: { canceled: true } } });
+    console.log(`✓ inskicket ${r.id.slice(0, 8)} dras tillbaka`);
+  }
+  return true;
+}
 async function nyversion() {
   const app = await appen(), vs = opt('version', '');
   if (!/^\d+\.\d+(\.\d+)?$/.test(vs)) throw new Error('ange --version 1.1');
@@ -340,6 +355,6 @@ async function nyversion() {
   console.log(`✓ ${app.attributes.name} ${vs} skapad (PREPARE_FOR_SUBMISSION)`);
 }
 
-const K = { koll, info, version, bilder, granskning, film, pris, push, bygge, skicka, nyversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await push(); await bygge(); console.log('Skicka in först på Carls ja: node app/tools/asc-app.mjs skicka'); } };
+const K = { koll, info, version, bilder, granskning, film, pris, push, bygge, skicka, avbryt, nyversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await push(); await bygge(); console.log('Skicka in först på Carls ja: node app/tools/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();
