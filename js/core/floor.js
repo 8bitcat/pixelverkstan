@@ -6,7 +6,7 @@
 //   rect.left + offX + x*scale, rect.top + offY + y*scale. Bröstet ligger ca 12–20 px
 //   ovanför fötterna (y-12 träffar kunden).
 import { drawPerson, SHOPKEEPER, makeLook } from './people.js';
-import { stageFor as rivalStage } from './rival.js';
+import { streetRival } from './rival.js';
 import { Pix, hex, mix, mul, hsl, bayer, SMALL, BIG, textW, ctxText, eachTextPixel, css } from './floor-pix.js';
 import * as LY from './floor-layout.js';
 import * as SC from './floor-scene.js';
@@ -76,8 +76,9 @@ export class Floor {
     this.lokal = lokal; this.openSlots = open;
     this.fitSig = JSON.stringify(fit);
     this.street = SC.paintStreet({ items });
-    // konkurrentens skylt på huset mittemot
-    { const rv = rivalStage(this.game.year), sctx = this.street.getContext('2d'), label = rv.name.toUpperCase(), w = textW(SMALL, label) + 6, x = 146 - Math.round(w / 2), y = 41;
+    // konkurrentens skylt på huset mittemot (staden: filialen mitt emot eller den starkaste butiken på gatan)
+    this.acrossSig = g.city?.across ?? null;
+    { const rv = streetRival(this.game), sctx = this.street.getContext('2d'), label = rv.name.toUpperCase(), w = textW(SMALL, label) + 6, x = 146 - Math.round(w / 2), y = 41;
       sctx.fillStyle = '#17151a'; sctx.fillRect(x - 1, y - 1, w + 2, 10); sctx.fillStyle = rv.color; sctx.fillRect(x, y, w, 8); ctxText(sctx, SMALL, label, x + 3, y + 2, '#17151a'); }
     this.clouds = SC.paintClouds();
     // stjärnobjektet
@@ -685,7 +686,7 @@ export class Floor {
     this.sigT = 0.25;
     const g = this.game, shop = this.shop;
     const fitSig = JSON.stringify(g.fit || null);
-    if (g.year !== this.heroYear || fitSig !== this.fitSig) { this.build(); this.sig = null; }
+    if (g.year !== this.heroYear || fitSig !== this.fitSig || (g.city?.across ?? null) !== this.acrossSig) { this.build(); this.sig = null; }
     const sig = Object.keys(g.shown).map((id) => id + ':' + g.shownFree(id)).join(',');
     if (sig === this.sig) return;
     this.sig = sig;

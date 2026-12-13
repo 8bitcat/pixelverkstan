@@ -573,3 +573,16 @@ kbd {
 .quickmenu .btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; white-space: normal; text-align: left; font-size: 22px; padding: 10px 12px; }
 .quickmenu .btn small { font: 16px var(--font, monospace); opacity: .75; }
 .quickmenu h3 { grid-column: 1 / -1; margin: 6px 0 0; font: 20px var(--head); }
+
+/* 🏙 Staden: konkurrenterna (js/core/ui-staden.js) */
+.staden canvas.stad-sky, .stad-news canvas.stad-sky { display: block; margin: 0 auto 8px; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); image-rendering: pixelated; height: auto; }
+.stad-sum { font-size: 20px; margin: 4px 0 8px; }
+.stad-row.du { background: #e2f7fb; }
+.stad-rank { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--ink); font: 20px var(--head); color: #17151a; }
+.stad-pct { font: 22px var(--head); white-space: nowrap; }
+.stad-row .nm small { font: 15px var(--font); }
+.stad-log { display: flex; flex-direction: column; gap: 2px; font-size: 17px; }
+.stad-closed, .stad-how { font-size: 16px; line-height: 1.1; }
+.stad-news button { margin-top: 6px; }
+.city-chip { cursor: pointer; }
+.stad-boktop { font-weight: normal; font-size: 16px; }

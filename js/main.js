@@ -16,6 +16,7 @@ import { ArcadeRoom } from './core/arcade-room.js';
 import { APPLAGE } from './core/applage.js';
 import { VERSION } from './version.js';
 import * as Matt from './core/matt.js';
+import { cityBoard } from './core/rival.js';
 import { startaAppuppdatering } from './core/appuppdatering.js';
 
 const $ = (s) => document.querySelector(s);
@@ -412,15 +413,15 @@ const HOT = [
   { code: 'KeyG', k: 'G', h: 'shop' }, { code: 'KeyL', k: 'L', h: 'stock' }, { code: 'KeyB', k: 'B', h: 'fit' },
   { code: 'KeyP', k: 'P', h: 'staff' }, { code: 'KeyO', k: 'O', h: 'models' }, { code: 'KeyK', k: 'K', h: 'arcade' },
   { code: 'KeyN', k: 'N', h: 'news' }, { code: 'KeyR', k: 'R', h: 'room' }, { code: 'KeyV', k: 'V', h: 'view3d' },
-  { code: 'KeyM', k: 'M', h: 'quick' },
+  { code: 'KeyM', k: 'M', h: 'quick' }, { code: 'KeyS', k: 'S', h: 'city' },
 ];
-const hotAvailable = (h) => !!game && !!({ shop: true, stock: true, quick: true, fit: game.shop.fit, staff: game.shop.staff, models: game.shop.models, arcade: game.hasArcadeRoom, news: (game.activeEvents || []).length, room: coop, view3d: game.shop.fit }[h]);
+const hotAvailable = (h) => !!game && !!({ shop: true, stock: true, quick: true, fit: game.shop.fit, staff: game.shop.staff, models: game.shop.models, arcade: game.hasArcadeRoom, news: (game.activeEvents || []).length, room: coop, view3d: game.shop.fit, city: !!game.city }[h]);
 function openQuickMenu(from = 'key') {
   const T = game.shop.text || {};
   const rows = [
     ['shop', '🛒 Grossist', 'Beställ hem varor'], ['stock', '📦 Lager', 'Förråd och skyltning'], ['fit', '🏪 Butiken', 'Inredning, utrustning och lokal'],
     ['staff', '👥 Personal', 'Anställ, kurser och löner'], ['models', '🧩 Modeller', 'Egna modeller'], ['arcade', '🕹️ Arkad', 'Gå in och spela'],
-    ['news', '📰 Händelser', 'Det som pågår just nu'], ['room', '👥 Rummet', 'Koden och spelarna'], ['view3d', is3d() ? '🗺️ 2D-vyn' : '🧊 3D-vyn', is3d() ? 'Tillbaka till kartan' : 'Gå in i butiken'],
+    ['city', '🏙 Staden', 'Konkurrenterna och din marknadsandel'], ['news', '📰 Händelser', 'Det som pågår just nu'], ['room', '👥 Rummet', 'Koden och spelarna'], ['view3d', is3d() ? '🗺️ 2D-vyn' : '🧊 3D-vyn', is3d() ? 'Tillbaka till kartan' : 'Gå in i butiken'],
   ].filter(([h]) => hotAvailable(h));
   const key = (h) => HOT.find((x) => x.h === h).k;
   const orders = game.orders.filter((o) => !(o.service && o.serviceT != null)).slice(0, 9);
@@ -444,6 +445,7 @@ document.addEventListener('keydown', (e) => {
   if (d) { const b = document.querySelectorAll('#orders .ocard button')[+d[1] - 1]; if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }
   const hot = HOT.find((x) => x.code === e.code);
   if (!hot || !hotAvailable(hot.h)) return;
+  if (hot.code === 'KeyS' && view3d?.active) return;   // i 3D går man bakåt med S – Staden nås via M
   e.preventDefault();
   hudHandlers[hot.h]();
   if (UI.modalOpen()) $('#modal').dataset.hotkey = hot.k;
@@ -460,6 +462,8 @@ const hudHandlers = {
   models: () => UI.openModels(game),
   staff: () => UI.openStaff(game),
   news: () => UI.openNews(game),
+  city: () => UI.openCity(game),
+  cityBoard: (g) => cityBoard(g),
   stock: () => UI.openStock(game),
   room: () => openRoomInfo(),
   chat: () => openChat(),

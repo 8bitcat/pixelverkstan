@@ -3,7 +3,7 @@
 import { FIRST_NAMES, makeLook } from './people.js';
 import { SLOT_SIZES, MAX_SLOTS } from './floor-plans.js';
 import { tickStaff, hire as staffHire, fire as staffFire, train as staffTrain, release as staffRelease } from './staff.js';
-import { initRival, tickRival, stageFor } from './rival.js';
+import { initRival, tickRival, stageFor, ensureCity, cityYear, rivalName } from './rival.js';
 
 const QUEUE_PATIENCE = 75;   // sekunder i kön
 const MAX_QUEUE = 3;
@@ -48,6 +48,7 @@ export class Game {
     this.staff = [];        // anställda (core/staff.js)
     this.staffing = { cands: [], candYear: null, payT: 0 };
     this.rival = null;      // konkurrenten (core/rival.js)
+    this.city = null;       // staden: konkurrerande butiker och marknadsandelar (core/rival.js, shop.city)
     this.supplier = 'lokal'; // grossist (shops/dator/suppliers.js)
     this.partners = [];     // märkesprogram man är med i
     this.years = [];        // bokslut per år som gått
@@ -98,7 +99,7 @@ export class Game {
     const start = this.startInfo ? { template: this.startInfo.template, builds: (this.startInfo.builds || []).map((b) => (b || []).map((p) => p.id)) } : null;
     // lådor som är på väg sparas som framme
     const deliveries = this.deliveries.map((d) => ({ id: d.id, items: d.items, state: 'arrived' }));
-    const data = { v: 7, money, xp, stock, shown: this.shown, deliveries, stats: this.stats, tutorialStep, startYear: this.startYear, start, nextId: this.nextId, fit: this.fit, demand: this.demand, deskPc: this.deskPc, models: this.models, events: this.events, bulk: this.bulk, staff: this.staff, staffing: this.staffing, rival: this.rival, years: this.years, awards: this.awards, ledger: this.ledger, supplier: this.supplier, partners: this.partners };
+    const data = { v: 7, money, xp, stock, shown: this.shown, deliveries, stats: this.stats, tutorialStep, startYear: this.startYear, start, nextId: this.nextId, fit: this.fit, demand: this.demand, deskPc: this.deskPc, models: this.models, events: this.events, bulk: this.bulk, staff: this.staff, staffing: this.staffing, rival: this.rival, city: this.city, years: this.years, awards: this.awards, ledger: this.ledger, supplier: this.supplier, partners: this.partners };
     try { localStorage.setItem(this.saveKey, JSON.stringify(data)); } catch { /* privat läge */ }
   }
   load() {
@@ -134,6 +135,8 @@ export class Game {
       this.deliveries = (d.deliveries || []).map((x) => ({ ...x, items: Object.fromEntries(Object.entries(x.items || {}).filter(([id]) => this.shop.part[id])), state: 'arrived' })).filter((x) => Object.keys(x.items).length);
       if (d.nextId) this.nextId = Math.max(this.nextId, d.nextId);
       if (d.start?.builds) this.startInfo = { template: d.start.template, builds: d.start.builds.map((ids) => ids.map((id) => this.shop.part[id]).filter(Boolean)) };
+      // staden (äldre sparningar har bara game.rival: staden byggs upp för året man är på)
+      try { this.city = d.city && typeof d.city === 'object' ? d.city : null; ensureCity(this); } catch (e) { console.warn('staden', e); this.city = null; }
       return true;
     } catch { return false; }
   }
@@ -355,7 +358,7 @@ export class Game {
   closeYear(year) {
     const L = this.ledger || this.newLedger(year);
     const revenue = (this.stats.earned || 0) - L.earned, cash = this.money - L.money;
-    const e = { year, revenue, expenses: Math.max(0, revenue - cash), profit: cash, served: this.stats.served - L.served, lost: this.stats.lost - L.lost, sold: (this.stats.modelSold || 0) - (L.sold || 0), wages: (this.stats.wages || 0) - (L.wages || 0), rykte: this.rykte, rival: this.rival ? { name: stageFor(year).name, strength: +this.rival.strength.toFixed(2) } : null };
+    const e = { year, revenue, expenses: Math.max(0, revenue - cash), profit: cash, served: this.stats.served - L.served, lost: this.stats.lost - L.lost, sold: (this.stats.modelSold || 0) - (L.sold || 0), wages: (this.stats.wages || 0) - (L.wages || 0), rykte: this.rykte, rival: this.rival ? { name: stageFor(year).name, strength: +this.rival.strength.toFixed(2) } : null, city: cityYear(this) };
     (this.years ||= []).push(e);
     if (this.years.length > 60) this.years.shift();
     this.ledger = this.newLedger(this.year);
@@ -861,7 +864,7 @@ export class Game {
       this.emit('toast', { text: `${c.name} tröttnade på att köa.`, kind: 'bad' });
     }
     // arga kunder säger ibland vart de går i stället
-    if (mood === 'angry' && this.rival && Math.random() < 0.3 + this.rival.strength * 0.5) c.say = stageFor(this.year).name;
+    if (mood === 'angry' && this.rival && Math.random() < 0.3 + this.rival.strength * 0.5) c.say = rivalName(this);
     c.phase = 'leaving'; c.mood = mood; c.bubbleT = 2.5;
     this.save(); this.emit('change');
   }
