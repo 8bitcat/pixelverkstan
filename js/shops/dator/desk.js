@@ -173,12 +173,17 @@ export class Desk {
     v.say($t`Klick! ${esc(plug.name)} sitter i ${esc(port.label.toLowerCase())}.`, 'info');
     v.refresh();
   }
+  // närmaste uttag inom marginalen: på telefonen är baksidan liten och marginalen täcker grannuttaget
+  // (PS/2-musen ligger 2 px under tangentbordet – förut vann alltid det första i listan)
   portAt(pt, pad = 0) {
+    let best = null, bestD = Infinity;
     for (const port of this.ports()) {
       const [x, y, w, h] = this.rearRect(port);
-      if (pt[0] >= x - pad && pt[0] <= x + w + pad && pt[1] >= y - pad && pt[1] <= y + h + pad) return port;
+      if (!(pt[0] >= x - pad && pt[0] <= x + w + pad && pt[1] >= y - pad && pt[1] <= y + h + pad)) continue;
+      const dx = Math.max(x - pt[0], 0, pt[0] - (x + w)), dy = Math.max(y - pt[1], 0, pt[1] - (y + h)), d = Math.hypot(dx, dy);
+      if (d < bestD) { best = port; bestD = d; }
     }
-    return null;
+    return best;
   }
   onPointerDown(pt) {
     const v = this.view, d = this.d, si = this.si;
