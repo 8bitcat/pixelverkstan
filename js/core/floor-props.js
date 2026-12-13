@@ -256,6 +256,36 @@ export function makeTvCorner(W, year) {
   return { img: P.flush(), W, H, screen, spots, cav: { x: 3, y: cav0, w: W - 6, h: cav1 - cav0 }, tv: true };
 }
 
+// ---------- Monter för färdigbyggda datorer: podie med datorerna överst, kartongerna i facket under ----------
+// Datorerna och kartongerna ritas dynamiskt (floor.js renderFardig, shops/dator/art-fardig.js).
+export function makeFardigMonter(W, year) {
+  const H = 80, P = new Pix(W, H);
+  const top = 46, cav0 = 52, cav1 = 70, base = 74;
+  // bakvägg: perforerad skiva i butiksblått med en skylt överst
+  for (let y = 9; y < top; y++) for (let x = 2; x < W - 2; x++) P.px(x, y, ((x % 4 === 1) && (y % 4 === 1)) ? 0x1f3f78 : mix(0x2a4f8f, 0x3a68b0, (y - 9) / (top - 9) * 0.6 + (bayer(x, y) - 0.5) * 0.12));
+  P.vl(2, 9, top - 9, 0x5a8ad8); P.vl(W - 3, 9, top - 9, 0x1a2a58);
+  P.rect(0, 0, W, 10, 0xf4f1ea); P.hl(0, 0, W, 0xffffff); P.hl(0, 9, W, 0x8a8f9c);
+  const label = W > 140 ? 'FÄRDIGA DATORER' : 'FÄRDIGA', tw = textW(BIG, label);
+  text(P, BIG, label, Math.round((W - tw) / 2), 2, 0x2a4f8f);
+  P.rect(3, 3, 4, 4, year >= 2000 ? 0x45e06a : 0xe8b230); P.rect(W - 7, 3, 4, 4, year >= 2000 ? 0x45e06a : 0xe8b230);
+  // podiet: ljus skiva och front med öppet fack för kartongerna
+  for (let y = top; y < base; y++) for (let x = 0; x < W; x++) {
+    let c = mix(0xe8e4dc, 0xc8c2b6, (y - top) / (base - top) + (hash(x, y, 51) - 0.5) * 0.06);
+    if (y < top + 2) c = 0xffffff; if (y === top + 2) c = 0xa8a294;
+    if (x === 0) c = mix(c, 0xffffff, 0.3); if (x === W - 1) c = mul(c, 0.65);
+    P.px(x, y, c);
+  }
+  for (let y = cav0; y < cav1; y++) for (let x = 3; x < W - 3; x++) P.px(x, y, mix(0x3a3530, 0x4a443c, (y - cav0) / (cav1 - cav0) + (bayer(x, y) - 0.5) * 0.1));
+  P.hl(3, cav1 - 1, W - 6, 0x1a1612);
+  P.rect(2, base, W - 4, 3, 0x1b1a1f); P.hl(2, base, W - 4, 0x0e0d12);
+  // prislist på framkanten
+  P.hl(1, top + 3, W - 2, 0x5a8ad8);
+  const n = W > 140 ? 4 : 3, cell = (W - 8) / n;
+  const spots = Array.from({ length: n }, (_, i) => ({ x: Math.round(4 + cell * i + (cell - 30) / 2), y: top + 1 }));
+  const boxes = Array.from({ length: n }, (_, i) => ({ x: Math.round(4 + cell * i + (cell - 16) / 2), y: cav1 - 1 }));
+  return { img: P.flush(), W, H, spots, boxes, cav: { x: 3, y: cav0, w: W - 6, h: cav1 - cav0 }, fardig: true };
+}
+
 // ---------- Spelhylla: gondol med omslag utåt och ryggar i rader ----------
 export function makeGameShelf(W) {
   const H = 80, P = new Pix(W, H);
@@ -627,7 +657,48 @@ export function makeProp(p) {
   else if (p.kind === 'barrel') { H = d + 12; P = new Pix(w, H); for (let y = 2; y < H; y++) for (let x = 1; x < w - 1; x++) P.px(x, y, mix(0x5a5f6a, 0x8a8f9c, Math.sin(x / w * 3.14) * 0.6 + (bayer(x, y) - 0.5) * 0.1)); P.ell(w / 2, 3, w / 2 - 1, 3, 0x6a6f7c, 1, 3); P.hl(1, 8, w - 2, 0x3a3f4a); P.hl(1, H - 8, w - 2, 0x3a3f4a); P.rect(3, 12, w - 6, 8, 0xe23b5a); }
   else if (p.kind === 'bin') { H = d + 10; P = new Pix(w, H); for (let y = 3; y < H; y++) for (let x = 1; x < w - 1; x++) P.px(x, y, (x % 3 === 0) ? 0x5a5f6a : 0x6a6f7c); P.rect(0, 1, w, 3, 0x3a3f4a); P.hl(0, 1, w, 0x8a8f9c); P.rect(w / 2 - 2, 0, 4, 2, 0x8a8f9c); }
   else if (p.kind === 'stand') { H = d + 26; P = new Pix(w + 6, H); P.rect(1, 6, w + 4, 18, 0xf4efe2); P.box(1, 6, w + 4, 18, 0x17151a); P.rect(1, 6, w + 4, 6, 0xc9323a); text(P, SMALL, 'REA', 4, 14, 0xc9323a); P.rect(2, 24, 3, H - 24, 0x3a3f4a); P.rect(w + 1, 24, 3, H - 24, 0x3a3f4a); return { img: P.flush(), x: p.x0 - 3, y: p.y1 - H, sort: p.y1 }; }
+  else if (p.kind === 'verkstad') return makeVerkstad(p);
   else if (p.kind === 'pillar') { H = p.y1 - 7; P = new Pix(w, H); for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) P.px(x, y, mix(0xd8d0c8, 0xf4efe2, Math.sin(x / w * 3.14) * 0.8 + (hash(x, y >> 2, 42) - 0.5) * 0.1)); P.rect(0, 0, w, 4, 0xc8a24a); P.rect(0, H - 6, w, 6, 0xc8a24a); P.vl(w - 1, 0, H, 0x8a8478); return { img: P.flush(), x: p.x0, y: 7, sort: p.y1 }; }
   else { H = d + 10; P = new Pix(w, H); box(P, 0, 0, w, H, 0xb58f5a); }
+  return { img: P.flush(), x: p.x0, y: p.y1 - H, sort: p.y1 };
+}
+
+// verkstadsavdelningen i Varuhuset och uppåt: två arbetsbänkar (en med en dator på, en med en konsol och en tv)
+// bakom en låg disk med skylten VERKSTAD
+function makeVerkstad(p) {
+  const w = p.x1 - p.x0, H = (p.y1 - p.y0) + 34, P = new Pix(w, H);
+  const top = H - 22;
+  // bakre skylt
+  P.rect(4, 0, w - 8, 9, 0x2a2c32); P.hl(4, 0, w - 8, 0x4a4d55); P.hl(4, 8, w - 8, 0x0e0d12);
+  const label = 'VERKSTAD', tw = textW(BIG, label); text(P, BIG, label, Math.round((w - tw) / 2), 1, 0xf0b030);
+  P.px(8, 4, 0x45e06a); P.px(w - 9, 4, 0x45e06a);
+  // två bänkar
+  const bw = Math.floor((w - 12) / 2);
+  for (let b = 0; b < 2; b++) {
+    const x0 = 4 + b * (bw + 4);
+    // bänkskiva (grå med träkant) och ben
+    P.rect(x0, top, bw, 5, 0x8a8f9c); P.hl(x0, top, bw, 0xc8ccd4); P.hl(x0, top + 4, bw, 0x5a5f6a);
+    P.rect(x0 + 2, top + 5, 3, 15, 0x3a3f4a); P.rect(x0 + bw - 5, top + 5, 3, 15, 0x3a3f4a); P.hl(x0, top + 14, bw, 0x5a5f6a);
+    // verktygstavla bakom bänken
+    P.rect(x0 + 2, 12, bw - 4, top - 14, 0xb58f5a); for (let y = 14; y < top - 3; y += 3) for (let x = x0 + 4; x < x0 + bw - 4; x += 3) P.px(x, y, 0x8a6a40);
+    P.rect(x0 + 6, 15, 2, 8, 0xc9323a); P.rect(x0 + 5, 15, 4, 2, 0x8a8f9c);   // skruvmejsel
+    P.rect(x0 + 12, 16, 6, 2, 0x3a78d8); P.rect(x0 + 13, 18, 2, 5, 0x5a5f6a);  // tång
+    P.rect(x0 + bw - 14, 15, 8, 6, 0xe8b230); P.box(x0 + bw - 14, 15, 8, 6, 0x8a6a20);   // multimeter
+    if (b === 0) {
+      // öppen datorlåda på bänken
+      P.rect(x0 + 8, top - 13, 16, 13, 0x3a3d44); P.box(x0 + 8, top - 13, 16, 13, 0x5a5d66); P.rect(x0 + 10, top - 11, 12, 9, 0x2a6a3a);
+      P.rect(x0 + 12, top - 9, 4, 4, 0x8a8f9c); P.rect(x0 + 17, top - 10, 3, 6, 0x5a8ad8); P.px(x0 + 21, top - 3, 0x45e06a);
+      P.rect(x0 + 28, top - 8, 14, 8, 0x17181c); P.rect(x0 + 29, top - 7, 12, 6, 0x0b2a1a); P.hl(x0 + 30, top - 5, 7, 0x3fe070);   // testskärm
+    } else {
+      // konsol och tv
+      P.rect(x0 + 6, top - 4, 16, 4, 0xa8aab4); P.hl(x0 + 6, top - 4, 16, 0xd8dae0); P.px(x0 + 19, top - 2, 0xe23b5a);
+      P.rect(x0 + 26, top - 14, 18, 14, 0x2a2c32); P.rect(x0 + 27, top - 13, 16, 10, 0x1a2a5a); P.rect(x0 + 27, top - 7, 16, 4, 0x2a5a3a);
+    }
+  }
+  // låg disk framför bänkarna
+  const dy = H - 8;
+  P.rect(0, dy, w, 8, 0x9e1b22); P.hl(0, dy, w, 0xd8464a); P.hl(0, H - 1, w, 0x5a0e12);
+  for (let x = 6; x < w - 6; x += 24) P.rect(x, dy + 3, 12, 2, 0xf0b030);
+  P.ell(w / 2, H - 1, w / 2 - 2, 3, 0x140c1c, 0.25, 2);
   return { img: P.flush(), x: p.x0, y: p.y1 - H, sort: p.y1 };
 }

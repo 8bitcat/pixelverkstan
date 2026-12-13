@@ -16,6 +16,7 @@ export const STAGES = [
 export const stageFor = (year) => [...STAGES].reverse().find((s) => year >= s.from) || STAGES[0];
 const fmt = (n) => Math.round(n).toLocaleString('sv-SE');
 export const bars = (v) => '▮'.repeat(Math.round(v * 5)) + '▯'.repeat(5 - Math.round(v * 5));
+import { kedjaPull } from './kedja.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export const hasCity = (game) => !!game?.shop?.city?.RIVALS;
@@ -81,6 +82,7 @@ export function playerPull(game) {
     lokal: 0.28 * clamp((game.lokal || 1) - 1, 0, 9),   // större lokaler efter Megastore räknas också
     drag: 0.025 * clamp(game.fitStats?.drag || 0, 0, 20),
     personal: 0.1 * clamp((game.staff || []).length, 0, 6),
+    filialer: kedjaPull(game),   // core/kedja.js: varje filial tar kunder i sin del av staden
     modeller: 0.12 * clamp((game.models || []).filter((m) => m.state === 'sale').length, 0, 3) + 0.04 * clamp(sold, 0, 10),
     kvalitet: served >= 2 ? clamp((stars / served - 2) * 0.4, -0.4, 0.4) : 0,
     tappade: served + lost >= 3 ? -0.6 * lost / (served + lost) : 0,
@@ -163,8 +165,9 @@ export function needsFor(game, gap) {
   const rykte = game.rykte || 0, lokal = game.lokal || 1, staff = (game.staff || []).length, drag = game.fitStats?.drag || 0;
   const F = game.shop.fit;
   if (rykte < 20) { const n = Math.min(20 - rykte, Math.ceil(gap / 0.09)); out.push({ icon: '⭐', text: `+${n} i rykte (≈ ${n * 6} stjärnor från nöjda kunder)`, covers: n * 0.09 >= gap }); }
-  if (lokal < 6) { const nm = F?.LOKAL_NAME?.[lokal + 1] || `lokal ${lokal + 1}`; out.push({ icon: '🏬', text: `Flytta till ${nm}`, covers: 0.28 >= gap }); }
+  if (lokal < 9) { const nm = F?.LOKAL_NAME?.[lokal + 1] || `lokal ${lokal + 1}`; out.push({ icon: '🏬', text: `Flytta till ${nm}`, covers: 0.28 >= gap }); }
   if (drag < 20) { const n = Math.min(20 - drag, 10, Math.ceil(gap / 0.025)); out.push({ icon: '🪧', text: `+${n} dragningskraft (skyltar, bås, annonser)`, covers: n * 0.025 >= gap }); }
+  if (lokal >= 8 && (game.filialer || []).length < 6) out.push({ icon: '🏙️', text: 'Öppna en filial', covers: 0.35 >= gap });
   if (staff < 6 && game.shop.staff) out.push({ icon: '👥', text: 'Anställ en till i personalen', covers: 0.1 >= gap });
   if (game.shop.models && (game.models || []).filter((m) => m.state === 'sale').length < 3) out.push({ icon: '🧩', text: 'Sälj en egen datormodell via postorder', covers: 0.12 >= gap });
   out.push({ icon: '🛠️', text: 'Bygg utan misstag och låt ingen kund tröttna – tre stjärnor per jobb', covers: false });

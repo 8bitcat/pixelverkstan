@@ -15,6 +15,7 @@ export const CATS = {
   psu:     { name: 'Nätaggregat', icon: '🔌', color: '#e0a02a' },
   fans:    { name: 'Chassifläktar', icon: '🌀', color: '#8fa3b8' },
   // färdiga produkter över disk
+  fardig:  { name: 'Färdiga datorer', icon: '🖥️', color: '#5a8ad8' },
   konsol:  { name: 'Konsoler', icon: '🕹️', color: '#e23b5a' },
   spel:    { name: 'Spel', icon: '🎮', color: '#3a78d8' },
   arkad:   { name: 'Arkadmaskiner', icon: '👾', color: '#f0e030' },
@@ -22,8 +23,8 @@ export const CATS = {
   reservdel: { name: 'Reservdelar', icon: '🧩', color: '#8a8f9c', spare: true },
 };
 
-export const CAT_ORDER = ['case', 'mb', 'cpu', 'cooler', 'ram', 'storage', 'media', 'gpu', 'sound', 'psu', 'fans', 'konsol', 'spel', 'reservdel'];
-export const PRODUCT_CATS = ['konsol', 'spel', 'arkad'];
+export const CAT_ORDER = ['case', 'mb', 'cpu', 'cooler', 'ram', 'storage', 'media', 'gpu', 'sound', 'psu', 'fans', 'fardig', 'konsol', 'spel', 'reservdel'];
+export const PRODUCT_CATS = ['fardig', 'konsol', 'spel', 'arkad'];
 
 // Epoker (visas i HUD och när ett nytt år börjar)
 export const ERAS = [
@@ -137,6 +138,7 @@ export const PART = Object.fromEntries(P.map((p) => [p.id, p]));
 const PWR_NAME = { molex: 'Molex-ström', pcie6: '6-pin PCIe', pcie8: '8-pin PCIe', '2xpcie8': '2× 8-pin PCIe', '3xpcie8': '3× 8-pin PCIe', '12vhpwr': '12V-2x6 (16-pin)' };
 const SOCKET_NAME = { DIP40: 'DIP-40', S286: '286-sockel', S386: '386-sockel', S486: '486-sockel', AM3plus: 'AM3+', LGA1151v2: 'LGA1151 v2', LGA2011v3: 'LGA2011-3' };
 const MEDIA_NAME = { floppy525: '5,25"-diskett', floppy35: '3,5"-diskett', cdrom: 'CD-ROM', cdrw: 'CD-brännare', dvd: 'DVD-ROM', dvdrw: 'DVD-brännare', bd: 'Blu-ray' };
+const FARDIG_FORM = { klon: 'IBM-klon', hemdator: 'hemdator', varuhus: 'varuhus-PC', kontor: 'kontorsdator', familj: 'familjedator', media: 'mediacenter', laptop: 'laptop', gaming: 'gamingdator', mini: 'mini-PC' };
 const KIND_NAME = { hdd: 'hårddisk', ssd: 'SATA-SSD', nvme: 'M.2 NVMe' };
 
 export const socketName = (s) => SOCKET_NAME[s] || s.replace(/^Socket(\d)/, 'Socket $1').replace(/^Slot/, 'Slot ');
@@ -166,6 +168,7 @@ export function specLine(p) {
     case 'fans': return `${p.count} st ${p.size || 120} mm${rgb}`;
     case 'konsol': return `${p.handheld ? 'handhållen' : p.computer ? 'hemdator' : p.vr ? 'VR-glasögon' : 'konsol'} · ${p.maker[0].toUpperCase() + p.maker.slice(1)} · het ${p.hype[0]}–${p.hype[2]}`;
     case 'spel': return `${p.platform === 'pc' ? 'PC' : p.platform.toUpperCase()} · ${p.brand} · ${p.year}`;
+    case 'fardig': return `Färdigbyggd ${FARDIG_FORM[p.form] || 'dator'}${p.spec ? ' · ' + p.spec : ''}`;
     case 'arkad': return `${{ upright: 'stående skåp', sitdown: 'sittkabinett', gun: 'ljuspistol', dance: 'dansmatta' }[p.cab]} · ${p.coin ? p.coin + ' kr/spel' : 'gratis'} · drar folk +${p.drag}`;
   }
   return '';

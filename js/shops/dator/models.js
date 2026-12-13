@@ -166,13 +166,13 @@ export function review(m, year, opts = {}) {
 }
 
 // Förväntade sålda per försäljningstick (spelet drar slumpen)
-export const LOKAL_MUL = [0, 0.6, 0.8, 1, 1.3, 1.7, 2.2];
+export const LOKAL_MUL = [0, 0.6, 0.8, 1, 1.3, 1.7, 2.2, 2.6, 3.0, 3.4];
 export function salesRate(m, year, opts = {}) {
   if (m.state !== 'sale' || !m.review) return 0;
   const q = m.review.total / 40;
   const age = Math.max(0, year - m.year - 1);
   const list = partsOf(m.parts), pi = priceInfo(list, m.price, m.aud, year);
-  return 1.2 * q * q * m.hype * Math.pow(0.5, age) * (LOKAL_MUL[opts.lokal || 1] || 1) * pi.mul * (opts.eventMul || 1);
+  return 1.2 * q * q * m.hype * Math.pow(0.5, age) * (LOKAL_MUL[opts.lokal || 1] || LOKAL_MUL[LOKAL_MUL.length - 1] || 1) * (1 + 0.25 * Math.min(6, opts.filialer || 0)) * pi.mul * (opts.eventMul || 1);   // filialerna säljer också butikens modeller (core/kedja.js)
 }
 
 // ---------- förslag, namn, uppföljare ----------

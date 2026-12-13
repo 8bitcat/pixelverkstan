@@ -8,6 +8,8 @@ import { cityBoard } from './rival.js';
 import { skylineCanvas, openCity } from './ui-staden.js';
 import { SMALL, textW, ctxText, css, mix, mul, hash } from './floor-pix.js';
 import * as Ljud from './ljud.js';
+import * as ART from './artionden.js';
+import * as KE from './kedja.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (n) => Math.round(n).toLocaleString('sv-SE');
@@ -155,6 +157,7 @@ export function koppla(game, { hud = () => {} } = {}) {
         hud();
       } else if (data.typ === 'fardighet') koa({ kind: 'box', title: data.title, text: data.text, spr: data.skill });
       else if (data.typ === 'lokal') koa({ kind: 'box', title: data.title, text: data.text, spr: 'pokal' });
+      else if (data.typ === 'kapitel') koa({ kind: 'box', title: data.title, text: data.text, spr: 'pokal' });
       else if (data.typ === 'niva') koa({ kind: 'box', title: data.title, text: data.text, spr: 'stjarna' });
       else if (data.typ === 'omsprungen') { const b = cityBoard(game); koa({ kind: 'box', title: data.title, text: b ? T.omsprungenText(b.me.rank, b.of) : '', spr: 'mal' }); }
     }
@@ -288,25 +291,30 @@ export function openKarriar(game, tab = null) {
   if (tab) ST.tab = tab;
   const T = TX(game), board = game.city ? cityBoard(game) : null;
   const goals = KA.nastaMal(game, { board });
-  const tabs = Object.entries(T.tabs).filter(([id]) => id !== 'stad' || board).map(([id, label]) => {
+  const tabs = Object.entries(T.tabs).filter(([id]) => (id !== 'stad' || board) && (id !== 'kapitel' || game.shop.artionden)).map(([id, label]) => {
     const dot = (id === 'uppdrag' && !game.mirror && KA.uppdragVantar(game)) || (id === 'gava' && !game.mirror && KA.gavaKlar());
     return `<button class="tab ${ST.tab === id ? 'on' : ''}" data-tab="${id}">${label}${dot ? '<i class="kar-prick"></i>' : ''}</button>`;
   }).join('');
   const top = goals[0] ? `<div class="kar-nasta" data-goto="${goals[0].tab}">${sprHtml('mal', 3)}<div><small>${T.nextGoal}</small><b>${esc(goals[0].text)}</b><div class="xpbar kar-bar"><i style="width:${Math.round(Math.min(1, goals[0].frac) * 100)}%"></i></div></div></div>
     ${goals.length > 1 ? `<div class="kar-sedan"><small>${T.alsoGoals}</small>${goals.slice(1, 3).map((g) => `<button class="kar-sedan-mal" data-goto="${g.tab}">${g.ikon} ${esc(g.text)}</button>`).join('')}</div>` : ''}` : '';
-  const pane = { tid: tidHtml, brev: brevHtml, lokal: lokalHtml, stad: stadHtml, uppdrag: uppdragHtml, gava: (g) => gavaHtml(g, KA.gavaLage(g)) }[ST.tab] || tidHtml;
+  const pane = { tid: tidHtml, brev: brevHtml, lokal: lokalHtml, stad: stadHtml, uppdrag: uppdragHtml, kapitel: kapitelHtml, gava: (g) => gavaHtml(g, KA.gavaLage(g)) }[ST.tab] || tidHtml;
   const body = `${game.mirror ? `<p class="kar-how">${T.coopNote}</p>` : ''}${top}<div class="tabs kar-tabs">${tabs}</div><div class="kar-pane kar-pane-${ST.tab}">${pane(game, board)}</div>`;
   const btns = [{ label: T.close, onClick: closeModal }];
   if (ST.tab === 'gava' && KA.gavaKlar() && !game.mirror) btns.push({ label: T.gavaOpen, cls: 'btn-go', onClick: () => taGava(game) });
   const dlg = openModal(T.title, body, btns);
   dlg.classList.add('dlg-wide', 'kar-dlg');
   mountSprites(dlg);
+  try { dlg.querySelector('.kar-tabs .tab.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch { /* äldre webbläsare */ }
   dlg.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { ST.tab = b.dataset.tab; openKarriar(game); }));
   dlg.querySelectorAll('[data-goto]').forEach((b) => (b.onclick = () => { ST.tab = b.dataset.goto; openKarriar(game); }));
   // ritningarna i flikarna
   const tl = dlg.querySelector('[data-tidslinje]'); if (tl) tl.replaceWith(tidslinjeCanvas(game));
   sigill(dlg.querySelector('[data-sigill]'));
   dlg.querySelectorAll('[data-lokal]').forEach((el) => el.replaceWith(lokalCanvas(+el.dataset.lokal, el.dataset.st)));
+  dlg.querySelectorAll('[data-pokal]').forEach((el) => el.replaceWith(pokalCanvas(+el.dataset.pokal, el.dataset.st)));
+  dlg.querySelectorAll('[data-filial]').forEach((b) => (b.onclick = () => { (hooks.act ? hooks.act('openFilial', { staffId: +b.dataset.filial, plats: b.dataset.plats }) : KE.openFilial(game, +b.dataset.filial, b.dataset.plats)); openKarriar(game); }));
+  dlg.querySelectorAll('[data-filialstang]').forEach((b) => (b.onclick = () => { (hooks.act ? hooks.act('closeFilial', { id: +b.dataset.filialstang }) : KE.closeFilial(game, +b.dataset.filialstang)); openKarriar(game); }));
+  dlg.querySelectorAll('[data-upplas]').forEach((b) => (b.onclick = () => { closeModal(); hooks.openFittings?.(game, 'lager'); }));
   const sky = dlg.querySelector('[data-sky]'); if (sky && board) sky.replaceWith(skylineCanvas(game, board, { scale: 2 }));
   dlg.querySelectorAll('[data-icon]').forEach((el) => { const p = game.shop.part[el.dataset.icon]; if (p) el.replaceWith(game.shop.icon(p, 44, 38)); });
   dlg.querySelector('[data-city]')?.addEventListener('click', () => { closeModal(); openCity(game); });
@@ -320,7 +328,7 @@ export function openKarriar(game, tab = null) {
   }));
   return dlg;
 }
-export const hooks = { openFittings: null, hud: null };
+export const hooks = { openFittings: null, hud: null, act: null };
 
 // a) tidslinjen
 function tidHtml(game) {
@@ -403,15 +411,56 @@ function brevHtml(game) {
 function lokalHtml(game) {
   const T = TX(game), list = KA.lokalStege(game);
   const rows = list.map((l) => {
-    const facts = [T.lokalSlots(l.slots), T.lokalStaff(l.staff), T.lokalAway(l.borta), ...(l.arcade ? [T.lokalArcade] : [])].join(' · ');
+    const facts = [T.lokalSlots(l.slots), T.lokalStaff(l.staff), T.lokalAway(l.borta), ...(l.filialer ? [`${l.filialer} filialer`] : l.arcade ? [T.lokalArcade] : [])].join(' · ');
     let right = '';
     if (l.status === 'nu') right = `<span class="kar-tag nu">${T.lokalNow}</span>`;
     else if (l.status === 'klar') right = `<span class="kar-tag ok">✓ ${T.lokalOwned}</span>`;
+    else if (l.status === 'nasta' && l.krav) right = `<span class="kar-pris dim">${fmt(l.cost)} kr</span><small class="kar-krav">🔒 ${esc(l.krav)}</small>`;
     else if (l.status === 'nasta') right = `<span class="kar-pris">${fmt(l.cost)} kr</span>${l.afford ? `<small class="ok">${T.lokalAfford}</small>` : `<small>${T.lokalMoney(fmt(l.cost - game.money))}</small>`}<button class="btn btn-small ${l.afford ? 'btn-go' : ''}" data-lokalbuy>${T.lokalBuy}</button>`;
     else right = `<span class="kar-pris dim">${fmt(l.cost)} kr</span><small>🔒 ${!l.yearOk ? T.lokalYear(l.year) : T.lokalNeeds(esc(l.needs))}</small>`;
     return `<div class="kar-lokal ${l.status}"><span data-lokal="${l.n}" data-st="${l.status}"></span><div><b>${l.n}. ${esc(l.name)}</b><small>${esc(facts)}</small>${l.status === 'nasta' ? `<small class="kar-desc">${esc(l.desc)}</small>` : ''}</div><div class="kar-lokal-r">${right}</div></div>`;
   }).join('');
-  return `<p class="kar-how">${T.lokalHow}</p><div class="kar-lokaler">${rows}</div>`;
+  return `<p class="kar-how">${T.lokalHow}</p><div class="kar-lokaler">${rows}</div>${filialHtml(game)}`;
+}
+// Kedjan: filialerna i staden (core/kedja.js) – visas när Kedjan är nästa steg eller redan köpt
+function filialHtml(game) {
+  const F = game.shop.fit, lokal = game.lokal || 1;
+  if (!F?.FILIAL_MAX || lokal < 7) return '';
+  const list = KE.filialer(game), max = KE.filialMax(game), why = KE.kanOppna(game), cands = KE.chefKandidater(game), free = KE.ledigaPlatser(game);
+  const rows = list.map((f) => { const p = KE.PLATSER.find((x) => x.id === f.plats) || {}; const net = KE.filialNetto(game, f);
+    return `<div class="kar-filial"><span class="kar-filial-ikon">${p.icon || '🏙️'}</span><div><b>${esc(p.name || '')}</b><small>Butikschef ${esc(f.chef.name)} · ${net >= 0 ? '+' : '−'}${fmt(Math.abs(net))} kr/mån · sedan ${f.year}</small></div><button class="btn btn-small btn-red" data-filialstang="${f.id}">Stäng</button></div>`; }).join('');
+  const oppna = !why && free.length ? `<div class="kar-filial-ny"><small>Öppna på <b>${esc(free[0].name)}</b> för ${fmt(KE.filialCost(game))} kr – välj butikschef:</small><div class="kar-filial-chefer">${cands.map((s) => `<button class="btn btn-small btn-go" data-filial="${s.id}" data-plats="${free[0].id}">${esc(s.name.split(' ')[0])} (nivå ${s.level || 1})</button>`).join('')}</div></div>`
+    : `<small class="kar-krav">🔒 ${esc(why || 'Alla platser har en filial.')}</small>`;
+  return `<h3 class="kar-filial-rubrik">🏙️ Filialer <small>${list.length}/${max || F.FILIAL_MAX[8]}</small></h3>
+    <p class="kar-how">Varje filial drar in pengar varje månad och tar marknadsandelar i staden. En anställd på nivå 2 eller högre flyttar dit som butikschef.${list.length ? ` Just nu: <b>${KE.kedjaNetto(game) >= 0 ? '+' : '−'}${fmt(Math.abs(KE.kedjaNetto(game)))} kr/mån</b>.` : ''}</p>
+    <div class="kar-filialer">${rows}${lokal >= 8 ? oppna : `<small class="kar-krav">🔒 Filialer kräver ${esc(F.LOKAL_NAME[8])}</small>`}</div>`;
+}
+// 📚 Årtionden: kapitlen med mål, pokal och vad som låses upp längs vägen
+function kapitelHtml(game) {
+  const A = game.shop.artionden, list = ART.artLista(game);
+  if (!A) return '';
+  const tagCls = { klar: 'ok', aktiv: 'nu', fore: 'fore', stangd: 'stangd', kommande: '' };
+  const kap = list.map((K) => {
+    const goals = K.status === 'fore' ? '' : `<div class="kar-mal-lista">${K.mal.map((m) => `<div class="kar-mal ${m.klar ? 'klar' : ''}"><span>${m.klar ? '✅' : m.ikon}</span><div><b>${esc(m.text)}</b>${m.klar ? '' : `<div class="xpbar kar-bar"><i style="width:${Math.round((m.har / m.n) * 100)}%"></i></div>`}</div><small>${m.har}/${m.n}</small></div>`).join('')}</div>`;
+    return `<div class="kar-kapitel ${K.status}"><div class="kar-kapitel-head"><span data-pokal="${K.color}" data-st="${K.status}"></span><div><b>${esc(K.name)} <small>${K.from}–${K.to}</small></b><small>${esc(K.title)} · ${K.status === 'fore' ? 'räknas som klarat före ditt startår' : `${K.klara}/${K.mal.length} mål`}</small>${K.status === 'aktiv' ? `<small class="kar-desc">${esc(K.intro)}</small>` : ''}</div><span class="kar-tag ${tagCls[K.status] || ''}">${esc(A.AT.status[K.status])}</span></div>${K.status === 'aktiv' || K.status === 'klar' || K.status === 'stangd' ? goals : ''}</div>`;
+  }).join('');
+  // upplåsningarna längs vägen: grossistavtalet, filialerna och den egna märkesserien
+  const F = game.shop.fit, ctx = game.kravCtx ? game.kravCtx() : {};
+  const up = ['oemavtal', 'lokal8', 'egenserie'].map((id) => F?.itemInfo?.(id)).filter(Boolean).map((it) => {
+    const har = !!game.fit.items[it.id], krav = har ? '' : F.kravFor(it, ctx), ar = it.year > game.year;
+    return `<div class="kar-upplas ${har ? 'har' : ''}"><span>${it.icon}</span><div><b>${esc(it.name)}</b><small>${har ? '✓ upplåst' : ar ? `finns från ${it.year}` : krav ? `🔒 ${esc(krav)}` : 'kan köpas under 🏪 Butiken'}</small></div>${!har && !krav && !ar ? '<button class="btn btn-small btn-go" data-upplas>Till Butiken</button>' : ''}</div>`;
+  }).join('');
+  return `<p class="kar-how">${esc(A.AT.how)}</p><div class="kar-kapitlen">${kap}</div><h3 class="kar-filial-rubrik">🔓 ${esc(A.AT.unlocks)}</h3><div class="kar-upplasningar">${up}</div>`;
+}
+// pokal i kapitlets färg (sockeln) – grå med hänglås när kapitlet inte är klart
+function pokalCanvas(color, st) {
+  const rows = SPR.pokal, S = 3, cv = document.createElement('canvas'); cv.width = 12 * S + 8; cv.height = 12 * S + 4; cv.className = 'kar-pokal';
+  const ctx = cv.getContext('2d'), dim = st !== 'klar';
+  const pal = { ...PAL, n: css(color), N: css(mul(color, 0.6)) };
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { let c = pal[ch]; if (!c) return; if (dim && ch !== 'k') c = css(mix(parseInt(c.slice(1), 16), 0x9a958c, st === 'aktiv' ? 0.55 : 0.8)); ctx.fillStyle = c; ctx.fillRect(4 + x * S, 2 + y * S, S, S); }));
+  if (st === 'stangd' || st === 'kommande') { const L = sprite('las', 1); ctx.drawImage(L, cv.width - 13, cv.height - 13); }
+  if (st === 'fore') { ctx.fillStyle = 'rgba(23,21,26,.55)'; ctx.fillRect(0, cv.height / 2 - 1, cv.width, 2); }
+  return cv;
 }
 // en liten butiksfasad per lokal: större och finare för varje steg, låsta är gråa med hänglås
 function lokalCanvas(n, st) {
@@ -420,6 +469,7 @@ function lokalCanvas(n, st) {
   const locked = st === 'last';
   const g = (c) => (locked ? mix(c, 0x8a8478, 0.75) : c);
   px(0, 0, W, H, g(st === 'nu' ? 0x3b3456 : 0x2b2738));
+  if (n >= 7) return storFasad(cv, ctx, px, g, n, st, W, H);
   const bw = 18 + n * 6, bh = 12 + n * 4, x = Math.floor((W - bw) / 2), y = H - 4 - bh;
   const WALL = [0, 0x6e5a48, 0x8a6a4a, 0x3d5a80, 0x46708f, 0x2f3d58, 0xd8cfc0][Math.min(6, n)] ?? 0x2f3d58;
   const AWN = [0, 0x6e6658, 0xb0453a, 0x2f8f46, 0xc9323a, 0x7ee8fa, 0xe8b230][Math.min(6, n)] ?? 0xe8b230;
@@ -440,6 +490,39 @@ function lokalCanvas(n, st) {
   if (locked) {
     const L = sprite('las', 2); ctx.drawImage(L, W - 26, 2);
   }
+  if (st === 'nu') { ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, W - 2, H - 2); }
+  return cv;
+}
+
+// Varuhuset, Kedjan och Imperiet: större byggnader än vad 56×40 rymmer med samma recept
+function storFasad(cv, ctx, px, g, n, st, W, H) {
+  px(0, 0, W, H, g(st === 'nu' ? 0x3b3456 : 0x2b2738));
+  px(0, H - 4, W, 4, g(0x5a5560));
+  const win = (x0, y0, w, h, step = 5) => { for (let fy = y0; fy < y0 + h; fy += step) for (let fx = x0; fx < x0 + w - 2; fx += step) px(fx, fy, 3, 3, g(0xffe08a)); };
+  if (n === 7) {
+    // Varuhuset: brett ljust hus i tre våningar med röd skyltlist och glasentré
+    const x = 3, y = 4, bw = 50, bh = H - 8;
+    px(x, y, bw, bh, g(0xd8cfc0)); px(x + bw - 2, y, 2, bh, g(0xa8a090)); px(x, y - 2, bw, 2, g(0x8a8478));
+    px(x, y + 2, bw, 4, g(0xc9323a)); for (let i = x + 3; i < x + bw - 3; i += 6) px(i, y + 3, 3, 2, g(0xfff2a0));
+    win(x + 3, y + 9, bw - 4, bh - 20);
+    px(x + 17, y + bh - 9, 16, 9, g(0x7ab0e0)); px(x + 24, y + bh - 9, 1, 9, g(0x3a4050));
+  } else if (n === 8) {
+    // Kedjan: flaggskeppet i mitten och två små filialer med samma markis
+    const x = 16, y = 3, bw = 24, bh = H - 7;
+    px(x, y, bw, bh, g(0x3d5a80)); px(x + bw - 2, y, 2, bh, g(0x2c4463)); px(x, y + 2, bw, 3, g(0x5a8ad8));
+    win(x + 3, y + 8, bw - 4, bh - 18); px(x + 9, y + bh - 8, 6, 8, g(0x5a3a22));
+    for (const fx of [2, 43]) { const fy = H - 18; px(fx, fy, 11, 14, g(0x3d5a80)); for (let i = 0; i < 11; i++) px(fx + i, fy + 2, 1, 2, g(i % 4 < 2 ? 0x5a8ad8 : 0xf1ebe0)); px(fx + 2, fy + 6, 7, 4, g(0xffe08a)); }
+    px(x + 4, 0, bw - 8, 3, g(0xf0b030));
+  } else {
+    // Imperiet: högt glastorn med guldkrona och två lägre flyglar
+    const x = 18, y = 6, bw = 20, bh = H - 10;
+    for (const [fx, fw] of [[3, 14], [39, 14]]) { px(fx, H - 20, fw, 16, g(0xd8cfc0)); win(fx + 2, H - 17, fw - 2, 10); px(fx, H - 21, fw, 1, g(0xd8b24a)); }
+    px(x, y, bw, bh, g(0x2a3a5a)); for (let fy = y + 2; fy < y + bh - 2; fy += 3) px(x + 2, fy, bw - 4, 1, g(0x7ab0e0));
+    px(x + bw - 2, y, 2, bh, g(0x1a2438));
+    px(x - 1, y - 2, bw + 2, 2, g(0xd8b24a)); for (const dx of [1, 6, 10, 14, 19]) px(x + dx - 1, y - 5, 2, 3, g(0xe8c26a));
+    px(x + 7, y + bh - 7, 6, 7, g(0xd8b24a));
+  }
+  if (st === 'last') { const L = sprite('las', 2); ctx.drawImage(L, W - 26, 2); }
   if (st === 'nu') { ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, W - 2, H - 2); }
   return cv;
 }

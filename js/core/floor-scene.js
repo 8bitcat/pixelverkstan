@@ -124,7 +124,10 @@ export function paintRoom(theme, opts = {}) {
   if (lokal === 1) { wall = mix(wall, 0x5a5a4a, 0.45); wallDk = mix(wallDk, 0x3a3a30, 0.45); flA = mix(flA, 0x7a7468, 0.4); flB = mix(flB, 0x5f5a50, 0.4); }
   if (lokal === 2) { wall = mix(wall, 0x6a6a5a, 0.22); wallDk = mix(wallDk, 0x4a4a40, 0.22); flA = mix(flA, 0x8a8478, 0.15); flB = mix(flB, 0x6f6a60, 0.15); }
   if (lokal >= 5) { flA = mix(flA, 0xffffff, 0.35); flB = mix(flB, 0xd9d0c8, 0.3); }
-  if (lokal === 6) { flA = mix(flA, 0xfff8f0, 0.5); flB = mix(flB, 0xe8e0d8, 0.4); }
+  if (lokal >= 6) { flA = mix(flA, 0xfff8f0, 0.5); flB = mix(flB, 0xe8e0d8, 0.4); }
+  // 7 Varuhuset: ljust polerat golv · 8 Kedjan: kallare sten · 9 Imperiet: svart och vit marmor med guld
+  if (lokal === 8) { flA = mix(flA, 0xe8eef4, 0.4); flB = mix(flB, 0xc8d0da, 0.4); }
+  if (lokal === 9) { flA = mix(flA, 0xf4f0e8, 0.5); flB = mix(flB, 0x2a2a32, 0.78); }
   paintFloor(P, flA, flB, lokal, items, opts.openSlots ?? 3);
   paintWalls(P, wall, wallDk, lokal);
   paintStorefront(P, wall, items, opts.sign, lokal);
@@ -133,8 +136,10 @@ export function paintRoom(theme, opts = {}) {
   if (lokal === 1) { paintWorn(P, wall); paintShabby(P); }
   if (opts.plan?.partition) paintPartition(P, opts.plan);
   if (lokal === 2) paintPlain(P, wall);
-  if (lokal === 6) paintLuxury(P);
+  if (lokal >= 6) paintLuxury(P);
+  if (lokal >= 7) paintVaruhus(P, lokal);
   if (items.guldskylt) paintGuldskylt(P);
+  if (opts.trophies?.length) paintTrophies(P, opts.trophies);
   return P;
 }
 // Gatuplan: rent men enkelt – några lagade fläckar, en spricka kvar, sparsamt ljus
@@ -143,6 +148,51 @@ function paintPlain(P, wall) {
   let x = 300, y = 36;
   for (let i = 0; i < 14; i++) { P.px(x, y, 0x1a1a24, 0.35); y += 1; x += hash(i, 1, 97) > 0.6 ? 1 : 0; }
   P.darken(6, 7, 500, FH - 7, 0.94);
+}
+// Varuhuset och uppåt: avdelningsskyltar som hänger från taket, en gångstråk-list i golvet och (Kedjan) en
+// stadskarta med filialerna på väggen; Imperiet får guldkrona över dörren och en dubbel guldlist
+function paintVaruhus(P, lokal) {
+  // Varuhuset: en röd löpare med guldkant hela vägen in från dörren och fler spotlights i taket
+  const run = lokal === 9 ? 0x1a1a2a : lokal === 8 ? 0x23477e : 0x7a1a2a;
+  for (let y = WALL_Y + 92; y < WALL_Y + 112; y++) for (let x = DOOR.cx - 18; x < DOOR.cx + 18; x++) { const e = x === DOOR.cx - 18 || x === DOOR.cx + 17; P.px(x, y, e ? 0xd8b24a : mix(run, mul(run, 1.3), (bayer(x, y) - 0.5) * 0.3 + 0.5)); }
+  P.rect(DOOR.cx - 18, WALL_Y + 112, 36, 2, 0xd8b24a);
+  for (const sx of [24, 64, 112, 150, 300, 340, 400, 440, 490]) { P.rect(sx - 2, 3, 5, 4, 0xd8b24a); P.hl(sx - 1, 7, 3, 0xfff8e0); }
+  if (lokal >= 8) {
+    // stadskarta med filialerna i det vänstra skyltfönstret
+    const x0 = 44, y0 = 24, w = 38, h = 30;
+    P.rect(x0 - 1, y0 - 1, w + 2, h + 2, 0x17151a);
+    for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) P.px(x, y, mix(0xe8e0c8, 0xd8d0b0, (bayer(x, y) - 0.5) * 0.4 + 0.5));
+    for (let x = x0 + 2; x < x0 + w - 2; x++) P.px(x, y0 + 12 + Math.round(Math.sin(x * 0.3) * 2), 0x7ab0e0);   // ån
+    P.hl(x0 + 2, y0 + 20, w - 4, 0xb8b0a0); P.vl(x0 + 14, y0 + 2, h - 4, 0xb8b0a0); P.vl(x0 + 28, y0 + 2, h - 4, 0xb8b0a0);
+    for (const [dx, dy] of [[7, 6], [22, 7], [34, 16], [9, 24], [24, 25], [35, 4]]) { P.rect(x0 + dx - 1, y0 + dy - 1, 3, 3, 0xc9323a); P.px(x0 + dx, y0 + dy - 2, 0xff8a8a); }
+    P.rect(x0 + 17, y0 + 14, 5, 5, 0xd8b24a); P.px(x0 + 19, y0 + 13, 0xfff2a0);   // huvudbutiken
+    P.rect(x0, y0 + h + 1, w, 7, 0x2a2c32); text(P, SMALL, 'KEDJAN', x0 + Math.round((w - textW(SMALL, 'KEDJAN')) / 2), y0 + h + 2, 0xf0b030);
+  }
+  if (lokal === 9) {
+    P.hl(6, 58, 500, 0xf0d070); P.hl(6, 82, 500, 0xc8a24a);
+    // krona över ingången
+    const cx = DOOR.cx, y = 2;
+    P.rect(cx - 9, y + 4, 19, 4, 0xd8b24a); P.hl(cx - 9, y + 4, 19, 0xfbe7a0);
+    for (const dx of [-9, -4, 0, 5, 9]) { P.rect(cx + dx, y, 2, 4, 0xd8b24a); P.px(cx + dx, y, 0xfff2a0); }
+    P.px(cx, y + 5, 0xe23b5a); P.px(cx - 5, y + 5, 0x3a78d8); P.px(cx + 5, y + 5, 0x45b964);
+  }
+}
+// Årtiondenas pokaler (core/artionden.js) står på fönsterbrädan i skyltfönstret – en per avklarat kapitel.
+// list = [{ id: '80', color: 0x… }]
+export function paintTrophies(P, list) {
+  const [x0, , x1, y1] = WIN[1], base = y1 + 3;
+  const n = list.length, step = Math.min(14, Math.floor((x1 - x0 - 8) / Math.max(1, n)));
+  const start = Math.round((x0 + x1) / 2 - (step * n) / 2) + 2;
+  list.forEach((t, i) => {
+    const x = start + i * step, col = t.color ?? 0xd8b24a;
+    // sockel i kapitlets färg med årtiondet
+    P.rect(x, base - 4, 11, 4, col); P.hl(x, base - 4, 11, mix(col, 0xffffff, 0.35)); P.hl(x, base - 1, 11, mul(col, 0.55));
+    // pokal i guld: fot, stjälk, skål och handtag
+    P.rect(x + 3, base - 6, 5, 2, 0xc8a24a); P.rect(x + 5, base - 9, 1, 3, 0xd8b24a);
+    P.rect(x + 2, base - 15, 7, 6, 0xd8b24a); P.hl(x + 2, base - 15, 7, 0xfff2a0); P.vl(x + 3, base - 14, 4, 0xfbe7a0); P.vl(x + 8, base - 14, 5, 0x9a7a2a);
+    P.px(x + 1, base - 14, 0xd8b24a); P.px(x + 1, base - 13, 0xd8b24a); P.px(x + 9, base - 14, 0xc8a24a); P.px(x + 9, base - 13, 0xc8a24a);
+    P.px(x + 6, base - 13, 0xffffff);
+  });
 }
 // Megastore: mässingslister, extra spotlights och en röd matta från dörren
 function paintLuxury(P) {
@@ -161,7 +211,7 @@ function paintFloor(P, flA, flB, lokal = 2, items = {}, openSlots = 3) {
     c = mul(c, 0.97 + hash(tx, ty, 1) * 0.05);
     const h = hash(x, y, 2);
     if (h > 0.94) c = mul(c, 0.95); else if (h < 0.02) c = mix(c, 0xffffff, 0.25);
-    if (lokal >= 5) { const vein = Math.sin(x * 0.17 + y * 0.31 + Math.sin(x * 0.05) * 4); if (vein > 0.96) c = mix(c, lokal === 6 ? 0xd8b24a : 0xb8b0c4, lokal === 6 ? 0.25 : 0.3); }
+    if (lokal >= 5) { const vein = Math.sin(x * 0.17 + y * 0.31 + Math.sin(x * 0.05) * 4); if (vein > 0.96) c = mix(c, lokal >= 6 ? 0xd8b24a : 0xb8b0c4, lokal === 9 ? 0.45 : lokal >= 6 ? 0.25 : 0.3); }
     if (lx === 0 || ly === 0) c = mul(c, 0.84);
     else if (lx === 1 || ly === 1) c = mix(c, 0xffffff, 0.2);
     else if (lx + ly > 9 && lx + ly < 12 && ly < 8) c = mix(c, 0xffffff, lokal === 1 ? 0.03 : 0.07); // glans

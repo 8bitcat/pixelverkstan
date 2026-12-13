@@ -346,6 +346,7 @@ function setupGame(shopModule, opts) {
       return UI.openTvMenu(game, cons, (g, con) => startPlay({ mode: 'console', product: g, console: con, engine: g.engine, title: g.name, skin: { title: g.name } }));
     }
     if (what.unit === 'spelhylla') return UI.openShowcase(game, { cats: ['spel'], title: 'Spelhyllan' });
+    if (what.unit === 'fardig') return UI.openShowcase(game, { cats: ['fardig'], title: 'Färdiga datorer' });
     if (what.unit === 'arkad') {
       const p = game.shop.part[game.fit.slots[what.slot]?.product];
       if (!p) return;
@@ -830,6 +831,7 @@ startaAppuppdatering(() => !!game || !!document.querySelector('#menu')?.children
 if (APPLAGE) { want3d = false; hudHandlers.view3d = () => {}; }
 KUI.hooks.openFittings = (g, tab) => UI.openFittings(g, tab);
 KUI.hooks.hud = () => { hudDirty = true; };
+KUI.hooks.act = (name, args) => act(name, args);
 KUI.bevakaSynlighet(() => (coop instanceof CoopClient ? null : game));
 
 // för test/felsökning

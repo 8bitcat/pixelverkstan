@@ -14,6 +14,7 @@ import * as PR from './floor-props.js';
 import * as WK from './floor-walk.js';
 import { telefon, golvYta } from './mobil.js';
 import { consoleSprite, coverSprite, spineSprite, cabinetSprite, cabinetScreen, attractFrame, ATTRACT_FOR_ENGINE, CONSOLE_BOX, COVER_BOX, CAB_BOX } from '../shops/dator/art-products.js';
+import { fardigSprite, kartongSprite, FARDIG_BOX, KARTONG_BOX } from '../shops/dator/art-fardig.js';
 
 export const FW = LY.FW, FH = LY.FH;
 const SPEED = 58, OUT_SPEED = 66;
@@ -75,7 +76,7 @@ export class Floor {
     this.game.seatInfo = shop.dineIn ? () => this.seatInfo() : null;   // spelet frågar golvet om det finns en ledig stol
     const open = LY.SLOTS.length;
     this.lokal = lokal; this.openSlots = open;
-    this.fitSig = JSON.stringify(fit);
+    this.fitSig = JSON.stringify(fit) + '|' + (shop.trophiesFor?.(g) || []).map((t) => t.id).join(',');
     this.street = SC.paintStreet({ items });
     // konkurrentens skylt på huset mittemot (staden: filialen mitt emot eller den starkaste butiken på gatan)
     this.acrossSig = g.city?.across ?? null;
@@ -95,7 +96,7 @@ export class Floor {
     else this.ropeBack = this.ropeFront = null;
     // rummet
     const art = this.art = shop.floorArt || null;
-    const room = SC.paintRoom(th, { lokal, items, sign: shop.sign, openSlots: open, plan: LY.PLAN, art, year: g.year, menuLines: art?.menuLines ? art.menuLines(g) : [] });
+    const room = SC.paintRoom(th, { lokal, items, sign: shop.sign, openSlots: open, plan: LY.PLAN, art, year: g.year, menuLines: art?.menuLines ? art.menuLines(g) : [], trophies: shop.trophiesFor?.(g) || [] });
     const neon = hex(th.neon, 0x7ee8fa);
     this.room = room.flush();
     const rc = this.room.getContext('2d');
@@ -129,6 +130,7 @@ export class Floor {
       if (!def) return { i, slot, empty: true, img: PR.makeEmptySlot(W, D, i + 1), x: slot.x0, y: slot.base - D, sort: slot.base - D - 1 };
       if (def.kind === 'unit') {
         if (def.unit === 'tv') { const frame = PR.makeTvCorner(W, g.year); return { i, slot, def, frame, unit: 'tv', img: null, x: slot.x0, y: slot.base - frame.H + 1, sort: slot.base }; }
+        if (def.unit === 'fardig') { const frame = PR.makeFardigMonter(W, g.year); return { i, slot, def, frame, unit: 'fardig', img: null, x: slot.x0, y: slot.base - frame.H + 1, sort: slot.base }; }
         if (def.unit === 'spelhylla') { const frame = PR.makeGameShelf(W); return { i, slot, def, frame, unit: 'spelhylla', img: null, x: slot.x0, y: slot.base - frame.H + 1, sort: slot.base }; }
         if (def.unit === 'spelbord') { const frame = PR.makeGameDesk(W, g.year); return { i, slot, def, frame, unit: 'spelbord', img: null, x: slot.x0, y: slot.base - frame.H + 1, sort: slot.base }; }
         if (def.unit === 'arkad') { const prod = shop.part[def.product]; return { i, slot, def, unit: 'arkad', prod, img: null, x: Math.round(slot.x0 + (W - CAB_BOX.w) / 2), y: slot.base - CAB_BOX.h + 1, sort: slot.base }; }
@@ -696,7 +698,7 @@ export class Floor {
     if (this.sig !== null && this.sigT > 0) return;
     this.sigT = 0.25;
     const g = this.game, shop = this.shop;
-    const fitSig = JSON.stringify(g.fit || null);
+    const fitSig = JSON.stringify(g.fit || null) + '|' + (shop.trophiesFor?.(g) || []).map((t) => t.id).join(',');
     if (g.year !== this.heroYear || fitSig !== this.fitSig || (g.city?.across ?? null) !== this.acrossSig) { this.build(); this.sig = null; }
     const sig = Object.keys(g.shown).map((id) => id + ':' + g.shownFree(id)).join(',');
     if (sig === this.sig) return;
@@ -704,6 +706,7 @@ export class Floor {
     for (const u of this.unitList) {
       if (u.unit === 'tv') u.img = this.renderTv(u);
       else if (u.unit === 'spelhylla') u.img = this.renderGameShelf(u);
+      else if (u.unit === 'fardig') u.img = this.renderFardig(u);
       else if (u.unit === 'spelbord') u.img = this.renderDesk(u);
       else if (u.unit === 'arkad') u.img = u.prod ? cabinetSprite(u.prod, this.RES) : null;
       else if (u.frame) u.img = u.frame.grid ? this.renderGrid(u) : u.frame.tower ? this.renderTower(u) : this.renderVitrine(u);
@@ -737,6 +740,22 @@ export class Floor {
       const n = g.shownFree(p.id); if (n > 1) { const t = '×' + n; ctxText(x, SMALL, t, sp.x + CONSOLE_BOX.w - textW(SMALL, t) - 1, sp.y - CONSOLE_BOX.h + 1, '#f4efe2'); }
     });
     if (!cons.length) { const t = 'INGA KONSOLER'; x.fillStyle = 'rgba(244,239,226,.85)'; x.fillRect(Math.round((f.W - textW(SMALL, t) - 8) / 2), f.cav.y + 6, textW(SMALL, t) + 8, 9); ctxText(x, SMALL, t, Math.round((f.W - textW(SMALL, t)) / 2), f.cav.y + 8, '#9e1b22'); }
+    return c;
+  }
+  // färdigbyggda datorer: nyaste överst på podiet, kartongerna i facket under (×n när flera står framme)
+  renderFardig(u) {
+    const [c, x] = this.unitCanvas(u), f = u.frame, RES = this.RES, g = this.game;
+    const list = this.owned().filter((p) => p.cat === 'fardig').sort((a, b) => b.year - a.year || b.pris - a.pris).slice(0, f.spots.length);
+    u.shownFardig = list;
+    list.forEach((p, i) => {
+      const sp = f.spots[i], bx = f.boxes[i];
+      x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(sp.x + 2, sp.y - 1, FARDIG_BOX.w - 4, 2);
+      x.drawImage(fardigSprite(p, RES), sp.x, sp.y - FARDIG_BOX.h, FARDIG_BOX.w, FARDIG_BOX.h);
+      const n = g.shownFree(p.id);
+      for (let k = Math.min(2, n) - 1; k >= 0; k--) x.drawImage(kartongSprite(p, RES), bx.x + k * 3, bx.y - KARTONG_BOX.h - k, KARTONG_BOX.w, KARTONG_BOX.h);
+      if (n > 1) { const t = '×' + n, tw = textW(SMALL, t); x.fillStyle = '#17151a'; x.fillRect(bx.x + KARTONG_BOX.w - tw + 1, bx.y - KARTONG_BOX.h - 3, tw + 2, 7); ctxText(x, SMALL, t, bx.x + KARTONG_BOX.w - tw + 2, bx.y - KARTONG_BOX.h - 2, '#f4efe2'); }
+    });
+    if (!list.length) { const t = 'TOM MONTER'; x.fillStyle = 'rgba(244,239,226,.9)'; x.fillRect(Math.round((f.W - textW(SMALL, t) - 8) / 2), f.cav.y + 5, textW(SMALL, t) + 8, 9); ctxText(x, SMALL, t, Math.round((f.W - textW(SMALL, t)) / 2), f.cav.y + 7, '#2a4f8f'); }
     return c;
   }
   renderGameShelf(u) {

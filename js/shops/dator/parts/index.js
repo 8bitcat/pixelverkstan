@@ -7,6 +7,7 @@ import { RESERVDELAR } from '../konsol-fel.js';
 // appen Computer Store Tycoon: parodinamn på märken, serier och spel (../parodi.js, Carls beslut 2026-12-12)
 import { APPLAGE } from '../../../core/applage.js';
 import { parodiDel } from '../parodi.js';
+import { makeFardiga } from '../fardiga.js';
 
 export const DB = { parts: [], part: {}, byYear: new Map(), loaded: false };
 
@@ -50,10 +51,18 @@ export async function loadParts() {
   for (const p of RESERVDELAR) out.push({ rgb: false, lvl: 1, ...p });
   // appen: varje del och produkt får sitt parodinamn (originalet ligger kvar i p.ekta för logiken)
   if (APPLAGE) { for (const p of out) parodiDel(p); for (const p of PRODUCTS) parodiDel(p); }
-  DB.parts = out;
-  DB.part = Object.fromEntries(out.map((p) => [p.id, p]));
-  DB.byYear = new Map();
-  for (let y = K.FIRST_YEAR; y <= K.LAST_YEAR; y++) DB.byYear.set(y, out.filter((p) => p.year <= y && p.until >= y));
+  const index = () => {
+    DB.parts = out;
+    DB.part = Object.fromEntries(out.map((p) => [p.id, p]));
+    DB.byYear = new Map();
+    for (let y = K.FIRST_YEAR; y <= K.LAST_YEAR; y++) DB.byYear.set(y, out.filter((p) => p.year <= y && p.until >= y));
+  };
+  index();
+  // färdigbyggda datorer (../fardiga.js): spec ur årets riktiga delar, så delarna måste finnas i databasen först
+  const fardiga = makeFardiga().map((p) => ({ rgb: false, lvl: 1, ...p }));
+  if (APPLAGE) for (const p of fardiga) parodiDel(p);
+  out.push(...fardiga);
+  index();
   DB.loaded = true;
   return DB;
 }

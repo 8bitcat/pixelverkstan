@@ -10,7 +10,7 @@ export const ROLES = {
 };
 export const STATS = { bygg: { name: 'Bygg', icon: '🔧' }, service: { name: 'Service', icon: '🩺' }, salj: { name: 'Sälj', icon: '🛍️' } };
 export const MONTH = 60;                          // sekunder per lönemånad
-export const MAX_STAFF = [0, 0, 1, 2, 3, 4, 6];    // plats per lokal (Källarhålan: ingen)
+export const MAX_STAFF = [0, 0, 1, 2, 3, 4, 6, 8, 10, 12];   // plats per lokal (Källarhålan: ingen; Varuhuset och uppåt fler)
 const SURNAMES = ['Andersson', 'Johansson', 'Karlsson', 'Nilsson', 'Eriksson', 'Larsson', 'Olsson', 'Persson', 'Svensson', 'Gustafsson', 'Pettersson', 'Jonsson', 'Jansson', 'Hansson', 'Bengtsson', 'Lindberg', 'Lindqvist', 'Berg', 'Nyström', 'Holm', 'Ek', 'Sjöberg', 'Wallin', 'Åberg', 'Nguyen', 'Ali', 'Hussein', 'Kowalski', 'Öztürk'];
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 const fmt = (n) => Math.round(n).toLocaleString('sv-SE');

@@ -14,6 +14,9 @@ import * as suppliers from './suppliers.js';
 import * as services from './services.js';
 import * as city from './konkurrenter.js';
 import * as karriar from './karriar-text.js';
+import * as fardiga from './fardiga.js';
+import * as artionden from './artionden.js';
+import { trophiesFor } from '../../core/artionden.js';
 import { iconCanvas } from './art.js';
 import { Desk } from './desk.js';
 import * as konsol from './konsolrep.js';
@@ -70,6 +73,11 @@ export default {
   city,
   // Karriären: Verkstadsbrevet, dagens belöning, uppdrag och texterna (karriar-text.js – logiken i core/karriar.js)
   karriar,
+  // färdigbyggda datorer: märken, pris och jämförelsen mot eget bygge (fardiga.js)
+  fardiga,
+  // årtiondenas kapitel med mål och pokaler (artionden.js – logiken i core/artionden.js)
+  artionden,
+  trophiesFor,
   // tjänster (services.js)
   services,
   serviceOrder: services.serviceOrder,

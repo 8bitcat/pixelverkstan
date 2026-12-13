@@ -90,9 +90,12 @@ export const UNITS = [
   { id: 'tv', name: 'TV-hörna', icon: '📺', size: 'booth', year: 1983, cost: 4000, drag: 1, trivsel: 1, desc: 'En TV med konsolerna under – kunderna får prova, och du får sälja konsoler.' },
   { id: 'spelhylla', name: 'Spelhylla', icon: '🎮', size: 'booth', year: 1983, cost: 2000, drag: 1, desc: 'Spel med omslaget utåt. Den som köpte konsolen kommer tillbaka efter spel.' },
   { id: 'spelbord', name: 'Spelbord', icon: '🖥️', size: 'wide', year: 1983, cost: 3500, drag: 1, desc: 'Ett bord där du bygger butikens egen speldator – och spelar på den.' },
+  // färdigbyggda datorer (fardiga.js): kräver grossistavtalet
+  { id: 'fardig', name: 'Monter: Färdiga datorer', icon: '🖥️', size: 'booth', year: 1983, cost: 3000, drag: 1, needsItem: 'oemavtal', desc: 'Färdigbyggda datorer i kartong – kunderna köper dem över disk. Låg marginal, men ingen skruvmejsel.' },
 ];
 // hur många konsoler och spel som får plats på display
 export const TV_CAP = { medium: 3, wide: 4 };
+export const FARDIG_CAP = { medium: 3, wide: 4 };   // färdiga datorer som syns i montern
 export const SHELF_CAP = { medium: 14, wide: 20 };
 export const unitInfo = (id) => UNITS.find((u) => u.id === id) || null;
 
@@ -112,12 +115,19 @@ export const ITEMS = [
   { id: 'matta', name: 'Ny matta i väntrummet', icon: '🟥', group: 'trivsel', year: 1983, cost: 1800, trivsel: 2, desc: 'Mjukare, finare, fräschare.' },
   { id: 'ac', name: 'Luftkonditionering', icon: '❄️', group: 'trivsel', year: 2000, cost: 5000, trivsel: 2, desc: 'Svalt även när alla fläktar går.' },
   { id: 'kassa2', name: 'Extra kassadisk', icon: '🧾', group: 'trivsel', year: 1990, cost: 4000, queue: 1, desc: 'Plats för en kund till i kön.' },
-  // lokalen: alla börjar i Källarhålan och jobbar sig upp genom sex lokaler
+  // färdigbyggda datorer (fardiga.js): grossisten säljer dem när avtalet finns. krav = { lokal, bygg, any } (se kravFor)
+  { id: 'oemavtal', name: 'Grossistavtal: färdigbyggda', icon: '📦', group: 'lager', year: 1983, cost: 5000, krav: { lokal: 3, bygg: 3, any: true }, desc: 'Grossisten säljer färdigbyggda datorer i kartong. Du tjänar mycket mindre än på ett eget bygge – men de tar ingen tid, och säljarna kan sälja dem själva.' },
+  // lokalen: alla börjar i Källarhålan och jobbar sig upp genom nio lokaler
   { id: 'lokal2', name: 'Gatuplan', icon: '🧹', group: 'lokal', year: 1983, cost: 8000, lokal: 2, desc: 'Ta bort bräderna för fönstret, skura golvet, laga taket. Fortfarande enkelt – men en plats till.' },
   { id: 'lokal3', name: 'Kvartersbutiken', icon: '🏗️', group: 'lokal', year: 1983, cost: 18000, lokal: 3, needs: 'lokal2', desc: 'Nytt golv, målade väggar och ordentlig belysning. Fem platser.' },
   { id: 'lokal4', name: 'Hörnbutiken', icon: '🏪', group: 'lokal', year: 1983, cost: 35000, lokal: 4, needs: 'lokal3', desc: 'Skyltfönster åt två håll, finare matta och fler spotlights. Sex platser.' },
   { id: 'lokal5', name: 'Datorhuset', icon: '🏢', group: 'lokal', year: 1983, cost: 70000, lokal: 5, needs: 'lokal4', desc: 'Hela huset: åtta platser, stengolv och ett eget rum för arkadmaskiner.' },
   { id: 'lokal6', name: 'Megastore', icon: '🏬', group: 'lokal', year: 1990, cost: 150000, lokal: 6, needs: 'lokal5', drag: 4, rykte: 2, desc: 'Marmor, mässing och ljus överallt. Kunderna kommer från hela stan.' },
+  // efter Megastore (Carl 2026-12-13: «gör så att du kan ha en större affär») – sena mål
+  { id: 'lokal7', name: 'Varuhuset', icon: '🏢', group: 'lokal', year: 1992, cost: 320000, lokal: 7, needs: 'lokal6', drag: 2, rykte: 1, krav: { staff: 4 }, desc: 'Ett helt varuhus: fler montrar, en verkstadsavdelning med flera bänkar (fem jobb samtidigt) och en egen konsolavdelning.' },
+  { id: 'lokal8', name: 'Kedjan', icon: '🏙️', group: 'lokal', year: 1995, cost: 600000, lokal: 8, needs: 'lokal7', drag: 2, rykte: 2, krav: { chef: 2 }, desc: 'Huvudbutiken blir flaggskepp och du får öppna filialer i staden. Varje filial drar in pengar varje månad och tar marknadsandelar – men behöver en butikschef ur personalen.' },
+  { id: 'lokal9', name: 'Imperiet', icon: '🏛️', group: 'lokal', year: 2000, cost: 1200000, lokal: 9, needs: 'lokal8', drag: 3, rykte: 3, krav: { filialer: 2 }, desc: 'Huvudkontoret: guld, glas och sex filialer. Låser upp din egen märkesserie av färdigbyggda datorer.' },
+  { id: 'egenserie', name: 'Egen märkesserie', icon: '👑', group: 'lager', year: 1990, cost: 40000, needs: 'oemavtal', krav: { lokal: 9 }, desc: 'Butikens eget namn på de färdigbyggda datorerna: +10 procentenheter på varje såld – och fler köper.' },
   // verkstaden
   { id: 'skruvdragare', name: 'Elektrisk skruvdragare', icon: '🪛', group: 'verkstad', year: 1990, cost: 1400, desc: 'Alla skruvar i ett moment på ett klick – bygget går fortare.' },
   { id: 'testbank', name: 'Testbänk med POST-kort', icon: '🧪', group: 'verkstad', year: 1996, cost: 3000, desc: 'Visar felorsaken direkt vid första misslyckade starten – även i proffsläget.' },
@@ -139,11 +149,30 @@ export const ITEMS = [
 ];
 export const itemInfo = (id) => ITEMS.find((i) => i.id === id) || null;
 
-// Lokalerna: 1 Källarhålan (3 platser) → 2 Gatuplan (4) → 3 Kvartersbutiken (5) → 4 Hörnbutiken (6)
-// → 5 Datorhuset (8 + arkadrum) → 6 Megastore (8 + arkadrum, mer folk)
-export const LOKAL_NAME = ['', 'Källarhålan', 'Gatuplan', 'Kvartersbutiken', 'Hörnbutiken', 'Datorhuset', 'Megastore'];
-export const LOKAL_MAX = 6;
-export const SLOTS_PER_LOKAL = [0, 5, 7, 8, 9, 10, 11];   // antal platser per lokal (floor-plans.js)
+// Lokalerna: 1 Källarhålan (5 platser) → 2 Gatuplan (7) → 3 Kvartersbutiken (8) → 4 Hörnbutiken (9)
+// → 5 Datorhuset (10 + arkadrum) → 6 Megastore (11) → 7 Varuhuset (13, verkstadsavdelning) → 8 Kedjan (14, filialer)
+// → 9 Imperiet (15, huvudkontor och egen märkesserie)
+export const LOKAL_NAME = ['', 'Källarhålan', 'Gatuplan', 'Kvartersbutiken', 'Hörnbutiken', 'Datorhuset', 'Megastore', 'Varuhuset', 'Kedjan', 'Imperiet'];
+export const LOKAL_MAX = 9;
+export const SLOTS_PER_LOKAL = [0, 5, 7, 8, 9, 10, 11, 13, 14, 15];   // antal platser per lokal (floor-plans.js)
+export const FILIAL_MAX = [0, 0, 0, 0, 0, 0, 0, 0, 3, 6];             // filialer per lokal (core/kedja.js)
+// hur många jobb (beställningar) butiken kan ha på gång samtidigt: verkstadsavdelningen i Varuhuset har fler bänkar
+export const ORDERS_PER_LOKAL = [0, 3, 3, 3, 3, 3, 3, 5, 6, 7];
+// krav utöver pengar och föregående steg, för föremål med krav: svarar '' (uppfyllt) eller en text om vad som saknas.
+// ctx = { lokal, bygg (Datorbygge-nivå), staff (antal anställda), chef (anställda på nivå 2+), filialer }
+export function kravFor(it, ctx = {}) {
+  const k = it?.krav;
+  if (!k) return '';
+  const miss = [];
+  if (k.lokal && (ctx.lokal || 1) < k.lokal) miss.push(`${LOKAL_NAME[k.lokal]}`);
+  if (k.bygg && (ctx.bygg || 1) < k.bygg) miss.push(`Datorbygge nivå ${k.bygg}`);
+  if (k.staff && (ctx.staff || 0) < k.staff) miss.push(`${k.staff} anställda`);
+  if (k.chef && (ctx.chef || 0) < 1) miss.push(`en anställd på nivå ${k.chef} (blir butikschef)`);
+  if (k.filialer && (ctx.filialer || 0) < k.filialer) miss.push(`${k.filialer} filialer`);
+  if (!miss.length) return '';
+  if (k.any && miss.length < Object.keys(k).filter((x) => x !== 'any').length) return '';
+  return 'kräver ' + miss.join(k.any ? ' eller ' : ' och ');
+}
 export const lokalOf = (fit) => { for (let n = LOKAL_MAX; n >= 2; n--) if (fit.items['lokal' + n]) return n; return 1; };
 export const ARCADE_LOKAL = 5;
 export const slotOpen = (fit, i) => openIndices(lokalOf(fit)).includes(i);
@@ -160,7 +189,7 @@ const lagerLevel = (fit) => (fit.items.lager4 ? 4 : fit.items.lager3 ? 3 : fit.i
 export const hasUnit = (fit, unit) => fit.slots.some((s) => s && s.kind === 'unit' && s.unit === unit);
 export function capFor(fit, p) {
   if (!p) return 0;
-  if (isProduct(p)) return p.cat === 'konsol' ? (hasUnit(fit, 'tv') ? 9 : 0) : p.cat === 'spel' ? (hasUnit(fit, 'spelhylla') ? 9 : 0) : 0;
+  if (isProduct(p)) return p.cat === 'konsol' ? (hasUnit(fit, 'tv') ? 9 : 0) : p.cat === 'spel' ? (hasUnit(fit, 'spelhylla') ? 9 : 0) : p.cat === 'fardig' ? (fit.items.oemavtal && hasUnit(fit, 'fardig') ? 9 : 0) : 0;
   const lagerCap = lagerLevel(fit) + 1;   // 2, 3, 4, 5
   if (SHOWCASE_CATS.includes(p.cat)) {
     const key = brandKey(p);
@@ -182,6 +211,7 @@ export function needFor(fit, p) {
   if (p.cat === 'konsol') return 'kräver en TV-hörna';
   if (p.cat === 'spel') return 'kräver en spelhylla';
   if (p.cat === 'arkad') return 'köps under 🏪 Butiken';
+  if (p.cat === 'fardig') return fit.items.oemavtal ? 'kräver en monter för färdiga datorer' : 'kräver grossistavtal för färdigbyggda';
   if (SHOWCASE_CATS.includes(p.cat)) {
     const has = fit.slots.some((s) => s && s.cat === p.cat);
     if (!has) return p.tier <= 3 ? `kräver lagerhylla nivå ${p.tier - 1} eller en ${CAT_NAME[p.cat]?.toLowerCase() || p.cat}-hylla` : `kräver ett märkesbås för ${CAT_NAME[p.cat]?.toLowerCase() || p.cat}`;
@@ -251,7 +281,7 @@ export function optionsFor(fit, slotIndex, size, year) {
   }
   for (const u of UNITS) {
     const fits = u.size === size || (u.size === 'booth' && holdsBooth);
-    if (!fits || year < u.year) continue;
+    if (!fits || year < u.year || (u.needsItem && !fit.items[u.needsItem])) continue;
     out.push({ id: `unit:${u.id}`, title: u.name, kind: 'unit', unit: u.id, cost: priceFor(u.cost, year), desc: u.desc, icon: u.icon, drag: u.drag, trivsel: u.trivsel, year });
   }
   // arkadmaskiner på de små platserna (priset är kabinettets pris det året)

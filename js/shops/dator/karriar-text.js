@@ -47,7 +47,7 @@ export const TIP_BONUS = [0, 0, 0.05, 0.10, 0.15, 0.30];
 export const DIAG_MUL = [1, 1, 1, 1, 1.5, 1.5];
 
 // Medan du var borta: timmar som räknas, per lokal (Källarhålan … Megastore, sedan +2 h per lokal till)
-export const BORTA_TAK = [0, 2, 3, 4, 6, 8, 12];
+export const BORTA_TAK = [0, 2, 3, 4, 6, 8, 12, 14, 16, 18];
 export const BORTA_MIN = 10;   // minuter borta innan något räknas
 
 // Windows-versionerna (samma år som skrivbordet i desk-era.js byter)
@@ -87,7 +87,7 @@ export const VECKOUPPDRAG = [
 export const T = {
   title: '🏆 Karriären',
   close: 'Stäng',
-  tabs: { tid: '📅 Tidslinjen', brev: '📜 Verkstadsbrevet', lokal: '🏬 Lokalen', stad: '🏙 Staden', uppdrag: '✅ Uppdrag', gava: '🎁 Belöning' },
+  tabs: { tid: '📅 Tidslinjen', brev: '📜 Verkstadsbrevet', lokal: '🏬 Lokalen', stad: '🏙 Staden', uppdrag: '✅ Uppdrag', kapitel: '📚 Årtionden', gava: '🎁 Belöning' },
   nextGoal: '🎯 Nästa mål',
   alsoGoals: 'Sedan:',
   coopNote: 'Ni spelar i värdens butik – det här är värdens karriär.',

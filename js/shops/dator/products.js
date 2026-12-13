@@ -255,7 +255,7 @@ arkad('neogeomini', 'Neo Geo MVS', [1991, 1994, 1999], 30000, 3, 4, 'upright', {
 
 export const KONSOLER = K, SPEL = S, ARKAD = A;
 export const PRODUCTS = [...K, ...S, ...A];
-export const PRODUCT_CATS = ['konsol', 'spel', 'arkad'];
+export const PRODUCT_CATS = ['fardig', 'konsol', 'spel', 'arkad'];   // fardig = färdigbyggda datorer (fardiga.js)
 export const isProduct = (p) => !!p && PRODUCT_CATS.includes(p.cat);
 
 // hur het en produkt är ett visst år: 0–1 (stiger till toppen, faller efter utfasning)

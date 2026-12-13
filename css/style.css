@@ -703,3 +703,36 @@ kbd {
 }
 
 /* ---------- HUD på en låg skärm (iPhone liggande, 812–844 × 375–390): se css/mobil.css ---------- */
+
+/* Karriären: filialer, årtionden och upplåsningar (2026-12-13) */
+.kar-krav { color: #9e1b22 !important; font-weight: bold; }
+.kar-filial-rubrik { margin: 12px 0 4px; font: 22px var(--head); }
+.kar-filial-rubrik small { font-size: 16px; color: var(--muted); }
+.kar-filialer, .kar-kapitlen, .kar-upplasningar { display: flex; flex-direction: column; gap: 6px; }
+.kar-filial, .kar-upplas { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center; background: #fff; border: 2px solid var(--ink); padding: 4px 8px; min-height: 44px; }
+.kar-filial-ikon, .kar-upplas > span { font-size: 24px; text-align: center; }
+.kar-filial b, .kar-upplas b { font-size: 19px; display: block; line-height: 1; }
+.kar-filial small, .kar-upplas small { font-size: 15px; color: var(--muted); }
+.kar-upplas.har { background: #e9f9ec; }
+.kar-filial-ny { background: #fff4c7; border: 2px dashed var(--ink); padding: 6px 8px; }
+.kar-filial-chefer { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.kar-filial-chefer .btn, .kar-filial .btn, .kar-upplas .btn { min-height: 44px; }
+.kar-kapitel { background: #fff; border: 2px solid var(--ink); padding: 4px 8px 6px 4px; }
+.kar-kapitel.aktiv { background: #fbe8a6; border-width: 3px; }
+.kar-kapitel.klar { background: #e9f9ec; }
+.kar-kapitel.fore, .kar-kapitel.kommande { background: var(--paper2); color: #6d6660; }
+.kar-kapitel.stangd { background: #f3e1dc; }
+.kar-kapitel-head { display: grid; grid-template-columns: 48px 1fr auto; gap: 8px; align-items: center; }
+.kar-kapitel-head b { font: 21px var(--head); display: block; line-height: 1; }
+.kar-kapitel-head b small { font: 15px var(--body, inherit); color: var(--muted); }
+.kar-kapitel-head small { display: block; font-size: 15px; color: var(--muted); line-height: 1.1; }
+.kar-pokal { width: 44px; height: 40px; image-rendering: pixelated; }
+.kar-tag.fore { background: #e3dac9; }
+.kar-tag.stangd { background: #f3c1b8; }
+.kar-mal-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 6px 0 0 4px; }
+.kar-mal { display: grid; grid-template-columns: 26px 1fr auto; gap: 6px; align-items: center; font-size: 16px; }
+.kar-mal b { font-size: 16px; font-weight: normal; line-height: 1.1; display: block; }
+.kar-mal.klar b { color: var(--green); }
+.kar-mal small { font-size: 14px; color: var(--muted); }
+.kar-mal .kar-bar { height: 6px; margin-top: 2px; }
+@media (max-width: 900px) { .kar-mal-lista { grid-template-columns: 1fr; } }

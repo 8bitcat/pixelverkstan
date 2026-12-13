@@ -3,6 +3,8 @@
 // tillbaka det nya läget. Allt som ändrar pengar, lager, kunder och beställningar
 // ska gå via act().
 
+import { openFilial, closeFilial } from './kedja.js';
+
 export const COMMANDS = {
   buy: (g, { id, n = 1 }) => g.buy(id, n),
   buyMany: (g, { list }) => g.buyMany(list),
@@ -34,6 +36,9 @@ export const COMMANDS = {
   buySlot: (g, { slot, option }) => g.buySlot(slot | 0, String(option)),
   sellSlot: (g, { slot }) => g.sellSlot(slot | 0),
   buyItem: (g, { id }) => g.buyItem(String(id)),
+  // Kedjan (core/kedja.js): filial med en butikschef ur personalen
+  openFilial: (g, { staffId, plats }) => openFilial(g, staffId == null ? null : staffId | 0, plats ? String(plats) : null),
+  closeFilial: (g, { id }) => closeFilial(g, id | 0),
   deskBuild: (g, { parts }) => g.deskBuild(parts || {}),
   buyArcade: (g, { id }) => g.buyArcade(String(id)),
   swapItem: (g, { customerId, orderId, index, part }) => g.swapItem({ customerId, orderId }, index | 0, String(part)),

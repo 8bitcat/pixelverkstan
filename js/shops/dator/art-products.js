@@ -3,21 +3,22 @@
 // NES:ens grå låda med lucka, Mega Drives runda kassettöppning, Switch-dockans röda och
 // blå joy-cons. Ingen 3D-raster här – rena rektanglar med kant och glans.
 import { SMALL, BIG, textW, eachTextPixel } from '../../core/floor-pix.js';
+import { fardigIcon } from './art-fardig.js';
 
 const hex = (s, fb = '#888888') => (typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s) ? s : fb);
-function shade(h, f) {
+export function shade(h, f) {
   const n = parseInt(hex(h).slice(1), 16);
   const r = Math.min(255, (n >> 16 & 255) * f) | 0, g = Math.min(255, (n >> 8 & 255) * f) | 0, b = Math.min(255, (n & 255) * f) | 0;
   return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
 }
-function mixh(a, b, t) {
+export function mixh(a, b, t) {
   const A = parseInt(hex(a).slice(1), 16), B = parseInt(hex(b).slice(1), 16);
   const ch = (s) => ((A >> s) & 255) + (((B >> s) & 255) - ((A >> s) & 255)) * t;
   return '#' + (((ch(16) | 0) << 16) | ((ch(8) | 0) << 8) | (ch(0) | 0)).toString(16).padStart(6, '0');
 }
 
 // Penna i logiska koordinater (bråkdelar tillåtna) som ritar i skärmpixlar
-class Pen {
+export class Pen {
   constructor(ctx, S, ox = 0, oy = 0) { this.c = ctx; this.S = S; this.ox = ox; this.oy = oy; }
   r(x, y, w, h, col) { const S = this.S; this.c.fillStyle = col; this.c.fillRect(Math.round((this.ox + x) * S), Math.round((this.oy + y) * S), Math.max(1, Math.round(w * S)), Math.max(1, Math.round(h * S))); }
   // låda med ljus kant uppe/vänster och mörk nere/höger
@@ -375,6 +376,7 @@ export function productIcon(p, W = 64, H = 54) {
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
   let src;
+  if (p.cat === 'fardig') return fardigIcon(p, W, H);   // färdigbyggda datorer (art-fardig.js)
   if (p.cat === 'konsol') src = consoleSprite(p, 4);
   else if (p.cat === 'spel') src = coverSprite(p, 4);
   else src = cabinetSprite(p, 2);

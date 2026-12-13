@@ -277,6 +277,7 @@ export function openOrderDialog(game, c, h) {
     else if (gone) tip = '🛑 En del i beställningen säljs inte längre och går inte att köpa in. Tacka nej till kunden – nya kunder kommer snart.';
     else if (locked.length) tip = `🔒 Kunden vill ha något finare än butiken får sälja (${esc([...new Set(locked)].join(', '))}). Tacka nej – önskemålet hamnar på efterfrågantavlan i 🏪 Butiken.`;
     else if (waiting) tip = '🚚 Delarna är på väg. Packa upp lådan vid dörren när den kommit – sedan kan du ta emot beställningen.';
+    else if (prod && !miss.length && o.fardig && shop.fardiga) { const j = shop.fardiga.jamforelse(prod, game.year, game.fit, shop.part); tip = `🖥️ Färdigbyggd – sälj direkt över disk. Du tjänar <b>+${fmt(j.vinst)} kr</b> · ett eget bygge med samma delar hade gett ca <b>+${fmt(j.eget)} kr</b>.`; }
     else if (prod && !miss.length) tip = '💰 Färdig vara – sälj direkt över disk, kunden hämtar vid utlämningen.';
     else if (svc) tip = canSvc ? `🛠️ Ta emot jobbet – utför det från beställningskortet (eller låt en tekniker göra det). Fast pris.` : `🔒 Butiken saknar utrustningen. Köp den under 🏪 Butiken → Verkstad, eller tacka nej – önskemålet hamnar på efterfrågantavlan.`;
     else if (kr) tip = krNeed ? `🔒 ${esc(krNeed)}. Köp det under 🏪 Butiken → Verkstad, eller tacka nej – önskemålet hamnar på efterfrågantavlan.` : `🎮 ${esc(KT.dialogTip(fmt(shop.diagnosisFee || 150), o.consoleRepair.diff || 1))} ${esc(KT.dialogRow)}`;
@@ -571,6 +572,7 @@ function fitPreview(F, o, size) {
   if (o.kind === 'unit' && o.unit === 'arkad') { const p = F.ARKAD?.find((a) => a.id === o.product) || F.arkadInfo?.(o.product); img = p ? cabinetSprite(p, 2) : PR.makeVendor('godis'); }
   else if (o.kind === 'unit' && o.unit === 'tv') img = PR.makeTvCorner(size === 'wide' ? 156 : 118, o.year || 1991).img;
   else if (o.kind === 'unit' && o.unit === 'spelhylla') img = PR.makeGameShelf(size === 'wide' ? 156 : 118).img;
+  else if (o.kind === 'unit' && o.unit === 'fardig') img = PR.makeFardigMonter(size === 'wide' ? 156 : 118, o.year || 2000).img;
   else if (o.kind === 'unit' && o.unit === 'spelbord') img = PR.makeGameDesk(156, o.year || 1991).img;
   else if (o.kind === 'unit') img = PR.makeVendor(o.unit);
   else {
@@ -586,10 +588,10 @@ function fitPreview(F, o, size) {
   return cloneCanvas(img);
 }
 function cloneCanvas(c) { const n = document.createElement('canvas'); n.width = c.width; n.height = c.height; n.getContext('2d').drawImage(c, 0, 0); return n; }
-function statChips(o) {
+function statChips(o, F = null) {
   const parts = [];
   if (o.drag) parts.push(`<i>🪧 +${o.drag}</i>`); if (o.trivsel) parts.push(`<i>😊 +${o.trivsel}</i>`); if (o.rykte) parts.push(`<i>⭐ +${o.rykte}</i>`);
-  if (o.queue) parts.push(`<i>🧍 kö +${o.queue}</i>`); if (o.lager) parts.push(`<i>🗄️ tier ${o.lager + 1}</i>`); if (o.lokal) parts.push(`<i>🏬 ${o.lokal === 2 ? '6 platser' : '8 platser'}</i>`);
+  if (o.queue) parts.push(`<i>🧍 kö +${o.queue}</i>`); if (o.lager) parts.push(`<i>🗄️ tier ${o.lager + 1}</i>`); if (o.lokal) parts.push(`<i>🏬 ${F?.SLOTS_PER_LOKAL?.[o.lokal] || (o.lokal === 2 ? 7 : 8)} platser</i>`); if (o.lokal && F?.FILIAL_MAX?.[o.lokal]) parts.push(`<i>🏙️ ${F.FILIAL_MAX[o.lokal]} filialer</i>`);
   if (o.cap) parts.push(`<i>🔓 tier ≤ ${o.cap}</i>`);
   return parts.join(' ');
 }
@@ -638,9 +640,12 @@ export function openFittings(game, tab = null, slot = null) {
       const list = F.ITEMS.filter((it) => group.includes(it.group) && (it.group !== 'lokal' || fit.items[it.id] || !it.needs || fit.items[it.needs]));
       body = `<div class="plist">${list.map((it) => {
         const owned = !!fit.items[it.id], cost = F.priceFor(it.cost, y), soon = it.year > y, need = it.needs && !fit.items[it.needs];
+        // krav utöver pengar (lokal, Datorbygge-nivå, personal, filialer – upgrades.js kravFor)
+        const krav = !owned && !need && F.kravFor && game.kravCtx ? F.kravFor(it, game.kravCtx()) : '';
         const btn = owned ? '<span class="owned">✓ har</span>' : soon ? (appKrok.verktygLas?.(it, y) || `<button class="btn btn-small" disabled>📅 ${it.year}</button>`) : need ? `<button class="btn btn-small" disabled title="kräver ${esc(F.itemInfo(it.needs)?.name || '')}">🔒 ${fmt(cost)} kr</button>`
+          : krav ? `<button class="btn btn-small" disabled title="${esc(krav)}">🔒 ${fmt(cost)} kr</button>`
           : `<button class="btn btn-small btn-gold" data-item="${it.id}" ${cost > game.money ? 'disabled' : ''}>Köp ${fmt(cost)} kr</button>`;
-        return `<div class="prow itemrow ${owned ? 'owned-row' : ''}"><span class="ico">${it.icon}</span><div><div class="nm">${esc(it.name)}</div><div class="sp">${esc(it.desc)}${need ? ` · <b>kräver ${esc(F.itemInfo(it.needs)?.name || '')}</b>` : ''}</div><div class="chips">${statChips(it)}</div></div>${btn}</div>`;
+        return `<div class="prow itemrow ${owned ? 'owned-row' : ''}"><span class="ico">${it.icon}</span><div><div class="nm">${esc(it.name)}</div><div class="sp">${esc(it.desc)}${need ? ` · <b>kräver ${esc(F.itemInfo(it.needs)?.name || '')}</b>` : ''}${krav ? ` · <b class="krav-las">🔒 ${esc(krav)}</b>` : ''}</div><div class="chips">${statChips(it, F)}</div></div>${btn}</div>`;
       }).join('')}</div>`;
     }
     const dlg = openModal(`🏪 Butiken <small style="font-size:15px;margin-left:8px">💰 ${fmt(game.money)} kr</small>`, `${head}${demand}<div class="tabs">${tabs}</div>${body}`,

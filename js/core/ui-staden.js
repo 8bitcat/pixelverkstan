@@ -3,6 +3,7 @@
 // tangenten S och snabbmenyn (main.js). skylineCanvas används också i nyheterna (ui-models.js).
 import { openModal, closeModal } from './ui.js';
 import { cityBoard, ordinal } from './rival.js';
+import * as KE from './kedja.js';
 import { SMALL, textW, ctxText, hex, css, mix, mul, bayer, hash } from './floor-pix.js';
 
 // all text i rutan – samlad för översättning
@@ -111,6 +112,14 @@ export function skylineCanvas(game, board = cityBoard(game), { scale = 3 } = {})
     // du: en stjärna över skylten
     if (r.du) { const cx = x + Math.floor(bw / 2); px(ctx, cx, ly - 6, 1, 5, '#f5c542'); px(ctx, cx - 2, ly - 4, 5, 1, '#f5c542'); px(ctx, cx - 1, ly - 5, 3, 3, '#f5c542'); }
   });
+  // dina filialer (core/kedja.js): små butiker med din blå markis i gatuplanet, en per filial
+  KE.filialer(game).forEach((f, i) => {
+    const fx = 4 + i * 17, fy = GROUND - 12;
+    px(ctx, fx, fy, 14, 12, 0x3d5a80); px(ctx, fx + 12, fy, 2, 12, 0x2c4463);
+    for (let k = 0; k < 14; k++) px(ctx, fx + k, fy + 2, 1, 2, k % 4 < 2 ? 0x7ee8fa : 0xf1ebe0);
+    px(ctx, fx + 2, fy + 6, 6, 4, 0xffe08a); px(ctx, fx + 9, fy + 6, 3, 6, 0x5a3a22);
+    px(ctx, fx + 5, fy - 4, 1, 4, 0x8a8f9c); px(ctx, fx + 6, fy - 4, 4, 3, 0x7ee8fa);
+  });
   return cv;
 }
 
@@ -126,12 +135,13 @@ export function openCity(game) {
     ? `<div class="news stad-next"><b>${T.next(esc(b.next.name), b.next.pct)}</b><i>${T.nextHow}</i>${b.next.needs.map((n) => `<i>${n.icon} ${esc(n.text)}</i>`).join('')}</div>`
     : `<div class="news stad-next"><b>${T.first}</b></div>`;
   const closed = b.closed.length ? `<h3>${T.closedTitle}</h3><p class="sp stad-closed">${b.closed.map((c) => `${esc(c.name)} (${c.why === 'konkurs' ? T.konkurs(c.year) : T.nedlagd(c.year)})`).join(' · ')}</p>` : '';
+  const fil = KE.filialer(game), filHtml = fil.length ? `<h3>🏙️ Dina filialer (${fil.length})</h3><p class="sp">${fil.map((f) => { const p = KE.PLATSER.find((x) => x.id === f.plats) || {}; return `${p.icon || ''} ${esc(p.name || '')} – ${esc(f.chef.name)}`; }).join(' · ')}<br>Filialerna ger <b>+${KE.kedjaPull(game).toFixed(2).replace('.', ',')}</b> i dragningskraft och <b>${Math.round(KE.kedjaNetto(game)).toLocaleString('sv-SE')} kr</b> i månaden.</p>` : '';
   const log = b.log.length ? `<h3>${T.logTitle}</h3><div class="stad-log">${b.log.slice(0, 6).map((l) => `<div><span>${l.icon}</span> ${l.y} · ${esc(l.text)}</div>`).join('')}</div>` : '';
   const body = `<div class="staden"><span data-sky></span>
     <p class="stad-sum">${T.share(b.me.pct, b.me.rank, b.of)}${T.trend(b.me.trend)}</p>
     ${next}
     <h3>${T.top}</h3><div class="plist">${b.rows.map(row).join('')}</div>
-    ${closed}${log}
+    ${filHtml}${closed}${log}
     <p class="sp stad-how">${T.how}</p></div>`;
   const dlg = openModal(T.title, body, [{ label: T.close, onClick: closeModal }]);
   dlg.querySelector('[data-sky]').replaceWith(skylineCanvas(game, b));

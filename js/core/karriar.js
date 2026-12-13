@@ -15,6 +15,8 @@
 // firas (belöningsrutan) eller att ett uppdrag blev klart.
 import { MAX_STAFF } from './staff.js';
 import { APPLAGE } from './applage.js';
+import { artKolla, artNasta } from './artionden.js';
+import { filialNetto } from './kedja.js';
 
 const XPY = 30;   // = XP_PER_YEAR i game.js (importeras inte – game.js importerar den här filen)
 const KEY = 'pixelverkstan_karriar';
@@ -251,6 +253,10 @@ export function ensureCareer(game, saved = null) {
   }
   if (s?.mark && typeof s.mark === 'object') c.mark = { lokal: s.mark.lokal | 0, niva: s.mark.niva | 0, passed: s.mark.passed | 0 };
   c.seen = Number.isFinite(+s?.seen) ? +s.seen : 0;
+  // årtiondenas kapitel (core/artionden.js): räknare, klara mål och klara kapitel
+  const art = s?.art && typeof s.art === 'object' ? s.art : null;
+  const obj = (o) => (o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([, v]) => Number.isFinite(+v)).map(([k, v]) => [k, +v])) : {});
+  c.art = { cnt: obj(art?.cnt), done: obj(art?.done), kap: obj(art?.kap) };
   game.career = c;
   return c;
 }
@@ -319,6 +325,7 @@ export function kollaGlad(game) {
     game.emit('glad', { orsak: 'omsprungen', rival: ids[0]?.[0] });
   }
   c.mark = { lokal: Math.max(c.mark.lokal, now.lokal), niva: Math.max(c.mark.niva, now.niva), passed: Math.max(c.mark.passed, now.passed) };
+  artKolla(game);   // årtiondenas lägesmål (lokal, konkurrent, filialer, störst i staden)
   for (const x of out) game.emit('karriar', x);
   return out;
 }
@@ -339,6 +346,8 @@ export function bortaBerakna(game, nowMs = Date.now(), fromMs = game._seenAtLoad
   // personalen: en tekniker drar in ungefär 2,5 månadslöner i timmen efter lönen, en säljare 1,5
   let staffKr = 0;
   for (const s of game.staff || []) staffKr += (s.lon || 0) * (s.role === 'tekniker' ? 2.5 : 1.5) * h;
+  // filialerna (core/kedja.js): en fjärdedel av månadsnettot per timme borta
+  for (const f of game.filialer || []) staffKr += Math.max(0, filialNetto(game, f)) * 0.25 * h;
   staffKr = staffKr ? runda(staffKr, 10) : 0;
   // postorder: egna modeller säljer en fjärdedel så bra som när man är i butiken – delarna dras ur lagret
   let postN = 0, postKr = 0;
@@ -347,7 +356,7 @@ export function bortaBerakna(game, nowMs = Date.now(), fromMs = game._seenAtLoad
     const xp0 = game.xp, y = game.year;
     for (const m of game.models || []) {
       if (m.state !== 'sale') continue;
-      const n = Math.floor(MOD.salesRate(m, y, { lokal, eventMul: 1 }) * (3600 / 40) * h * 0.25);
+      const n = Math.floor(MOD.salesRate(m, y, { lokal, filialer: (game.filialer || []).length, eventMul: 1 }) * (3600 / 40) * h * 0.25);
       for (let i = 0; i < n; i++) { const kr = game.sellModelUnit(m); if (!kr) break; postN++; postKr += kr; }
     }
     game.xp = xp0;   // åren går bara när man spelar
@@ -392,9 +401,11 @@ export function lokalStege(game) {
     const it = (F.ITEMS || []).find((i) => i.group === 'lokal' && i.lokal === n) || null;
     const cost = it ? F.priceFor(it.cost, game.year) : 0;
     const needsN = n - 1, yearOk = !it || (it.year || 0) <= game.year;
+    // krav utöver pengar (Varuhuset: personal, Kedjan: en butikschef, Imperiet: filialer – upgrades.js kravFor)
+    const krav = it && n > cur && F.kravFor && game.kravCtx ? F.kravFor(it, game.kravCtx()) : '';
     const status = n < cur ? 'klar' : n === cur ? 'nu' : n === cur + 1 && yearOk ? 'nasta' : 'last';
     out.push({ n, name: F.LOKAL_NAME[n], item: it, cost, year: it?.year || 0, yearOk, needs: n > 1 ? F.LOKAL_NAME[needsN] : null, status,
-      slots: F.SLOTS_PER_LOKAL?.[n] ?? null, staff: MAX_STAFF[Math.min(MAX_STAFF.length - 1, n)] || 0, borta: bortaTak(game, n), arcade: n >= (F.ARCADE_LOKAL || 99), afford: game.money >= cost, desc: it?.desc || '' });
+      slots: F.SLOTS_PER_LOKAL?.[n] ?? null, staff: MAX_STAFF[Math.min(MAX_STAFF.length - 1, n)] || 0, borta: bortaTak(game, n), arcade: n >= (F.ARCADE_LOKAL || 99), afford: game.money >= cost && !krav, krav, filialer: F.FILIAL_MAX?.[n] || 0, desc: it?.desc || '' });
   }
   return out;
 }
@@ -417,6 +428,7 @@ export function nastaMal(game, { idag = datumAv(), board = null } = {}) {
   // lokalen: först när de guidade kunderna är klara (startkassan behövs till delarna)
   const nl = lokalStege(game).find((l) => l.status === 'nasta'), guided = (game.stats?.served || 0) >= (game.shop.tutorialCount || 3);
   if (nl) out.push({ bana: 'lokal', ikon: '🏬', text: nl.afford ? T.moveTo(nl.name) : T.moneyTo(fmt(nl.cost - game.money), nl.name), frac: (guided ? 1 : 0.4) * (nl.afford ? 0.95 : Math.max(0, Math.min(0.94, game.money / Math.max(1, nl.cost)))), tab: 'lokal' });
+  out.push(...artNasta(game));   // årtiondets kapitel
   if (board?.next) out.push({ bana: 'stad', ikon: '🏙', text: T.passGoal(board.next.name, board.me.pct, board.next.pct), frac: Math.min(0.98, board.me.pct / Math.max(1, board.next.pct)), tab: 'stad' });
   if (!game.mirror) {
     const u = dagensUppdrag(game, idag);
