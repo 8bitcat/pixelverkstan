@@ -46,7 +46,7 @@ await page.waitForFunction(() => PV.game.orders.length === 0, null, { timeout: 8
 const r3 = await page.evaluate(() => { const c = PV.game.customers.find((x) => x.phase === 'ready'); return { ready: !!c?.payout, total: c?.payout?.total }; });
 ok(r3.ready && r3.total >= 500, `klar: kunden betalar ${r3.total} kr`);
 // 3) teknikern utför nästa tjänst själv
-await page.evaluate(() => { const g = PV.game; g.customers = []; g.buyItem('lokal2'); });
+await page.evaluate(() => { const g = PV.game; g.customers = []; g.career.mark = { lokal: 9, niva: 99, passed: 99 }; g.buyItem('lokal2'); });   // utan Karriärens välkomstruta
 await page.evaluate(() => import('./js/core/staff.js').then((S) => { const g = PV.game; const c = S.candidatesFor(g).find((x) => x.role === 'tekniker'); g.hire(c.id); }));
 const o2 = { ...o1, name: 'Stina', price: 500 };
 const cid = await spawnFront(o2);

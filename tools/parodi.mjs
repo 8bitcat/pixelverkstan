@@ -42,7 +42,10 @@ const browser = await chromium.launch();
     const db = await m.loadParts();
     const { PRODUCTS } = await import('./js/shops/dator/products.js');
     const marken = {};
-    for (const p of [...db.parts, ...PRODUCTS]) if (p.brand) marken[p.brand] = (marken[p.brand] || 0) + 1;
+    // de färdigbyggda datorernas märken (shops/dator/fardiga.js) är påhittade från början och behöver ingen parodi
+    const { LINES } = await import('./js/shops/dator/fardiga.js');
+    const pahittade = new Set(LINES.map((l) => l.brand));
+    for (const p of [...db.parts, ...PRODUCTS]) if (p.brand && !(p.cat === 'fardig' && pahittade.has(p.brand))) marken[p.brand] = (marken[p.brand] || 0) + 1;
     return { marken, intel: db.parts.filter((p) => p.brand === 'Intel').length };
   });
   const alla = Object.keys(r.marken).sort();
@@ -69,7 +72,7 @@ const sidfel = [];
 page.on('pageerror', (e) => sidfel.push(e.message));
 await page.route('https://stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
 await page.route('https://pixelverkstan.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '{}' }));
-await page.goto(`${BAS}/index.html?applage=app`);
+await page.goto(`${BAS}/index.html?applage=app${process.env.PV_LANG ? '&lang=' + process.env.PV_LANG : ''}`);   // PV_LANG=en: appläget på engelska
 await page.waitForFunction(() => window.PV?.game && PV.game.shop.parts?.length, null, { timeout: 30000 });
 // alla startår öppna (i appen öppnas de av Karriären eller köpet «Alla startår»)
 await page.evaluate(() => import('./js/core/karriar.js').then((m) => m.laasUppAllaStartar(true)));

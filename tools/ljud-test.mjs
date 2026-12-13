@@ -163,8 +163,8 @@ const startaSpel = async (page) => {
   // bygget med riktiga drag
   await page.evaluate(() => {
     const g = PV.game;
-    let o = null;   // en vanlig byggbeställning (inte färdig produkt, tjänst eller konsol)
-    for (let i = 0; i < 60; i++) { o = g.shop.generateOrder(g, ['Birgitta']); if (o && !o.product && !o.service && !o.consoleRepair && o.items?.some((it) => it.part)) break; }
+    let o = null;   // en vanlig byggbeställning (inte färdig produkt, tjänst, reparation eller konsol)
+    for (let i = 0; i < 60; i++) { o = g.shop.generateOrder(g, ['Birgitta']); if (o && !o.product && !o.service && !o.consoleRepair && !o.repair && o.items?.some((it) => it.part)) break; }   // en reparation börjar vid skrivbordet
     for (const it of o.items) if (it.part) g.stock[it.part] = (g.stock[it.part] || 0) + 2;
     const c = g.spawn(o); c.phase = 'queue'; c.x = 318; c.y = 176; c._fl = true; c._path = []; c._tkey = 'q0'; c.patience = c.patienceMax = 9999;
     g.accept(c); g.emit('change');

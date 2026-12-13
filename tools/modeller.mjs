@@ -18,7 +18,7 @@ await page.evaluate(() => localStorage.clear()); await page.reload(); await page
 await page.click('[data-shop="dator"]'); await page.click(`[data-year="${YEAR}"]`);
 await page.waitForFunction(() => window.PV?.game, null, { timeout: 30000 }); await page.waitForTimeout(800);
 // pengar, hoppa över guiden, större lokal – och håll händelserna borta tills vi testar dem
-await page.evaluate(() => { const g = PV.game; g.money = 200000; g.tutorialStep = 99; g.stats.served = 5; g.buyItem('lokal2'); g.buyItem('lokal3'); for (const e of g.shop.events.EVENTS) if (e.year <= g.year && !g.events.seen.includes(e.id)) g.events.seen.push(e.id); g.emit('change'); });
+await page.evaluate(() => { const g = PV.game; g.money = 200000; g.tutorialStep = 99; g.stats.served = 5; g.career.mark = { lokal: 9, niva: 99, passed: 99 }; g.buyItem('lokal2'); g.buyItem('lokal3'); for (const e of g.shop.events.EVENTS) if (e.year <= g.year && !g.events.seen.includes(e.id)) g.events.seen.push(e.id); g.emit('change'); });
 await page.waitForTimeout(300);
 // 1) guiden
 ok(!!(await page.$('[data-h="models"]')), 'knappen 🧩 Modeller finns i HUD:en');

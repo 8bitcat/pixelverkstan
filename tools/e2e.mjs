@@ -10,7 +10,7 @@ const page = await browser.newPage({ viewport: { width: +W, height: +H } });
 const errors = [];
 page.on("pageerror", (e) => errors.push(`[pageerror] ${e.message}\n${e.stack}`));
 page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-await page.goto("http://localhost:8777/index.html?year=2024");
+await page.goto((process.env.PV_URL || "http://localhost:8777/index.html") + "?year=2024");
 await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForTimeout(500);
 await page.click('[data-shop="dator"]'); await page.waitForFunction(() => window.PV?.game, null, { timeout: 30000 }); await page.waitForTimeout(300);
 // butiken börjar tom: lägg in startpaketet direkt
