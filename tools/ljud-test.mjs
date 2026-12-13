@@ -1,5 +1,5 @@
 // Ljudet (core/ljud.js + core/ljudspel.js): kopplingen till spelet provas med egna korta testfiler.
-//  1) Det riktiga, tomma manifestet: inga fel, inga 404, inget spelar.
+//  1) Det riktiga manifestet (AI-ljudet, 2026-12-13: 10 låtar, 26 ljud): upplåst, musiken spelar, alla filer 200, inga fel.
 //  2) Ett testmanifest (Playwright-route på assets/audio/) som pekar på tre korta WAV-filer som skriptet gör i en
 //     tillfällig mapp (os.tmpdir(), tas bort efteråt – ingenting hamnar i repot). Varje ljudnamn och låt pekar dit.
 //     Kontrolleras: menymusiken, butiksmusiken för epoken, verkstadsmusiken, nyårsjingeln, och ljuden för knappar,
@@ -92,18 +92,18 @@ const startaSpel = async (page) => {
   });
 };
 
-// ===== 1) det riktiga manifestet (tomt)
+// ===== 1) det riktiga manifestet
 {
-  console.log('\n===== tomt manifest (assets/audio/manifest.json som i repot)');
+  console.log('\n===== riktiga manifestet (assets/audio/manifest.json som i repot)');
   const { ctx, page, errs, ljudfiler } = await nySida(false);
   await page.mouse.click(700, 20); await page.waitForTimeout(400);
   await startaSpel(page);
   await page.evaluate(() => { PV.game.emit('toast', { text: '+1 200 kr', kind: 'good' }); PV.game.emit('delivery', {}); });
   await page.waitForTimeout(600);
   const s = await status(page);
-  ok(s && s.upplast && s.musik === 0 && s.sfx === 0 && s.spelar === null && s.spelat.length === 0, `tomt manifest: upplåst, inget spelar (${JSON.stringify(s)})`);
-  ok(ljudfiler.length === 1 && ljudfiler[0] === '200 manifest.json', `tomt manifest: bara manifestet hämtas (${ljudfiler.join(', ')})`);
-  ok(!errs.length, `tomt manifest: inga fel i konsolen${errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''}`);
+  ok(s && s.upplast && s.musik >= 10 && s.sfx >= 26 && !!s.spelar, `riktiga manifestet: upplåst, ${s?.musik} låtar, ${s?.sfx} ljud, spelar ${s?.spelar}`);
+  ok(ljudfiler.length > 1 && ljudfiler.every((r) => r.startsWith('200 ')), `riktiga manifestet: ${ljudfiler.length} hämtningar, alla 200${ljudfiler.some((r) => !r.startsWith('200 ')) ? ': ' + ljudfiler.filter((r) => !r.startsWith('200 ')).join(', ') : ''}`);
+  ok(!errs.length, `riktiga manifestet: inga fel i konsolen${errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''}`);
   await ctx.close();
 }
 

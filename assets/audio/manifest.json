@@ -1,5 +1,161 @@
 {
  "version": 1,
- "musik": {},
- "sfx": {}
+ "musik": {
+  "e00_butik": {
+   "fil": "musik/e00_butik.m4a",
+   "sek": 65.99,
+   "slinga": true
+  },
+  "e00_meny": {
+   "fil": "musik/e00_meny.m4a",
+   "sek": 41.75,
+   "slinga": true
+  },
+  "e10_butik": {
+   "fil": "musik/e10_butik.m4a",
+   "sek": 73.63,
+   "slinga": true
+  },
+  "e10_meny": {
+   "fil": "musik/e10_meny.m4a",
+   "sek": 43.34,
+   "slinga": true
+  },
+  "e80_butik": {
+   "fil": "musik/e80_butik.m4a",
+   "sek": 88.16,
+   "slinga": true
+  },
+  "e80_meny": {
+   "fil": "musik/e80_meny.m4a",
+   "sek": 52.96,
+   "slinga": true
+  },
+  "e90_butik": {
+   "fil": "musik/e90_butik.m4a",
+   "sek": 90.88,
+   "slinga": true
+  },
+  "e90_meny": {
+   "fil": "musik/e90_meny.m4a",
+   "sek": 64.4,
+   "slinga": true
+  },
+  "nyar": {
+   "fil": "musik/nyar.m4a",
+   "sek": 19.96,
+   "slinga": false
+  },
+  "verkstad": {
+   "fil": "musik/verkstad.m4a",
+   "sek": 71.8,
+   "slinga": true
+  }
+ },
+ "sfx": {
+  "belonning": {
+   "fil": "sfx/belonning.m4a",
+   "sek": 0.81
+  },
+  "bildror": {
+   "fil": "sfx/bildror.m4a",
+   "sek": 1.8
+  },
+  "dorrklocka": {
+   "fil": "sfx/dorrklocka.m4a",
+   "sek": 1.8
+  },
+  "felpip": {
+   "fil": "sfx/felpip.m4a",
+   "sek": 2.23
+  },
+  "kabel": {
+   "fil": "sfx/kabel.m4a",
+   "sek": 0.1
+  },
+  "kassa": {
+   "fil": "sfx/kassa.m4a",
+   "sek": 1.25
+  },
+  "klick": {
+   "fil": "sfx/klick.m4a",
+   "sek": 0.07
+  },
+  "konsol_ok": {
+   "fil": "sfx/konsol_ok.m4a",
+   "sek": 0.9
+  },
+  "konsol_start": {
+   "fil": "sfx/konsol_start.m4a",
+   "sek": 1.51
+  },
+  "kortplats": {
+   "fil": "sfx/kortplats.m4a",
+   "sek": 0.24
+  },
+  "last": {
+   "fil": "sfx/last.m4a",
+   "sek": 0.14
+  },
+  "leverans": {
+   "fil": "sfx/leverans.m4a",
+   "sek": 0.92
+  },
+  "lodkolv": {
+   "fil": "sfx/lodkolv.m4a",
+   "sek": 0.92
+  },
+  "modem": {
+   "fil": "sfx/modem.m4a",
+   "sek": 2.24
+  },
+  "mynt": {
+   "fil": "sfx/mynt.m4a",
+   "sek": 0.5
+  },
+  "nojd": {
+   "fil": "sfx/nojd.m4a",
+   "sek": 0.79
+  },
+  "nyttar": {
+   "fil": "sfx/nyttar.m4a",
+   "sek": 1.33
+  },
+  "oppna": {
+   "fil": "sfx/oppna.m4a",
+   "sek": 0.11
+  },
+  "os_start": {
+   "fil": "sfx/os_start.m4a",
+   "sek": 3.67
+  },
+  "post": {
+   "fil": "sfx/post.m4a",
+   "sek": 0.23
+  },
+  "skruv": {
+   "fil": "sfx/skruv.m4a",
+   "sek": 0.53
+  },
+  "skruvdragare": {
+   "fil": "sfx/skruvdragare.m4a",
+   "sek": 1.28
+  },
+  "stang": {
+   "fil": "sfx/stang.m4a",
+   "sek": 0.17
+  },
+  "start": {
+   "fil": "sfx/start.m4a",
+   "sek": 3.53
+  },
+  "sur": {
+   "fil": "sfx/sur.m4a",
+   "sek": 0.9
+  },
+  "uppackning": {
+   "fil": "sfx/uppackning.m4a",
+   "sek": 2.01
+  }
+ }
 }
