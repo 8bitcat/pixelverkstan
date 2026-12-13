@@ -8,6 +8,7 @@
 // (rengör, löd, värm, sätt i eller byt reservdel) → lock och skruvar tillbaka → testa igen.
 import * as K from './konsolrep.js';
 import { benchLayout, drawBench, benchIcon, LW, LH } from './konsol-art.js';
+import { telefon } from '../../core/mobil.js';
 
 const { KTEXT: T, SPOTS, SCREW_TOOLS, FIX_TOOLS, RESERVDEL, RESERVDELAR } = K;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -35,7 +36,7 @@ export class ConsoleFinale {
     const v = this.view, o = this.order;
     this.pending = null; this.anim = null;
     if (!this.kon.tests) v.say(`<b>${esc(o.name)} lämnade in sin ${esc(this.con?.name || 'konsol')}:</b> «${esc(o.msg || '')}» ${v.help ? T.welcome : T.pro}`, 'info');
-    this.resize(v.cw, v.ch, window.innerWidth <= 760);
+    this.resize(v.cw, v.ch, window.innerWidth <= 760 && !telefon(), telefon());
   }
 
   // ---------- Låda ----------
@@ -138,11 +139,12 @@ export class ConsoleFinale {
   }
 
   // ---------- Layout ----------
-  resize(cw, ch, narrow) {
+  resize(cw, ch, narrow, tel = false) {
     if (!cw) return;
-    const top = narrow ? 58 : 6, availW = cw - 8, availH = ch - top - (narrow ? 8 : 8);
+    // telefon liggande (core/mobil.js): bänken fyller arbetsytan, skalan i kvartssteg så att inget går till spillo
+    const top = narrow ? 58 : tel ? 4 : 6, availW = cw - 8, availH = ch - top - (tel ? 4 : 8);
     let s = Math.min(availW / LW, availH / LH);
-    if (s >= 3) s = Math.floor(s); else if (s >= 1.5) s = Math.floor(s * 2) / 2;
+    if (s >= 3) s = Math.floor(s); else if (tel) s = Math.max(0.5, Math.floor(s * 4) / 4); else if (s >= 1.5) s = Math.floor(s * 2) / 2;
     this.s = s;
     this.ox = Math.round((cw - LW * s) / 2);
     this.oy = Math.round(top + (availH - LH * s) / 2);

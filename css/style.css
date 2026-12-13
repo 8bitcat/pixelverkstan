@@ -702,16 +702,4 @@ kbd {
   .kar-mal-chip { max-width: 28vw; }
 }
 
-/* ---------- HUD på en låg skärm (iPhone liggande, 812–844 × 375–390) ----------
-   Karriären, 🎁, 💎, 🏙 och målet gjorde HUD:en tre rader hög, så att den täckte halva golvet. Här blir knapparna
-   bara ikoner (ordet ligger i .hl, core/ui.js renderHud) och chipsen smalare, så att allt ryms på en rad eller två. */
-@media (max-height: 540px) and (min-width: 640px) {
-  #hud { gap: 6px; padding-top: 4px; padding-bottom: 4px; }
-  #hud .btn .hl { display: none; }
-  #hud .btn { min-width: 44px; min-height: 44px; padding: 4px 8px; font-size: 19px; display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
-  #hud .chip { font-size: 17px; padding: 2px 7px; gap: 4px; min-height: 36px; }
-  #hud .chip small { display: none; }
-  #hud .xpbar { width: 36px; }
-  #hud .kar-mal-chip { max-width: 22vw; }
-  #hud .kar-mal-chip span { font-size: 15px; }
-}
+/* ---------- HUD på en låg skärm (iPhone liggande, 812–844 × 375–390): se css/mobil.css ---------- */

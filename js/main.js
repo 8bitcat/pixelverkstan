@@ -29,6 +29,8 @@ import { T as AT } from './core/apptext.js';
 import { APP } from './core/applage.js';
 import { setTextFilter } from './core/pixfont.js';
 import { parodi, parodiCanvas, startDomParodi } from './shops/dator/parodi.js';
+// telefon liggande: egen layout för butiken och bygget (core/mobil.js, css/mobil.css)
+import * as Mob from './core/mobil.js';
 // appen visar parodinamn på märken och spel (Intol, NVIDEA …) – i pixeltexten, på canvas och i dialogerna
 if (APPLAGE) { setTextFilter(parodi); parodiCanvas(); startDomParodi(); }
 
@@ -39,7 +41,13 @@ $('#floor').addEventListener('contextmenu', (e) => e.preventDefault());
 let game = null, floor = null, build = null, arcade = null, screen = 'menu', hudDirty = true;
 // golvet lägger sig under HUD:en (floor.resize läser dess höjd) – när HUD:en byter höjd (fler chips, ny knapp) skalas om
 let hudH = -1;
-function hudHojd() { const h = document.getElementById('hud')?.offsetHeight || 0; if (h !== hudH) { hudH = h; floor?.resize(); } }
+// telefon liggande (core/mobil.js): HUD:en är två kolumner på sidorna – golvet ska mätas om när kolumnerna ändras
+function hudHojd() {
+  const l = document.querySelector('#hud .hud-l'), r = document.querySelector('#hud .hud-r');
+  const h = Mob.telefon() ? `${l?.offsetWidth}:${r?.offsetWidth}:${l?.offsetHeight}` : document.getElementById('hud')?.offsetHeight || 0;
+  Mob.ordnaButik();
+  if (h !== hudH) { hudH = h; floor?.resize(); }
+}
 // 3D-läget (js/3d/shop3d.js) laddas först när man slår på det
 let view3d = null, want3d = false;
 try { want3d = localStorage.getItem('pixelverkstan_3d') === '1'; } catch {}
@@ -146,7 +154,7 @@ function show(name) {
   if (name === 'shop') { floor.resize(); if (is3d()) view3d.resize(); hudDirty = true; }
   if (name === 'play') requestAnimationFrame(() => play.resize());
   if (name === 'arcade') requestAnimationFrame(() => arcade?.resize());
-  if (name === 'build') requestAnimationFrame(() => build.resize());
+  if (name === 'build') { Mob.ordnaBygg(); requestAnimationFrame(() => build.resize()); }
 }
 
 const store = {
@@ -748,7 +756,8 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
-window.addEventListener('resize', () => { if (floor) floor.resize(); if (is3d()) view3d.resize(); if (build && screen === 'build') build.resize(); if (screen === 'play') play.resize(); if (screen === 'arcade') arcade?.resize(); });
+Mob.kopplaMobil(() => { hudH = -1; hudDirty = true; });
+window.addEventListener('resize', () => { Mob.ordnaBygg(); if (floor) floor.resize(); if (is3d()) view3d.resize(); if (build && screen === 'build') build.resize(); if (screen === 'play') play.resize(); if (screen === 'arcade') arcade?.resize(); });
 window.addEventListener('beforeunload', () => {
   if (!(coop instanceof CoopClient)) game?.save();
   if (coop instanceof CoopClient) net?.send({ t: 'bye' });

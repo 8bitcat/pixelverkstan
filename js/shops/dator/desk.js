@@ -9,6 +9,7 @@ import { drawMonitor, drawKeyboard, drawMouse, drawDeskDecor, monitorFace, scree
 import { fan, hash } from './art-common.js';
 import { drawInternals, drawScreen, drawRear, switchRect, plugIcon, drawPlugHead } from './desk-art.js';
 import { Fx, heatShimmer } from '../../core/fx.js';
+import { telefon } from '../../core/mobil.js';
 
 const DV = { w: 840, h: 612, k: 18, hz: 14, ox: 256, oy: 200 };
 const CASE_AT = [20, 2.5, 6];
@@ -61,7 +62,7 @@ export class Desk {
     else v.say(v.help
       ? `Datorn står på skrivbordet! Börja på <b>datorns baksida</b>: ${rearHow}. Koppla in kablarna, slå på nätagget och tryck på startknappen.`
       : `Datorn står på skrivbordet. Koppla in allt${this.gl ? ' (🔌 Baksidan tar dig bakom datorn)' : ''} och starta den!`, 'info');
-    this.resize(v.cw, v.ch, window.innerWidth <= 760);
+    this.resize(v.cw, v.ch, window.innerWidth <= 760 && !telefon(), telefon());
   }
 
   // ---------- Låda & checklista ----------
@@ -103,7 +104,7 @@ export class Desk {
   }
 
   // ---------- Layout ----------
-  resize(cw, ch, narrow) {
+  resize(cw, ch, narrow, tel = false) {
     if (!cw) return;
     this.compact = narrow;
     if (narrow) {
@@ -120,10 +121,12 @@ export class Desk {
     this.si = si;
     this.insetX = 12; this.insetY = narrow ? 64 : 34;
     const left = this.insetX + 90 * si + 16;
-    const s = Math.min((cw - left - 10) / DV.w, (ch - (narrow ? 70 : 80)) / DV.h);
+    // telefon liggande (core/mobil.js): hjälpraden ligger i toppraden, inget behöver plats under skrivbordet
+    const under = tel ? 10 : narrow ? 70 : 80;
+    const s = Math.min((cw - left - 10) / DV.w, (ch - under) / DV.h);
     this.s = s >= 2 ? Math.floor(s * 4) / 4 : s;
     this.ox = Math.round(left + (cw - left - DV.w * this.s) / 2);
-    this.oy = Math.round((narrow ? 60 : 8) + (ch - (narrow ? 70 : 80) - DV.h * this.s) / 2);
+    this.oy = Math.round((tel ? 4 : narrow ? 60 : 8) + (ch - under - DV.h * this.s) / 2);
     if (this.gl) this.toggleBtn = [12, 12, 200, 40];   // 3D: kameragenväg bakom datorn
   }
   // ---------- 3D: datorns baksida som yta på chassit ----------

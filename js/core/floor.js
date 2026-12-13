@@ -12,6 +12,7 @@ import * as LY from './floor-layout.js';
 import * as SC from './floor-scene.js';
 import * as PR from './floor-props.js';
 import * as WK from './floor-walk.js';
+import { telefon, golvYta } from './mobil.js';
 import { consoleSprite, coverSprite, spineSprite, cabinetSprite, cabinetScreen, attractFrame, ATTRACT_FOR_ENGINE, CONSOLE_BOX, COVER_BOX, CAB_BOX } from '../shops/dator/art-products.js';
 
 export const FW = LY.FW, FH = LY.FH;
@@ -513,6 +514,14 @@ export class Floor {
     this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(h * dpr);
     const wide = w >= 760;
     const hud = document.getElementById('hud');
+    if (telefon()) {
+      // telefon liggande (core/mobil.js): golvet fyller höjden mellan HUD-kolumnerna på sidorna
+      const Y = golvYta(w, h), aw = Y.right - Y.left, ah = Y.bottom - Y.top;
+      const sc = Math.max(0.2, Math.min(aw / FW, ah / FH));
+      this.scale = sc;
+      this.offX = Math.round(Y.left + (aw - FW * sc) / 2);
+      this.offY = Math.round(Y.top + (ah - FH * sc) / 2);
+    } else {
     const top = Math.max(52, hud && hud.offsetHeight ? hud.offsetHeight + 4 : 52), bottom = wide ? 10 : Math.min(h * 0.36, 230);
     const availW = wide ? w - 330 : w - 8, availH = h - top - bottom;
     let sc = Math.max(0.2, Math.min(availW / FW, availH / FH));
@@ -522,6 +531,8 @@ export class Floor {
     this.offX = Math.round((w - FW * sc) / 2);
     this.offY = Math.round(top + Math.max(0, availH - FH * sc) / 2);
     if (wide) this.offX = Math.max(10, Math.min(this.offX, w - 320 - FW * sc));
+    }
+    const sc = this.scale;
     this.dpr = dpr;
     const res = Math.max(1, Math.min(4, Math.round(sc * dpr)));
     if (res !== this.RES) {

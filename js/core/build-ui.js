@@ -2,6 +2,7 @@
 import { portrait } from './people.js';
 import { fmt } from './game.js';
 import { openModal, closeModal } from './ui.js';
+import { hjalpradKnappar } from './mobil.js';
 
 const $ = (s) => document.querySelector(s);
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -65,7 +66,9 @@ export function renderSheet(view) {
   const placed = view.itemsPlaced();
   const doneN = placed.filter(Boolean).length;
   const own = view.finale?.sheetHtml?.(step);   // konsolbänken har en egen checklista
-  let h = `<div class="sheet-sum"><span>${own ? own.sum : `📋 ${doneN}/${o.items.length} delar · ${Math.floor(b.time)} s · ${b.errors} fel`}</span><button class="btn btn-small" id="sheet-toggle">${view.sheetOpen ? 'Dölj ▴' : 'Lista ▾'}</button></div>`;
+  // sammanfattningen (smal skärm/telefon): bitarna bryts hela, aldrig mitt i «8 s»
+  const sum = (own ? own.sum : `📋 ${doneN}/${o.items.length} delar · ${Math.floor(b.time)} s · ${b.errors} fel`).split(' · ').map((x) => `<span class="ss">${x}</span>`).join(' · ');
+  let h = `<div class="sheet-sum"><span>${sum}</span><button class="btn btn-small" id="sheet-toggle">${view.sheetOpen ? 'Dölj ▴' : 'Lista ▾'}</button></div>`;
   h += `<div class="sheet-h">Beställning</div><div class="who" style="margin-bottom:6px"><span id="sheet-face"></span><div><b>${esc(o.name)}</b><br><small>${esc(o.title)}</small><br><small>${b.help ? '🧑‍🔧 Med hjälp' : '😎 Utan hjälp'}</small></div></div>`;
   if (own) h += own.body;
   else h += `<div class="sheet-h">Delar</div>`;
@@ -113,5 +116,7 @@ export function renderGuide(view) {
   const me = view.T?.guideFace || '🧑‍🔧';   // verksamhetens egen figur i hjälprutan (kocken i hamburgerbaren)
   const face = { info: me, fact: '📘', err: '⚠️', good: '🎉' }[kind] || me;
   el.innerHTML = html ? `<div class="guide ${kind}"><span class="face">${face}</span><span>${html}</span></div>` : '';
+  el.classList.remove('open');
+  hjalpradKnappar(el);   // telefon liggande: texten två rader, knapparna bredvid (core/mobil.js)
   el.querySelectorAll('[data-act]').forEach((btn) => (btn.onclick = () => view.guideAction(btn.dataset.act)));
 }

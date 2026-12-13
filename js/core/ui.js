@@ -7,6 +7,7 @@ import { SLOT_SIZES } from './floor-plans.js';
 import { hex, mix, mul } from './floor-pix.js';
 import { cabinetSprite } from '../shops/dator/art-products.js';
 import { machineOf, evaluate, fmtMb } from '../games/specs.js';
+import { telefon, MAX_TOASTS, TOAST_MS } from './mobil.js';
 
 const $ = (s) => document.querySelector(s);
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -21,10 +22,16 @@ export function refreshOpen() { if (liveRefresh && modalOpen()) liveRefresh(); }
 const live = (fn) => { liveRefresh = fn; };
 
 export function toast(text, kind = '') {
+  const box = $('#toasts'), tel = telefon();
+  // telefon liggande: högst två små besked åt gången, kortare tid (core/mobil.js) – samma besked två gånger visas en gång
+  if (tel) {
+    for (const t of box.children) if (t.textContent === text) t.remove();
+    while (box.children.length >= MAX_TOASTS) box.firstElementChild.remove();
+  }
   const el = document.createElement('div');
   el.className = 'toast ' + kind; el.textContent = text;
-  $('#toasts').append(el);
-  setTimeout(() => el.remove(), 3100);
+  box.append(el);
+  setTimeout(() => el.remove(), tel ? TOAST_MS + 100 : 3100);
 }
 
 // ---------- Chatt (co-op) ----------
@@ -76,7 +83,9 @@ export function renderFriendBuilds(list, onJoin) {
 export function openModal(title, bodyHtml, buttons = [], { closable = true } = {}) {
   const m = $('#modal');
   liveRefresh = null;
-  const keepScroll = m.querySelector('.dlg')?.dataset.title === title ? m.querySelector('.dlg')?.scrollTop : 0;
+  const same = m.querySelector('.dlg')?.dataset.title === title;
+  const keepScroll = same ? m.querySelector('.dlg')?.scrollTop : 0;
+  const keepBody = same ? m.querySelector('.dlg-body')?.scrollTop : 0;   // telefon liggande: kroppen rullar, inte rutan (css/mobil.css)
   m.innerHTML = `<div class="dlg"><div class="dlg-head"><h2>${title}</h2>${closable ? '<button class="btn btn-small x" data-close>✕</button>' : ''}</div>
     <div class="dlg-body">${bodyHtml}</div><div class="dlg-foot"></div></div>`;
   const foot = m.querySelector('.dlg-foot');
@@ -94,6 +103,7 @@ export function openModal(title, bodyHtml, buttons = [], { closable = true } = {
   const dlg = m.querySelector('.dlg');
   dlg.dataset.title = title;
   if (keepScroll) dlg.scrollTop = keepScroll;
+  if (keepBody) dlg.querySelector('.dlg-body').scrollTop = keepBody;
   assignKeys(dlg);
   return dlg;
 }
@@ -138,17 +148,20 @@ export const modalOpen = () => !$('#modal').classList.contains('hidden');
 export function renderHud(game, h, room = null) {
   const li = game.levelInfo();
   const kb = (n) => (h.keys?.[n] ? ` <kbd>${h.keys[n]}</kbd>` : '');   // tangenten som öppnar samma sak (main.js)
-  $('#hud').innerHTML = `
+  // .hud-l (chipsen) och .hud-r (knapparna) är display: contents på dator/iPad – samma rad som förut –
+  // och blir två kolumner på sidorna av golvet på en telefon liggande (css/mobil.css). 🏙 Staden står bland knapparna
+  // (en ruta i högerkolumnen på telefon); på dator/iPad flyttar css (order) tillbaka den bland chipsen som förut.
+  $('#hud').innerHTML = `<div class="hud-l">
     <div class="chip money">💰 ${fmt(game.money)} kr</div>
     <div class="chip" title="${li.next ? `Nästa år: ${esc(li.next.title)}` : 'Nutid!'}">📅 ${li.year ?? li.level} <small style="font-family:var(--font);font-size:15px">${esc(li.era?.title || li.title)}</small> <span class="xpbar"><i style="width:${Math.round(li.frac * 100)}%"></i></span></div>
     <div class="chip">😊 ${game.stats.served}</div>
     ${game.shop.dineIn && game.seatInfo ? (() => { const s = game.seatInfo(); return `<button class="chip fit-chip" data-h="fit" style="${s.free <= 0 ? 'background:#e23b5a;color:#fff' : ''}" title="Sittplatser: ${s.used} av ${s.total} upptagna. Fulla bord ger kö – bygg ut under Butiken, Lokal.">🪑 ${s.used}/${s.total}</button>`; })() : ''}
     ${game.shop.fit ? `<button class="chip fit-chip" data-h="fit" title="Butiken: dragningskraft, trivsel och rykte">🪧${game.fitStats.drag} 😊${game.fitStats.trivsel} ⭐${game.rykte}</button>` : ''}
-    ${game.city && h.city ? (() => { const b = h.cityBoard?.(game); return b ? `<button class="chip city-chip" data-h="city" title="Staden – konkurrenterna och din marknadsandel (${b.me.pct} %)">🏙 ${b.me.rank}/${b.of}${kb('city')}</button>` : ''; })() : ''}
     ${h.karriarChips ? h.karriarChips(game) : ''}
     ${(game.activeEvents || []).length ? `<button class="chip news-chip" data-h="news" title="Pågående händelser">📰 ${esc(game.activeEvents[0].ev.title)}${game.activeEvents.length > 1 ? ` +${game.activeEvents.length - 1}` : ''}</button>` : ''}
     ${room ? `<button class="chip room-chip" data-h="room" title="Rummet – koden och spelarna">👥 ${esc(room.code)} · ${room.count}</button><button class="btn" data-h="chat" title="Chatta (Enter)">💬</button>` : ''}
-    <div class="hud-spacer"></div>
+    </div><div class="hud-spacer"></div><div class="hud-r">
+    ${game.city && h.city ? (() => { const b = h.cityBoard?.(game); return b ? `<button class="chip city-chip" data-h="city" title="Staden – konkurrenterna och din marknadsandel (${b.me.pct} %)">🏙 ${b.me.rank}/${b.of}${kb('city')}</button>` : ''; })() : ''}
     ${h.karriarBtns ? h.karriarBtns(game, kb) : ''}
     ${h.appBtns ? h.appBtns(game) : ''}
     ${game.shop.fit ? '<button class="btn" data-h="fit" title="Bås, hyllor, inredning och lokal">🏪 Butiken' + kb('fit') + '</button>' : ''}
@@ -159,8 +172,11 @@ export function renderHud(game, h, room = null) {
     <button class="btn" data-h="shop">🛒 Grossist${kb('shop')}</button>
     ${game.shop.fit ? `<button class="btn" data-h="view3d" title="${h.is3d ? 'Tillbaka till 2D-vyn' : 'Gå in i butiken i 3D'}">${h.is3d ? '🗺️ 2D' : '🧊 3D'}${kb('view3d')}</button>` : ''}
     ${h.quick ? `<button class="btn hud-quick" data-h="quick" title="Snabbmenyn – allt går att nå med tangenterna">📋 Meny${kb('quick')}</button>` : ''}
-    <button class="btn" data-h="menu" title="Meny – byt startår eller butik">☰</button>`;
+    <button class="btn" data-h="menu" title="Meny – byt startår eller butik">☰</button></div>`;
   $('#hud').querySelectorAll('[data-h]').forEach((b) => (b.onclick = () => h[b.dataset.h]()));
+  // knappar som bara är en ikon får ett kort ord som syns på telefon (där knapparna är rutor med ikon + ord)
+  const KORT = { gava: 'Belöning', extra: 'Extra', menu: 'Meny', chat: 'Chatt', city: 'Staden' };
+  for (const b of $('#hud').querySelectorAll('.hud-r [data-h]')) if (KORT[b.dataset.h]) b.insertAdjacentHTML('beforeend', `<span class="hl-kort">${KORT[b.dataset.h]}</span>`);
   // knapparnas ord i en egen span: på en låg skärm (iPhone liggande) visas bara ikonen (css: #hud .btn .hl)
   for (const b of $('#hud').querySelectorAll('.btn')) {
     for (const n of [...b.childNodes]) {
@@ -457,7 +473,7 @@ export function openShop(game, tab = null, onClose = null) {
     dlg.classList.add('dlg-wide');
     dlg.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { st.tab = b.dataset.tab; st.page = 0; render(); }));
     dlg.querySelectorAll('[data-filter]').forEach((b) => (b.onclick = () => { st.filter = b.dataset.filter; st.page = 0; render(); }));
-    dlg.querySelectorAll('[data-page]').forEach((b) => (b.onclick = () => { st.page += +b.dataset.page; render(); dlg.scrollTop = 0; }));
+    dlg.querySelectorAll('[data-page]').forEach((b) => (b.onclick = () => { st.page += +b.dataset.page; render(); dlg.scrollTop = 0; const kb = dlg.querySelector('.dlg-body'); if (kb) kb.scrollTop = 0; }));
     dlg.querySelectorAll('[data-buy]').forEach((b) => (b.onclick = () => { if (act('buy', { id: b.dataset.buy }) !== false) { toast(`🚚 ${shop.part[b.dataset.buy].name} kommer i nästa låda`, 'good'); render(); } }));
     dlg.querySelectorAll('[data-lock]').forEach((b) => (b.onclick = () => { toast(`🔒 ${b.title}. Köp bås under 🏪 Butiken.`, 'bad'); }));
     dlg.querySelector('[data-kit]')?.addEventListener('click', () => { act('buyMany', { list: kit }); toast('🚚 Startpaketet är beställt – lådan kommer snart!', 'good'); closeModal(); onClose?.(); });

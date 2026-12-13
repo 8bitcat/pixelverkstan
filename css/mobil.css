@@ -1,0 +1,159 @@
+/* Telefon liggande (iPhone 13 mini 812×375, iPhone 844×390) – core/mobil.js har samma mediefråga (TELEFON_MQ).
+   Spelytan får hela höjden och allt annat ligger i smala kolumner på sidorna, utanför notchen (safe-area):
+     Butiken  [pengar, år, mål, kunder, beställningar] [golvet, hela höjden] [knapparna 2 × n, beskeden nertill]
+     Bygget   [← | hjälpraden (två rader, tryck = allt) | ⏻]  över  [beställningen (fäll ut)] [arbetsytan] [lådan]
+   Knappar och kort är minst 44 px höga. iPad och dator träffas inte av mediefrågan och ser ut som förut. */
+/* utanför telefonen: chipsen och knapparna står i samma ordning som förut (.hud-l/.hud-r är display: contents),
+   🏙 Staden – som ligger bland knapparna i koden – flyttas tillbaka bland chipsen, och de korta knappordens span syns inte */
+.hud-l, .hud-r { display: contents; }
+#hud .hud-l > * { order: 0; }
+#hud .hud-l > .kar-mal-chip, #hud .hud-l > .news-chip, #hud .hud-l > .room-chip, #hud .hud-l > [data-h="chat"] { order: 2; }
+#hud .hud-spacer { order: 3; }
+#hud .hud-r > * { order: 4; }
+#hud .hud-r > .city-chip { order: 1; }
+.hl-kort { display: none; }
+.ss { white-space: nowrap; }
+
+@media (max-height: 540px) and (min-width: 640px) {
+  :root {
+    --sa-l: env(safe-area-inset-left, 0px);
+    --sa-r: env(safe-area-inset-right, 0px);
+    --sa-b: env(safe-area-inset-bottom, 0px);
+    --sa-t: env(safe-area-inset-top, 0px);
+    /* sidokolumnerna tar det som blir över när golvet (512 × 480) fyller höjden */
+    --kol: clamp(128px, calc((100vw - (100vh - 8px) * 1.0667) / 2 - 14px - max(var(--sa-l), var(--sa-r))), 212px);
+    --bk: 138px;   /* byggvyns vänsterkolumn (beställningen, hopfälld) */
+    --bk-open: 236px;
+    --bt: 112px;   /* byggvyns lådkolumn */
+  }
+
+  /* ---------- Butiken ---------- */
+  #hud { inset: 0; padding: 0; display: block; }
+  #hud .hud-spacer { display: none; }
+  #hud .hud-l, #hud .hud-r { position: absolute; top: calc(4px + var(--sa-t)); width: var(--kol); }
+  #hud .hud-l { left: calc(6px + var(--sa-l)); display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-start; }
+  #hud .hud-r { right: calc(6px + var(--sa-r)); display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+
+  #hud .hud-l > * { order: 3; }
+  #hud .chip { font-size: 18px; padding: 2px 6px; gap: 4px; min-height: 32px; box-shadow: 2px 2px 0 var(--ink); border-width: 2px; flex: 1 1 auto; justify-content: center; }
+  #hud button.chip { min-height: 44px; }
+  #hud .chip.money { order: 0; flex-basis: 100%; justify-content: flex-start; font-size: 20px; }
+  #hud .hud-l > .chip:nth-child(2) { order: 1; flex-basis: 100%; justify-content: flex-start; }   /* 📅 år + årsstapeln */
+  #hud .hud-l > .kar-mal-chip { order: 2; flex-basis: 100%; max-width: none; justify-content: flex-start; align-items: center; text-align: left; }
+  #hud .kar-mal-chip span { white-space: normal; font-size: 15px; line-height: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* 😊 kunderna och 🪧 😊 ⭐ (butiken) på samma rad */
+  #hud .hud-l > .chip:nth-child(3) { flex: 0 0 auto; padding: 2px 5px; }
+  #hud .hud-l > .fit-chip { flex: 1 1 0; min-width: 0; overflow: hidden; font-size: 14px; gap: 0; padding: 2px 3px; letter-spacing: -.5px; }
+  #hud .chip small { display: none; }
+  #hud .xpbar { flex: 1; width: auto; min-width: 30px; }
+  #hud .news-chip { max-width: 100%; flex-basis: 100%; font-size: 15px; }
+  #hud .room-chip { font-size: 16px; }
+
+  #hud .hud-r .btn, #hud .hud-r .chip {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    min-width: 0; min-height: 44px; padding: 2px 2px 1px; font: 21px var(--head); line-height: 1; white-space: nowrap;
+    border-width: 2px; box-shadow: 2px 2px 0 var(--ink); position: relative;
+  }
+  #hud .hud-r .city-chip { font-size: 18px; color: var(--ink); }
+  #hud .hud-r .hl, #hud .hud-r .hl-kort { display: block; font: 14px var(--font); letter-spacing: 0; line-height: 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  #hud .hud-r .btn small { position: absolute; top: 1px; left: 3px; font-size: 12px; margin: 0; }
+  #hud .hud-r > :last-child:nth-child(odd) { grid-column: span 2; }
+  #hud kbd, #hud .hud-r .hud-quick { display: none; }
+
+  /* beställningarna under chipsen (core/mobil.js ordnaButik sätter --hudl) */
+  #orders {
+    left: calc(6px + var(--sa-l)); right: auto; top: calc(var(--hudl, 170px) + 6px); bottom: calc(4px + var(--sa-b));
+    width: var(--kol); max-height: none; gap: 5px; align-content: flex-start;
+  }
+  .ocard { grid-template-columns: 30px minmax(0, 1fr); gap: 3px 6px; padding: 4px 5px; border-width: 2px; box-shadow: 2px 2px 0 var(--ink); align-items: start; }
+  .ocard > div { min-width: 0; }
+  .ocard canvas { width: 30px; height: 36px; border-width: 1px; }
+  .ocard b { font-size: 16px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ocard small { font-size: 14px; line-height: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ocard .pbar { margin-top: 3px; }
+  .ocard .btn { grid-column: 1 / -1; min-height: 44px; font-size: 18px; padding: 2px 6px; }
+  .ocard[style] b { white-space: normal; }
+  .ocard[style] small { -webkit-line-clamp: 4; }
+
+  /* beskeden: små, i högerkolumnen längst ner, högst två (ui.js toast) */
+  #toasts {
+    left: auto; right: calc(6px + var(--sa-r)); top: auto; bottom: calc(4px + var(--sa-b)); transform: none;
+    width: var(--kol); align-items: stretch; gap: 4px;
+  }
+  .toast {
+    font-size: 15px; line-height: 1; padding: 3px 6px; border-width: 2px; white-space: normal; animation-duration: 2.3s;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  /* i bygget: under beställningen till vänster (lådan och arbetsytan får vara i fred) */
+  body[data-screen="build"] #toasts { right: auto; left: calc(6px + var(--sa-l)); width: calc(var(--bk) - 12px); }
+  body[data-screen="build"]:has(#build-sheet.open) #toasts { width: calc(var(--bk-open) - 12px); }
+  #friendbuilds { top: auto; bottom: calc(4px + var(--sa-b)); left: calc(6px + var(--sa-l)); right: auto; width: var(--kol); }
+  #chatlog { left: calc(var(--kol) + 18px + var(--sa-l)); bottom: 8px; max-width: 46vw; }
+
+  /* ---------- Rutorna (grossisten, Karriären …): huvudet och knapparna står still, bara innehållet rullar ---------- */
+  #modal { padding: 6px calc(8px + var(--sa-r)) calc(6px + var(--sa-b)) calc(8px + var(--sa-l)); }
+  #modal .dlg { display: flex; flex-direction: column; max-height: 100%; box-shadow: 5px 5px 0 var(--ink); }
+  #modal .dlg > .dlg-head, #modal .dlg > .dlg-foot { flex: none; }
+  #modal .dlg > .dlg-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 10px; }
+  #modal .dlg-head { padding: 3px 8px 3px 12px; border-bottom-width: 3px; }
+  #modal .dlg-head h2 { font-size: 23px; }
+  #modal .dlg-head .x { min-width: 44px; min-height: 40px; }
+  #modal .dlg > .dlg-foot { padding: 3px 10px 4px; border-top: 2px solid var(--ink); background: var(--paper2); }
+  #modal .dlg > .dlg-foot:empty { display: none; }
+  #modal .dlg-foot .btn { min-height: 44px; }
+  /* flikarna på en rad som går att dra i sidled, så att listan får plats */
+  #modal .tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; margin-bottom: 6px; padding-bottom: 2px; }
+  #modal .tabs::-webkit-scrollbar { display: none; }
+  #modal .tab { flex: none; min-height: 40px; }
+  #modal .shopbar { gap: 4px; margin-bottom: 6px; }
+  #modal .shopbar .btn, #modal .shopbar select, #modal .shopbar input { min-height: 40px; }
+
+  /* ---------- Bygget, skrivbordet och konsolbänken ---------- */
+  #build {
+    display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: var(--bk) minmax(0, 1fr) var(--bt);
+    padding: 0 var(--sa-r) var(--sa-b) var(--sa-l);
+  }
+  #build:has(#build-sheet.open) { grid-template-columns: var(--bk-open) minmax(0, 1fr) var(--bt); }
+  .build-top { grid-column: 1 / -1; grid-row: 1; gap: 6px; padding: 4px 6px; border-bottom-width: 3px; min-height: 52px; position: relative; }
+  .build-top .btn { min-height: 44px; font-size: 17px; padding: 3px 8px; }
+  #build-back { min-width: 52px; }
+  #build-title { display: none; }
+  .build-body { display: contents; }
+  #build-sheet {
+    grid-column: 1; grid-row: 2; width: auto; max-height: none; border-right: 3px solid var(--ink); border-bottom: 0;
+    padding: 5px 6px; overflow: auto; flex: none;
+  }
+  #build-sheet:not(.open) > :not(.sheet-sum):not(.who) { display: none; }
+  #build-sheet .sheet-sum { display: flex; flex-direction: column; align-items: stretch; gap: 4px; font-size: 16px; line-height: 1; margin-bottom: 6px; }
+  #build-sheet .sheet-sum .btn { min-height: 44px; font-size: 17px; }
+  #build-sheet .who { gap: 6px; font-size: 15px; line-height: 1; }
+  #build-sheet .who b { font-size: 17px; }
+  #build-sheet .step { font-size: 16px; }
+  #build-stage { grid-column: 2; grid-row: 2; min-height: 0; }
+  #build-tray {
+    grid-column: 3; grid-row: 2; flex-direction: column; overflow-x: hidden; overflow-y: auto; min-height: 0;
+    border-top: 0; border-left: 3px solid var(--ink); padding: 5px; gap: 5px;
+  }
+  .tray-item { width: 100%; padding: 2px 2px 3px; box-shadow: 2px 2px 0 var(--ink); border-width: 2px; }
+  .tray-item canvas { width: 52px; height: 44px; }
+  .tray-item .nm { font-size: 14px; line-height: .95; height: auto; max-height: 27px; }
+  .tray-item .ct { font-size: 12px; line-height: 1; }
+  .tray-stock { width: 100%; min-height: 44px; font-size: 20px; padding: 2px 0; align-self: stretch; }
+  .tray-empty { font-size: 15px; line-height: 1; padding: 2px 0; align-self: stretch; }
+  #zoom-ctl { top: 6px; right: 6px; bottom: auto; flex-direction: column; gap: 4px; }
+  #zoom-ctl .btn { width: 44px; min-height: 40px; font-size: 18px; }
+
+  /* hjälpraden i toppraden (core/mobil.js ordnaBygg flyttar #build-guide hit) */
+  .build-top #build-guide { position: static; flex: 1; min-width: 0; display: flex; justify-content: flex-start; pointer-events: auto; cursor: pointer; }
+  .build-top .guide { max-width: none; width: 100%; font-size: 16px; line-height: 1; padding: 3px 8px; gap: 6px; box-shadow: 2px 2px 0 var(--ink); border-width: 2px; min-height: 42px; }
+  .build-top .guide.fact { box-shadow: 2px 2px 0 var(--red); }
+  .build-top .guide.good { box-shadow: 2px 2px 0 var(--green); }
+  .build-top .guide .face { font-size: 20px; flex: none; }
+  .build-top .guide .guide-txt { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .build-top .guide .guide-btns { flex: none; display: flex; gap: 4px; }
+  .build-top .guide .guide-btns .btn { margin: 0; min-height: 40px; font-size: 16px; }
+  /* tryck på raden: hela texten ovanpå arbetsytan tills man trycker igen */
+  .build-top #build-guide.open .guide { position: absolute; left: 60px; right: 60px; top: 4px; z-index: 30; width: auto; }
+  .build-top #build-guide.open .guide-txt { -webkit-line-clamp: unset; display: block; }
+  body[data-screen="build"] #chatlog { left: calc(var(--bk) + 12px + var(--sa-l)); bottom: 8px; }
+}

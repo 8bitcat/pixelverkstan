@@ -6,6 +6,7 @@ import * as D from './build-draw.js';
 import * as U from './build-ui.js';
 import { modalOpen, closeModal, openPartPicker } from './ui.js';
 import { applyBuildOp, newBuild, starsFor } from './build-ops.js';
+import { telefon } from './mobil.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = U.esc;
@@ -509,15 +510,16 @@ export class BuildView {
     this.canvas.width = Math.round(cw * dpr); this.canvas.height = Math.round(ch * dpr);
     this.dpr = dpr; this.cw = cw; this.ch = ch;
     this.labelW = cw >= 900 ? Math.min(210, cw * 0.17) : 0;
-    const narrow = window.innerWidth <= 760;
-    const availW = cw - (this.labelW ? this.labelW * 2 - 70 : 12), availH = ch - (narrow ? 62 : 70);
+    // telefon liggande (core/mobil.js): hjälpraden ligger i toppraden – arbetsytan får hela höjden
+    const tel = telefon(), narrow = window.innerWidth <= 760 && !tel;
+    const availW = cw - (this.labelW ? this.labelW * 2 - 70 : 12), availH = ch - (tel ? 8 : narrow ? 62 : 70);
     const s = Math.min(availW / V.w, availH / V.h);
-    const ox = Math.round((cw - V.w * s) / 2), oy = Math.round((narrow ? 58 : 6) + (availH - V.h * s) / 2);
+    const ox = Math.round((cw - V.w * s) / 2), oy = Math.round((tel ? 4 : narrow ? 58 : 6) + (availH - V.h * s) / 2);
     this.fit = { zoom: V.k * s, x: ox + V.ox * s, y: oy + V.oy * s };
     if (!this.userCam || !this.cam) this.cam = { ...this.fit };
     this.applyCam();
     if (!this.gl) this.dirty = true;
-    this.finale?.resize(cw, ch, narrow);
+    this.finale?.resize(cw, ch, narrow, tel);
   }
 
   frame(dt) {
