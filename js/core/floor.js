@@ -50,7 +50,7 @@ export class Floor {
     const move = (e) => {
       const c = this.hit(e), bx = this.boxAt(e);
       this.hoverBox = bx ? bx.id : null;
-      canvas.style.cursor = (c && this.clickable(c)) || this.showcaseAt(e) || bx ? 'pointer' : this.inFloor(e) ? 'crosshair' : 'default';
+      canvas.style.cursor = (c && this.clickable(c)) || this.showcaseAt(e) || bx || this.expandAt(e) ? 'pointer' : this.inFloor(e) ? 'crosshair' : 'default';
     };
     canvas.addEventListener('pointerdown', down);
     canvas.addEventListener('pointermove', move);
@@ -476,6 +476,7 @@ export class Floor {
       if (this.clickable(c)) return this.goTo(WK.SPOTS.counter[0], WK.SPOTS.counter[1], () => this.onCustomerClick(c), 'down');
       return this.onCustomerClick(c);
     }
+    if (this.expandAt(e) && this.onExpandClick) return this.onExpandClick();
     const sc = this.showcaseAt(e);
     if (sc && this.onShowcaseClick) {
       const [x, y] = this.toLocal(e);
@@ -483,6 +484,47 @@ export class Floor {
     }
     if (this.inFloor(e)) { const [x, y] = this.toLocal(e); this.goTo(x, y); }
   }
+  // Källarhålans avspärrade del (floor-plans.js blocked): skylten «BYGG UT HÄR» – ett tryck öppnar Butiken → Lokalen
+  expandAt(e) {
+    if (!LY.PLAN?.blocked || !this.onExpandClick) return false;
+    const [x, y] = this.toLocal(e);
+    return LY.PLAN.blocked.some(([x0, y0, x1, y1]) => x >= x0 && x < x1 - 8 && y >= y0 && y < y1);
+  }
+  drawExpand(ctx) {
+    const b = LY.PLAN?.blocked?.[0];
+    if (!b || !this.onExpandClick) return;
+    const info = this.expandInfo?.() || null, t = this.t;
+    const cx = Math.round((b[0] + b[2] - 8) / 2), x0 = cx - 70, w = 140, y0 = 196, h = 76;
+    // två kedjor från taket och en skylt av plywood med bläckkontur och hårda skuggor
+    for (const kx of [x0 + 18, x0 + w - 19]) for (let y = 100; y < y0; y += 4) { ctx.fillStyle = '#5a5f6a'; ctx.fillRect(kx, y, 2, 3); ctx.fillStyle = '#9aa0ac'; ctx.fillRect(kx, y, 1, 1); }
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x0 + 4, y0 + 4, w, h);
+    ctx.fillStyle = '#17151a'; ctx.fillRect(x0 - 2, y0 - 2, w + 4, h + 4);
+    ctx.fillStyle = '#d9b27a'; ctx.fillRect(x0, y0, w, h);
+    for (let y = y0 + 9; y < y0 + h; y += 12) { ctx.fillStyle = '#c49a62'; ctx.fillRect(x0, y, w, 1); }
+    ctx.fillStyle = '#f0d4a4'; ctx.fillRect(x0, y0, w, 2); ctx.fillRect(x0, y0, 2, h);
+    ctx.fillStyle = '#9a7244'; ctx.fillRect(x0, y0 + h - 2, w, 2); ctx.fillRect(x0 + w - 2, y0, 2, h);
+    // gul-svart avspärrningstejp överst
+    for (let x = x0; x < x0 + w; x++) { ctx.fillStyle = ((x - x0 + Math.floor(t * 12)) >> 3) & 1 ? '#17151a' : '#f6d03f'; ctx.fillRect(x, y0 + 4, 1, 6); }
+    const mitt = (F, s, y, c, sc = 1) => ctxText(ctx, F, s, Math.round(cx - textW(F, s, sc) / 2), y, c, sc);
+    mitt(BIG, $t('BYGG UT HÄR'), y0 + 16, '#17151a', 2);
+    if (info) {
+      mitt(SMALL, info.namn.toUpperCase(), y0 + 36, '#3a2a1a', 2);
+      // priset på en grön (har råd) eller grå lapp, blinkar när man har råd
+      const lapp = info.pris, lw = textW(SMALL, lapp, 2) + 12, lx = Math.round(cx - lw / 2), ly = y0 + 52;
+      const blink = info.kan && Math.floor(t * 2) % 2 === 0;
+      ctx.fillStyle = '#17151a'; ctx.fillRect(lx - 2, ly - 2, lw + 4, 20);
+      ctx.fillStyle = info.kan ? (blink ? '#7fe08a' : '#4cb85f') : '#8a8f9c'; ctx.fillRect(lx, ly, lw, 16);
+      ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(lx, ly, lw, 2);
+      ctxText(ctx, SMALL, lapp, lx + 6, ly + 3, info.kan ? '#0e2a14' : '#2a2d33', 2);
+    }
+    // studsande pil mot skylten när man har råd
+    if (info?.kan) {
+      const py = y0 + h + 8 + (Math.floor(t * 3) % 2) * 3;
+      ctx.fillStyle = '#17151a'; ctx.fillRect(cx - 8, py, 16, 3); ctx.fillRect(cx - 4, py - 6, 8, 6);
+      ctx.fillStyle = '#f6d03f'; ctx.fillRect(cx - 6, py + 1, 12, 1); ctx.fillRect(cx - 2, py - 5, 4, 6);
+    }
+  }
+
   // Monter, enhet, plats eller stjärnobjekt under pekaren → { slot, cat, brand, title } | { unit } | { empty } | { closed } | { hero }
   showcaseAt(e) {
     const [x, y] = this.toLocal(e);
@@ -646,6 +688,8 @@ export class Floor {
       ctx.fillStyle = '#f5c542'; ctx.fillRect(x, y, spin === 1 ? 1 : 4, 4);
       ctx.fillStyle = '#fff4b0'; ctx.fillRect(x, y, 1, 1);
     }
+
+    this.drawExpand(ctx);
 
     // ut till skärmen
     const out = this.canvas.getContext('2d');
@@ -1303,7 +1347,7 @@ export class Floor {
 // korta namn på skyltarna under konsolerna
 const PLATE_EKTA = { atari2600: 'ATARI', c64: 'C64', amiga500: 'AMIGA', nes: 'NES', sms: 'MASTER', gameboy: 'G.BOY', megadrive: 'MEGA D', gamegear: 'G.GEAR', neogeo: 'NEOGEO', snes: 'SNES', playstation: 'PS1', saturn: 'SATURN', n64: 'N64', gbc: 'GBC', dreamcast: 'DREAMC', ps2: 'PS2', gba: 'GBA', gamecube: 'G.CUBE', xbox: 'XBOX', ds: 'DS', psp: 'PSP', xbox360: 'X360', wii: 'WII', ps3: 'PS3', '3ds': '3DS', wiiu: 'WII U', ps4: 'PS4', xboxone: 'XB ONE', switch: 'SWITCH', quest2: 'QUEST', ps5: 'PS5', seriesx: 'SERIES', steamdeck: 'DECK', switch2: 'SW 2' };
 // i appen (parodinamn, Carls beslut 12-12): skyltarna följer parodinamnen i parodi.js – inga riktiga konsolnamn
-const PLATE_APP = { atari2600: 'ATORI', amiga500: 'AMIGO', sms: 'MÄSTER', gameboy: 'G.BOI', megadrive: 'DRAJV', gamegear: 'G.GIR', neogeo: 'NEOGIO', snes: 'S.NINT', playstation: 'PS1', dreamcast: 'DREAMK', gamecube: 'G.KUB', xbox: 'XBAX', psp: 'PZP', xbox360: 'XBX360', wii: 'WEE', wiiu: 'WEE U', xboxone: 'XBAX 1', quest2: 'KVEST', steamdeck: 'STIM D' };
+const PLATE_APP = { atari2600: 'ATORI', amiga500: 'AMIGO', sms: 'MÄSTER', gameboy: 'G.BOI', megadrive: 'DRAJV', gamegear: 'G.GIR', neogeo: 'NEOGIO', snes: 'S.NINT', playstation: 'PS1', dreamcast: 'DREAMK', gamecube: 'G.KUB', xbox: 'XBAX', psp: 'PZP', xbox360: 'XBX360', wii: 'WEE', wiiu: 'WEE U', xboxone: 'XBAX 1', quest2: 'KVEST', steamdeck: 'STIM D' };   // i18n-ok: MÄSTER
 const PLATE = APPLAGE === 'app' ? { ...PLATE_EKTA, ...PLATE_APP } : PLATE_EKTA;
 
 // "ASUS ROG Astral GeForce RTX 5080 OC" → ["RTX 5080 OC", "ASUS ROG ASTRAL"]

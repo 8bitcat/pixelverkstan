@@ -35,6 +35,7 @@ import * as Mob from './core/mobil.js';
 import * as LS from './core/ljudspel.js';
 import * as FR from './core/snabbfraser.js';
 import * as BL from './core/blockera.js';
+import * as Lara from './core/lara.js';
 import { $t, $kr, LANG, setLang, translateDom } from './core/i18n.js';   // i18n-ok: Pixel | verkstan | English | Svenska
 // språket (js/core/i18n.js, docs/SPRAK.md): den statiska texten i index.html översätts en gång här
 translateDom(document.body);
@@ -155,6 +156,7 @@ let refreshQueued = false;
 function queueRefresh() { if (refreshQueued) return; refreshQueued = true; requestAnimationFrame(() => { refreshQueued = false; UI.refreshOpen(); }); }
 
 function show(name) {
+  if (name !== 'shop') Lara.dolj();
   screen = name;
   document.body.dataset.screen = name;
   LS.skarm(name, game?.year || menyAr());
@@ -356,6 +358,16 @@ function setupGame(shopModule, opts) {
   LS.kopplaLjudTillSpel(game);
   if (APPLAGE) UIA.koppla(game);   // köpen, betygsfrågan, notisfrågan, kompisstatusen
   floor.onBoxClick = (d) => { if (!UI.modalOpen()) UI.openDelivery(game, d); };
+  // Källarhålans avspärrade del: skylten «BYGG UT HÄR» (floor.drawExpand) visar nästa lokal och öppnar Butiken → Lokalen
+  if (game.shop.fit) {
+    floor.onExpandClick = () => { if (!UI.modalOpen()) UI.openFittings(game, 'lokal'); };
+    floor.expandInfo = () => {
+      const F = game.shop.fit, n = F.lokalOf(game.fit) + 1, it = F.ITEMS.find((x) => x.id === 'lokal' + n);   // i18n-ok: lokal
+      if (!it) return null;
+      const pris = F.priceFor(it.cost, game.year);
+      return { namn: F.LOKAL_NAME[n], pris: $kr(pris).replace(/[\s\u00a0\u202f]/g, ' ').toUpperCase(), kan: game.money >= pris };   // pixeltypsnittet har bara vanligt mellanslag
+    };
+  }
   floor.onShowcaseClick = (what) => {
     if (UI.modalOpen()) return;
     if (what.empty) return UI.openFittings(game, 'platser', what.slot);
@@ -783,6 +795,14 @@ function endCoop() {
   renderMenu(); show('menu');
 }
 
+// ---------- Lärlingsmålen (core/lara.js) ----------
+const laraUi = {
+  synlig: () => screen === 'shop' && !UI.modalOpen() && !is3d(),
+  // golvets ruta på skärmen (floor.resize: offX/offY/scale i canvasens koordinater)
+  golv: () => { const r = $('#floor').getBoundingClientRect(); return { x: r.left + floor.offX, y: r.top + floor.offY, w: 512 * floor.scale, h: 480 * floor.scale }; },
+  oppna: (m) => { if (m.mal === 'fit' && m.flik) UI.openFittings(game, m.flik); else hudHandlers[m.mal]?.(); },
+};
+
 // ---------- Loop ----------
 let last = performance.now(), ordersTimer = 0, friendsTimer = 0;
 function loop(now) {
@@ -802,6 +822,7 @@ function loop(now) {
       if (ordersTimer <= 0) { UI.renderOrders(game, openBuild, floor.players); ordersTimer = 0.5; }
       KUI.tick(game, { screen });   // belöningsrutor som väntar visas när ingen annan ruta är öppen
     }
+    Lara.tick(game, dt, laraUi);   // lärlingsmålen mitt på golvet (core/lara.js)
     if (screen === 'build') { build.frame(dt); if (is3d() && build.order) { if (view3d.kitchen) view3d.renderKitchen(dt); else if (view3d.mode === 'bench') view3d.renderBench(dt); } }
     if (screen === 'play') { try { play.frame(dt); } catch (e) { console.error(e); } }
     if (screen === 'arcade' && arcade) { arcade.update(dt); arcade.draw(); }

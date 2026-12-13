@@ -89,6 +89,7 @@ export class Game {
     this.money = s.money; this.stock = { ...s.stock }; this.shown = { ...s.stock }; this.deliveries = [];
     this.stats = { served: 0, declined: 0, lost: 0, earned: 0, stars: 0 };
     this.tutorialStep = 0;
+    this.lara = { i: 0, visad: -1, karriar: false, klar: false };   // lärlingsmålen (core/lara.js)
     this.customers = []; this.orders = [];
     this.fit = this.emptyFit(); this.demand = {}; this.deskPc = null;
     this.models = []; this.bulk = []; this.staff = []; this.staffing = { cands: [], candYear: null, payT: 0 };
@@ -114,7 +115,7 @@ export class Game {
     // lådor som är på väg sparas som framme
     const deliveries = this.deliveries.map((d) => ({ id: d.id, items: d.items, state: 'arrived' }));
     if (this.career) this.career.seen = Date.now();   // «Medan du var borta» räknar från senaste sparningen
-    const data = { v: 7, money, xp, stock, shown: this.shown, deliveries, stats: this.stats, tutorialStep, startYear: this.startYear, start, nextId: this.nextId, fit: this.fit, demand: this.demand, deskPc: this.deskPc, models: this.models, events: this.events, bulk: this.bulk, staff: this.staff, staffing: this.staffing, rival: this.rival, city: this.city, years: this.years, awards: this.awards, ledger: this.ledger, supplier: this.supplier, partners: this.partners, career: this.career, filialer: this.filialer, slut: this.slut };
+    const data = { v: 7, money, xp, stock, shown: this.shown, deliveries, stats: this.stats, tutorialStep, startYear: this.startYear, start, nextId: this.nextId, fit: this.fit, demand: this.demand, deskPc: this.deskPc, models: this.models, events: this.events, bulk: this.bulk, staff: this.staff, staffing: this.staffing, rival: this.rival, city: this.city, years: this.years, awards: this.awards, ledger: this.ledger, supplier: this.supplier, partners: this.partners, career: this.career, filialer: this.filialer, slut: this.slut, lara: this.lara };
     try { localStorage.setItem(this.saveKey, JSON.stringify(data)); } catch { /* privat läge */ }
   }
   load() {
@@ -157,6 +158,10 @@ export class Game {
       this.career = null; ensureCareer(this, d.career || null); this._seenAtLoad = this.career.seen || 0;
       // slutspelet (äldre sparningar: inget utställt, ingen gala – säsongen börjar där man står)
       this.slut = null; ensureSlut(this, d.slut || null);
+      // lärlingsmålen (core/lara.js): äldre sparningar som redan sålt tre datorer eller byggt ut behöver ingen guide
+      const la = d.lara;
+      this.lara = la && typeof la === 'object' ? { i: Math.max(0, la.i | 0), visad: Number.isFinite(la.visad) ? la.visad : -1, karriar: !!la.karriar, klar: !!la.klar }
+        : { i: 0, visad: -1, karriar: false, klar: (this.stats?.served || 0) >= 3 || this.lokal >= 2 };
       return true;
     } catch { return false; }
   }

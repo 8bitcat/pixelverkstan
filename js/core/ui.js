@@ -9,6 +9,9 @@ import { cabinetSprite } from '../shops/dator/art-products.js';
 import { machineOf, evaluate, fmtMb } from '../games/specs.js';
 import { telefon, MAX_TOASTS, TOAST_MS } from './mobil.js';
 import * as FR from './snabbfraser.js';
+import { pixlaEmoji } from './pixikon.js';
+import { AV as LARA_AV } from './lara.js';
+import { MAX_STAFF } from './staff.js';
 
 const $ = (s) => document.querySelector(s);
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -26,11 +29,12 @@ export function toast(text, kind = '') {
   const box = $('#toasts'), tel = telefon();
   // telefon liggande: högst två små besked åt gången, kortare tid (core/mobil.js) – samma besked två gånger visas en gång
   if (tel) {
-    for (const t of box.children) if (t.textContent === text) t.remove();
+    for (const t of box.children) if (t.dataset.text === text) t.remove();
     while (box.children.length >= MAX_TOASTS) box.firstElementChild.remove();
   }
   const el = document.createElement('div');
-  el.className = 'toast ' + kind; el.textContent = text;
+  el.className = 'toast ' + kind; el.textContent = text; el.dataset.text = text;
+  pixlaEmoji(el);
   box.append(el);
   setTimeout(() => el.remove(), tel ? TOAST_MS + 100 : 3100);
 }
@@ -121,6 +125,7 @@ export function openModal(title, bodyHtml, buttons = [], { closable = true } = {
   if (keepScroll) dlg.scrollTop = keepScroll;
   if (keepBody) dlg.querySelector('.dlg-body').scrollTop = keepBody;
   assignKeys(dlg);
+  pixlaEmoji(dlg.querySelector('.dlg-head h2')); pixlaEmoji(foot); dlg.querySelectorAll('.tabs').forEach(pixlaEmoji);
   return dlg;
 }
 export function closeModal() { liveRefresh = null; $('#modal').classList.add('hidden'); $('#modal').innerHTML = ''; delete $('#modal').dataset.hotkey; }
@@ -204,6 +209,7 @@ export function renderHud(game, h, room = null) {
       rest.replaceWith(s); void efter;
     }
   }
+  pixlaEmoji($('#hud'));
 }
 
 // appen (core/ui-app.js): ett verktyg som inte kommit än visar köpet Proffsverkstaden i stället för 📅 år
@@ -226,7 +232,8 @@ export function renderOrders(game, onBuild, players = []) {
       <button class="btn btn-go btn-small" ${o.service && o.serviceT != null ? 'disabled' : ''}>${o.service ? (o.serviceT != null ? `⏳ ${Math.round(o.serviceT / (game.serviceOf(o)?.time || 1) * 100)} %` : st ? $t('👀 Ta över') : $t('🛠️ Utför')) : st ? $t('👀 Ta över') : o.repair || o.consoleRepair ? (game.shop.text?.repairBtn || $t('🔍 Laga')) : (game.shop.text?.buildBtn || $t('🔧 Bygg'))}</button>` });
   }
   const front = game.queue()[0];
-  const gd = game.guide ? game.guide() : null;
+  // lärlingsmålen (core/lara.js) visar guiden mitt på golvet; den gamla raden här bara när den är avstängd eller klar
+  const gd = game.guide && (LARA_AV || !game.lara || game.lara.klar || game.shop?.id !== 'dator') ? game.guide() : null;
   const key = cards.map((x) => x.html).join('|') + (front?.phase === 'queue' ? 'Q' + front.id : '') + (gd ? gd.title : '');
   if (key === box.dataset.key) return;
   box.dataset.key = key;
@@ -245,6 +252,7 @@ export function renderOrders(game, onBuild, players = []) {
     if (ix < 9) bt.insertAdjacentHTML('beforeend', ` <kbd>${ix + 1}</kbd>`);   // siffran öppnar beställningen (main.js)
     box.append(el);
   }
+  pixlaEmoji(box);
 }
 
 // ---------- Kunddialog ----------
@@ -623,7 +631,7 @@ export function openFittings(game, tab = null, slot = null) {
       <div class="fit-stats"><span title="${$t`Dragningskraft: fler kunder`}">🪧 ${S.drag}</span><span title="${$t`Trivsel: kunderna väntar längre`}">😊 ${S.trivsel}</span><span title="${$t`Rykte: stjärnor från nöjda kunder`}">⭐ ${game.rykte}</span></div></div>`;
     const dem = Object.entries(game.demand || {}).sort((a, b) => b[1] - a[1]).slice(0, 5);
     const demand = dem.length ? `<div class="demand">${$t`<b>📋 Kunder har frågat efter:</b>`} ${dem.map(([t, n]) => `<span>${esc(t)} <i>×${n}</i></span>`).join(' ')}</div>` : '';
-    const tabs = [['platser', $t('🏬 Platser')], ['skylt', $t('🪧 Skyltning')], ['trivsel', $t('😊 Trivsel')], ['verkstad', game.shop.text?.workshopTab || $t('🔧 Verkstad')], ['lager', $t('🗄️ Lager & lokal')], ...(game.hasArcadeRoom ? [['arkad', $t('🕹️ Arkadrummet')]] : [])]
+    const tabs = [['platser', $t('🏬 Platser')], ['lokal', $t('🏗️ Lokalen')], ['skylt', $t('🪧 Skyltning')], ['trivsel', $t('😊 Trivsel')], ['verkstad', game.shop.text?.workshopTab || $t('🔧 Verkstad')], ['lager', $t('🗄️ Lager')], ...(game.hasArcadeRoom ? [['arkad', $t('🕹️ Arkadrummet')]] : [])]
       .map(([id, label]) => `<button class="tab ${st.tab === id ? 'on' : ''}" data-tab="${id}">${label}</button>`).join('');
     let body = '';
     if (st.tab === 'platser' && st.pick !== null) {
@@ -644,6 +652,27 @@ export function openFittings(game, tab = null, slot = null) {
           return `<button class="slot-card ${!isOpen ? 'closed' : cur ? '' : 'empty'}" data-slot="${i}" ${!isOpen ? 'disabled' : ''}>
             <div class="slot-prev">${prev}</div>${$t`<b>Plats ${i + 1}</b><small>${!isOpen ? $t('större lokal krävs') : esc(F.slotTitle(cur))}</small>`}</button>`;
         }).join('')}</div>`;
+    } else if (st.tab === 'lokal') {
+      // trappan genom lokalerna (Carl 2026-12-13: «man måste kunna skaffa större butik»): där man är, nästa steg, resten
+      const max = F.LOKAL_MAX || 6, rad = [];
+      for (let n = 1; n <= max; n++) {
+        const it = F.ITEMS.find((x) => x.id === 'lokal' + n), cost = it ? F.priceFor(it.cost, y) : 0;   // i18n-ok: lokal
+        const info = $t`${F.SLOTS_PER_LOKAL[n]} platser · ${MAX_STAFF[Math.min(MAX_STAFF.length - 1, n)] || 0} anställda · ${F.ORDERS_PER_LOKAL?.[n] || 3} jobb samtidigt`;
+        let knapp = '', kls = '';
+        if (n < lokal) { knapp = `<span class="owned">${$t`✓ klar`}</span>`; kls = 'klar'; }
+        else if (n === lokal) { knapp = `<span class="owned">${$t`📍 Här är du`}</span>`; kls = 'nu'; }
+        else if (n === lokal + 1 && it) {
+          const krav = F.kravFor && game.kravCtx ? F.kravFor(it, game.kravCtx()) : '';
+          knapp = it.year > y ? `<button class="btn btn-small" disabled>📅 ${it.year}</button>`
+            : krav ? `<button class="btn btn-small" disabled title="${esc(krav)}">🔒 ${$kr(cost)}</button>`
+            : `<button class="btn btn-go" data-item="${it.id}" ${cost > game.money ? 'disabled' : ''}>${$t`🏗️ Flytta hit ${$kr(cost)}`}</button>`;
+          kls = 'nasta' + (krav ? ' las' : '');
+          if (krav) knapp += `<small class="krav-las">🔒 ${esc(krav)}</small>`;
+          else if (cost > game.money) knapp += `<small class="krav-las">${$t`Du har ${$kr(game.money)}`}</small>`;
+        } else { knapp = `<span class="lok-las">🔒</span>`; kls = 'sen'; }
+        rad.push(`<div class="lok-rad ${kls}"><span class="lok-nr">${n}</span><div class="lok-txt"><b>${it?.icon || '🕳️'} ${esc(F.LOKAL_NAME[n])}</b><small>${info}</small>${n > lokal && n <= lokal + 1 && it ? `<p>${esc(it.desc)}</p>` : ''}</div><div class="lok-knapp">${knapp}</div></div>`);
+      }
+      body = `<p style="font-size:18px;margin:0 0 8px">${$t`En större lokal ger fler platser för montrar, plats för personal och fler kunder. Flytta ett steg i taget.`}</p><div class="lok-trappa">${rad.join('')}</div>`;
     } else if (st.tab === 'arkad') {
       const owned = (fit.arcade || []).map((id) => shop.part[id]).filter(Boolean);
       const forSale = shop.parts.filter((p) => p.cat === 'arkad' && game.onSale(p)).sort((a, b) => shop.hypeAt(b, y) - shop.hypeAt(a, y));
@@ -651,7 +680,7 @@ export function openFittings(game, tab = null, slot = null) {
         ${owned.length ? `<h3>${$t`I rummet`}</h3><div class="plist">${owned.map((p, i) => `<div class="prow gamerow"><span data-icon="${p.id}"></span><div><div class="nm">${esc(p.name)}</div><div class="sp">${$t`${esc(shop.specLine(p))} · het ${Math.round(shop.hypeAt(p, y) * 100)} %`}</div></div><button class="btn btn-small btn-red" data-sellarc="${i}">${$t`Sälj`}</button></div>`).join('')}</div>` : ''}
         <h3>${$t`Att köpa ${y}`}</h3><div class="plist">${forSale.map((p) => `<div class="prow gamerow"><span data-icon="${p.id}"></span><div><div class="nm">${esc(p.name)} <small style="color:var(--muted)">${p.year}</small></div><div class="sp">${esc(p.desc || '')} ${esc(shop.specLine(p))}</div></div><button class="btn btn-small btn-gold" data-buyarc="${p.id}" ${p.cost > game.money || owned.length >= F.ARCADE_MAX ? 'disabled' : ''}>${$t`Köp ${$kr(p.cost)}`}</button></div>`).join('')}</div>`;
     } else {
-      const group = { skylt: ['skylt'], trivsel: ['trivsel'], lager: ['lokal', 'lager'], verkstad: ['verkstad'] }[st.tab] || [];
+      const group = { skylt: ['skylt'], trivsel: ['trivsel'], lager: ['lager'], verkstad: ['verkstad'] }[st.tab] || [];
       // lokalerna: bara den man har och nästa steg visas
       const list = F.ITEMS.filter((it) => group.includes(it.group) && (it.group !== 'lokal' || fit.items[it.id] || !it.needs || fit.items[it.needs]));
       body = `<div class="plist">${list.map((it) => {
