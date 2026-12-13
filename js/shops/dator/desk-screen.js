@@ -5,6 +5,7 @@
 // 16 i text), EGA (16 färger). Bildrör får sveplinjer, vinjett och rundade hörn.
 import { rainbow, mix, shade } from '../../core/raster.js';
 import { textFilter } from '../../core/pixfont.js';
+import { $t } from '../../core/i18n.js';
 
 // ---------- Typsnitt: 3×5 som pixfont, plus tecken som behövs på en datorskärm ----------
 const G = {
@@ -165,7 +166,7 @@ const hsh = (a, b = 0) => { let h = (Math.imul(a | 0, 374761393) + Math.imul(b |
 // ---------- Cachade lager ----------
 const LAYERS = new Map();
 function layer(key, W, H, draw) {
-  const k = key + '|' + W + '|' + H + '|' + (MAPF ? Object.keys(MAPS).find((n) => MAPS[n] === MAPF) : 'rgb');
+  const k = key + '|' + W + '|' + H + '|' + (MAPF ? Object.keys(MAPS).find((n) => MAPS[n] === MAPF) : 'rgb');   // i18n-ok
   let c = LAYERS.get(k);
   if (c) return c;
   if (LAYERS.size > 80) LAYERS.clear();
@@ -356,19 +357,19 @@ function noSignal(x, c) {
   const port = { hdmi: 'HDMI', dp: 'DISPLAYPORT', dvi: 'DVI-D', vga: 'D-SUB', de9: '9-PIN' }[c.info.era?.videoType] || 'VGA';
   if (mon === 'crt14' || mon === 'crt17') {
     R(x, bx, by, bw, bh, 0x101018); R(x, bx, by, bw, 1, 0x8080c0); R(x, bx, by + bh - 1, bw, 1, 0x8080c0);
-    TC(x, 'INGEN SIGNAL', bx + bw / 2, by + 5, 0xffff55);
-    TC(x, 'KONTROLLERA KABELN', bx + bw / 2, by + 15, 0x55ff55);
+    TC(x, $t('INGEN SIGNAL'), bx + bw / 2, by + 5, 0xffff55);
+    TC(x, $t('KONTROLLERA KABELN'), bx + bw / 2, by + 15, 0x55ff55);
   } else if (mon === 'lcd43') {
     R(x, bx, by, bw, bh, 0x2c3440); R(x, bx + 1, by + 1, bw - 2, 7, 0x4a78c0);
     TC(x, 'PIXELVIEW', bx + bw / 2, by + 2, 0xffffff);
-    TC(x, 'INGEN SIGNAL', bx + bw / 2, by + 11, 0xf0f0f0);
+    TC(x, $t('INGEN SIGNAL'), bx + bw / 2, by + 11, 0xf0f0f0);
     TC(x, port, bx + bw / 2, by + 18, 0x9fb8f0);
   } else {
     R(x, bx, by, bw, bh, 0x16181e); R(x, bx, by, 2, bh, 0x2c6fb7);
     // liten skärmikon med kabel
     R(x, bx + 7, by + 7, 12, 9, 0x9fb8f0); R(x, bx + 8, by + 8, 10, 7, 0x16181e); R(x, bx + 12, by + 16, 2, 3, 0x9fb8f0);
     T(x, port + (port === 'HDMI' ? ' 1' : ''), bx + 25, by + 6, 0xffffff);
-    T(x, 'INGEN SIGNAL', bx + 25, by + 14, 0x9aa4b4);
+    T(x, $t('INGEN SIGNAL'), bx + 25, by + 14, 0x9aa4b4);
   }
 }
 
@@ -399,7 +400,7 @@ function post(x, c, isError) {
       const code = Object.keys(ERR_CODE).find((k) => up(st.errorText).includes(k));
       if (code) { T(x, ERR_CODE[code], 2, y, hi); y += 6; }
       for (const l of err) { T(x, l, 2, y, hi); y += 6; }
-      if (!code && !up(st.errorText).includes('PRESS')) { T(x, 'TRYCK F1 FÖR ATT FORTSÄTTA', 2, y, grey); y += 6; }
+      if (!code && !up(st.errorText).includes('PRESS')) { T(x, $t('TRYCK F1 FÖR ATT FORTSÄTTA'), 2, y, grey); y += 6; }
     }
     if (blinkOn) R(x, 2, Math.min(H - 3, y + 3), 3, 1, hi);
     return;
@@ -411,13 +412,13 @@ function post(x, c, isError) {
       vendorLogo(x, W / 2, 50, 1);
       const f = Math.min(1, tt / 1.8);
       R(x, W / 2 - 20, 66, 40, 1, 0x2a2a2a); R(x, W / 2 - 20, 66, Math.round(40 * f), 1, 0xd8343c);
-      T(x, 'DEL/F2: UEFI', 3, H - 7, 0x8a8a8a); TR(x, 'F8: STARTMENY', W - 3, H - 7, 0x8a8a8a);
+      T(x, 'DEL/F2: UEFI', 3, H - 7, 0x8a8a8a); TR(x, $t('F8: STARTMENY'), W - 3, H - 7, 0x8a8a8a);
       return;
     }
     uefiEmblem(x, W / 2, 14, 0.6);
     let y = 30;
     for (const l of err) { TC(x, l, W / 2, y, 0xffffff); y += 7; }
-    if (blinkOn) TC(x, 'TRYCK F1 FÖR UEFI-SETUP', W / 2, y + 6, 0xd8a030);
+    if (blinkOn) TC(x, $t('TRYCK F1 FÖR UEFI-SETUP'), W / 2, y + 6, 0xd8a030);
     T(x, lines[0] || '', 3, H - 7, 0x6a6a6a);
     return;
   }
@@ -425,13 +426,13 @@ function post(x, c, isError) {
   R(x, 0, 0, W, H, 0x000000);
   if (era === 'award2k' && !isError && tt < 1.0) {
     vendorLogo(x, W / 2, 28, 2);
-    T(x, 'DEL: SETUP', 3, H - 7, 0xaaaaaa); TR(x, 'F8: STARTMENY', W - 3, H - 7, 0xaaaaaa);
+    T(x, 'DEL: SETUP', 3, H - 7, 0xaaaaaa); TR(x, $t('F8: STARTMENY'), W - 3, H - 7, 0xaaaaaa);
     return;
   }
   if (era === 'award') {
     R(x, 2, 2, 11, 10, 0x0000aa); R(x, 3, 3, 9, 8, 0x5555ff); T(x, 'PX', 4, 4, 0xffffff);
     T(x, 'PIXELBIOS V4.51PG', 16, 2, 0xffffff);
-    T(x, 'ENERGISMART BIOS', 16, 8, 0xaaaaaa);
+    T(x, $t('ENERGISMART BIOS'), 16, 8, 0xaaaaaa);
     if (W >= 120) ecoLogo(x, W - 25, 1);
     T(x, `(C) 1984-${String(c.year).slice(2)}`, 16, 14, 0xaaaaaa);
   } else {
@@ -446,7 +447,7 @@ function post(x, c, isError) {
   for (let i = 0; i < shown; i++, y += 6) {
     if (i === memAt) {
       const f = Math.min(1, (tt - t0 - 0.12) / 0.7), n = Math.floor((ram * Math.max(0, f)) / 256) * 256;
-      T(x, `MINNESTEST: ${f < 1 ? n : ram}K${f >= 1 ? ' OK' : ''}`, 2, y, 0xaaaaaa);
+      T(x, $t`MINNESTEST: ${f < 1 ? n : ram}K${f >= 1 ? ' OK' : ''}`, 2, y, 0xaaaaaa);
       continue;
     }
     T(x, lines[i], 2, y, 0xaaaaaa);
@@ -454,9 +455,9 @@ function post(x, c, isError) {
   if (isError) {
     y += 2;
     for (const l of err) { T(x, l, 2, y, 0xffffff); y += 6; }
-    if (blinkOn) T(x, 'F1: FORTSÄTT  DEL: SETUP', 2, y + 1, 0xffff55);
+    if (blinkOn) T(x, $t('F1: FORTSÄTT  DEL: SETUP'), 2, y + 1, 0xffff55);
   }
-  T(x, 'TRYCK DEL FÖR SETUP', 2, H - 12, 0xffffff);
+  T(x, $t('TRYCK DEL FÖR SETUP'), 2, H - 12, 0xffffff);
   T(x, `${era === 'award' ? '09/17/' + String(c.year).slice(2) + '-I486-PX' : '09/17/' + String(c.year).slice(2) + '-NF-PX-6A'}`, 2, H - 6, 0x555555);
 }
 function uefiEmblem(x, cx, cy, s) {
@@ -486,8 +487,8 @@ function dosBoot(x, c, cmd, lt) {
   const { W, H, t } = c;
   R(x, 0, 0, W, H, 0x000000);
   const grey = 0xaaaaaa;
-  const rows = [['STARTAR PIXEL-DOS...', 0.05], ['', 0], [`PIXEL-DOS VERSION ${dosVersion(c.year)}`, 0.45], [`(C) PIXEL AB 1981-${String(Math.max(c.year, 1987)).slice(2)}`, 0.5]];
-  if (c.year >= 1991) rows.push(['HIMEM ÄR INSTALLERAT', 0.7]);
+  const rows = [[$t('STARTAR PIXEL-DOS...'), 0.05], ['', 0], [`PIXEL-DOS VERSION ${dosVersion(c.year)}`, 0.45], [`(C) PIXEL AB 1981-${String(Math.max(c.year, 1987)).slice(2)}`, 0.5]];
+  if (c.year >= 1991) rows.push([$t('HIMEM ÄR INSTALLERAT'), 0.7]);
   let y = 2;
   for (const [s, at] of rows) { if (lt >= at && s) T(x, s, 2, y, grey); y += 6; }
   if (lt < 0.95) return;
@@ -500,7 +501,7 @@ function win31Splash(x, c) {
   const { W, H } = c;
   R(x, 0, 0, W, H, 0x000000);
   flag(x, W / 2 - 26, 36, 8, 'wave', [0xff5555, 0x55ff55, 0x5555ff, 0xffff55]);
-  T(x, 'FÖNSTER', W / 2 - 12, 27, 0xffffff, 2);
+  T(x, $t('FÖNSTER'), W / 2 - 12, 27, 0xffffff, 2);
   T(x, 'VERSION 3.1', W / 2 - 12, 42, 0xaaaaaa);
   TC(x, '(C) 1985-1992 PIXELSOFT', W / 2, H - 12, 0x808080);
 }
@@ -516,7 +517,7 @@ function cloudSplash(x, c) {
     }
     flag(g, W / 2 - 22, H / 2 - 6, 7, 'wave');
     for (let i = 1; i <= 3; i++) R(g, W / 2 - 38 - i * 5, H / 2 - 8 + i * 2, 4 - i, 4 - i, FLAG[i % 4]);
-    T(g, 'FÖNSTER', W / 2 - 8, H / 2 - 12, 0x0a1a3a); T(g, 'FÖNSTER', W / 2 - 9, H / 2 - 13, 0xffffff);
+    T(g, $t('FÖNSTER'), W / 2 - 8, H / 2 - 12, 0x0a1a3a); T(g, $t('FÖNSTER'), W / 2 - 9, H / 2 - 13, 0xffffff);
     const v = os === 'win98' ? '98' : '95';
     T(g, v, W / 2 - 9, H / 2 - 5, 0x0a1a3a, 2); T(g, v, W / 2 - 10, H / 2 - 6, 0xffffff, 2);
   }), 0, 0);
@@ -531,7 +532,7 @@ function xpSplash(x, c) {
   const { W, H, lt } = c;
   R(x, 0, 0, W, H, 0x000000);
   flag(x, W / 2 - 18, 34, 6, 'wave');
-  T(x, 'FÖNSTER', W / 2 - 6, 30, 0xffffff);
+  T(x, $t('FÖNSTER'), W / 2 - 6, 30, 0xffffff);
   T(x, 'XP', W / 2 + 22, 26, 0xf07a1a);
   T(x, 'PIXELSOFT', W / 2 - 6, 38, 0x9a9a9a);
   const bw = 34, bx = Math.round(W / 2 - bw / 2), by = 56;
@@ -545,7 +546,7 @@ function orbSplash(x, c) {
   R(x, 0, 0, W, H, 0x000000);
   if (os === 'vista') {
     orb(x, W / 2, 34, 12, 0.8);
-    TC(x, 'FÖNSTER VISTA', W / 2, 52, 0xd8d8d8);
+    TC(x, $t('FÖNSTER VISTA'), W / 2, 52, 0xd8d8d8);
     const bw = 40, bx = Math.round(W / 2 - bw / 2), by = 64;
     R(x, bx, by, bw, 3, 0x0d1a0d);
     const p = Math.floor(((lt * 26) % (bw + 14)) - 14);
@@ -563,7 +564,7 @@ function orbSplash(x, c) {
   }
   x.restore(); x.globalAlpha = 1;
   if (f > 0.85) { x.globalAlpha = (f - 0.85) / 0.15; flag(x, W / 2, 34, 6, 'wave'); x.globalAlpha = 1; }
-  TC(x, 'STARTAR FÖNSTER', W / 2, 58, 0xe0e0e0);
+  TC(x, $t('STARTAR FÖNSTER'), W / 2, 58, 0xe0e0e0);
   T(x, '(C) PIXELSOFT', 3, H - 7, 0x6a6a6a);
 }
 function orb(x, cx, cy, r, glowA = 0.5) {
@@ -595,28 +596,28 @@ function overheat(x, c) {
   if (os === 'dos' || os === 'win31') {
     dosBoot(x, c, '', 3);
     for (let i = 0; i < 18; i++) T(x, String.fromCharCode(33 + Math.floor(hsh(i, Math.floor(t * 8)) * 58)), Math.floor(hsh(i, 3) * (W - 4)), Math.floor(hsh(i, 5) * 40) + 30, 0x55ff55);
-    if (on) { R(x, 8, H / 2 - 10, W - 16, 20, 0xaa0000); R(x, 9, H / 2 - 9, W - 18, 18, 0xff5555); TC(x, 'CPU 105°C', W / 2, H / 2 - 6, 0xffffff); TC(x, 'DATORN STÄNGS AV!', W / 2, H / 2 + 2, 0xffffff); }
+    if (on) { R(x, 8, H / 2 - 10, W - 16, 20, 0xaa0000); R(x, 9, H / 2 - 9, W - 18, 18, 0xff5555); TC(x, 'CPU 105°C', W / 2, H / 2 - 6, 0xffffff); TC(x, $t('DATORN STÄNGS AV!'), W / 2, H / 2 + 2, 0xffffff); }
     return;
   }
   if (os === 'win10' || os === 'win11') {
     R(x, 0, 0, W, H, os === 'win11' ? 0x0f4fa8 : 0x0078d7);
     T(x, ':(', 6, 8, 0xffffff, 3);
-    T(x, 'DIN DATOR STÖTTE PÅ ETT', 6, 30, 0xffffff);
-    T(x, 'PROBLEM: CPU:N ÄR FÖR', 6, 37, 0xffffff);
-    T(x, 'VARM. STÄNGER AV...', 6, 44, 0xffffff);
-    T(x, `${Math.min(100, Math.floor(c.lt * 40))}% KLART`, 6, 54, 0xffffff);
+    T(x, $t('DIN DATOR STÖTTE PÅ ETT'), 6, 30, 0xffffff);
+    T(x, $t('PROBLEM: CPU:N ÄR FÖR'), 6, 37, 0xffffff);
+    T(x, $t('VARM. STÄNGER AV...'), 6, 44, 0xffffff);
+    T(x, $t`${Math.min(100, Math.floor(c.lt * 40))}% KLART`, 6, 54, 0xffffff);
     for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) if (hsh(i, j) > 0.5 || (i < 3 && j < 3)) P(x, 6 + i, 64 + j, 0xffffff);
-    T(x, 'STOPPKOD: CPU_HOT', 22, 70, 0xffffff);
+    T(x, $t('STOPPKOD: CPU_HOT'), 22, 70, 0xffffff);
     return;
   }
   R(x, 0, 0, W, H, 0x0000aa);
   if (os === 'win95' || os === 'win98') {
-    R(x, W / 2 - 20, 12, 40, 7, 0xaaaaaa); TC(x, 'FÖNSTER', W / 2, 13, 0x0000aa);
-    ['ETT ALLVARLIGT FEL HAR', 'UPPSTÅTT: CPU:N ÄR', 'ÖVERHETTAD (105°C).', '', 'DATORN STÄNGS AV FÖR', 'ATT SKYDDA PROCESSORN.'].forEach((l, i) => T(x, l, 8, 25 + i * 7, 0xffffff));
-    if (on) TC(x, 'TRYCK VALFRI TANGENT _', W / 2, H - 12, 0xffffff);
+    R(x, W / 2 - 20, 12, 40, 7, 0xaaaaaa); TC(x, $t('FÖNSTER'), W / 2, 13, 0x0000aa);
+    [$t('ETT ALLVARLIGT FEL HAR'), $t('UPPSTÅTT: CPU:N ÄR'), $t('ÖVERHETTAD (105°C).'), '', $t('DATORN STÄNGS AV FÖR'), $t('ATT SKYDDA PROCESSORN.')].forEach((l, i) => T(x, l, 8, 25 + i * 7, 0xffffff));
+    if (on) TC(x, $t('TRYCK VALFRI TANGENT _'), W / 2, H - 12, 0xffffff);
     return;
   }
-  ['ETT PROBLEM HAR UPPTÄCKTS', 'OCH FÖNSTER HAR STÄNGTS AV', 'FÖR ATT SKYDDA DATORN.', '', 'CPU_OVERHEAT', '', '*** STOP: 0X0000007F', '', 'SPARAR MINNESDUMP...'].forEach((l, i) => T(x, l.slice(0, Math.floor((W - 4) / 4)), 3, 3 + i * 7, 0xffffff));
+  [$t('ETT PROBLEM HAR UPPTÄCKTS'), $t('OCH FÖNSTER HAR STÄNGTS AV'), $t('FÖR ATT SKYDDA DATORN.'), '', 'CPU_OVERHEAT', '', '*** STOP: 0X0000007F', '', $t('SPARAR MINNESDUMP...')].forEach((l, i) => T(x, l.slice(0, Math.floor((W - 4) / 4)), 3, 3 + i * 7, 0xffffff));
   if (on) T(x, `${Math.min(100, Math.floor(c.lt * 45))}%`, 3, 3 + 9 * 7, 0xffffff);
 }
 
@@ -736,7 +737,7 @@ function taskbar(x, c, opts = {}) {
     case 'win10': {
       R(x, 0, y, W, TASKBAR_H, 0x101418);
       flag(x, 5, y + 5, 2, 'squares', [0xffffff, 0xffffff, 0xffffff, 0xffffff]);
-      R(x, 11, y + 1, 36, 7, 0xf2f2f2); T(x, 'SÖK HÄR', 14, y + 2, 0x6a6a6a);
+      R(x, 11, y + 1, 36, 7, 0xf2f2f2); T(x, $t('SÖK HÄR'), 14, y + 2, 0x6a6a6a);
       ['folder', 'globe', opts.taskIcon || 'doc'].forEach((k, i) => { const px = 51 + i * 12; icon(x, k, px, y); if (i === 2 && opts.task) R(x, px, y + TASKBAR_H - 1, 10, 1, 0x3aa0ff); });
       T(x, clock, W - 22, y + 2, 0xffffff);
       break;
@@ -783,7 +784,7 @@ function osWindow(x, c, a, b, w, h, title, opts = {}) {
       bevel(x, a + w - 17, b + 4, 6, 5, 0xc0c0c0, false, false); R(x, a + w - 16, b + 5, 4, 3, 0); R(x, a + w - 15, b + 6, 2, 1, 0xc0c0c0);
       bevel(x, a + w - 10, b + 4, 6, 5, 0xc0c0c0, false, false); P(x, a + w - 9, b + 5, 0); P(x, a + w - 7, b + 5, 0); P(x, a + w - 8, b + 6, 0); P(x, a + w - 9, b + 7, 0); P(x, a + w - 7, b + 7, 0);
       let cy = b + 11;
-      if (opts.menu !== false) { (opts.menu || ['ARKIV', 'REDIGERA', 'VISA', 'HJÄLP']).reduce((mx, m) => { if (mx + tw(m) < a + w - 4) T(x, m, mx, cy + 1, 0x000000); return mx + tw(m) + 4; }, a + 4); cy += 8; }
+      if (opts.menu !== false) { (opts.menu || [$t('ARKIV'), $t('REDIGERA'), $t('VISA'), $t('HJÄLP')]).reduce((mx, m) => { if (mx + tw(m) < a + w - 4) T(x, m, mx, cy + 1, 0x000000); return mx + tw(m) + 4; }, a + 4); cy += 8; }
       R(x, a + 3, cy, w - 6, 1, 0x808080); R(x, a + 3, cy, 1, h - (cy - b) - 3, 0x808080);
       R(x, a + 4, cy + 1, w - 7, h - (cy - b) - 4, 0xffffff);
       return { x: a + 4, y: cy + 1, w: w - 7, h: h - (cy - b) - 4 };
@@ -795,7 +796,7 @@ function osWindow(x, c, a, b, w, h, title, opts = {}) {
       for (let i = 0; i < 2; i++) { const bx = a + w - 23 + i * 7; R(x, bx, b + 2, 6, 5, 0xffffff); R(x, bx + 1, b + 3, 4, 3, 0x2a6ae8); }
       R(x, a + w - 9, b + 2, 7, 5, 0xffffff); R(x, a + w - 8, b + 3, 5, 3, 0xe0501e); P(x, a + w - 7, b + 4, 0xffffff); P(x, a + w - 5, b + 4, 0xffffff);
       let cy = b + 9;
-      if (opts.menu !== false) { R(x, a + 2, cy, w - 4, 7, 0xece9d8); (opts.menu || ['ARKIV', 'REDIGERA', 'VISA']).reduce((mx, m) => { if (mx + tw(m) < a + w - 4) T(x, m, mx, cy + 1, 0x000000); return mx + tw(m) + 4; }, a + 4); cy += 7; }
+      if (opts.menu !== false) { R(x, a + 2, cy, w - 4, 7, 0xece9d8); (opts.menu || [$t('ARKIV'), $t('REDIGERA'), $t('VISA')]).reduce((mx, m) => { if (mx + tw(m) < a + w - 4) T(x, m, mx, cy + 1, 0x000000); return mx + tw(m) + 4; }, a + 4); cy += 7; }
       R(x, a + 2, cy, w - 4, h - (cy - b) - 2, 0xffffff);
       return { x: a + 2, y: cy, w: w - 4, h: h - (cy - b) - 2 };
     }
@@ -851,13 +852,13 @@ const gfxOff = (c) => { if (c.mon === 'cga') setMap('ega'); else if (c.mon === '
 function dosPrompt(x, c) {
   const { W, H, t } = c;
   R(x, 0, 0, W, H, 0x000000);
-  const rows = ['C:\\>DIR', '', ' VOLYM I ENHET C: PIXEL', ' KATALOG C:\\', '', 'COMMAND  COM   25308', 'AUTOEXEC BAT     128', 'CONFIG   SYS      96', 'DOS         <DIR>', 'SPEL        <DIR>', '  6 FIL(ER) 2 048 KB LEDIGT', '', 'C:\\>'];
+  const rows = ['C:\\>DIR', '', $t(' VOLYM I ENHET C: PIXEL'), $t(' KATALOG C:\\'), '', 'COMMAND  COM   25308', 'AUTOEXEC BAT     128', 'CONFIG   SYS      96', 'DOS         <DIR>', $t('SPEL        <DIR>'), $t('  6 FIL(ER) 2 048 KB LEDIGT'), '', 'C:\\>'];
   rows.forEach((l, i) => T(x, l.slice(0, Math.floor((W - 2) / 4)), 2, 2 + i * 6, 0xaaaaaa));
   if (blink(t, 2.5)) R(x, 2 + tw('C:\\>') + 1, 2 + 12 * 6 + 4, 3, 1, 0xaaaaaa);
 }
 
 // --- WordPerfect-liknande ordbehandlare (DOS) ---
-const LETTER = ['KÄRA KUND,', '', 'TACK FÖR ER BESTÄLLNING AV', 'EN NY PERSONDATOR. DEN HAR', 'GOTT OM MINNE OCH EN SNABB', 'PROCESSOR. VI LEVERERAR', 'DATORN PÅ FREDAG.', '', 'MED VÄNLIG HÄLSNING', 'PIXELVERKSTAN AB'];
+const LETTER = [$t('KÄRA KUND,'), '', $t('TACK FÖR ER BESTÄLLNING AV'), $t('EN NY PERSONDATOR. DEN HAR'), $t('GOTT OM MINNE OCH EN SNABB'), $t('PROCESSOR. VI LEVERERAR'), $t('DATORN PÅ FREDAG.'), '', $t('MED VÄNLIG HÄLSNING'), 'PIXELVERKSTAN AB'];
 function wordPerfect(x, c) {
   const { W, H, lt, t } = c;
   R(x, 0, 0, W, H, 0x0000aa);
@@ -873,12 +874,12 @@ function wordPerfect(x, c) {
   }
   if (blink(t, 3)) R(x, cx, cy + 5, 3, 1, 0xffffff);
   R(x, 0, H - 8, W, 1, 0x5555ff);
-  T(x, 'C:\\BREV.TXT', 2, H - 6, 0xaaaaaa);
-  TR(x, `SID 1 RAD ${(row * 0.17 + 1).toFixed(1)}`, W - 2, H - 6, 0xaaaaaa);
+  T(x, $t('C:\\BREV.TXT'), 2, H - 6, 0xaaaaaa);
+  TR(x, $t`SID 1 RAD ${(row * 0.17 + 1).toFixed(1)}`, W - 2, H - 6, 0xaaaaaa);
 }
 
 // --- Lotus 1-2-3-liknande kalkylprogram (DOS) ---
-const SHEET = [['', 'JAN', 'FEB', 'MAR', 'SUMMA'], ['INTÄKT', 1200, 1350, 1580], ['LÖNER', -600, -600, -650], ['HYRA', -250, -250, -250], ['EL', -45, -52, -38], [], ['VINST']];
+const SHEET = [['', 'JAN', 'FEB', 'MAR', $t('SUMMA')], [$t('INTÄKT'), 1200, 1350, 1580], [$t('LÖNER'), -600, -600, -650], [$t('HYRA'), -250, -250, -250], [$t('EL'), -45, -52, -38], [], [$t('VINST')]];
 function lotus(x, c) {
   const { W, H, lt, t } = c;
   const phase = lt % 15;
@@ -886,7 +887,7 @@ function lotus(x, c) {
   R(x, 0, 0, W, H, 0x000000);
   const cols = 5, cw = Math.floor((W - 9) / cols), top = 21;
   const val = (r, k) => {
-    if (r === 6) { let s = 0; for (let rr = 1; rr <= 4; rr++) s += k === 4 ? SHEET[rr].slice(1).reduce((a, b) => a + b, 0) : SHEET[rr][k]; return k ? s : 'VINST'; }
+    if (r === 6) { let s = 0; for (let rr = 1; rr <= 4; rr++) s += k === 4 ? SHEET[rr].slice(1).reduce((a, b) => a + b, 0) : SHEET[rr][k]; return k ? s : $t('VINST'); }
     if (k === 4 && r >= 1 && r <= 4) return SHEET[r].slice(1).reduce((a, b) => a + b, 0);
     return SHEET[r]?.[k] ?? '';
   };
@@ -896,9 +897,9 @@ function lotus(x, c) {
   const addr = String.fromCharCode(65 + ck) + (cr + 1);
   T(x, `${addr}: ${typeof v === 'number' ? (ck === 4 || cr === 6 ? '@SUM(B' + (cr + 1) + '..D' + (cr + 1) + ')' : v) : "'" + v}`.slice(0, Math.floor((W - 26) / 4)), 2, 1, 0xaaaaaa);
   const menu = phase > 6;
-  R(x, W - 22, 0, 22, 7, 0x00aaaa); T(x, menu ? 'MENY' : 'KLAR', W - 20, 1, 0x000000);
+  R(x, W - 22, 0, 22, 7, 0x00aaaa); T(x, menu ? $t('MENY') : $t('KLAR'), W - 20, 1, 0x000000);
   if (menu) {
-    const items = ['KALKYL', 'OMRÅDE', 'KOPIERA', 'FLYTTA', 'FIL'];
+    const items = [$t('KALKYL'), $t('OMRÅDE'), $t('KOPIERA'), $t('FLYTTA'), $t('FIL')];
     let mx = 2; const hl = Math.floor(lt * 1.5) % items.length;
     items.forEach((s, i) => { if (mx + tw(s) > W) return; if (i === hl) R(x, mx - 1, 7, tw(s) + 2, 7, 0x00aaaa); T(x, s, mx, 8, i === hl ? 0x000000 : 0xaaaaaa); mx += tw(s) + 5; });
     greek(x, 2, 16, W - 30, 0x555555, 3);
@@ -938,8 +939,8 @@ function lotusGraph(x, c) {
     R(x, bx + bw, y0 - hb, bw, 1, 0xff55ff);
     TC(x, ['JAN', 'FEB', 'MAR'][i], bx + bw, y0 + 3, 0xffffff);
   });
-  R(x, W - 38, 13, 4, 4, 0x55ffff); T(x, 'INTÄKT', W - 32, 13, 0xffffff);
-  R(x, W - 38, 20, 4, 4, 0xff55ff); T(x, 'VINST', W - 32, 20, 0xffffff);
+  R(x, W - 38, 13, 4, 4, 0x55ffff); T(x, $t('INTÄKT'), W - 32, 13, 0xffffff);
+  R(x, W - 38, 20, 4, 4, 0xff55ff); T(x, $t('VINST'), W - 32, 20, 0xffffff);
   gfxOff(c);
 }
 
@@ -989,9 +990,9 @@ function adventure(x, c) {
   R(x, px + (fr ? 0 : 1), py + 8, 1, 3, 0xaa5500); R(x, px + (fr ? 3 : 4), py + 8, 1, 3, 0xaa5500);
   if (Math.floor(t * 3) % 4 === 0) P(x, W * 0.6 + (Math.floor(t) % 5) * 7, 47, 0xffffff);
   gfxOff(c);
-  R(x, 0, 0, W, 7, 0xffffff); T(x, 'POÄNG: 12 AV 158', 2, 1, 0x000000); TR(x, 'LJUD:PÅ', W - 2, 1, 0x000000);
+  R(x, 0, 0, W, 7, 0xffffff); T(x, $t('POÄNG: 12 AV 158'), 2, 1, 0x000000); TR(x, $t('LJUD:PÅ'), W - 2, 1, 0x000000);
   R(x, 0, H - 8, W, 8, 0x000000);
-  const cmd = 'TITTA PÅ SLOTTET', k = Math.floor((lt * 6) % (cmd.length + 14));
+  const cmd = $t('TITTA PÅ SLOTTET'), k = Math.floor((lt * 6) % (cmd.length + 14));
   T(x, '>' + cmd.slice(0, k), 2, H - 6, 0xffffff);
   if (blink(t, 3)) R(x, 3 + tw('>' + cmd.slice(0, k)), H - 6, 3, 5, 0xffffff);
 }
@@ -1020,15 +1021,15 @@ function cad(x, c) {
   R(x, hx - 2, hy - 2, 5, 1, 0xffffff); R(x, hx - 2, hy + 2, 5, 1, 0xffffff); R(x, hx - 2, hy - 2, 1, 5, 0xffffff); R(x, hx + 2, hy - 2, 1, 5, 0xffffff);
   // statusrad, sidomeny, kommandorad
   R(x, 0, 0, W, 7, 0x0000aa);
-  T(x, 'LAGER 0', 2, 1, 0xffffff); T(x, 'SNAP', 34, 1, 0xffff55);
+  T(x, $t('LAGER 0'), 2, 1, 0xffffff); T(x, 'SNAP', 34, 1, 0xffff55);
   TR(x, `${((hx / vw) * 40).toFixed(1)},${(((bot - hy) / (bot - top)) * 30).toFixed(1)}`, W - 2, 1, 0xffffff);
   R(x, vw, top, 1, bot - top, 0xaaaaaa);
-  const items = ['PIXCAD', '* * *', 'BLOCK', 'MÅTT', 'VISA', 'RITA', 'ÄNDRA', 'LAGER', 'SPARA'], hl = 2 + (Math.floor(lt * 0.8) % 7);
+  const items = ['PIXCAD', '* * *', $t('BLOCK'), $t('MÅTT'), $t('VISA'), $t('RITA'), $t('ÄNDRA'), $t('LAGER'), $t('SPARA')], hl = 2 + (Math.floor(lt * 0.8) % 7);
   items.forEach((it, i) => { const yy = top + 1 + i * 7; if (yy > bot - 6) return; if (i === hl) R(x, vw + 1, yy - 1, menuW - 1, 7, 0xaaaaaa); T(x, it, vw + 3, yy, i === hl ? 0x000000 : i < 2 ? 0x55ffff : 0xffffff); });
   R(x, 0, bot + 1, W, 1, 0xaaaaaa);
-  T(x, 'KOMMANDO: LINJE', 2, bot + 3, 0xffffff);
-  T(x, 'FRÅN PUNKT:', 2, bot + 9, 0xffffff);
-  if (blink(t, 3)) R(x, 3 + tw('FRÅN PUNKT:') + 1, bot + 9, 3, 5, 0xffffff);
+  T(x, $t('KOMMANDO: LINJE'), 2, bot + 3, 0xffffff);
+  T(x, $t('FRÅN PUNKT:'), 2, bot + 9, 0xffffff);
+  if (blink(t, 3)) R(x, 3 + tw($t('FRÅN PUNKT:')) + 1, bot + 9, 3, 5, 0xffffff);
 }
 
 // --- Fönster 3.1: Programhanteraren ---
@@ -1037,20 +1038,20 @@ function win31Desk(x, c) {
   wallpaper(x, c);
   icon31(x, 'clock', 4, H - 11); greek(x, 2, H - 2, 14, 0x000000, 5);
   const pmW = W - 4, pmH = H - 14;
-  const pm = osWindow(x, c, 2, 2, pmW, pmH, 'PROGRAMHANTERAREN', { active: false, menu: ['ARKIV', 'ALTERNATIV', 'FÖNSTER'] });
+  const pm = osWindow(x, c, 2, 2, pmW, pmH, $t('PROGRAMHANTERAREN'), { active: false, menu: [$t('ARKIV'), $t('ALTERNATIV'), $t('FÖNSTER')] });
   const gwin = osWindow(x, c, pm.x + 2, pm.y + 2, Math.min(pm.w - 4, 74), 38, 'HUVUDGRUPP', { active: false });
   ['files', 'panel', 'print', 'clip', 'dos', 'setup', 'pif', 'readme'].forEach((k, i) => {
     const ix = gwin.x + 3 + (i % 4) * 17, iy = gwin.y + 2 + Math.floor(i / 4) * 13;
     if (ix + 10 < gwin.x + gwin.w && iy + 10 < gwin.y + gwin.h) { icon31(x, k, ix, iy); greek(x, ix - 1, iy + 10, 12, 0x000000, i); }
   });
-  ['TILLBEHÖR', 'SPEL', 'AUTOSTART'].forEach((s, i) => {
+  [$t('TILLBEHÖR'), $t('SPEL'), $t('AUTOSTART')].forEach((s, i) => {
     const ix = pm.x + 4 + i * 20, iy = pm.y + pm.h - 11;
     R(x, ix + 1, iy, 9, 7, 0x000000); R(x, ix + 2, iy + 1, 7, 1, 0x000080); R(x, ix + 2, iy + 2, 7, 4, 0xffffff);
     for (let k = 0; k < 3; k++) R(x, ix + 3 + k * 2, iy + 3, 1, 2, [0xff0000, 0x00aa00, 0x0000ff][k]);
     greek(x, ix, iy + 8, 12, 0x000000, i + 3);
   });
   if (W >= 110) {
-    const sw = osWindow(x, c, W - 60, H - 47, 57, 43, 'PATIENS', { menu: ['SPEL', 'HJÄLP'] });
+    const sw = osWindow(x, c, W - 60, H - 47, 57, 43, $t('PATIENS'), { menu: [$t('SPEL'), $t('HJÄLP')] });
     R(x, sw.x, sw.y, sw.w, sw.h, 0x008000);
     R(x, sw.x + 2, sw.y + 2, 6, 8, 0xffffff); R(x, sw.x + 3, sw.y + 3, 4, 6, 0x0000aa); for (let i = 0; i < 4; i++) P(x, sw.x + 3 + (i % 2) * 2, sw.y + 4 + i, 0x5555ff);
     for (let k = 0; k < 4; k++) R(x, sw.x + 28 + k * 7, sw.y + 2, 6, 8, 0x00aa00);
@@ -1129,7 +1130,7 @@ function doom(x, c) {
   seg.slice(1, -1).forEach((sx) => { R(x, sx, sy + 1, 1, H - sy - 1, 0x2a2620); R(x, sx + 1, sy + 1, 1, H - sy - 1, 0x8a8478); });
   const big = (s, cx) => { TC(x, s, cx + 1, sy + 3, 0x3a0a0a, 2); TC(x, s, cx, sy + 2, 0xd82818, 2); };
   big('50', (seg[0] + seg[1]) / 2); TC(x, 'AMMO', (seg[0] + seg[1]) / 2, sy + 12, 0xc8c0b0);
-  big('100', (seg[1] + seg[2]) / 2 - 3); T(x, '%', seg[2] - 6, sy + 6, 0xd82818); TC(x, 'HÄLSA', (seg[1] + seg[2]) / 2, sy + 12, 0xc8c0b0);
+  big('100', (seg[1] + seg[2]) / 2 - 3); T(x, '%', seg[2] - 6, sy + 6, 0xd82818); TC(x, $t('HÄLSA'), (seg[1] + seg[2]) / 2, sy + 12, 0xc8c0b0);
   for (let i = 0; i < 6; i++) T(x, String(i + 2), seg[2] + 2 + (i % 3) * 5, sy + 2 + Math.floor(i / 3) * 6, i < 2 ? 0xf0e040 : 0x6a6458);
   const fx0 = Math.round((seg[3] + seg[4]) / 2) - 5, look = Math.floor(lt * 0.7) % 3;
   R(x, fx0 - 1, sy + 1, 12, H - sy - 1, 0x2a2620);
@@ -1179,9 +1180,9 @@ function startMenu(x, c) {
   bevel(x, a, b, w, h, 0xc0c0c0);
   if (os === 'win98') vgrad(x, a + 2, b + 2, 8, h - 4, 0x0000a0, 0x000040); else R(x, a + 2, b + 2, 8, h - 4, 0x808080);
   x.save(); x.translate(a + 4, b + h - 4); x.rotate(-Math.PI / 2);
-  T(x, 'FÖNSTER', 0, 0, os === 'win98' ? 0xc0c0ff : 0xc0c0c0); T(x, os === 'win98' ? '98' : '95', tw('FÖNSTER') + 2, 0, 0xffffff);
+  T(x, $t('FÖNSTER'), 0, 0, os === 'win98' ? 0xc0c0ff : 0xc0c0c0); T(x, os === 'win98' ? '98' : '95', tw($t('FÖNSTER')) + 2, 0, 0xffffff);
   x.restore();
-  const items = [['PROGRAM', 1, 0x008080], ['DOKUMENT', 1, 0xf0c848], ['INSTÄLLN.', 1, 0x808080], ['SÖK', 1, 0x3060d0], ['HJÄLP', 0, 0xe0e030], ['KÖR...', 0, 0x404040], null, ['STÄNG AV', 0, 0xd02020]];
+  const items = [[$t('PROGRAM'), 1, 0x008080], [$t('DOKUMENT'), 1, 0xf0c848], [$t('INSTÄLLN.'), 1, 0x808080], [$t('SÖK'), 1, 0x3060d0], [$t('HJÄLP'), 0, 0xe0e030], [$t('KÖR...'), 0, 0x404040], null, [$t('STÄNG AV'), 0, 0xd02020]];
   const hl = Math.floor(lt * 1.6) % 6;
   let y = b + 3;
   items.forEach((it, i) => {
@@ -1197,8 +1198,8 @@ function startMenu(x, c) {
 function win95Desk(x, c) {
   const { W, H, lt } = c;
   wallpaper(x, c);
-  desktopIcons(x, c, [['pc', 'DATORN'], ['net', 'NÄTVERK'], ['bin', 'PAPPERSKORG']]);
-  const win = osWindow(x, c, 26, 5, W - 29, H - 20, 'DEN HÄR DATORN', { iconCol: 0x008080 });
+  desktopIcons(x, c, [['pc', $t('DATORN')], ['net', $t('NÄTVERK')], ['bin', $t('PAPPERSKORG')]]);
+  const win = osWindow(x, c, 26, 5, W - 29, H - 20, $t('DEN HÄR DATORN'), { iconCol: 0x008080 });
   const drives = [['A:', 'floppy'], ['C:', 'hdd'], ['D:', 'cd'], ['', 'panel'], ['', 'printers']];
   drives.forEach(([lbl, k], i) => {
     const ix = win.x + 3 + (i % 4) * 21, iy = win.y + 2 + Math.floor(i / 4) * 17;
@@ -1208,7 +1209,7 @@ function win95Desk(x, c) {
   });
   R(x, win.x, win.y + win.h - 6, win.w, 6, 0xc0c0c0); T(x, '5 OBJEKT', win.x + 2, win.y + win.h - 6, 0x000000);
   const open = lt % 9 > 5.5;
-  taskbar(x, c, { task: 'DATORN', startOpen: open });
+  taskbar(x, c, { task: $t('DATORN'), startOpen: open });
   if (open) { const p = startMenu(x, c); if (c.st.mouse) sprite(x, ARROW, p[0], p[1]); return; }
   drawPointer(x, c);
 }
@@ -1283,9 +1284,9 @@ function quake(x, c) {
 function internet(x, c) {
   const { W, H, lt, t, os } = c;
   wallpaper(x, c);
-  if (os !== 'xp') desktopIcons(x, c, [['pc', 'DATORN'], ['globe', 'INTERNET']]);
+  if (os !== 'xp') desktopIcons(x, c, [['pc', $t('DATORN')], ['globe', 'INTERNET']]);
   const dial = lt % 22 < 3.2;
-  const win = osWindow(x, c, os === 'xp' ? 2 : 26, 2, os === 'xp' ? W - 4 : W - 28, H - 13, 'PIXELSURF - WWW.PIXEL.SE', { menu: ['ARKIV', 'REDIGERA', 'VISA', 'GÅ'] });
+  const win = osWindow(x, c, os === 'xp' ? 2 : 26, 2, os === 'xp' ? W - 4 : W - 28, H - 13, 'PIXELSURF - WWW.PIXEL.SE', { menu: [$t('ARKIV'), $t('REDIGERA'), $t('VISA'), $t('GÅ')] });
   const cx = win.x, cw = win.w;
   // verktygsrad
   R(x, cx, win.y, cw, 9, os === 'xp' ? 0xece9d8 : 0xc0c0c0);
@@ -1303,22 +1304,22 @@ function internet(x, c) {
   for (let yy = py; yy < py + ph; yy += 6) for (let xx = cx + ((yy - py) % 12 ? 3 : 0); xx < cx + cw; xx += 6) P(x, xx, yy, 0xf0d8a0);
   const reveal = py + Math.round(ph * loaded);
   x.save(); x.beginPath(); x.rect(cx, py, cw, reveal - py); x.clip();
-  TC(x, 'VÄLKOMMEN TILL', cx + cw / 2, py + 3, 0xc02020);
-  TC(x, 'MIN HEMSIDA!', cx + cw / 2, py + 10, 0x1a3ac8, 1);
+  TC(x, $t('VÄLKOMMEN TILL'), cx + cw / 2, py + 3, 0xc02020);
+  TC(x, $t('MIN HEMSIDA!'), cx + cw / 2, py + 10, 0x1a3ac8, 1);
   for (let i = 0; i < cw - 8; i++) R(x, cx + 4 + i, py + 17, 1, 1, rainbow(0, i * 0.3));
-  if (blink(t, 2)) { R(x, cx + 4, py + 21, 13, 7, 0xff2020); T(x, 'NY!', cx + 5, py + 22, 0xffff00); }
-  for (let i = 0; i < 3; i++) { T(x, ['LÄNKAR', 'GÄSTBOK', 'OM MIG'][i], cx + 22, py + 21 + i * 7, 0x0000ee); R(x, cx + 22, py + 26 + i * 7, tw(['LÄNKAR', 'GÄSTBOK', 'OM MIG'][i]), 1, 0x0000ee); }
+  if (blink(t, 2)) { R(x, cx + 4, py + 21, 13, 7, 0xff2020); T(x, $t('NY!'), cx + 5, py + 22, 0xffff00); }
+  for (let i = 0; i < 3; i++) { T(x, [$t('LÄNKAR'), $t('GÄSTBOK'), $t('OM MIG')][i], cx + 22, py + 21 + i * 7, 0x0000ee); R(x, cx + 22, py + 26 + i * 7, tw([$t('LÄNKAR'), $t('GÄSTBOK'), $t('OM MIG')][i]), 1, 0x0000ee); }
   const sx = cx + cw - 30, syy = py + 21;
   for (let i = 0; i < 26; i++) R(x, sx + i, syy, 1, 8, Math.floor((i + (syy % 2)) / 3) % 2 ? 0xf0d020 : 0x101010);
   R(x, sx, syy + 9, 26, 7, 0xffffff); T(x, 'BYGGS', sx + 3, syy + 10, 0x000000);
-  R(x, cx + 4, py + ph - 9, 34, 7, 0x000000); T(x, 'BESÖK', cx + 5, py + ph - 8, 0xa0a0a0); T(x, '004711', cx + 26 - 12, py + ph - 8, 0x30ff30);
+  R(x, cx + 4, py + ph - 9, 34, 7, 0x000000); T(x, $t('BESÖK'), cx + 5, py + ph - 8, 0xa0a0a0); T(x, '004711', cx + 26 - 12, py + ph - 8, 0x30ff30);
   const at = Math.floor(t * 6) % 4; T(x, '@', cx + cw - 10, py + ph - 9 + (at === 1 ? -1 : at === 3 ? 1 : 0), 0x3060ff);
   x.restore();
   // statusrad
   R(x, cx, win.y + win.h - 6, cw, 6, os === 'xp' ? 0xece9d8 : 0xc0c0c0);
-  if (dial) T(x, 'RINGER UPP...', cx + 1, win.y + win.h - 6, 0x000000);
-  else if (loaded < 1) { T(x, 'HÄMTAR', cx + 1, win.y + win.h - 6, 0x000000); R(x, cx + 28, win.y + win.h - 5, Math.round(30 * loaded), 4, 0x000080); }
-  else T(x, 'KLAR', cx + 1, win.y + win.h - 6, 0x000000);
+  if (dial) T(x, $t('RINGER UPP...'), cx + 1, win.y + win.h - 6, 0x000000);
+  else if (loaded < 1) { T(x, $t('HÄMTAR'), cx + 1, win.y + win.h - 6, 0x000000); R(x, cx + 28, win.y + win.h - 5, Math.round(30 * loaded), 4, 0x000080); }
+  else T(x, $t('KLAR'), cx + 1, win.y + win.h - 6, 0x000000);
   taskbar(x, c, { task: 'PIXELSURF', taskIcon: 'globe' });
   // modemikon som blinkar i facket
   R(x, W - 34, H - 7, 3, 3, blink(t, 5) ? 0x30ff30 : 0x0a4a0a); R(x, W - 30, H - 5, 3, 3, blink(t + 0.1, 7) ? 0x30ff30 : 0x0a4a0a);
@@ -1329,9 +1330,9 @@ function internet(x, c) {
     R(x, d.x + 3, d.y + 3, 6, 5, 0x808080); R(x, d.x + 4, d.y + 4, 4, 3, 0x00a0a0);
     R(x, d.x + 14, d.y + 5, 6, 5, 0x808080); R(x, d.x + 15, d.y + 6, 4, 3, 0x00a0a0);
     const dots = Math.floor(lt * 4) % 4; for (let i = 0; i < dots; i++) P(x, d.x + 10 + i, d.y + 7, 0x000000);
-    T(x, 'RINGER UPP', d.x + 23, d.y + 3, 0x000000);
+    T(x, $t('RINGER UPP'), d.x + 23, d.y + 3, 0x000000);
     T(x, lt % 22 > 1.8 ? '56000 BPS' : 'PIIIP-KRSCH', d.x + 23, d.y + 10, 0x000000);
-    bevel(x, d.x + d.w / 2 - 12, d.y + d.h - 9, 24, 7, os === 'xp' ? 0xf4f2e8 : 0xc0c0c0, false, false); TC(x, 'AVBRYT', d.x + d.w / 2, d.y + d.h - 8, 0x000000);
+    bevel(x, d.x + d.w / 2 - 12, d.y + d.h - 9, 24, 7, os === 'xp' ? 0xf4f2e8 : 0xc0c0c0, false, false); TC(x, $t('AVBRYT'), d.x + d.w / 2, d.y + d.h - 8, 0x000000);
   }
   drawPointer(x, c);
 }
@@ -1387,11 +1388,11 @@ function kontor2000(x, c) {
   wallpaper(x, c);
   if (os === 'xp') { icon(x, 'bin', W - 14, H - 25); }
   const ribbon = os === 'vista' || os === 'win7';
-  const win = osWindow(x, c, 4, 3, W - 8, H - 14, 'BREV.DOC - PIXELORD', { menu: ribbon ? false : ['ARKIV', 'REDIGERA', 'VISA', 'INFOGA'] });
+  const win = osWindow(x, c, 4, 3, W - 8, H - 14, $t('BREV.DOC - PIXELORD'), { menu: ribbon ? false : [$t('ARKIV'), $t('REDIGERA'), $t('VISA'), $t('INFOGA')] });
   const bar = ribbon ? 0xdfe9f5 : os === 'xp' ? 0xece9d8 : 0xc0c0c0;
   let y = win.y;
   if (ribbon) {
-    R(x, win.x, y, win.w, 6, 0xd5e3f3); ['START', 'INFOGA', 'SIDLAYOUT'].forEach((s, i) => { if (i === 0) R(x, win.x + 2, y, tw(s) + 4, 6, bar); T(x, s, win.x + 4 + [0, 26, 54][i], y + 1, 0x15428b); });
+    R(x, win.x, y, win.w, 6, 0xd5e3f3); ['START', $t('INFOGA'), 'SIDLAYOUT'].forEach((s, i) => { if (i === 0) R(x, win.x + 2, y, tw(s) + 4, 6, bar); T(x, s, win.x + 4 + [0, 26, 54][i], y + 1, 0x15428b); });
     y += 6; R(x, win.x, y, win.w, 14, bar);
     R(x, win.x + 2, y + 2, 9, 10, 0xfff4c8); R(x, win.x + 3, y + 3, 7, 5, 0xe8c040);
     for (let i = 0; i < 6; i++) T(x, ['F', 'K', 'U', 'A', 'B', 'C'][i], win.x + 16 + i * 6, y + 2, [0x000000, 0x000000, 0x000000, 0xd02020, 0x1060c0, 0x208020][i]);
@@ -1420,8 +1421,8 @@ function kontor2000(x, c) {
     if (i === 1) for (let k = 0; k < 10; k++) P(x, pgx + 20 + k, area.y + 15 + i * 4 + (k % 2), 0xff2020);
   }
   if (blink(t, 2.5)) R(x, pgx + 6 + (typed % 3) * 9, area.y + 13 + Math.min(nLines - 1, typed) * 4, 1, 3, 0x000000);
-  R(x, win.x, win.y + win.h - 6, win.w, 6, bar); T(x, 'SID 1 AV 1', win.x + 2, win.y + win.h - 6, 0x000000);
-  taskbar(x, c, { task: 'BREV.DOC', taskIcon: 'doc' });
+  R(x, win.x, win.y + win.h - 6, win.w, 6, bar); T(x, $t('SID 1 AV 1'), win.x + 2, win.y + win.h - 6, 0x000000);
+  taskbar(x, c, { task: $t('BREV.DOC'), taskIcon: 'doc' });
   drawPointer(x, c);
 }
 
@@ -1554,9 +1555,9 @@ function crysis(x, c) {
 function kontor(x, c) {
   const { W, H, lt, t, os } = c;
   wallpaper(x, c);
-  const win = osWindow(x, c, 3, 2, W - 6, H - 13, 'BUDGET.XLSX - KALKYL', {});
+  const win = osWindow(x, c, 3, 2, W - 6, H - 13, $t('BUDGET.XLSX - KALKYL'), {});
   let y = win.y;
-  R(x, win.x, y, win.w, 6, 0x217346); ['ARKIV', 'START', 'INFOGA', 'FORMLER'].forEach((s, i) => { if (i === 1) R(x, win.x + 23, y, tw(s) + 4, 6, 0xf3f3f3); T(x, s, win.x + 2 + [0, 25, 48, 75][i], y + 1, i === 1 ? 0x217346 : 0xffffff); });
+  R(x, win.x, y, win.w, 6, 0x217346); [$t('ARKIV'), 'START', $t('INFOGA'), 'FORMLER'].forEach((s, i) => { if (i === 1) R(x, win.x + 23, y, tw(s) + 4, 6, 0xf3f3f3); T(x, s, win.x + 2 + [0, 25, 48, 75][i], y + 1, i === 1 ? 0x217346 : 0xffffff); });
   y += 6; R(x, win.x, y, win.w, 11, 0xf3f3f3);
   R(x, win.x + 2, y + 1, 7, 9, 0xe8e8e8); R(x, win.x + 3, y + 2, 5, 5, 0xd8b048);
   ['F', 'K', 'U'].forEach((s, i) => T(x, s, win.x + 13 + i * 6, y + 2, 0x202020));
@@ -1564,13 +1565,13 @@ function kontor(x, c) {
   for (let i = 0; i < 4; i++) R(x, win.x + 34 + i * 5, y + 2 + (i % 2), 4, 1, 0x505050);
   R(x, win.x + 58, y + 2, 7, 7, 0x2a6ad0); R(x, win.x + 60, y + 5, 1, 3, 0xffffff); R(x, win.x + 62, y + 3, 1, 5, 0xffffff);
   y += 11; R(x, win.x, y, win.w, 7, 0xffffff); R(x, win.x, y + 6, win.w, 1, 0xd0d0d0);
-  T(x, 'FX', win.x + 2, y + 1, 0x707070); T(x, '=SUMMA(B2:B6)', win.x + 14, y + 1, 0x202020);
+  T(x, 'FX', win.x + 2, y + 1, 0x707070); T(x, $t('=SUMMA(B2:B6)'), win.x + 14, y + 1, 0x202020);
   y += 7;
   const gridH = win.y + win.h - y - 7, rh = 6, cw = 17, rows = Math.floor(gridH / rh);
   R(x, win.x, y, win.w, gridH, 0xffffff);
   R(x, win.x, y, win.w, rh, 0xe6e6e6);
   for (let k = 0; k * cw + 8 < win.w; k++) { TC(x, String.fromCharCode(65 + k), win.x + 8 + k * cw + cw / 2, y + 1, 0x404040); R(x, win.x + 8 + k * cw, y, 1, gridH, 0xdadada); }
-  const data = [['', 'JAN', 'FEB', 'MAR'], ['LÖN', 3200, 3200, 3400], ['HYRA', -950, -950, -950], ['MAT', -780, -820, -760], ['EL', -310, -280, -190], ['SUMMA', 1160, 1150, 1500]];
+  const data = [['', 'JAN', 'FEB', 'MAR'], [$t('LÖN'), 3200, 3200, 3400], [$t('HYRA'), -950, -950, -950], [$t('MAT'), -780, -820, -760], [$t('EL'), -310, -280, -190], [$t('SUMMA'), 1160, 1150, 1500]];
   for (let r = 1; r < rows; r++) {
     const yy = y + r * rh;
     R(x, win.x, yy, 8, rh, 0xe6e6e6); TC(x, String(r), win.x + 4, yy + 1, 0x404040); R(x, win.x + 8, yy + rh - 1, win.w - 8, 1, 0xececec);
@@ -1585,12 +1586,12 @@ function kontor(x, c) {
   const chX = win.x + 8 + 4 * cw + 4, chW = win.x + win.w - chX - 3, chY = y + rh + 2, chH = Math.min(gridH - rh - 6, 36);
   if (chW > 24) {
     R(x, chX, chY, chW, chH, 0xffffff); R(x, chX, chY, chW, 1, 0xc8c8c8); R(x, chX, chY + chH - 1, chW, 1, 0xc8c8c8); R(x, chX, chY, 1, chH, 0xc8c8c8); R(x, chX + chW - 1, chY, 1, chH, 0xc8c8c8);
-    T(x, 'SPARAT', chX + 3, chY + 2, 0x404040);
+    T(x, $t('SPARAT'), chX + 3, chY + 2, 0x404040);
     const bw = Math.max(3, Math.floor((chW - 12) / 7));
     [1160, 1150, 1500].forEach((v, i) => { const hgt = Math.round(((chH - 14) * v) / 1600); R(x, chX + 5 + i * bw * 2, chY + chH - 3 - hgt, bw, hgt, 0x4472c4); R(x, chX + 5 + i * bw * 2 + bw, chY + chH - 3 - Math.round(hgt * 0.6), Math.max(2, bw - 1), Math.round(hgt * 0.6), 0xed7d31); });
   }
   R(x, win.x, win.y + win.h - 7, win.w, 7, 0xf3f3f3); R(x, win.x + 2, win.y + win.h - 7, 20, 6, 0xffffff); T(x, 'BLAD1', win.x + 3, win.y + win.h - 6, 0x217346);
-  taskbar(x, c, { task: 'KALKYL', taskIcon: 'sheet' });
+  taskbar(x, c, { task: $t('KALKYL'), taskIcon: 'sheet' });
   drawPointer(x, c);
 }
 
@@ -1599,26 +1600,26 @@ const CODE = [
   [['# MITT FÖRSTA SPEL', 0x6a9955]],
   [['IMPORT ', 0xc586c0], ['RANDOM', 0x4ec9b0]],
   [],
-  [['DEF ', 0x569cd6], ['HEJ', 0xdcdcaa], ['(NAMN):', 0xd4d4d4]],
-  [['    PRINT', 0xdcdcaa], ['("HEJ", ', 0xce9178], ['NAMN)', 0x9cdcfe]],
+  [['DEF ', 0x569cd6], [$t('HEJ'), 0xdcdcaa], [$t('(NAMN):'), 0xd4d4d4]],
+  [['    PRINT', 0xdcdcaa], [$t('("HEJ", '), 0xce9178], [$t('NAMN)'), 0x9cdcfe]],
   [],
   [['FOR ', 0xc586c0], ['I ', 0x9cdcfe], ['IN ', 0xc586c0], ['RANGE', 0xdcdcaa], ['(3):', 0xb5cea8]],
-  [['    HEJ', 0xdcdcaa], ['("VÄRLDEN")', 0xce9178]],
+  [[$t('    HEJ'), 0xdcdcaa], [$t('("VÄRLDEN")'), 0xce9178]],
 ];
 function skola(x, c) {
   const { W, H, lt, t } = c;
   wallpaper(x, c);
-  const win = osWindow(x, c, 3, 2, W - 6, H - 13, 'HEJ.PY - KODREDIGERARE', {});
+  const win = osWindow(x, c, 3, 2, W - 6, H - 13, $t('HEJ.PY - KODREDIGERARE'), {});
   R(x, win.x, win.y, win.w, win.h, 0x1e1e1e);
   R(x, win.x, win.y, 7, win.h, 0x333333);
   for (let i = 0; i < 3; i++) R(x, win.x + 2, win.y + 3 + i * 8, 3, 4, i === 0 ? 0xffffff : 0x858585);
   const side = W >= 150 ? 30 : 0;
   if (side) {
     R(x, win.x + 7, win.y, side, win.h, 0x252526); T(x, 'FILER', win.x + 9, win.y + 2, 0xbbbbbb);
-    ['HEJ.PY', 'SPEL.PY', 'NOTER'].forEach((s, i) => { if (i === 0) R(x, win.x + 7, win.y + 9 + i * 7, side, 7, 0x37373d); T(x, s, win.x + 11, win.y + 10 + i * 7, i === 0 ? 0xffffff : 0xcccccc); });
+    [$t('HEJ.PY'), $t('SPEL.PY'), $t('NOTER')].forEach((s, i) => { if (i === 0) R(x, win.x + 7, win.y + 9 + i * 7, side, 7, 0x37373d); T(x, s, win.x + 11, win.y + 10 + i * 7, i === 0 ? 0xffffff : 0xcccccc); });
   }
   const ex = win.x + 7 + side;
-  R(x, ex, win.y, win.w - 7 - side, 6, 0x252526); R(x, ex, win.y, 30, 6, 0x1e1e1e); T(x, 'HEJ.PY', ex + 3, win.y + 1, 0xffffff);
+  R(x, ex, win.y, win.w - 7 - side, 6, 0x252526); R(x, ex, win.y, 30, 6, 0x1e1e1e); T(x, $t('HEJ.PY'), ex + 3, win.y + 1, 0xffffff);
   const total = CODE.reduce((s, l) => s + l.reduce((a, [tx]) => a + tx.length, 0) + 1, 0);
   let left = Math.floor((lt * 16) % (total + 60));
   let cursor = null;
@@ -1638,8 +1639,8 @@ function skola(x, c) {
   const ty = win.y + win.h - 20;
   R(x, ex, ty, win.w - 7 - side, 14, 0x1e1e1e); R(x, ex, ty, win.w - 7 - side, 1, 0x3c3c3c);
   T(x, 'TERMINAL', ex + 2, ty + 2, 0xcccccc);
-  T(x, '> PYTHON HEJ.PY', ex + 2, ty + 8, 0xcccccc);
-  if (lt % 8 > 6) T(x, 'HEJ VÄRLDEN', ex + 70, ty + 8, 0x4ec94e);
+  T(x, $t('> PYTHON HEJ.PY'), ex + 2, ty + 8, 0xcccccc);
+  if (lt % 8 > 6) T(x, $t('HEJ VÄRLDEN'), ex + 70, ty + 8, 0x4ec94e);
   R(x, win.x, win.y + win.h - 6, win.w, 6, 0x007acc); T(x, 'PYTHON 3', win.x + 3, win.y + win.h - 6, 0xffffff);
   taskbar(x, c, { task: 'KOD', taskIcon: 'code' });
   drawPointer(x, c);
@@ -1757,7 +1758,7 @@ function stream(x, c) {
   R(x, px + 22, py + 5, 3, 1, 0xff4a4a); T(x, String(1337 + Math.floor(lt * 3) % 40), px + 27, py + 3, 0xffffff);
   const iy = py + ph + 2;
   disc(x, px + 5, iy + 5, 4, 0x9146ff); T(x, 'PIXELSTREAMER', px + 12, iy + 1, 0xefeff1); greek(x, px + 12, iy + 9, 40, 0x9146ff, 2);
-  R(x, px + pw - 22, iy + 1, 20, 8, 0x9146ff); T(x, 'FÖLJ', px + pw - 19, iy + 2, 0xffffff);
+  R(x, px + pw - 22, iy + 1, 20, 8, 0x9146ff); T(x, $t('FÖLJ'), px + pw - 19, iy + 2, 0xffffff);
   // chatten
   const chx = W - chatW;
   R(x, chx, 7, chatW, H - 7, 0x18181b); R(x, chx, 7, 1, H - 7, 0x2a2a2e);
@@ -1771,7 +1772,7 @@ function stream(x, c) {
     if (k % 4 === 1) { disc(x, chx + chatW - 6, yy + 2, 2, 0xffd040); P(x, chx + chatW - 7, yy + 1, 0); P(x, chx + chatW - 5, yy + 1, 0); }
   }
   R(x, chx + 2, H - 14, chatW - 4, 6, 0x3a3a3d); T(x, 'SKRIV', chx + 4, H - 13, 0x8a8a8a);
-  R(x, chx + chatW - 20, H - 7, 18, 6, 0x9146ff); T(x, 'SÄND', chx + chatW - 18, H - 7, 0xffffff);
+  R(x, chx + chatW - 20, H - 7, 18, 6, 0x9146ff); T(x, $t('SÄND'), chx + chatW - 18, H - 7, 0xffffff);
 }
 
 // --- VR-spegling: två ögon med neonkuber ---
@@ -1804,14 +1805,14 @@ function vr(x, c) {
   R(x, W / 2 - 34, H - 12, 68, 11, 0x1e2126); R(x, W / 2 - 34, H - 12, 68, 1, 0x3a3e46);
   R(x, W / 2 - 30, H - 9, 9, 5, 0x40c060); R(x, W / 2 - 29, H - 8, 3, 2, 0x1e2126); R(x, W / 2 - 25, H - 8, 3, 2, 0x1e2126);
   R(x, W / 2 - 16, H - 9, 2, 6, 0x40c060); R(x, W / 2 - 12, H - 9, 2, 6, 0x40c060);
-  T(x, 'VR REDO', W / 2 - 6, H - 9, 0xdddddd);
+  T(x, $t('VR REDO'), W / 2 - 6, H - 9, 0xdddddd);
 }
 
 // --- 3D & AI: rendering och träning ---
 function ai(x, c) {
   const { W, H, lt, t } = c;
   wallpaper(x, c);
-  const win = osWindow(x, c, 2, 2, W - 4, H - 13, 'PIXELRENDER + AI-TRÄNING', {});
+  const win = osWindow(x, c, 2, 2, W - 4, H - 13, $t('PIXELRENDER + AI-TRÄNING'), {});
   R(x, win.x, win.y, win.w, win.h, 0x1e1f22);
   const vw = Math.round(win.w * 0.55), vh = win.h - 2;
   R(x, win.x + 1, win.y + 1, vw, vh, 0x2b2d31);
@@ -1834,7 +1835,7 @@ function ai(x, c) {
   T(x, 'RENDER', win.x + 3, win.y + 3, 0xbcbec4);
   // träningspanel
   const rx = win.x + vw + 3, rw = win.w - vw - 5;
-  T(x, `EPOK ${1 + Math.floor(lt * 0.5) % 50}/50`, rx, win.y + 3, 0xdcdcdc);
+  T(x, $t`EPOK ${1 + Math.floor(lt * 0.5) % 50}/50`, rx, win.y + 3, 0xdcdcdc);
   R(x, rx, win.y + 10, rw, 2, 0x3a3d44); R(x, rx, win.y + 10, Math.round(rw * (((lt * 0.5) % 50) / 50)), 2, 0x40c070);
   const gy = win.y + 15, gh = Math.round(win.h * 0.38);
   R(x, rx, gy, rw, gh, 0x16171a);
@@ -1898,7 +1899,7 @@ function drom(x, c) {
   x.globalAlpha = 1;
   const fps = year < 2013 ? ['1080P', '60 FPS'] : year < 2019 ? ['1440P', '144 FPS'] : ['4K', '240 FPS'];
   x.globalAlpha = 0.6; R(x, 1, 1, 42, 14, 0x000000); x.globalAlpha = 1;
-  T(x, fps[1], 3, 3, 0x45ff7a); T(x, fps[0] + (year >= 2019 ? ' RT PÅ' : ' ULTRA'), 3, 9, 0xffffff);
+  T(x, fps[1], 3, 3, 0x45ff7a); T(x, fps[0] + (year >= 2019 ? $t(' RT PÅ') : ' ULTRA'), 3, 9, 0xffffff);
 }
 
 // --- Allmänt skrivbord (när kundens program saknas) ---
@@ -1906,12 +1907,12 @@ function genericDesktop(x, c) {
   const { W, H, os } = c;
   if (os === 'win31') return win31Desk(x, c);
   wallpaper(x, c);
-  if (os === 'win95' || os === 'win98') desktopIcons(x, c, [['pc', 'DATORN'], ['bin', 'KORGEN']]);
+  if (os === 'win95' || os === 'win98') desktopIcons(x, c, [['pc', $t('DATORN')], ['bin', $t('KORGEN')]]);
   else if (os === 'xp') icon(x, 'bin', W - 14, H - 25);
-  else desktopIcons(x, c, [['bin', 'KORGEN']]);
-  const win = osWindow(x, c, Math.round(W * 0.22), 6, Math.round(W * 0.7), H - 26, 'DOKUMENT', {});
+  else desktopIcons(x, c, [['bin', $t('KORGEN')]]);
+  const win = osWindow(x, c, Math.round(W * 0.22), 6, Math.round(W * 0.7), H - 26, $t('DOKUMENT'), {});
   ['folder', 'folder', 'doc', 'doc', 'sheet'].forEach((k, i) => { const ix = win.x + 3 + (i % 4) * 16, iy = win.y + 2 + Math.floor(i / 4) * 16; if (iy + 12 < win.y + win.h) { icon(x, k, ix, iy); greek(x, ix, iy + 11, 11, 0x303030, i); } });
-  taskbar(x, c, { task: 'DOKUMENT', taskIcon: 'folder' });
+  taskbar(x, c, { task: $t('DOKUMENT'), taskIcon: 'folder' });
   drawPointer(x, c);
 }
 

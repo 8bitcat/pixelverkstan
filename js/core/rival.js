@@ -68,7 +68,7 @@ function syncRoster(game, silent = false) {
     } else if (st && st.open && d.until && y >= d.until) {
       st.open = false; st.closed = y; st.why = 'nedlagd';
       if (c.across === d.id) c.across = null;
-      if (!silent) { notes.push(C.fill(C.TXT.nedlagd, { name: d.name, kind: d.kind })); addLog(game, '🏚️', C.fill(C.TXT.logNedlagd, { name: d.name })); }
+      if (!silent) { notes.push(C.fill(C.TXT.nedlagd, { name: d.name, kind: $t(d.kind) })); addLog(game, '🏚️', C.fill(C.TXT.logNedlagd, { name: d.name })); }
     }
   }
   for (const t of notes) game.emit?.('toast', { text: t, kind: '' });

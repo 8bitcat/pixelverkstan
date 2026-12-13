@@ -2,6 +2,7 @@
 // flod som rullar, bränsle, båtar) och 'horde' (fiender från alla håll, automatisk eld – StarCraft, Vampire Survivors).
 import { W, H, R, text, hud, overBox, hit, rnd, irnd, clamp } from './common.js';
 import { hero as drawHero, foe as drawFoe } from './sprites.js';
+import { $t } from '../core/i18n.js';
 
 export function create(skin = {}, opts = {}) {
   const S = { mode: skin.dive ? 'dive' : 'march', ...skin };
@@ -56,7 +57,7 @@ export function create(skin = {}, opts = {}) {
     const sh = g.ship;
     if (g.hitT <= 0 || Math.floor(g.t * 10) % 2) { R(ctx, sh.x, sh.y + 2, 8, 4, dive ? '#f4f2ec' : '#3fb04a'); R(ctx, sh.x + 3, sh.y, 2, 3, dive ? '#e23b5a' : '#3fb04a'); R(ctx, sh.x + 1, sh.y + 6, 6, 1, '#2f8f46'); }
     if (!dive) for (let i = 0; i < 3; i++) R(ctx, 30 + i * 80, H - 26, 18, 5, '#3fb04a');
-    hud(ctx, g.score, g.lives, 'VÅG ' + g.wave);
+    hud(ctx, g.score, g.lives, $t('VÅG ') + g.wave);
     if (g.over) overBox(ctx);
   };
   return g;
@@ -103,8 +104,8 @@ function river(S, skin) {
     for (const s of g.shots) R(ctx, s.x, s.y - g.y, 2, 6, '#f0e030');
     const sh = g.ship;
     if (g.hitT <= 0 || Math.floor(g.t * 10) % 2) { R(ctx, sh.x + 3, H - 24, 2, 8, '#f0e030'); R(ctx, sh.x, H - 20, 8, 3, '#f0e030'); R(ctx, sh.x + 2, H - 17, 4, 2, '#f0e030'); }
-    R(ctx, 60, H - 8, 120, 5, '#1a1a1e'); R(ctx, 60, H - 8, 120 * g.fuel / 100, 5, g.fuel > 30 ? '#f0e030' : '#e23b5a'); text(ctx, 'BRÄNSLE', 20, H - 8, '#f4f2ec');
-    hud(ctx, g.score, g.lives, 'UPP = FART');
+    R(ctx, 60, H - 8, 120, 5, '#1a1a1e'); R(ctx, 60, H - 8, 120 * g.fuel / 100, 5, g.fuel > 30 ? '#f0e030' : '#e23b5a'); text(ctx, $t('BRÄNSLE'), 20, H - 8, '#f4f2ec');
+    hud(ctx, g.score, g.lives, $t('UPP = FART'));
     if (g.over) overBox(ctx);
   };
   return g;
@@ -140,8 +141,8 @@ function horde(S, skin) {
     for (const s of g.shots) R(ctx, s.x - 1, s.y - 1, 3, 3, '#f0e030');
     const p = g.p;
     if (p.inv <= 0 || Math.floor(g.t * 10) % 2) drawHero(ctx, S.hero || 'marine', Math.round(p.x), Math.round(p.y + 7), p.dir, p.fr, S.heroCol || '#3fb04a');
-    hud(ctx, g.score, g.lives, `VÅG ${g.wave}   ${g.kills} NER   ${Math.floor(g.t)} S`);
-    if (g.over) overBox(ctx, 'ÖVERMANNAD', `${g.kills} FIENDER PÅ ${Math.floor(g.t)} S`);
+    hud(ctx, g.score, g.lives, $t`VÅG ${g.wave}   ${g.kills} NER   ${Math.floor(g.t)} S`);
+    if (g.over) overBox(ctx, $t('ÖVERMANNAD'), $t`${g.kills} FIENDER PÅ ${Math.floor(g.t)} S`);
   };
   return g;
 }

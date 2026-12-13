@@ -2,6 +2,7 @@
 // höger. Hjärtan, invincibility, rum som blir svårare. (Zelda, rollspel, Pokémon, Tomb Raider …)
 import { W, H, R, text, hud, overBox, hit, rnd, irnd } from './common.js';
 import { hero as drawHero, foe as drawFoe, item as drawItem } from './sprites.js';
+import { $t } from '../core/i18n.js';
 
 const TS = 16, CW = 15, CH = 9, OY = 12;
 const TILES = {
@@ -18,7 +19,7 @@ const TILES = {
 export function create(skin = {}) {
   const S = { hero: 'link', heroCol: '#3fb04a', foeKind: 'orc', foeCol: '#c98a4a', tile: 'grass', weapon: 'sword', calm: false, ...skin };
   const T = TILES[S.tile] || TILES.grass, ranged = S.weapon === 'ball' || S.weapon === 'gun';
-  const g = { title: S.title || 'ÄVENTYR', score: 0, lives: 3, over: false, t: 0, room: 1, hp: 6, caught: 0 };
+  const g = { title: S.title || $t('ÄVENTYR'), score: 0, lives: 3, over: false, t: 0, room: 1, hp: 6, caught: 0 };
   const room = () => {
     g.grid = []; for (let y = 0; y < CH; y++) { const row = []; for (let x = 0; x < CW; x++) row.push(x === 0 || y === 0 || x === CW - 1 || y === CH - 1 ? 1 : 0); g.grid.push(row); }
     for (let i = 0; i < 6 + g.room; i++) { const x = irnd(2, CW - 3), y = irnd(2, CH - 3); if (!(x < 4 && y > 2 && y < 6)) g.grid[y][x] = 2; }
@@ -74,7 +75,7 @@ export function create(skin = {}) {
     for (const b of g.balls) { if (S.weapon === 'ball') { R(ctx, b.x - 2, OY + b.y - 2, 4, 4, '#e23b5a'); R(ctx, b.x - 2, OY + b.y, 4, 2, '#f4f2ec'); } else R(ctx, b.x - 1, OY + b.y - 1, 3, 2, '#f0e030'); }
     if (p.inv <= 0 || Math.floor(g.t * 10) % 2) drawHero(ctx, S.hero, Math.round(p.x), Math.round(OY + p.y + 6), p.dir[0] || 1, p.fr, S.heroCol);
     for (let i = 0; i < 3; i++) { const full = g.hp >= (i + 1) * 2, half = g.hp === i * 2 + 1; R(ctx, W - 40 + i * 9, 2, 6, 5, full ? '#e23b5a' : half ? '#a02a3a' : '#3a3a44'); }
-    hud(ctx, g.score, -1, S.weapon === 'ball' ? `FÅNGADE ${g.caught}   RUM ${g.room}` : `RUM ${g.room}   A = ${S.weapon === 'gun' ? 'SKJUT' : 'SLÅ'}`);
+    hud(ctx, g.score, -1, S.weapon === 'ball' ? $t`FÅNGADE ${g.caught}   RUM ${g.room}` : $t`RUM ${g.room}   A = ${S.weapon === 'gun' ? $t('SKJUT') : $t('SLÅ')}`);
     if (g.msgT > 0) text(ctx, g.msg, 100, 70, '#f4f2ec', true);
     if (g.over) overBox(ctx);
   };

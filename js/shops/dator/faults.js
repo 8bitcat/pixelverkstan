@@ -8,20 +8,21 @@ import { newBuild } from '../../core/build-ops.js';
 import { DB } from './parts/index.js';
 import { templatesFor, composeBuild } from './orders.js';
 import { CAT_ORDER } from './catalog.js';
+import { $t } from '../../core/i18n.js';
 
 // kind: cable = kabeln är urdragen · act = ett handgrepp är ogjort · part = delen sitter inte i · swap = två kablar bytta
 export const FAULTS = [
-  { id: 'main_pwr', kind: 'cable', cable: 'main_pwr', stars: 1, name: 'Moderkortets strömkabel sitter löst', msgs: ['Den bara dog i natt.', 'Ingenting händer när jag trycker på knappen.', 'Det är helt dött. Kan det vara säkringen?'] },
-  { id: 'fpanel', kind: 'cable', cable: 'fpanel', stars: 3, name: 'Frontpanelens kabel sitter fel', msgs: ['Startknappen gör ingenting – men lampan på nätagget lyser.', 'Min kusin "servade" den. Nu startar den inte.'] },
-  { id: 'cpu_pwr', kind: 'cable', cable: 'cpu_pwr', stars: 2, name: 'Processorns strömkabel är urdragen', msgs: ['Fläktarna snurrar men skärmen är svart.', 'Den låter som vanligt men visar ingenting.'] },
-  { id: 'gpu_pwr', kind: 'cable', cable: 'gpu_pwr', stars: 2, name: 'Grafikkortets extra ström saknas', msgs: ['Den startar men skärmen får ingen bild.', 'Fläktarna går och det står "no signal".'] },
-  { id: 'bay_data', kind: 'cable', cable: 'bay_data', stars: 2, name: 'Hårddiskens datakabel har lossnat', msgs: ['Den hittar inte Windows längre.', 'Det står något om boot device på skärmen.'] },
-  { id: 'bay_pwr', kind: 'cable', cable: 'bay_pwr', stars: 2, name: 'Hårddisken har ingen ström', msgs: ['Disken snurrar inte igång. Det bara står still.', 'Alla mina bilder! Den säger att det inte finns någon disk.'] },
-  { id: 'cpu_fan', kind: 'cable', cable: 'cpu_fan', stars: 2, name: 'Kylarens fläkt är urkopplad', msgs: ['Det står FAN ERROR när den startar.', 'Den stänger av sig efter en stund och är jättevarm.'] },
-  { id: 'jumpers', kind: 'act', act: 'jumpers', stars: 3, name: 'Byglarna på moderkortet står fel', msgs: ['Efter att grannen satte i mer minne tutar den bara.', 'Vi bytte processor och nu startar den inte.'] },
-  { id: 'ctrl_card', kind: 'act', act: 'ctrl_card', stars: 3, name: 'Kontrollerkortet har glappat ur', msgs: ['Den funkade innan vi flyttade.', 'Det står controller failure.'] },
-  { id: 'ram', kind: 'part', slot: 'ram', stars: 2, name: 'Minnet sitter inte i', msgs: ['Den piper och piper!', 'Den tutar och vägrar.', 'Barnen har pillat i den. Nu piper den bara.'] },
-  { id: 'p8p9', kind: 'swap', cables: ['p8', 'p9'], stars: 4, name: 'P8 och P9 sitter omvända', msgs: ['Grannen bytte nätagg – nu luktar det bränt när jag startar.', 'Det small till och luktade!'] },
+  { id: 'main_pwr', kind: 'cable', cable: 'main_pwr', stars: 1, name: $t('Moderkortets strömkabel sitter löst'), msgs: [$t('Den bara dog i natt.'), $t('Ingenting händer när jag trycker på knappen.'), $t('Det är helt dött. Kan det vara säkringen?')] },
+  { id: 'fpanel', kind: 'cable', cable: 'fpanel', stars: 3, name: $t('Frontpanelens kabel sitter fel'), msgs: [$t('Startknappen gör ingenting – men lampan på nätagget lyser.'), $t('Min kusin "servade" den. Nu startar den inte.')] },
+  { id: 'cpu_pwr', kind: 'cable', cable: 'cpu_pwr', stars: 2, name: $t('Processorns strömkabel är urdragen'), msgs: [$t('Fläktarna snurrar men skärmen är svart.'), $t('Den låter som vanligt men visar ingenting.')] },
+  { id: 'gpu_pwr', kind: 'cable', cable: 'gpu_pwr', stars: 2, name: $t('Grafikkortets extra ström saknas'), msgs: [$t('Den startar men skärmen får ingen bild.'), $t('Fläktarna går och det står "no signal".')] },
+  { id: 'bay_data', kind: 'cable', cable: 'bay_data', stars: 2, name: $t('Hårddiskens datakabel har lossnat'), msgs: [$t('Den hittar inte Windows längre.'), $t('Det står något om boot device på skärmen.')] },
+  { id: 'bay_pwr', kind: 'cable', cable: 'bay_pwr', stars: 2, name: $t('Hårddisken har ingen ström'), msgs: [$t('Disken snurrar inte igång. Det bara står still.'), $t('Alla mina bilder! Den säger att det inte finns någon disk.')] },
+  { id: 'cpu_fan', kind: 'cable', cable: 'cpu_fan', stars: 2, name: $t('Kylarens fläkt är urkopplad'), msgs: [$t('Det står FAN ERROR när den startar.'), $t('Den stänger av sig efter en stund och är jättevarm.')] },
+  { id: 'jumpers', kind: 'act', act: 'jumpers', stars: 3, name: $t('Byglarna på moderkortet står fel'), msgs: [$t('Efter att grannen satte i mer minne tutar den bara.'), $t('Vi bytte processor och nu startar den inte.')] },
+  { id: 'ctrl_card', kind: 'act', act: 'ctrl_card', stars: 3, name: $t('Kontrollerkortet har glappat ur'), msgs: [$t('Den funkade innan vi flyttade.'), $t('Det står controller failure.')] },
+  { id: 'ram', kind: 'part', slot: 'ram', stars: 2, name: $t('Minnet sitter inte i'), msgs: [$t('Den piper och piper!'), $t('Den tutar och vägrar.'), $t('Barnen har pillat i den. Nu piper den bara.')] },
+  { id: 'p8p9', kind: 'swap', cables: ['p8', 'p9'], stars: 4, name: $t('P8 och P9 sitter omvända'), msgs: [$t('Grannen bytte nätagg – nu luktar det bränt när jag startar.'), $t('Det small till och luktade!')] },
 ];
 export const FAULT = Object.fromEntries(FAULTS.map((f) => [f.id, f]));
 
@@ -99,7 +100,7 @@ export function repairOrder(game, names) {
     const t = rnd(pool), build = composeBuild(t, y);
     if (!build) continue;
     const items = build.map((p) => ({ cat: p.cat, part: p.id, own: true })).sort((a, c) => CAT_ORDER.indexOf(a.cat) - CAT_ORDER.indexOf(c.cat));
-    const order = { template: 'reparation', tpl: t.id, title: `Reparation: ${t.name}`, name: rnd(names), items, year: y, repair: { fault: null } };
+    const order = { template: 'reparation', tpl: t.id, title: $t`Reparation: ${t.name}`, name: rnd(names), items, year: y, repair: { fault: null } };
     const full = completeBuild(order);
     // Verkstadsbrevet (core/karriar.js): Felsökning-nivån avgör hur svåra fel som kommer in
     const any = applicableFaults(order, full), cap = game.careerRepairCap ?? 9;
@@ -107,7 +108,7 @@ export function repairOrder(game, names) {
     if (!cands.length) continue;
     const f = rnd(cands);
     order.repair = { fault: f.id, stars: f.stars, name: f.name };
-    order.msg = rnd(f.msgs) + (age ? ` Den är från ${y}.` : '');
+    order.msg = rnd(f.msgs) + (age ? $t` Den är från ${y}.` : '');
     return order;
   }
   return null;

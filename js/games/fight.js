@@ -2,11 +2,12 @@
 // (Street Fighter), 'mk' (Mortal Kombat: blod och mörkare arena), '3d' (Tekken/Virtua Fighter: golv i
 // perspektiv, skuggor) och 'smash' (plattformar, skadeprocent, knuffas längre ju mer skadad).
 import { W, H, R, text, centered, hud, overBox, clamp } from './common.js';
+import { $t } from '../core/i18n.js';
 
 export function create(skin = {}) {
-  const S = { mode: 'sf', p1: '#e8e6e0', p2: '#e23b5a', p1name: 'DU', p2name: 'CPU', ...skin };
+  const S = { mode: 'sf', p1: '#e8e6e0', p2: '#e23b5a', p1name: $t('DU'), p2name: 'CPU', ...skin };
   const M = S.mode, smash = M === 'smash';
-  const g = { title: S.title || 'FIGHT', score: 0, lives: -1, over: false, t: 0, round: 1, wins: [0, 0], msg: 'RONDE 1', msgT: 1.5, blood: [] };
+  const g = { title: S.title || 'FIGHT', score: 0, lives: -1, over: false, t: 0, round: 1, wins: [0, 0], msg: $t('RONDE 1'), msgT: 1.5, blood: [] };
   const FLOOR = H - 26, PLATS = smash ? [{ x: 40, y: FLOOR - 40, w: 60 }, { x: 140, y: FLOOR - 40, w: 60 }] : [];
   const mk = (x, col, ai) => ({ x, y: FLOOR, vy: 0, hp: 100, dir: ai ? -1 : 1, col, ai, atk: 0, kind: null, block: false, hitT: 0, cool: 0, think: 0 });
   const reset = () => { g.a = mk(60, S.p1, false); g.b = mk(180, S.p2, true); g.timer = 60; };
@@ -60,8 +61,8 @@ export function create(skin = {}) {
       const won = out(g.b) || (!out(g.a) && g.b.hp < g.a.hp);
       g.wins[won ? 0 : 1]++;
       if (won) g.score += 500 + Math.round(g.timer) * 5;
-      if (g.wins[0] >= 2 || g.wins[1] >= 2) { g.over = true; g.msg = g.wins[0] >= 2 ? 'DU VANN!' : 'FÖRLORADE'; return; }
-      g.round++; g.msg = 'RONDE ' + g.round; g.msgT = 1.5; reset();
+      if (g.wins[0] >= 2 || g.wins[1] >= 2) { g.over = true; g.msg = g.wins[0] >= 2 ? $t('DU VANN!') : $t('FÖRLORADE'); return; }
+      g.round++; g.msg = $t`RONDE ${g.round}`; g.msgT = 1.5; reset();
     }
   };
   const fighter = (ctx, f, o) => {
@@ -94,7 +95,7 @@ export function create(skin = {}) {
     for (let i = 0; i < g.wins[0]; i++) R(ctx, 10 + i * 6, 27, 4, 4, '#3fb04a'); for (let i = 0; i < g.wins[1]; i++) R(ctx, W - 14 - i * 6, 27, 4, 4, '#3fb04a');
     hud(ctx, g.score, -1, String(Math.max(0, Math.ceil(g.timer))));
     if (g.msgT > 0) centered(ctx, g.msg, 60, '#f0e030', true);
-    if (g.over) overBox(ctx, g.msg, `${g.score} POÄNG`);
+    if (g.over) overBox(ctx, g.msg, $t`${g.score} POÄNG`);
   };
   return g;
 }

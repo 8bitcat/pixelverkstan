@@ -2,6 +2,7 @@
 // (Wolfenstein 3D, DOOM, Quake, GoldenEye, Halo …) Varje titel har egna väggar, golv, tak,
 // fiendetyp och vapen; mjukvaruläge = lägre upplösning och grövre skuggning.
 import { W, H, R, text, hud, overBox, rnd, irnd, clamp } from './common.js';
+import { $t } from '../core/i18n.js';
 
 const MAP = [
   '################',
@@ -107,8 +108,8 @@ export function create(skin = {}, opts = {}) {
     if (g.flash) { R(ctx, W / 2 - 8, wy - 24, 16, 12, S.portal ? '#3a78d8' : '#f0e030'); R(ctx, W / 2 - 4, wy - 20, 8, 6, '#f4f2ec'); }
     if (g.hurt) R(ctx, 0, 0, W, H, `rgba(220,40,40,${g.hurt * 1.2})`);
     R(ctx, W / 2 - 1, H / 2 - 4, 2, 8, '#f4f2ec'); R(ctx, W / 2 - 4, H / 2 - 1, 8, 2, '#f4f2ec');
-    hud(ctx, g.score, g.lives, `HÄLSA ${Math.max(0, g.hp)}   AMMO ${g.ammo}   NIVÅ ${g.level}`);
-    if (g.won > 0) { R(ctx, 60, 60, 120, 20, '#1a1a1e'); text(ctx, 'NIVÅN KLAR!', 84, 66, '#3fb04a', true); }
+    hud(ctx, g.score, g.lives, $t`HÄLSA ${Math.max(0, g.hp)}   AMMO ${g.ammo}   NIVÅ ${g.level}`);
+    if (g.won > 0) { R(ctx, 60, 60, 120, 20, '#1a1a1e'); text(ctx, $t('NIVÅN KLAR!'), 84, 66, '#3fb04a', true); }
     if (g.over) overBox(ctx);
   };
   return g;

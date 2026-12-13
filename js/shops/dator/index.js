@@ -23,18 +23,19 @@ import * as konsol from './konsolrep.js';
 import { ConsoleFinale } from './konsol-bench.js';
 import { DB, loadParts, onSale } from './parts/index.js';
 import { FIRST_YEAR, LAST_YEAR } from './parts/canon.js';
+import { $t } from '../../core/i18n.js';
 
 export default {
   id: 'dator',
-  name: 'Datorbutiken',
-  sign: 'DATORBUTIKEN',
+  name: $t('Datorbutiken'),
+  sign: $t('DATORBUTIKEN'),
   product: 'dator',
   worker: 'datorbyggare',
   theme: { wall: '#3d5a80', wallDark: '#2c4463', floorA: '#e9e1d2', floorB: '#d8ccb6', counter: '#9e1b22', neon: '#7ee8fa' },
   // glasmontrar på butiksgolvet (kategorier ur lagret) + stjärnobjektet i egen monter
   showcases: [
-    { cat: 'gpu', title: 'Grafikkort' },
-    { cat: 'cpu', title: 'Processorer' },
+    { cat: 'gpu', title: $t('Grafikkort') },
+    { cat: 'cpu', title: $t('Processorer') },
     { cat: 'ram', title: 'RAM-minnen' },
   ],
   hero: 'astral-5080',
@@ -97,17 +98,17 @@ export default {
   lastYear: LAST_YEAR,
   defaultStartYear: 1983,
   startYears: [
-    { year: 1983, title: 'PC-klonernas tid', desc: 'IBM PC-kloner, 8088, disketter och grön skärm' },
-    { year: 1991, title: 'Multimedia och DOOM', desc: '486:or, Sound Blaster och CD-ROM' },
-    { year: 1999, title: '3D-kort och internet', desc: 'Pentium III, Voodoo och GeForce' },
-    { year: 2008, title: 'Flera kärnor', desc: 'Core 2, DDR2 och Crysis' },
-    { year: 2016, title: 'GTX 1000 och VR', desc: 'GeForce GTX 1060/1070/1080, Skylake, DDR4 och VR-glasögon' },
-    { year: 2021, title: 'AI och ray tracing', desc: 'Ryzen, RTX och RGB' },
+    { year: 1983, title: $t('PC-klonernas tid'), desc: $t('IBM PC-kloner, 8088, disketter och grön skärm') },
+    { year: 1991, title: $t('Multimedia och DOOM'), desc: $t('486:or, Sound Blaster och CD-ROM') },
+    { year: 1999, title: $t('3D-kort och internet'), desc: $t('Pentium III, Voodoo och GeForce') },
+    { year: 2008, title: $t('Flera kärnor'), desc: $t('Core 2, DDR2 och Crysis') },
+    { year: 2016, title: $t('GTX 1000 och VR'), desc: $t('GeForce GTX 1060/1070/1080, Skylake, DDR4 och VR-glasögon') },
+    { year: 2021, title: $t('AI och ray tracing'), desc: $t('Ryzen, RTX och RGB') },
   ],
   levels: catalog.LEVELS,
   specLine: catalog.specLine,
   // extra uppgift som alltid visas i byggaren (grafikkortets videominne)
-  partTag: (p) => (p.cat === 'gpu' && p.vram ? `${catalog.sizeText(p.vram)} videominne` : ''),
+  partTag: (p) => (p.cat === 'gpu' && p.vram ? $t`${catalog.sizeText(p.vram)} videominne` : ''),
   retail: catalog.retail,
   icon: iconCanvas,
   layout,

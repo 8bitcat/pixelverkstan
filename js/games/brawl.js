@@ -2,6 +2,7 @@
 // vidare. Boss var tredje våg. (Final Fight, Double Dragon, Streets of Rage, Turtles, Golden Axe …)
 import { W, H, R, text, centered, hud, overBox, rnd, irnd, clamp } from './common.js';
 import { hero as drawHero, foe as drawFoe } from './sprites.js';
+import { $t } from '../core/i18n.js';
 
 const HERO_KIND = { brawler: 'kid', turtle: 'turtle', barbarian: 'viking', beast: 'ape' };
 export function create(skin = {}) {
@@ -19,7 +20,7 @@ export function create(skin = {}) {
     if (p.atk <= 0) { let dx = 0, dy = 0; if (inp.left) { dx = -sp; p.dir = -1; } if (inp.right) { dx = sp; p.dir = 1; } if (inp.up) dy = -sp; if (inp.down) dy = sp; p.x = clamp(p.x + dx, g.cam + 6, g.cam + W - 6); p.y = clamp(p.y + dy, TOP, BOT); if (dx || dy) p.fr = Math.floor(g.t * 8) % 2; }
     if (p.atk <= 0 && inp.aHit) { p.atk = 0.22; p.kind = 'punch'; p.landed = false; }
     if (p.atk <= 0 && inp.bHit) { p.atk = 0.34; p.kind = 'kick'; p.landed = false; }
-    if (g.go && p.x > g.cam + W * 0.6) { g.cam += (p.x - (g.cam + W * 0.6)); if (g.cam > g.next) { g.wave++; g.next = g.cam + 200; spawn(); g.msg = g.wave % 3 === 0 ? 'BOSS!' : `VÅG ${g.wave}`; g.msgT = 1; } }
+    if (g.go && p.x > g.cam + W * 0.6) { g.cam += (p.x - (g.cam + W * 0.6)); if (g.cam > g.next) { g.wave++; g.next = g.cam + 200; spawn(); g.msg = g.wave % 3 === 0 ? 'BOSS!' : $t`VÅG ${g.wave}`; g.msgT = 1; } }
     const reach = p.kind === 'kick' ? 20 : 14;
     for (const f of g.foes) {
       f.hurt = Math.max(0, f.hurt - dt); f.cool = Math.max(0, f.cool - dt); f.atk = Math.max(0, f.atk - dt);
@@ -44,8 +45,8 @@ export function create(skin = {}) {
     all.sort((a, b) => a.y - b.y); for (const o of all) o.d();
     R(ctx, 10, 12, 80, 5, '#1a1a1e'); R(ctx, 10, 12, Math.max(0, g.p.hp) * 0.8, 5, g.p.hp > 30 ? '#3fb04a' : '#e23b5a');
     const boss = g.foes.find((f) => f.boss); if (boss) { R(ctx, W - 90, 12, 80, 5, '#1a1a1e'); R(ctx, W - 90, 12, Math.max(0, boss.hp) * 80 / 14, 5, '#e23b5a'); text(ctx, 'BOSS', W - 90, 18, '#f4f2ec'); }
-    if (g.go && Math.floor(g.t * 3) % 2) text(ctx, 'GÅ ->', W - 40, 50, '#f0e030', true);
-    hud(ctx, g.score, g.lives, `VÅG ${g.wave}   ${g.kills} NER   A=SLÅ B=SPARK`);
+    if (g.go && Math.floor(g.t * 3) % 2) text(ctx, $t('GÅ ->'), W - 40, 50, '#f0e030', true);
+    hud(ctx, g.score, g.lives, $t`VÅG ${g.wave}   ${g.kills} NER   A=SLÅ B=SPARK`);
     if (g.msgT > 0) centered(ctx, g.msg, 70, '#f0e030', true);
     if (g.over) overBox(ctx);
   };

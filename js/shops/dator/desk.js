@@ -10,6 +10,7 @@ import { fan, hash } from './art-common.js';
 import { drawInternals, drawScreen, drawRear, switchRect, plugIcon, drawPlugHead } from './desk-art.js';
 import { Fx, heatShimmer } from '../../core/fx.js';
 import { telefon } from '../../core/mobil.js';
+import { $t } from '../../core/i18n.js';
 
 const DV = { w: 840, h: 612, k: 18, hz: 14, ox: 256, oy: 200 };
 const CASE_AT = [20, 2.5, 6];
@@ -57,11 +58,11 @@ export class Desk {
     const v = this.view;
     v.gl?.attachDesk?.(this);   // 3D-läget: skrivbordet står på arbetsbänken
     this.showRear = false;
-    const rearHow = this.gl ? 'tryck på <b>🔌 Baksidan</b> så flyttas kameran bakom datorn' : window.innerWidth <= 760 ? 'knappen 🔌 Baksidan' : 'till vänster';
-    if (v.order?.repair) v.say(`<b>${esc(v.order.name)} lämnade in datorn:</b> «${esc(v.order.msg || '')}» Koppla in den på baksidan (${rearHow}), starta – och se vad som händer. Sedan öppnar du lådan och letar.`, 'info');
+    const rearHow = this.gl ? $t('tryck på <b>🔌 Baksidan</b> så flyttas kameran bakom datorn') : window.innerWidth <= 760 ? $t('knappen 🔌 Baksidan') : $t('till vänster');
+    if (v.order?.repair) v.say($t`<b>${esc(v.order.name)} lämnade in datorn:</b> «${esc(v.order.msg || '')}» Koppla in den på baksidan (${rearHow}), starta – och se vad som händer. Sedan öppnar du lådan och letar.`, 'info');
     else v.say(v.help
-      ? `Datorn står på skrivbordet! Börja på <b>datorns baksida</b>: ${rearHow}. Koppla in kablarna, slå på nätagget och tryck på startknappen.`
-      : `Datorn står på skrivbordet. Koppla in allt${this.gl ? ' (🔌 Baksidan tar dig bakom datorn)' : ''} och starta den!`, 'info');
+      ? $t`Datorn står på skrivbordet! Börja på <b>datorns baksida</b>: ${rearHow}. Koppla in kablarna, slå på nätagget och tryck på startknappen.`
+      : $t`Datorn står på skrivbordet. Koppla in allt${this.gl ? $t(' (🔌 Baksidan tar dig bakom datorn)') : ''} och starta den!`, 'info');
     this.resize(v.cw, v.ch, window.innerWidth <= 760 && !telefon(), telefon());
   }
 
@@ -75,13 +76,13 @@ export class Desk {
   steps() {
     const d = this.d, gpu = this.b.placed.gpu, next = this.nextStep(), P = this.PLUGS;
     const list = [
-      ['pc_power', 'Strömkabel → nätagget', !!d.plugs.pc_power],
-      ['switch', this.era?.at ? 'Slå på den röda strömbrytaren' : 'Slå på nätagget (I)', this.era?.at ? d.success : d.psuOn],
-      ['video', `${P.video.name} → ${gpu ? 'grafikkortet' : 'moderkortet'}`, !!d.plugs.video],
-      ['mon_power', 'Skärmens ström → grenuttaget', !!d.plugs.mon_power],
-      ['kb', `Tangentbord → ${P.kb.sub}`, !!d.plugs.kb],
-      ...(P.mouse ? [['mouse', `Mus → ${P.mouse.sub}`, !!d.plugs.mouse]] : []),
-      ...(this.era?.at ? [] : [['power', 'Tryck på startknappen', d.success]]),
+      ['pc_power', $t('Strömkabel → nätagget'), !!d.plugs.pc_power],
+      ['switch', this.era?.at ? $t('Slå på den röda strömbrytaren') : $t('Slå på nätagget (I)'), this.era?.at ? d.success : d.psuOn],
+      ['video', `${P.video.name} → ${gpu ? $t('grafikkortet') : $t('moderkortet')}`, !!d.plugs.video],
+      ['mon_power', $t('Skärmens ström → grenuttaget'), !!d.plugs.mon_power],
+      ['kb', $t`Tangentbord → ${P.kb.sub}`, !!d.plugs.kb],
+      ...(P.mouse ? [['mouse', $t`Mus → ${P.mouse.sub}`, !!d.plugs.mouse]] : []),
+      ...(this.era?.at ? [] : [['power', $t('Tryck på startknappen'), d.success]]),
     ];
     return list.map(([id, label, done]) => ({ id, label, done, now: next?.id === id }));
   }
@@ -93,14 +94,14 @@ export class Desk {
     if (!d.success) return { id: 'power', kind: 'power', key: 'power' };
     return null;
   }
-  emptyText() { return this.era?.at ? 'Allt är inkopplat! Slå på den röda strömbrytaren på nätagget.' : 'Allt är inkopplat! Tryck på startknappen på datorn.'; }
+  emptyText() { return this.era?.at ? $t('Allt är inkopplat! Slå på den röda strömbrytaren på nätagget.') : $t('Allt är inkopplat! Tryck på startknappen på datorn.'); }
   hintText() {
     const s = this.nextStep();
     if (!s) return '';
-    const goRear = this.gl && !this.showRear ? ' Tryck på <b>🔌 Baksidan</b> för att titta bakom datorn.' : '';
-    if (s.kind === 'plug') return `Dra <b>${esc(this.PLUGS[s.id].name)}</b> till ${this.PLUGS[s.id].target === 'strip' ? 'grenuttaget på bordet' : 'rätt uttag på baksidan'} (gul markering).${this.PLUGS[s.id].target === 'strip' ? '' : goRear}`;
-    if (s.kind === 'switch') return (this.era?.at ? 'Slå på den <b>röda strömbrytaren</b> på nätagget – på AT-datorer startar datorn direkt!' : 'Slå på nätaggets strömbrytare på baksidan – tryck så den visar <b>I</b>.') + goRear;
-    return 'Tryck på <b>startknappen</b> uppe på datorns front!';
+    const goRear = this.gl && !this.showRear ? $t(' Tryck på <b>🔌 Baksidan</b> för att titta bakom datorn.') : '';
+    if (s.kind === 'plug') return $t`Dra <b>${esc(this.PLUGS[s.id].name)}</b> till ${this.PLUGS[s.id].target === 'strip' ? $t('grenuttaget på bordet') : $t('rätt uttag på baksidan')} (gul markering).${this.PLUGS[s.id].target === 'strip' ? '' : goRear}`;
+    if (s.kind === 'switch') return (this.era?.at ? $t('Slå på den <b>röda strömbrytaren</b> på nätagget – på AT-datorer startar datorn direkt!') : $t('Slå på nätaggets strömbrytare på baksidan – tryck så den visar <b>I</b>.')) + goRear;
+    return $t('Tryck på <b>startknappen</b> uppe på datorns front!');
   }
 
   // ---------- Layout ----------
@@ -150,26 +151,26 @@ export class Desk {
     this.run = null; d.success = false;
     if (plug.target === 'strip') {
       const [sx, sy] = this.proj(...this.STRIP);
-      if (Math.hypot(sx - pt[0], sy - pt[1]) > 60 * Math.max(0.6, this.s / 2)) return v.say('Stickkontakten ska i grenuttaget på bordet.', 'err');
+      if (Math.hypot(sx - pt[0], sy - pt[1]) > 60 * Math.max(0.6, this.s / 2)) return v.say($t('Stickkontakten ska i grenuttaget på bordet.'), 'err');
       v.op({ t: 'plug', id, key: 'STRIP' });
-      v.say('Skärmen har fått ström.', 'info');
+      v.say($t('Skärmen har fått ström.'), 'info');
       return v.refresh();
     }
     const port = this.portAt(pt, 6);
-    if (!port) return v.say('Släpp kontakten på ett uttag på datorns baksida.', 'err');
-    if (Object.values(d.plugs).includes(port.key)) return v.fail(`${port.label} är redan upptaget.`);
+    if (!port) return v.say($t('Släpp kontakten på ett uttag på datorns baksida.'), 'err');
+    if (Object.values(d.plugs).includes(port.key)) return v.fail($t`${port.label} är redan upptaget.`);
     if (port.type !== plug.type) {
-      const why = port.type === 'dp' && plug.type === 'hdmi' ? 'DisplayPort ser nästan likadan ut, men har ett hack i ena hörnet – HDMI passar inte.'
-        : port.type === 'ps2m' && plug.type === 'ps2k' ? 'Musens PS/2-uttag (grönt) ser likadant ut – tangentbordet ska i det lila.'
-          : port.type === 'serial' && plug.type === 'de9' ? 'Serieporten har också 9 stift, men den har stift – skärmkabeln ska till grafikkortets uttag.'
-            : `${plug.name} passar inte i ${port.label.toLowerCase()}.`;
-      return v.fail(`Fel uttag! ${why}`);
+      const why = port.type === 'dp' && plug.type === 'hdmi' ? $t('DisplayPort ser nästan likadan ut, men har ett hack i ena hörnet – HDMI passar inte.')
+        : port.type === 'ps2m' && plug.type === 'ps2k' ? $t('Musens PS/2-uttag (grönt) ser likadant ut – tangentbordet ska i det lila.')
+          : port.type === 'serial' && plug.type === 'de9' ? $t('Serieporten har också 9 stift, men den har stift – skärmkabeln ska till grafikkortets uttag.')
+            : $t`${plug.name} passar inte i ${port.label.toLowerCase()}.`;
+      return v.fail($t`Fel uttag! ${why}`);
     }
     if (id === 'video' && port.owner === 'mb' && this.b.placed.gpu && v.help) {
-      return v.fail('Den passar, men datorn har ett grafikkort – koppla skärmen till grafikkortets uttag längre ner, annars blir det ingen bild.');
+      return v.fail($t('Den passar, men datorn har ett grafikkort – koppla skärmen till grafikkortets uttag längre ner, annars blir det ingen bild.'));
     }
     v.op({ t: 'plug', id, key: port.key });
-    v.say(`Klick! ${esc(plug.name)} sitter i ${esc(port.label.toLowerCase())}.`, 'info');
+    v.say($t`Klick! ${esc(plug.name)} sitter i ${esc(port.label.toLowerCase())}.`, 'info');
     v.refresh();
   }
   portAt(pt, pad = 0) {
@@ -190,22 +191,22 @@ export class Desk {
       if (inRect([swr[0] - 4, swr[1] - 4, swr[2] + 8, swr[3] + 8])) {
         v.op({ t: 'psu', on: !d.psuOn }); this.run = null; this.state.powered = false;
         if (this.era?.at && d.psuOn) { v.refresh(); return this.pressPower(); }
-        v.say(d.psuOn ? 'Nätagget är påslaget (I).' : 'Nätagget är avslaget (O).', 'info');
+        v.say(d.psuOn ? $t('Nätagget är påslaget (I).') : $t('Nätagget är avslaget (O).'), 'info');
         return v.refresh();
       }
       // dra ur en kontakt
       const port = this.portAt(pt, 2);
       const plugged = port && Object.entries(d.plugs).find(([, k]) => k === port.key);
-      if (plugged) { v.op({ t: 'unplugd', id: plugged[0] }); this.run = null; this.state.powered = false; v.say(`${esc(this.PLUGS[plugged[0]].name)} är urdragen.`, 'info'); return v.refresh(); }
+      if (plugged) { v.op({ t: 'unplugd', id: plugged[0] }); this.run = null; this.state.powered = false; v.say($t`${esc(this.PLUGS[plugged[0]].name)} är urdragen.`, 'info'); return v.refresh(); }
     }
     if (deskVisible) {
       const [bx, by] = this.powerButton();
       if (Math.hypot(bx - pt[0], by - pt[1]) < Math.max(18, 10 * this.s)) {
-        if (this.era?.at) return v.say('AT-datorer har ingen mjuk startknapp – slå på den röda strömbrytaren på nätagget (på baksidan).', 'info');
+        if (this.era?.at) return v.say($t('AT-datorer har ingen mjuk startknapp – slå på den röda strömbrytaren på nätagget (på baksidan).'), 'info');
         return this.pressPower();
       }
       const [px, py] = this.proj(...this.STRIP);
-      if (d.plugs.mon_power && Math.hypot(px - pt[0], py - pt[1]) < 30) { v.op({ t: 'unplugd', id: 'mon_power' }); this.run = null; v.say('Skärmens stickkontakt är urdragen.', 'info'); return v.refresh(); }
+      if (d.plugs.mon_power && Math.hypot(px - pt[0], py - pt[1]) < 30) { v.op({ t: 'unplugd', id: 'mon_power' }); this.run = null; v.say($t('Skärmens stickkontakt är urdragen.'), 'info'); return v.refresh(); }
     }
   }
   guideAction(act) {
@@ -229,55 +230,55 @@ export class Desk {
     const fail = (kind, symptom, cause, where) => ({ kind, fail: { symptom, cause, where, key: kind + cause.slice(0, 12) } });
     const post = (symptom, cause, where, errorText) => ({ ...fail('post', symptom, cause, where), errorText });
     const y = era.year;
-    const dead = 'Ingenting händer när du trycker på startknappen.';
-    if (!d.plugs.pc_power) return fail('dead', dead, 'Datorns strömkabel är inte inkopplad i nätagget på baksidan.', 'outside');
-    if (!d.psuOn) return fail('dead', dead, 'Nätaggets strömbrytare står på O (av).', 'outside');
+    const dead = $t('Ingenting händer när du trycker på startknappen.');
+    if (!d.plugs.pc_power) return fail('dead', dead, $t('Datorns strömkabel är inte inkopplad i nätagget på baksidan.'), 'outside');
+    if (!d.psuOn) return fail('dead', dead, $t('Nätaggets strömbrytare står på O (av).'), 'outside');
     if (L.profile === 'AT') {
-      if (!b.cables.has('p8') || !b.cables.has('p9')) return fail('dead', dead, `${!b.cables.has('p8') ? 'P8' : 'P9'}-kontakten från nätagget sitter inte i moderkortet.`, 'inside');
-      if (!ok('p8') || !ok('p9')) return fail('smoke', 'Det small till och luktar bränt ur datorn!', 'P8 och P9 sitter omvända – de svarta sladdarna ska sitta mot varandra i mitten. Tur att kortet klarade sig!', 'inside');
+      if (!b.cables.has('p8') || !b.cables.has('p9')) return fail('dead', dead, $t`${!b.cables.has('p8') ? 'P8' : 'P9'}-kontakten från nätagget sitter inte i moderkortet.`, 'inside');
+      if (!ok('p8') || !ok('p9')) return fail('smoke', $t('Det small till och luktar bränt ur datorn!'), $t('P8 och P9 sitter omvända – de svarta sladdarna ska sitta mot varandra i mitten. Tur att kortet klarade sig!'), 'inside');
     } else {
-      if (!ok('fpanel')) return fail('dead', dead, 'Frontpanelens kablar sitter inte i F_PANEL – startknappen är inte kopplad till moderkortet.', 'inside');
-      if (!ok('main_pwr')) return fail('dead', dead, `${L.PORTS.ATX_PWR?.label || 'ATX'}-kabeln till moderkortet saknas.`, 'inside');
+      if (!ok('fpanel')) return fail('dead', dead, $t('Frontpanelens kablar sitter inte i F_PANEL – startknappen är inte kopplad till moderkortet.'), 'inside');
+      if (!ok('main_pwr')) return fail('dead', dead, $t`${L.PORTS.ATX_PWR?.label || 'ATX'}-kabeln till moderkortet saknas.`, 'inside');
     }
     const need = L.wattNeed(b);
-    if (p.psu.watt < need) return fail('blip', 'Fläktarna snurrar en halv sekund – sen stängs datorn av.', `Nätagget ger ${p.psu.watt} W, men delarna behöver runt ${need} W.`, 'inside');
-    if (L.CABLE.cpu_pwr && !ok('cpu_pwr')) return fail('black', 'Fläktarna snurrar, men skärmen förblir svart.', `${L.PORTS.CPU_PWR?.label || 'CPU'}-strömmen saknas – processorn startar inte.`, 'inside');
-    if (!p.ram) return fail('beep', 'Datorn piper – ett långt och två korta – och skärmen är svart.', 'Det sitter inget minne i moderkortet.', 'inside');
-    if (L.ACTION.jumpers && !L.actDone(b, 'jumpers')) return fail('black', 'Hårddisken surrar, men skärmen förblir svart.', L.mb.form === 'XT' ? 'DIP-switcharna på kortet är inte inställda – datorn vet inte hur mycket minne och vilket grafikkort den har.' : 'Jumprarna på moderkortet är inte inställda för processorn (klockfrekvens och spänning).', 'inside');
-    if (!p.gpu && era.needsGpu) return fail('nosignal', 'Skärmen får ingen bild.', 'Moderkortet har ingen inbyggd grafik – datorn behöver ett grafikkort.', 'inside');
-    if (p.gpu?.pwr && !ok('gpu_pwr')) return fail('nosignal', 'Fläktarna snurrar, men skärmen får ingen bild.', 'Grafikkortet saknar sin strömkabel från nätagget.', 'inside');
-    if (!d.plugs.mon_power) return fail('monoff', 'Datorn låter som att den är igång, men skärmen är helt släckt.', 'Skärmens strömkabel sitter inte i grenuttaget.', 'outside');
-    if (!d.plugs.video) return fail('nosignal', 'Skärmen får ingen bild.', 'Skärmkabeln är inte inkopplad i datorn.', 'outside');
+    if (p.psu.watt < need) return fail('blip', $t('Fläktarna snurrar en halv sekund – sen stängs datorn av.'), $t`Nätagget ger ${p.psu.watt} W, men delarna behöver runt ${need} W.`, 'inside');
+    if (L.CABLE.cpu_pwr && !ok('cpu_pwr')) return fail('black', $t('Fläktarna snurrar, men skärmen förblir svart.'), $t`${L.PORTS.CPU_PWR?.label || 'CPU'}-strömmen saknas – processorn startar inte.`, 'inside');
+    if (!p.ram) return fail('beep', $t('Datorn piper – ett långt och två korta – och skärmen är svart.'), $t('Det sitter inget minne i moderkortet.'), 'inside');
+    if (L.ACTION.jumpers && !L.actDone(b, 'jumpers')) return fail('black', $t('Hårddisken surrar, men skärmen förblir svart.'), L.mb.form === 'XT' ? $t('DIP-switcharna på kortet är inte inställda – datorn vet inte hur mycket minne och vilket grafikkort den har.') : $t('Jumprarna på moderkortet är inte inställda för processorn (klockfrekvens och spänning).'), 'inside');
+    if (!p.gpu && era.needsGpu) return fail('nosignal', $t('Skärmen får ingen bild.'), $t('Moderkortet har ingen inbyggd grafik – datorn behöver ett grafikkort.'), 'inside');
+    if (p.gpu?.pwr && !ok('gpu_pwr')) return fail('nosignal', $t('Fläktarna snurrar, men skärmen får ingen bild.'), $t('Grafikkortet saknar sin strömkabel från nätagget.'), 'inside');
+    if (!d.plugs.mon_power) return fail('monoff', $t('Datorn låter som att den är igång, men skärmen är helt släckt.'), $t('Skärmens strömkabel sitter inte i grenuttaget.'), 'outside');
+    if (!d.plugs.video) return fail('nosignal', $t('Skärmen får ingen bild.'), $t('Skärmkabeln är inte inkopplad i datorn.'), 'outside');
     const vport = this.ports().find((q) => q.key === d.plugs.video);
-    if (vport?.owner === 'mb' && p.gpu) return fail('nosignal', 'Skärmen får ingen bild.', 'Skärmkabeln sitter i moderkortet – men datorn har ett grafikkort. Koppla skärmen till grafikkortets uttag!', 'outside');
+    if (vport?.owner === 'mb' && p.gpu) return fail('nosignal', $t('Skärmen får ingen bild.'), $t('Skärmkabeln sitter i moderkortet – men datorn har ett grafikkort. Koppla skärmen till grafikkortets uttag!'), 'outside');
     if (has('cpu_fan') && !ok('cpu_fan')) {
-      if (L.fanHdr) return post('Skärmen visar "CPU FAN ERROR!".', 'Kylarens fläktkabel sitter inte i CPU_FAN på moderkortet.', 'inside', 'CPU FAN ERROR! PRESS F1');
-      return fail('overheat', 'Datorn börjar ladda – men hänger sig plötsligt!', 'Kylarens fläkt har ingen ström – den ska kopplas till en Molex-kontakt från nätagget.', 'inside');
+      if (L.fanHdr) return post($t('Skärmen visar "CPU FAN ERROR!".'), $t('Kylarens fläktkabel sitter inte i CPU_FAN på moderkortet.'), 'inside', 'CPU FAN ERROR! PRESS F1');
+      return fail('overheat', $t('Datorn börjar ladda – men hänger sig plötsligt!'), $t('Kylarens fläkt har ingen ström – den ska kopplas till en Molex-kontakt från nätagget.'), 'inside');
     }
-    if (!d.plugs.kb) return post('Skärmen visar "Keyboard error".', 'Tangentbordet är inte inkopplat.', 'outside', 'KEYBOARD ERROR OR NO KEYBOARD PRESENT');
+    if (!d.plugs.kb) return post($t('Skärmen visar "Keyboard error".'), $t('Tangentbordet är inte inkopplat.'), 'outside', 'KEYBOARD ERROR OR NO KEYBOARD PRESENT');
     const bootErr = y < 1996 ? 'NON-SYSTEM DISK OR DISK ERROR' : y < 2008 ? 'DISK BOOT FAILURE, INSERT SYSTEM DISK' : 'NO BOOT DEVICE FOUND';
-    if (L.ACTION.ctrl_card && !L.actDone(b, 'ctrl_card')) return post('Skärmen visar "HDD controller failure".', 'Kontrollerkortet för hårddisken sitter inte i en kortplats.', 'inside', 'HDD CONTROLLER FAILURE');
+    if (L.ACTION.ctrl_card && !L.actDone(b, 'ctrl_card')) return post($t('Skärmen visar "HDD controller failure".'), $t('Kontrollerkortet för hårddisken sitter inte i en kortplats.'), 'inside', 'HDD CONTROLLER FAILURE');
     if (p.bay && (!ok('bay_pwr') || !ok('bay_data'))) {
-      const what = !ok('bay_pwr') ? 'strömkabeln' : 'datakabeln';
+      const what = !ok('bay_pwr') ? $t('strömkabeln') : $t('datakabeln');
       const right = L.CABLE.bay_data.wants.map(L.portLabel).join(' / ');
-      return post(`Skärmen visar "${bootErr}".`, `Hårddisken hittas inte – ${what} saknas eller sitter fel (datakabeln ska till ${right}).`, 'inside', bootErr);
+      return post($t`Skärmen visar "${bootErr}".`, $t`Hårddisken hittas inte – ${what} saknas eller sitter fel (datakabeln ska till ${right}).`, 'inside', bootErr);
     }
-    if (p.cooler && p.cooler.maxW < p.cpu.watt) return fail('overheat', 'Datorn börjar ladda – men stängs plötsligt av!', `Processorn blev för varm: ${p.cooler.name} klarar ${p.cooler.maxW} W men ${p.cpu.name} blir ${p.cpu.watt} W varm.`, 'inside');
-    if (this.PLUGS.mouse && !d.plugs.mouse) return fail('nomouse', 'Datorn startar, men muspekaren syns inte och rör sig inte.', 'Musen är inte inkopplad.', 'outside');
+    if (p.cooler && p.cooler.maxW < p.cpu.watt) return fail('overheat', $t('Datorn börjar ladda – men stängs plötsligt av!'), $t`Processorn blev för varm: ${p.cooler.name} klarar ${p.cooler.maxW} W men ${p.cpu.name} blir ${p.cpu.watt} W varm.`, 'inside');
+    if (this.PLUGS.mouse && !d.plugs.mouse) return fail('nomouse', $t('Datorn startar, men muspekaren syns inte och rör sig inte.'), $t('Musen är inte inkopplad.'), 'outside');
     const warnings = [];
     const miss = (list) => list.filter(([id]) => has(id) && !ok(id)).map(([, n]) => n);
-    const rgbMiss = miss([['argb_cooler', 'kylaren'], ['argb_case', 'chassifläktarna'], ['argb_fans', 'fläktarna']]);
-    if (rgbMiss.length) warnings.push(`Lamporna lyser inte på ${rgbMiss.join(' och ')}.`);
-    const fanMiss = miss([['case_fans', 'chassifläktarna'], ['top_fans', 'fläktarna']]);
-    if (fanMiss.length) warnings.push(`${fanMiss.join(' och ')} snurrar inte – datorn blir varm.`);
-    if (has('usb_front') && !ok('usb_front')) warnings.push('USB-uttagen på framsidan fungerar inte.');
-    if (has('audio_front') && !ok('audio_front')) warnings.push('Hörlursuttaget på framsidan fungerar inte.');
-    if (L.profile === 'AT' && has('fpanel') && !ok('fpanel')) warnings.push('Reset-knappen, turbolampan och högtalaren fungerar inte.');
+    const rgbMiss = miss([['argb_cooler', $t('kylaren')], ['argb_case', $t('chassifläktarna')], ['argb_fans', $t('fläktarna')]]);
+    if (rgbMiss.length) warnings.push($t`Lamporna lyser inte på ${rgbMiss.join($t(' och '))}.`);
+    const fanMiss = miss([['case_fans', $t('chassifläktarna')], ['top_fans', $t('fläktarna')]]);
+    if (fanMiss.length) warnings.push($t`${fanMiss.join($t(' och '))} snurrar inte – datorn blir varm.`);
+    if (has('usb_front') && !ok('usb_front')) warnings.push($t('USB-uttagen på framsidan fungerar inte.'));
+    if (has('audio_front') && !ok('audio_front')) warnings.push($t('Hörlursuttaget på framsidan fungerar inte.'));
+    if (L.profile === 'AT' && has('fpanel') && !ok('fpanel')) warnings.push($t('Reset-knappen, turbolampan och högtalaren fungerar inte.'));
     for (const sid of ['media', 'media2', 'floppy']) {
       if (!p[sid] || (ok(sid + '_pwr') && ok(sid + '_data'))) continue;
-      warnings.push(p[sid].iface === 'floppy' ? 'Diskettstationen fungerar inte.' : `${p[sid].kind?.startsWith('dvd') ? 'DVD' : p[sid].kind === 'bd' ? 'Blu-ray' : 'CD'}-enheten syns inte i datorn.`);
+      warnings.push(p[sid].iface === 'floppy' ? $t('Diskettstationen fungerar inte.') : $t`${p[sid].kind?.startsWith('dvd') ? 'DVD' : p[sid].kind === 'bd' ? 'Blu-ray' : 'CD'}-enheten syns inte i datorn.`);
     }
-    if (has('cd_audio') && !ok('cd_audio')) warnings.push('Musiken från CD-skivan hörs inte.');
+    if (has('cd_audio') && !ok('cd_audio')) warnings.push($t('Musiken från CD-skivan hörs inte.'));
     return { kind: 'ok', warnings };
   }
 
@@ -307,7 +308,7 @@ export class Desk {
         const postT = 2.2, loadT = 2.4;
         if (t < 0.6) st.screen = 'black';
         else if (t < 0.6 + postT) { st.screen = 'post'; st.t = t - 0.6; }
-        else if (k === 'post') { st.screen = 'error'; st.errorText = run.errorText || 'CPU FAN ERROR! TRYCK F1'; end = 0.6 + postT + 1.6; }
+        else if (k === 'post') { st.screen = 'error'; st.errorText = run.errorText || $t('CPU FAN ERROR! TRYCK F1'); end = 0.6 + postT + 1.6; }
         else if (t < 0.6 + postT + loadT) st.screen = 'loading';
         else if (k === 'overheat') { st.screen = t < 0.6 + postT + loadT + 1 ? 'overheat' : 'off'; st.powered = t < 0.6 + postT + loadT + 1; end = 0.6 + postT + loadT + 1.8; }
         else { st.screen = 'desktop'; st.mouse = k === 'ok'; end = 0.6 + postT + loadT + (k === 'nomouse' ? 2 : 1.2); }
@@ -322,16 +323,16 @@ export class Desk {
     if (run.kind === 'ok') {
       if (run.local) v.op({ t: 'result', success: true });
       this.warnings = run.warnings;
-      const warn = run.warnings.length ? `<br>⚠️ ${run.warnings.map(esc).join(' ')} <i>(${run.warnings.length} ⭐ mindre – eller öppna datorn och fixa)</i>` : '';
-      v.say(`<b>Datorn fungerar!</b>${warn} <button class="btn btn-small btn-go" data-act="deliver">📦 Leverera till ${esc(v.order.name)}</button>`, 'good');
+      const warn = run.warnings.length ? $t`<br>⚠️ ${run.warnings.map(esc).join(' ')} <i>(${run.warnings.length} ⭐ mindre – eller öppna datorn och fixa)</i>` : '';
+      v.say(`${$t`<b>Datorn fungerar!</b>${warn}`} <button class="btn btn-small btn-go" data-act="deliver">${$t`📦 Leverera till ${esc(v.order.name)}`}</button>`, 'good');
       return v.refresh();
     }
     const f = run.fail;
     if (run.local) v.op({ t: 'err' });
     d.attempts[f.key] = (d.attempts[f.key] || 0) + 1;
     const showCause = v.help || d.attempts[f.key] >= 2 || !!v.game?.fit?.items?.testbank;
-    const where = f.where === 'inside' ? 'Felet sitter <b>inne i datorn</b> – tryck på 🔧 Öppna datorn.' : 'Felet sitter <b>utanför datorn</b> – kolla kablarna på baksidan och bordet.';
-    v.say(`<b>${esc(f.symptom)}</b> ${showCause ? esc(f.cause) + ' ' + (v.help ? where : '') : 'Vad kan vara fel?'} <button class="btn btn-small" data-act="retry">↻ Starta igen</button>`, 'err');
+    const where = f.where === 'inside' ? $t('Felet sitter <b>inne i datorn</b> – tryck på 🔧 Öppna datorn.') : $t('Felet sitter <b>utanför datorn</b> – kolla kablarna på baksidan och bordet.');
+    v.say(`<b>${esc(f.symptom)}</b> ${showCause ? esc(f.cause) + ' ' + (v.help ? where : '') : $t('Vad kan vara fel?')} <button class="btn btn-small" data-act="retry">${$t`↻ Starta igen`}</button>`, 'err');
     v.refresh();
   }
 
@@ -417,13 +418,13 @@ export class Desk {
       ctx.fillStyle = '#f5c542'; ctx.fillRect(tx, ty, tw, th);
       ctx.strokeStyle = '#17151a'; ctx.lineWidth = 3; ctx.strokeRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
       ctx.font = '20px "Jersey 10", monospace'; ctx.fillStyle = '#17151a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(this.showRear ? '🖥️ Skrivbordet' : '🔌 Baksidan', tx + tw / 2, ty + th / 2 + 1);
+      ctx.fillText(this.showRear ? $t('🖥️ Skrivbordet') : $t('🔌 Baksidan'), tx + tw / 2, ty + th / 2 + 1);
       ctx.restore();
       // hint: nästa steg är bakom datorn men vi tittar på skrivbordet (eller tvärtom)
       const nx = this.nextStep(), wantRear = nx && (nx.kind === 'switch' || (nx.kind === 'plug' && this.PLUGS[nx.id]?.target === 'rear')), wantDesk = nx && (nx.kind === 'power' || (nx.kind === 'plug' && this.PLUGS[nx.id]?.target === 'strip'));
       if (v.help && this.gl && ((wantRear && !this.showRear) || (wantDesk && this.showRear))) {
         ctx.save(); ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]); ctx.lineDashOffset = -this.t * 30; ctx.strokeRect(tx - 5 - Math.sin(this.t * 5) * 2, ty - 5 - Math.sin(this.t * 5) * 2, tw + 10 + Math.sin(this.t * 5) * 4, th + 10 + Math.sin(this.t * 5) * 4); ctx.restore();
-        ctx.save(); ctx.font = '18px "Jersey 10", monospace'; ctx.fillStyle = '#17151a'; ctx.textBaseline = 'middle'; ctx.fillText(wantRear ? '← börja här: kablarna sitter bakom datorn' : '← tillbaka till skrivbordet', tx + tw + 12, ty + th / 2 + 1); ctx.restore();
+        ctx.save(); ctx.font = '18px "Jersey 10", monospace'; ctx.fillStyle = '#17151a'; ctx.textBaseline = 'middle'; ctx.fillText(wantRear ? $t('← börja här: kablarna sitter bakom datorn') : $t('← tillbaka till skrivbordet'), tx + tw + 12, ty + th / 2 + 1); ctx.restore();
       }
     }
   }
@@ -471,7 +472,7 @@ export class Desk {
         `LAGRING: ${st ? st.name : 'SAKNAS'}`.toUpperCase().slice(0, 38),
         `GRAFIK: ${p.gpu ? p.gpu.name.replace(/^(NVIDIA|AMD|ASUS|MSI|PowerColor) /, '') : 'INBYGGD'}`.toUpperCase().slice(0, 38),
         ...(p.gpu?.vram ? [`VIDEOMINNE: ${this.view.shop.partTag(p.gpu).replace(' videominne', '')}`.toUpperCase()] : []),
-        `NÄTAGG: ${p.psu.watt} W`,
+        $t`NÄTAGG: ${p.psu.watt} W`,
       ],
     };
   }
@@ -625,7 +626,7 @@ export class Desk {
     ctx.save();
     ctx.fillStyle = '#17151a'; ctx.fillRect(x0 - 4, y0 - 26, 90 * si + 8, 160 * si + 30);
     ctx.font = '18px "Jersey 10", monospace'; ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
-    ctx.fillText('DATORNS BAKSIDA', x0 + 2, y0 - 13);
+    ctx.fillText($t('DATORNS BAKSIDA'), x0 + 2, y0 - 13);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.rear, x0, y0, 90 * si, 160 * si);
     ctx.restore();

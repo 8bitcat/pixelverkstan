@@ -7,59 +7,60 @@ import { KONSOLER, SPEL, hypeAt, valueAt, PLATFORM_NAME } from './products.js';
 import { priceFor as indexPrice } from './upgrades.js';
 import { konFee, konXp } from './konsolrep.js';
 import { fardigOrder, fardigPris, andel as fardigAndel, upplast as fardigUpplast } from './fardiga.js';
+import { $t } from '../../core/i18n.js';
 
 // gpu: 'need' = alltid grafikkort, 'auto' = bara om kortet/processorn saknar grafik
 const TEMPLATES = [
   // ---- 1980-talet ----
-  { id: 'dos-kontor', name: 'Kontorsdator (MS-DOS)', years: [1983, 1991], tier: [1, 2], gpu: 'need', fee: 600, xp: 12,
-    msgs: ['Vi ska skriva brev i WordPerfect på kontoret.', 'Jag behöver en PC till bokföringen – den ska köra MS-DOS.'] },
-  { id: 'lotus', name: 'Kalkyldator (Lotus 1-2-3)', years: [1983, 1990], tier: [2, 3], gpu: 'need', fee: 700, xp: 14,
-    msgs: ['Chefen vill räkna i Lotus 1-2-3 – helst en snabb maskin!'] },
-  { id: 'hemdator', name: 'Hemdator för spel', years: [1984, 1992], tier: [1, 3], gpu: 'need', sound: 0.6, fee: 650, xp: 14,
-    msgs: ["Barnen vill spela King's Quest och Prince of Persia!", 'Kan du bygga en PC med färggrafik? Grannens har bara grön skärm.'] },
-  { id: 'cad', name: 'CAD-arbetsstation', years: [1985, 1995], tier: [4, 5], gpu: 'need', fee: 1200, xp: 24,
-    msgs: ['Arkitektbyrån ska rita i AutoCAD – den måste vara riktigt snabb.'] },
+  { id: 'dos-kontor', name: $t('Kontorsdator (MS-DOS)'), years: [1983, 1991], tier: [1, 2], gpu: 'need', fee: 600, xp: 12,
+    msgs: [$t('Vi ska skriva brev i WordPerfect på kontoret.'), $t('Jag behöver en PC till bokföringen – den ska köra MS-DOS.')] },
+  { id: 'lotus', name: $t('Kalkyldator (Lotus 1-2-3)'), years: [1983, 1990], tier: [2, 3], gpu: 'need', fee: 700, xp: 14,
+    msgs: [$t('Chefen vill räkna i Lotus 1-2-3 – helst en snabb maskin!')] },
+  { id: 'hemdator', name: $t('Hemdator för spel'), years: [1984, 1992], tier: [1, 3], gpu: 'need', sound: 0.6, fee: 650, xp: 14,
+    msgs: [$t("Barnen vill spela King's Quest och Prince of Persia!"), $t('Kan du bygga en PC med färggrafik? Grannens har bara grön skärm.')] },
+  { id: 'cad', name: $t('CAD-arbetsstation'), years: [1985, 1995], tier: [4, 5], gpu: 'need', fee: 1200, xp: 24,
+    msgs: [$t('Arkitektbyrån ska rita i AutoCAD – den måste vara riktigt snabb.')] },
   // ---- 1990-talet ----
-  { id: 'win31', name: 'Windows 3.1-dator', years: [1991, 1996], tier: [2, 3], gpu: 'need', fee: 700, xp: 16,
-    msgs: ['Vi vill köra Windows 3.1 med mus och allt!'] },
-  { id: 'doom', name: 'DOOM-dator', years: [1993, 1997], tier: [3, 5], gpu: 'need', sound: 1, fee: 900, xp: 22,
-    msgs: ['DOOM! Jag måste ha en snabb 486:a med ljudkort!'] },
-  { id: 'multimedia', name: 'Multimedia-PC', years: [1993, 1999], tier: [2, 4], gpu: 'need', sound: 1, optical: 1, fee: 900, xp: 20,
-    msgs: ['Jag vill ha CD-ROM och Sound Blaster – så man kan spela Myst!'] },
-  { id: 'win95', name: 'Windows 95-dator', years: [1995, 1999], tier: [2, 3], gpu: 'need', optical: 0.8, fee: 800, xp: 18,
-    msgs: ['Start-knappen! Vi vill ha Windows 95.'] },
-  { id: 'quake', name: 'Quake-dator', years: [1996, 2001], tier: [3, 5], gpu: 'need', sound: 1, optical: 1, fee: 1000, xp: 26,
-    msgs: ['Quake med ett riktigt 3D-kort, tack!'] },
-  { id: 'internet', name: 'Internetdator', years: [1997, 2004], tier: [1, 3], gpu: 'need', optical: 1, fee: 700, xp: 16,
-    msgs: ['Vi ska koppla upp oss på internet och skicka e-post.'] },
+  { id: 'win31', name: $t('Windows 3.1-dator'), years: [1991, 1996], tier: [2, 3], gpu: 'need', fee: 700, xp: 16,
+    msgs: [$t('Vi vill köra Windows 3.1 med mus och allt!')] },
+  { id: 'doom', name: $t('DOOM-dator'), years: [1993, 1997], tier: [3, 5], gpu: 'need', sound: 1, fee: 900, xp: 22,
+    msgs: [$t('DOOM! Jag måste ha en snabb 486:a med ljudkort!')] },
+  { id: 'multimedia', name: $t('Multimedia-PC'), years: [1993, 1999], tier: [2, 4], gpu: 'need', sound: 1, optical: 1, fee: 900, xp: 20,
+    msgs: [$t('Jag vill ha CD-ROM och Sound Blaster – så man kan spela Myst!')] },
+  { id: 'win95', name: $t('Windows 95-dator'), years: [1995, 1999], tier: [2, 3], gpu: 'need', optical: 0.8, fee: 800, xp: 18,
+    msgs: [$t('Start-knappen! Vi vill ha Windows 95.')] },
+  { id: 'quake', name: $t('Quake-dator'), years: [1996, 2001], tier: [3, 5], gpu: 'need', sound: 1, optical: 1, fee: 1000, xp: 26,
+    msgs: [$t('Quake med ett riktigt 3D-kort, tack!')] },
+  { id: 'internet', name: $t('Internetdator'), years: [1997, 2004], tier: [1, 3], gpu: 'need', optical: 1, fee: 700, xp: 16,
+    msgs: [$t('Vi ska koppla upp oss på internet och skicka e-post.')] },
   // ---- 2000-talet ----
-  { id: 'cs', name: 'Counter-Strike-dator', years: [2000, 2007], tier: [3, 4], gpu: 'need', optical: 1, fee: 1000, xp: 24,
-    msgs: ['Vi ska lira Counter-Strike på LAN i helgen!'] },
-  { id: 'kontor2000', name: 'Kontorsdator', years: [2000, 2012], tier: [1, 2], gpu: 'auto', optical: 0.7, fee: 600, xp: 12,
-    msgs: ['En stabil dator för Word och Excel.'] },
-  { id: 'wow', name: 'World of Warcraft-dator', years: [2004, 2011], tier: [3, 4], gpu: 'need', optical: 0.8, fans: 0.3, fee: 1100, xp: 26,
-    msgs: ['Min guild väntar – jag behöver en dator till World of Warcraft!'] },
-  { id: 'htpc', name: 'Mediacenter (HTPC)', years: [2006, 2015], tier: [2, 3], gpu: 'auto', optical: 1, fee: 900, xp: 20,
-    msgs: ['Datorn ska stå under tv:n och spela film.'] },
-  { id: 'crysis', name: 'Crysis-dator', years: [2007, 2012], tier: [4, 5], gpu: 'need', fans: 0.6, fee: 1400, xp: 32,
-    msgs: ['"Can it run Crysis?" Den här måste kunna!'] },
+  { id: 'cs', name: $t('Counter-Strike-dator'), years: [2000, 2007], tier: [3, 4], gpu: 'need', optical: 1, fee: 1000, xp: 24,
+    msgs: [$t('Vi ska lira Counter-Strike på LAN i helgen!')] },
+  { id: 'kontor2000', name: $t('Kontorsdator'), years: [2000, 2012], tier: [1, 2], gpu: 'auto', optical: 0.7, fee: 600, xp: 12,
+    msgs: [$t('En stabil dator för Word och Excel.')] },
+  { id: 'wow', name: $t('World of Warcraft-dator'), years: [2004, 2011], tier: [3, 4], gpu: 'need', optical: 0.8, fans: 0.3, fee: 1100, xp: 26,
+    msgs: [$t('Min guild väntar – jag behöver en dator till World of Warcraft!')] },
+  { id: 'htpc', name: $t('Mediacenter (HTPC)'), years: [2006, 2015], tier: [2, 3], gpu: 'auto', optical: 1, fee: 900, xp: 20,
+    msgs: [$t('Datorn ska stå under tv:n och spela film.')] },
+  { id: 'crysis', name: $t('Crysis-dator'), years: [2007, 2012], tier: [4, 5], gpu: 'need', fans: 0.6, fee: 1400, xp: 32,
+    msgs: [$t('"Can it run Crysis?" Den här måste kunna!')] },
   // ---- 2010-talet och framåt ----
-  { id: 'kontor', name: 'Kontorsdator', years: [2013, 2026], tier: [1, 1], gpu: 'auto', fee: 700, xp: 12,
-    msgs: ['Jag behöver en enkel dator till jobbet – mejl och kalkylark.', 'Något stabilt för att betala räkningar och ringa videosamtal.'] },
-  { id: 'skola', name: 'Skoldator', years: [2010, 2026], tier: [1, 2], gpu: 'auto', fee: 700, xp: 14,
-    msgs: ['Jag börjar gymnasiet och behöver en dator att plugga på.', 'Jag ska lära mig programmera!'] },
-  { id: 'minecraft', name: 'Minecraft-dator', years: [2011, 2026], tier: [1, 2], gpu: 'need', fee: 800, xp: 18,
-    msgs: ['Jag vill spela Minecraft med shaders!', 'Kan du bygga en dator till Roblox och Minecraft?'] },
-  { id: 'gaming', name: 'Gamingdator', years: [2010, 2026], tier: [2, 3], gpu: 'need', fans: 0.4, rgb: true, fee: 950, xp: 22,
-    msgs: ['Fortnite i hög fps, tack!', 'Jag vill spela nya spel med kompisarna.'] },
-  { id: 'stream', name: 'Streamingdator', years: [2014, 2026], tier: [3, 4], gpu: 'need', fans: 0.7, rgb: true, fee: 1100, xp: 28,
-    msgs: ['Jag ska börja streama! Den måste klara spel och sändning samtidigt.'] },
-  { id: 'vr', name: 'VR-dator', years: [2016, 2026], tier: [4, 5], gpu: 'need', fans: 0.6, fee: 1300, xp: 30,
-    msgs: ['Vi har köpt VR-glasögon – nu behövs en dator som orkar!'] },
-  { id: 'ai', name: '3D- & AI-arbetsstation', years: [2020, 2026], tier: [4, 5], gpu: 'need', fans: 0.6, fee: 1500, xp: 34,
-    msgs: ['Jag renderar 3D-filmer och tränar AI-modeller.', 'Min forskargrupp behöver en riktig räknemaskin.'] },
-  { id: 'drom', name: 'Drömdatorn', years: [2008, 2026], tier: [5, 5], gpu: 'need', fans: 0.9, rgb: true, fee: 1800, xp: 40,
-    msgs: ['Pengar spelar ingen roll. Jag vill ha det bästa som finns!'] },
+  { id: 'kontor', name: $t('Kontorsdator'), years: [2013, 2026], tier: [1, 1], gpu: 'auto', fee: 700, xp: 12,
+    msgs: [$t('Jag behöver en enkel dator till jobbet – mejl och kalkylark.'), $t('Något stabilt för att betala räkningar och ringa videosamtal.')] },
+  { id: 'skola', name: $t('Skoldator'), years: [2010, 2026], tier: [1, 2], gpu: 'auto', fee: 700, xp: 14,
+    msgs: [$t('Jag börjar gymnasiet och behöver en dator att plugga på.'), $t('Jag ska lära mig programmera!')] },
+  { id: 'minecraft', name: $t('Minecraft-dator'), years: [2011, 2026], tier: [1, 2], gpu: 'need', fee: 800, xp: 18,
+    msgs: [$t('Jag vill spela Minecraft med shaders!'), $t('Kan du bygga en dator till Roblox och Minecraft?')] },
+  { id: 'gaming', name: $t('Gamingdator'), years: [2010, 2026], tier: [2, 3], gpu: 'need', fans: 0.4, rgb: true, fee: 950, xp: 22,
+    msgs: [$t('Fortnite i hög fps, tack!'), $t('Jag vill spela nya spel med kompisarna.')] },
+  { id: 'stream', name: $t('Streamingdator'), years: [2014, 2026], tier: [3, 4], gpu: 'need', fans: 0.7, rgb: true, fee: 1100, xp: 28,
+    msgs: [$t('Jag ska börja streama! Den måste klara spel och sändning samtidigt.')] },
+  { id: 'vr', name: $t('VR-dator'), years: [2016, 2026], tier: [4, 5], gpu: 'need', fans: 0.6, fee: 1300, xp: 30,
+    msgs: [$t('Vi har köpt VR-glasögon – nu behövs en dator som orkar!')] },
+  { id: 'ai', name: $t('3D- & AI-arbetsstation'), years: [2020, 2026], tier: [4, 5], gpu: 'need', fans: 0.6, fee: 1500, xp: 34,
+    msgs: [$t('Jag renderar 3D-filmer och tränar AI-modeller.'), $t('Min forskargrupp behöver en riktig räknemaskin.')] },
+  { id: 'drom', name: $t('Drömdatorn'), years: [2008, 2026], tier: [5, 5], gpu: 'need', fans: 0.9, rgb: true, fee: 1800, xp: 40,
+    msgs: [$t('Pengar spelar ingen roll. Jag vill ha det bästa som finns!')] },
 ];
 export const TEMPLATE = Object.fromEntries(TEMPLATES.map((t) => [t.id, t]));
 export const templatesFor = (year) => TEMPLATES.filter((t) => year >= t.years[0] && year <= t.years[1]);
@@ -141,11 +142,11 @@ export function productOrder(game, names) {
   const wantGame = hasShelf && games.length && Math.random() < 0.5;
   const p = wantGame ? pickW(games) : pickW(cons);
   let msg;
-  if (p.cat === 'spel') msg = rnd([`Har ni ${p.name} till ${PLATFORM_NAME[p.platform] || p.platform}?`, `${p.name}! Alla i klassen har det.`, `Jag vill köpa ${p.name}.`]);
-  else if (shown(p)) msg = rnd([`Jag vill köpa en ${p.name}!`, `Den där ${p.name} i TV-hörnan – jag tar den.`, `Får jag prova ${p.name}? Jag tar en om den är bra.`]);
+  if (p.cat === 'spel') msg = rnd([$t`Har ni ${p.name} till ${PLATFORM_NAME[p.platform] || p.platform}?`, $t`${p.name}! Alla i klassen har det.`, $t`Jag vill köpa ${p.name}.`]);
+  else if (shown(p)) msg = rnd([$t`Jag vill köpa en ${p.name}!`, $t`Den där ${p.name} i TV-hörnan – jag tar den.`, $t`Får jag prova ${p.name}? Jag tar en om den är bra.`]);
   else {
     const newest = Math.max(0, ...ownedCons.map((k) => k.year));
-    msg = ownedCons.length && newest < year - 4 ? rnd([`Dålig grafik på det ni har … har ni inte ${p.name}?`, `Har ni inget nyare? ${p.name}?`]) : rnd([`Har ni ingen ${p.name}? Alla har en!`, `Jag letar efter en ${p.name}.`]);
+    msg = ownedCons.length && newest < year - 4 ? rnd([$t`Dålig grafik på det ni har … har ni inte ${p.name}?`, $t`Har ni inget nyare? ${p.name}?`]) : rnd([$t`Har ni ingen ${p.name}? Alla har en!`, $t`Jag letar efter en ${p.name}.`]);
   }
   return { template: 'produkt', title: p.name, name: rnd(names), msg, items: [{ cat: p.cat, part: p.id }], year, product: p.id };
 }
@@ -159,7 +160,7 @@ export function modelOrder(game, names) {
   for (const x of list) { r -= w(x); if (r <= 0) { m = x; break; } }
   const items = m.parts.filter((id) => DB.part[id]).map((id) => ({ cat: DB.part[id].cat, part: id }));
   if (!items.length) return null;
-  const msg = rnd([`Jag läste om ${m.name} i Datormagazin – jag vill ha en!`, `Grannen har en ${m.name}. Jag vill ha en likadan.`, `Har ni ${m.name} kvar?`, ...(m.review.hof ? [`${m.name}, tack. Den med de fina betygen.`] : [])]);
+  const msg = rnd([$t`Jag läste om ${m.name} i Datormagazin – jag vill ha en!`, $t`Grannen har en ${m.name}. Jag vill ha en likadan.`, $t`Har ni ${m.name} kvar?`, ...(m.review.hof ? [$t`${m.name}, tack. Den med de fina betygen.`] : [])]);
   const cost = items.reduce((s, it) => s + DB.part[it.part].cost, 0);
   return { template: 'modell', title: m.name, name: rnd(names), msg, items, year: game.year, model: m.id, price: m.price, fee: Math.max(300, m.price - cost) };
 }
@@ -247,7 +248,7 @@ export function generateOrder(game, names) {
   items.sort((a, b) => CAT_ORDER.indexOf(a.cat) - CAT_ORDER.indexOf(b.cat));
   let msg = rnd(t.msgs);
   const choice = items.filter((x) => x.choice);
-  if (choice.length) msg += ' ' + choice.map((x) => ({ case: 'chassit', psu: 'nätagget', cooler: 'kylaren' })[x.cat]).join(' och ') + ' får du välja!';
+  if (choice.length) msg += ' ' + choice.map((x) => ({ case: $t('chassit'), psu: $t('nätagget'), cooler: $t('kylaren') })[x.cat]).join($t(' och ')) + $t(' får du välja!');
   return { template: t.id, title: t.name, name: rnd(names), msg, items, year };
 }
 
@@ -299,9 +300,9 @@ export function tutorialOrder(i, game) {
     else if (better && !gpu) build = [...build, better];   // datorn hade inget grafikkort – nu får den ett
   }
   const msgs = {
-    0: `Hej! Jag behöver min första dator – ${tpl.name.toLowerCase()}. Kan du hjälpa mig?`,
-    1: 'Tjena! Jag vill ha en likadan dator som grannen fick.',
-    2: build.some((p) => p.cat === 'gpu') && st.builds?.[1]?.some((p) => p.cat === 'gpu') ? 'Jag vill ha en dator med ett bättre grafikkort – går det?' : 'Jag vill ha en dator med ett riktigt grafikkort – går det?',
+    0: $t`Hej! Jag behöver min första dator – ${tpl.name.toLowerCase()}. Kan du hjälpa mig?`,
+    1: $t('Tjena! Jag vill ha en likadan dator som grannen fick.'),
+    2: build.some((p) => p.cat === 'gpu') && st.builds?.[1]?.some((p) => p.cat === 'gpu') ? $t('Jag vill ha en dator med ett bättre grafikkort – går det?') : $t('Jag vill ha en dator med ett riktigt grafikkort – går det?'),
   };
   return {
     template: tpl.id, title: tpl.name, name: TUTOR_NAMES[i], msg: msgs[i], guided: i === 0, tutorial: i, year,
@@ -385,9 +386,9 @@ export function xpFor(order) { return order.consoleRepair ? konXp(order) : order
 // Vad kunden betalar: delarnas butikspris + montering (produkter: pris × värdefaktor för året)
 // tillval på ett bygge: överklockning +12 %, garanti +8 %, burn-in-test fast avgift
 export const OPTS = [
-  { id: 'oc', name: 'Överklocka', icon: '⚡', pct: 0.12, year: 1990, desc: '+12 % – men ostabilt utan burn-in: 30 % risk att kunden muttrar.' },
-  { id: 'burnin', name: 'Burn-in-test', icon: '🔥', fee: 200, year: 1983, desc: 'Ett dygn under last innan leverans. Tar bort risken med överklockning.' },
-  { id: 'garanti', name: '3 års garanti', icon: '🛡️', pct: 0.08, year: 1983, desc: '+8 % – och nöjda kunder berättar om det (rykte).' },
+  { id: 'oc', name: $t('Överklocka'), icon: '⚡', pct: 0.12, year: 1990, desc: $t('+12 % – men ostabilt utan burn-in: 30 % risk att kunden muttrar.') },
+  { id: 'burnin', name: $t('Burn-in-test'), icon: '🔥', fee: 200, year: 1983, desc: $t('Ett dygn under last innan leverans. Tar bort risken med överklockning.') },
+  { id: 'garanti', name: $t('3 års garanti'), icon: '🛡️', pct: 0.08, year: 1983, desc: $t('+8 % – och nöjda kunder berättar om det (rykte).') },
 ];
 export const optsFor = (year) => OPTS.filter((o) => o.year <= year);
 export function priceFor(order, chosen = {}) {

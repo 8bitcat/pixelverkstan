@@ -1,6 +1,7 @@
 // Kompatibilitetsregler för alla epoker (1983–2026). Används både när kunder
 // beställer (generatorn) och när man bygger (layout.canPlace/bootCheck).
 import { BOARD_FORMS } from './parts/canon.js';
+import { $t } from '../../core/i18n.js';
 
 export const profileOf = (form) => BOARD_FORMS[form]?.profile || 'ATX';
 
@@ -54,16 +55,16 @@ export function mediaFitsMb(md, mb) {
 // Nätagg mot kort + delar
 export function psuFits(psu, mb, cpu, gpu) {
   const at = profileOf(mb.form) === 'AT';
-  if (at !== (psu.form === 'AT')) return { ok: false, why: at ? 'AT-kortet behöver ett AT-nätagg (P8/P9)' : 'ATX-kortet behöver ett ATX-nätagg' };
+  if (at !== (psu.form === 'AT')) return { ok: false, why: at ? $t('AT-kortet behöver ett AT-nätagg (P8/P9)') : $t('ATX-kortet behöver ett ATX-nätagg') };
   if (!at) {
-    if (mb.power === 'ATX24' && psu.main !== 'ATX24') return { ok: false, why: 'kortet behöver 24-pin ATX-ström' };
-    if (mb.cpuPower === 'EPS8' && psu.cpu !== 'EPS8') return { ok: false, why: 'kortet behöver 8-pin CPU-ström (EPS)' };
-    if (mb.cpuPower === 'ATX12V4' && !psu.cpu) return { ok: false, why: 'kortet behöver 4-pin ATX12V-ström' };
+    if (mb.power === 'ATX24' && psu.main !== 'ATX24') return { ok: false, why: $t('kortet behöver 24-pin ATX-ström') };
+    if (mb.cpuPower === 'EPS8' && psu.cpu !== 'EPS8') return { ok: false, why: $t('kortet behöver 8-pin CPU-ström (EPS)') };
+    if (mb.cpuPower === 'ATX12V4' && !psu.cpu) return { ok: false, why: $t('kortet behöver 4-pin ATX12V-ström') };
   }
   if (gpu) {
     const p8 = psu.pcie.filter((x) => x === 'pcie8').length;
     const need = { molex: psu.molex > 0, pcie6: psu.pcie.length > 0, pcie8: p8 >= 1, '2xpcie8': p8 >= 2, '3xpcie8': p8 >= 3, '12vhpwr': psu.v12vhpwr || p8 >= 3 }[gpu.pwr];
-    if (gpu.pwr && !need) return { ok: false, why: `grafikkortet behöver ${gpu.pwr === '12vhpwr' ? '12V-2x6-kontakt' : gpu.pwr}` };
+    if (gpu.pwr && !need) return { ok: false, why: $t`grafikkortet behöver ${gpu.pwr === '12vhpwr' ? '12V-2x6-kontakt' : gpu.pwr}` };
   }
   return { ok: true };
 }

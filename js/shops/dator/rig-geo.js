@@ -2,6 +2,7 @@
 // Används av byggreglerna (rig.js) och av grafiken (art-base.js).
 import { FAN_SLOTS } from './geom.js';
 import { profileOf } from './compat.js';
+import { $t } from '../../core/i18n.js';
 
 export const BOARD_Z = 0.8;
 export const CARD_Z = 3.9;
@@ -132,15 +133,15 @@ export function boardPorts(kind, mb) {
     if (mb.cpuPower) port('CPU_PWR', mb.cpuPower === 'EPS8' ? 'eps8' : 'atx12v4', mb.cpuPower === 'EPS8' ? 'CPU_PWR (8-pin)' : 'ATX12V (4-pin)', mb.cpuPower === 'EPS8' ? [3.7, 4.9, 11.45, 12.05, 0.45] : [3.7, 4.3, 11.45, 12.05, 0.45]);
     port('F_PANEL', 'fpanel', 'F_PANEL', [11.0, 12.3, 22.75, 23.25, 0.3]);
     if (y >= 2001) port('USB_FRONT', 'usb2', 'USB 2.0', [8.2, 9.0, 22.75, 23.25, 0.35]);
-    if (y >= 2003 && mb.audio) port('AUDIO_FRONT', 'audio', 'Ljud fram', [4.0, 5.0, 22.75, 23.25, 0.35]);
+    if (y >= 2003 && mb.audio) port('AUDIO_FRONT', 'audio', $t('Ljud fram'), [4.0, 5.0, 22.75, 23.25, 0.35]);
   }
   if (fanHdr) {
     port('CPU_FAN', fanConn, 'CPU_FAN', [5.4, 6.0, 11.55, 11.85, 0.3]);
     port('SYS_FAN1', fanConn, 'SYS_FAN1', [13.3, 13.9, 13.25, 13.55, 0.3]);
     if (y >= 2002) port('SYS_FAN2', fanConn, 'SYS_FAN2', [13.3, 13.9, 19.0, 19.3, 0.3]);
   }
-  if (ide) { port('IDE1', 'ide', 'IDE 1 (primär)', [12.6, 13.15, 7.3, 10.2, 0.4]); port('IDE2', 'ide', 'IDE 2 (sekundär)', [13.3, 13.85, 7.3, 10.2, 0.4]); }
-  if (mb.floppy) port('FDD', 'floppy', 'FDD (diskett)', [12.6, 13.15, 10.5, 12.5, 0.4]);
+  if (ide) { port('IDE1', 'ide', $t('IDE 1 (primär)'), [12.6, 13.15, 7.3, 10.2, 0.4]); port('IDE2', 'ide', $t('IDE 2 (sekundär)'), [13.3, 13.85, 7.3, 10.2, 0.4]); }
+  if (mb.floppy) port('FDD', 'floppy', $t('FDD (diskett)'), [12.6, 13.15, 10.5, 12.5, 0.4]);
   if (sata) { port('SATA_1', 'satad', 'SATA 1', [13.25, 13.95, 16.2, 16.95, 0.35]); port('SATA_2', 'satad', 'SATA 2', [13.25, 13.95, 17.05, 17.8, 0.35]); }
   return P;
 }

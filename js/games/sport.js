@@ -2,6 +2,7 @@
 // B = pass), 'basket' (halvplan, ladda kastet med A), 'track' (100 m: hamra vänster/höger växelvis)
 // och 'tennis' (racket mot datorn, A = hårt slag). NHL 94, FIFA, NBA Jam, Summer Games, Wii Sports.
 import { W, H, R, text, centered, hud, overBox, rnd, irnd, clamp } from './common.js';
+import { $t } from '../core/i18n.js';
 
 export function create(skin = {}) {
   const S = { mode: 'soccer', ...skin };
@@ -20,7 +21,7 @@ export function create(skin = {}) {
     g.t += dt;
     if (g.over) { if (inp.start) Object.assign(g, create(skin)); return; }
     if (g.msgT > 0) { g.msgT -= dt; if (g.msgT <= 0) reset(); return; }
-    g.time -= dt; if (g.time <= 0) { g.over = true; g.msg = g.goals[0] > g.goals[1] ? 'DU VANN!' : g.goals[0] === g.goals[1] ? 'OAVGJORT' : 'FÖRLUST'; return; }
+    g.time -= dt; if (g.time <= 0) { g.over = true; g.msg = g.goals[0] > g.goals[1] ? $t('DU VANN!') : g.goals[0] === g.goals[1] ? $t('OAVGJORT') : $t('FÖRLUST'); return; }
     const b = g.ball, sp = (ice ? 78 : 66) * dt, me = nearest(g.a);
     g.kickT = Math.max(0, (g.kickT || 0) - dt);
     let dx = 0, dy = 0; if (inp.left) dx -= sp; if (inp.right) dx += sp; if (inp.up) dy -= sp; if (inp.down) dy += sp;
@@ -32,8 +33,8 @@ export function create(skin = {}) {
     b.x += b.vx * dt; b.y += b.vy * dt; const fr = ice ? 0.6 : 0.25; b.vx *= Math.pow(fr, dt); b.vy *= Math.pow(fr, dt);
     if (b.y < OY + 2 || b.y > OY + FH - 2) { b.vy *= -0.8; b.y = clamp(b.y, OY + 2, OY + FH - 2); }
     const inGoalY = b.y > gy0 && b.y < gy0 + GOAL;
-    if (b.x < 4) { if (inGoalY) { g.goals[1]++; g.msg = 'MÅL FÖR DATORN'; g.msgT = 1.5; return; } b.vx *= -0.8; b.x = 4; }
-    if (b.x > W - 4) { if (inGoalY) { g.goals[0]++; g.score += 100 + Math.round(g.time); g.msg = 'MÅÅÅL!'; g.msgT = 1.5; return; } b.vx *= -0.8; b.x = W - 4; }
+    if (b.x < 4) { if (inGoalY) { g.goals[1]++; g.msg = $t('MÅL FÖR DATORN'); g.msgT = 1.5; return; } b.vx *= -0.8; b.x = 4; }
+    if (b.x > W - 4) { if (inGoalY) { g.goals[0]++; g.score += 100 + Math.round(g.time); g.msg = $t('MÅÅÅL!'); g.msgT = 1.5; return; } b.vx *= -0.8; b.x = W - 4; }
     if (g.kickT <= 0) {
       for (const p of [...g.a, ...g.b]) if (Math.hypot(p.x - b.x, p.y - b.y) < 7) { g.own = p; break; }
       if (g.own) { b.x = g.own.x + (g.own.team ? -5 : 5); b.y = g.own.y + 2; if (Math.random() < dt * 0.4 && g.own.team) g.own = null; }
@@ -52,7 +53,7 @@ export function create(skin = {}) {
     for (const p of [...g.a, ...g.b]) { const c = p.team ? (ice ? '#e23b5a' : '#f4f2ec') : (ice ? '#3a78d8' : '#e23b5a'); R(ctx, p.x - 2, p.y - 8, 4, 4, '#f6d7bf'); R(ctx, p.x - 3, p.y - 4, 6, 5, c); R(ctx, p.x - 3, p.y + 1 + (p.fr ? 1 : 0), 2, 3, '#2d3a5c'); R(ctx, p.x + 1, p.y + 1 + (p.fr ? 0 : 1), 2, 3, '#2d3a5c'); if (ice) R(ctx, p.x + (p.team ? -6 : 3), p.y, 4, 1, '#5a3d2b'); }
     const me = nearest(g.a); R(ctx, me.x - 1, me.y - 13, 3, 3, '#f0e030');
     const b = g.ball; if (ice) R(ctx, b.x - 2, b.y - 1, 4, 2, '#1a1a1e'); else { R(ctx, b.x - 2, b.y - 2, 4, 4, '#f4f2ec'); R(ctx, b.x - 1, b.y - 1, 2, 2, '#1a1a1e'); }
-    hud(ctx, g.score, -1, `${g.goals[0]} - ${g.goals[1]}   ${Math.ceil(g.time)} S   A=SKOTT B=PASS`);
+    hud(ctx, g.score, -1, $t`${g.goals[0]} - ${g.goals[1]}   ${Math.ceil(g.time)} S   A=SKOTT B=PASS`);
     if (g.msgT > 0) centered(ctx, g.msg, 70, '#f0e030', true);
     if (g.over) overBox(ctx, g.msg, `${g.goals[0]} - ${g.goals[1]}`);
   };
@@ -76,7 +77,7 @@ function basket(S, skin) {
       else if (g.charge > 0) { const dist = Math.hypot(p.x - HOOP.x, p.y - HOOP.y), sweet = Math.abs(g.charge - 0.75) < 0.12, blocked = Math.hypot(d.x - p.x, d.y - p.y) < 14; const ok = sweet && !blocked && Math.random() < 1.05 - dist / 220; g.shot = { x: p.x, y: p.y, t: 0, ok, pts: dist > 90 ? 3 : 2 }; g.charge = 0; }
     } else {
       const s = g.shot; s.t += dt; const f = Math.min(1, s.t / 0.9); s.x = g.p.x + (HOOP.x - g.p.x) * f + (s.ok ? 0 : (f > 0.5 ? (f - 0.5) * 40 : 0)); s.y = g.p.y + (HOOP.y - g.p.y) * f - Math.sin(f * Math.PI) * 50;
-      if (f >= 1) { if (s.ok) { g.score += s.pts * 100; g.made++; g.msg = s.pts === 3 ? 'TREPOÄNGARE!' : 'MÅL!'; } else g.msg = 'MISS'; g.msgT = 0.8; g.shot = null; g.p.x = rnd(40, W - 40); g.p.y = rnd(70, 140); }
+      if (f >= 1) { if (s.ok) { g.score += s.pts * 100; g.made++; g.msg = s.pts === 3 ? $t('TREPOÄNGARE!') : $t('MÅL!'); } else g.msg = 'MISS'; g.msgT = 0.8; g.shot = null; g.p.x = rnd(40, W - 40); g.p.y = rnd(70, 140); }
     }
   };
   g.draw = (ctx) => {
@@ -87,9 +88,9 @@ function basket(S, skin) {
     const p = g.p; R(ctx, p.x - 2, p.y - 10, 4, 4, '#f6d7bf'); R(ctx, p.x - 3, p.y - 6, 6, 6, '#e23b5a'); R(ctx, p.x - 3, p.y + (p.fr ? 1 : 0), 2, 4, '#1a1a1e'); R(ctx, p.x + 1, p.y + (p.fr ? 0 : 1), 2, 4, '#1a1a1e');
     if (g.shot) R(ctx, g.shot.x - 2, g.shot.y - 2, 5, 5, '#e07a2e'); else R(ctx, p.x + 4, p.y - 4 + Math.round(Math.sin(g.t * 12) * 2), 4, 4, '#e07a2e');
     if (g.charge > 0) { R(ctx, p.x - 10, p.y - 18, 20, 4, '#1a1a1e'); R(ctx, p.x - 10, p.y - 18, 20 * g.charge, 4, Math.abs(g.charge - 0.75) < 0.12 ? '#3fb04a' : '#f0e030'); R(ctx, p.x - 10 + 20 * 0.75 - 1, p.y - 19, 2, 6, '#f4f2ec'); }
-    hud(ctx, g.score, -1, `${Math.ceil(g.time)} S   ${g.made} I KORGEN   HÅLL A, SLÄPP I GRÖNT`);
+    hud(ctx, g.score, -1, $t`${Math.ceil(g.time)} S   ${g.made} I KORGEN   HÅLL A, SLÄPP I GRÖNT`);
     if (g.msgT > 0) centered(ctx, g.msg, 90, '#f0e030', true);
-    if (g.over) overBox(ctx, 'SLUT', `${g.score} POÄNG`);
+    if (g.over) overBox(ctx, $t('SLUT'), $t`${g.score} POÄNG`);
   };
   return g;
 }
@@ -105,7 +106,7 @@ function track(S, skin) {
     if (inp.leftHit && g.last !== 'l') { g.v += 9; g.last = 'l'; } if (inp.rightHit && g.last !== 'r') { g.v += 9; g.last = 'r'; }
     g.v = Math.max(0, g.v - 14 * dt); g.x += g.v * dt;
     g.cv = 38 + Math.sin(g.t * 3) * 6 + g.heat * 3; g.cx += g.cv * dt;
-    if (g.x >= 100 || g.cx >= 100) { g.done = true; const won = g.x >= g.cx; g.score += won ? 500 + Math.max(0, Math.round((14 - g.time) * 50)) : 100; g.msg = won ? `VANN! ${g.time.toFixed(2)} S` : 'DATORN VANN'; }
+    if (g.x >= 100 || g.cx >= 100) { g.done = true; const won = g.x >= g.cx; g.score += won ? 500 + Math.max(0, Math.round((14 - g.time) * 50)) : 100; g.msg = won ? $t`VANN! ${g.time.toFixed(2)} S` : $t('DATORN VANN'); }
   };
   g.draw = (ctx) => {
     R(ctx, 0, 0, W, 60, '#7ab0e0'); R(ctx, 0, 60, W, 100, '#c04a3a');
@@ -115,10 +116,10 @@ function track(S, skin) {
     R(ctx, 220 - cam, 60, 3, 92, '#f0e030');
     const run = (x, y, col) => { const fr = Math.floor(g.t * 12) % 2; R(ctx, x - 2, y - 14, 4, 4, '#f6d7bf'); R(ctx, x - 3, y - 10, 6, 6, col); R(ctx, x - 5 + (fr ? 6 : 0), y - 4, 3, 4, col); R(ctx, x + 2 - (fr ? 6 : 0), y - 4, 3, 4, col); };
     run(g.x * 2 - cam + 20, 92, '#3a78d8'); run(g.cx * 2 - cam + 20, 114, '#e23b5a');
-    text(ctx, 'DU', 4, 78, '#3a78d8'); text(ctx, 'CPU', 4, 100, '#e23b5a');
-    hud(ctx, g.score, -1, `HEAT ${g.heat}/3   ${g.time.toFixed(2)} S   HAMRA VÄNSTER/HÖGER`);
+    text(ctx, $t('DU'), 4, 78, '#3a78d8'); text(ctx, 'CPU', 4, 100, '#e23b5a');
+    hud(ctx, g.score, -1, $t`HEAT ${g.heat}/3   ${g.time.toFixed(2)} S   HAMRA VÄNSTER/HÖGER`);
     if (g.done) centered(ctx, g.msg, 30, '#f0e030', true);
-    if (g.over) overBox(ctx, 'LOPPET SLUT', `${g.score} POÄNG`);
+    if (g.over) overBox(ctx, $t('LOPPET SLUT'), $t`${g.score} POÄNG`);
   };
   return g;
 }
@@ -138,7 +139,7 @@ function tennis(S, skin) {
     if (b.vy > 0 && b.y > H - 16 && b.y < H - 10 && Math.abs(b.x - p.x) < 14) { b.vy = -Math.abs(b.vy) * (inp.a ? 1.25 : 1); b.vx += (b.x - p.x) * 6; g.score += 10; }
     if (b.vy < 0 && b.y < 22 && b.y > 16 && Math.abs(b.x - g.c.x) < 12) { b.vy = Math.abs(b.vy); b.vx += (b.x - g.c.x) * 5 + rnd(-20, 20); }
     if (b.y > H) { g.pts[1]++; g.serve(); } if (b.y < 0) { g.pts[0]++; g.score += 100; g.serve(); }
-    if (g.pts[0] >= 5 || g.pts[1] >= 5) { g.over = true; g.msg = g.pts[0] >= 5 ? 'GAME, SET, MATCH!' : 'DATORN VANN'; }
+    if (g.pts[0] >= 5 || g.pts[1] >= 5) { g.over = true; g.msg = g.pts[0] >= 5 ? 'GAME, SET, MATCH!' : $t('DATORN VANN'); }
   };
   g.serve = () => { g.ball = { x: W / 2, y: H / 2, vx: rnd(-60, 60), vy: (Math.random() < 0.5 ? 1 : -1) * 90 }; g.serveT = 0.8; };
   g.draw = (ctx) => {
@@ -147,7 +148,7 @@ function tennis(S, skin) {
     R(ctx, g.p.x - 12, H - 12, 24, 4, '#e23b5a'); R(ctx, g.p.x - 2, H - 10, 4, 6, '#f6d7bf');
     R(ctx, g.c.x - 12, 16, 24, 4, '#3a78d8'); R(ctx, g.c.x - 2, 12, 4, 6, '#e0a97f');
     const b = g.ball; R(ctx, b.x - 2, b.y - 2, 4, 4, '#f0e030');
-    hud(ctx, g.score, -1, `${g.pts[0]} - ${g.pts[1]}   FÖRST TILL 5   A = HÅRT`);
+    hud(ctx, g.score, -1, $t`${g.pts[0]} - ${g.pts[1]}   FÖRST TILL 5   A = HÅRT`);
     if (g.over) overBox(ctx, g.msg, `${g.pts[0]} - ${g.pts[1]}`);
   };
   return g;

@@ -1,37 +1,38 @@
 // Kontakttyper: pixlade ikoner (för lådan) + hur kablarna ritas i byggvyn.
 import { shade, rainbow } from '../../core/raster.js';
+import { $t } from '../../core/i18n.js';
 
 // type → { name, pins (text), color, width (px i lågupplöst lager), fits (förklaring) }
 export const CONN = {
   // ---- ström från nätagget ----
-  at6:     { name: 'P8/P9 (AT-ström)', color: 0xf2f2ee, stripe: 0x1c1c1c, width: 4, wires: [0x1c1c1c, 0x1c1c1c, 0xd83030, 0xe8c030, 0x2c6fb7, 0xf2f2ee], desc: 'två vita 6-stiftskontakter – de svarta sladdarna ska mötas i mitten' },
-  atx20:   { name: '20-pin ATX', color: 0xf2f2ee, stripe: 0xe8c030, width: 4, wires: [0xe8c030, 0xd83030, 0x1c1c1c, 0xf07a1a, 0x8a3fc0], desc: 'vit kontakt med 20 stift i två rader och en hake' },
-  atx24:   { name: '24-pin ATX', color: 0x1c1c1c, stripe: 0x3a3a3a, width: 4, desc: 'bred kontakt med 24 stift i två rader' },
-  atx12v4: { name: '4-pin ATX12V (P4)', color: 0xf2f2ee, stripe: 0xe8c030, width: 3, wires: [0xe8c030, 0x1c1c1c], desc: 'fyrkantig vit kontakt med 4 stift – gul och svart sladd' },
-  eps8:    { name: '8-pin CPU (EPS)', color: 0x1c1c1c, stripe: 0xe8c030, width: 3, desc: '8 stift, fyrkantiga och rundade hål i ett visst mönster' },
-  molex:   { name: 'Molex (4-pin)', color: 0xf2f2ee, stripe: 0xe8c030, width: 3, wires: [0xe8c030, 0x1c1c1c, 0x1c1c1c, 0xd83030], desc: 'stor vit kontakt med 4 runda stift och avfasade hörn' },
-  berg:    { name: 'Diskettström (Berg)', color: 0xf2f2ee, stripe: 0xd83030, width: 2, wires: [0xe8c030, 0x1c1c1c, 0xd83030], desc: 'liten vit kontakt med 4 stift' },
-  pcie6:   { name: '6-pin PCIe', color: 0x1c1c1c, stripe: 0xe8c030, width: 3, desc: '6 stift i två rader' },
-  pcie8:   { name: '8-pin PCIe', color: 0x1c1c1c, stripe: 0x45b964, width: 3, desc: '6+2 stift – ser ut som CPU-kontakten men hacken sitter annorlunda' },
-  '2xpcie8': { name: '2× 8-pin PCIe', color: 0x1c1c1c, stripe: 0x45b964, width: 4, desc: 'två 8-pin PCIe-kontakter bredvid varandra' },
-  '3xpcie8': { name: '3× 8-pin PCIe', color: 0x1c1c1c, stripe: 0x45b964, width: 5, desc: 'tre 8-pin PCIe-kontakter i rad' },
-  '12vhpwr': { name: '12V-2x6 (16-pin)', color: 0x1c1c1c, stripe: 0x7ee8fa, width: 3, desc: 'liten kontakt med 12 stift + 4 små signalstift' },
-  satap:   { name: 'SATA-ström', color: 0x1c1c1c, stripe: 0xe07a2e, width: 2, desc: 'platt L-formad kontakt, 15 stift' },
+  at6:     { name: $t('P8/P9 (AT-ström)'), color: 0xf2f2ee, stripe: 0x1c1c1c, width: 4, wires: [0x1c1c1c, 0x1c1c1c, 0xd83030, 0xe8c030, 0x2c6fb7, 0xf2f2ee], desc: $t('två vita 6-stiftskontakter – de svarta sladdarna ska mötas i mitten') },
+  atx20:   { name: '20-pin ATX', color: 0xf2f2ee, stripe: 0xe8c030, width: 4, wires: [0xe8c030, 0xd83030, 0x1c1c1c, 0xf07a1a, 0x8a3fc0], desc: $t('vit kontakt med 20 stift i två rader och en hake') },
+  atx24:   { name: '24-pin ATX', color: 0x1c1c1c, stripe: 0x3a3a3a, width: 4, desc: $t('bred kontakt med 24 stift i två rader') },
+  atx12v4: { name: '4-pin ATX12V (P4)', color: 0xf2f2ee, stripe: 0xe8c030, width: 3, wires: [0xe8c030, 0x1c1c1c], desc: $t('fyrkantig vit kontakt med 4 stift – gul och svart sladd') },
+  eps8:    { name: '8-pin CPU (EPS)', color: 0x1c1c1c, stripe: 0xe8c030, width: 3, desc: $t('8 stift, fyrkantiga och rundade hål i ett visst mönster') },
+  molex:   { name: 'Molex (4-pin)', color: 0xf2f2ee, stripe: 0xe8c030, width: 3, wires: [0xe8c030, 0x1c1c1c, 0x1c1c1c, 0xd83030], desc: $t('stor vit kontakt med 4 runda stift och avfasade hörn') },
+  berg:    { name: $t('Diskettström (Berg)'), color: 0xf2f2ee, stripe: 0xd83030, width: 2, wires: [0xe8c030, 0x1c1c1c, 0xd83030], desc: $t('liten vit kontakt med 4 stift') },
+  pcie6:   { name: '6-pin PCIe', color: 0x1c1c1c, stripe: 0xe8c030, width: 3, desc: $t('6 stift i två rader') },
+  pcie8:   { name: '8-pin PCIe', color: 0x1c1c1c, stripe: 0x45b964, width: 3, desc: $t('6+2 stift – ser ut som CPU-kontakten men hacken sitter annorlunda') },
+  '2xpcie8': { name: '2× 8-pin PCIe', color: 0x1c1c1c, stripe: 0x45b964, width: 4, desc: $t('två 8-pin PCIe-kontakter bredvid varandra') },
+  '3xpcie8': { name: '3× 8-pin PCIe', color: 0x1c1c1c, stripe: 0x45b964, width: 5, desc: $t('tre 8-pin PCIe-kontakter i rad') },
+  '12vhpwr': { name: '12V-2x6 (16-pin)', color: 0x1c1c1c, stripe: 0x7ee8fa, width: 3, desc: $t('liten kontakt med 12 stift + 4 små signalstift') },
+  satap:   { name: $t('SATA-ström'), color: 0x1c1c1c, stripe: 0xe07a2e, width: 2, desc: $t('platt L-formad kontakt, 15 stift') },
   // ---- data ----
-  mfm:     { name: 'MFM-flatkablar (34+20)', color: 0xa9a9a2, stripe: 0xc9323a, width: 5, ribbon: true, desc: 'två grå flatkablar: 34 stift för styrning och 20 stift för data' },
-  ide:     { name: 'IDE-flatkabel (40-pin)', color: 0xa9a9a2, stripe: 0xc9323a, width: 5, ribbon: true, desc: 'bred grå flatkabel – den röda kanten ska mot stift 1' },
-  floppy:  { name: 'Diskettkabel (34-pin)', color: 0xa9a9a2, stripe: 0xc9323a, width: 4, ribbon: true, desc: 'grå flatkabel med ett tvinnat parti – den tvinnade änden går till A:' },
-  satad:   { name: 'SATA-data', color: 0xc9323a, stripe: 0xe85a60, width: 2, desc: 'smal L-formad kontakt, 7 stift' },
-  cdaudio: { name: 'CD-ljud (4-pin)', color: 0x1c1c1c, stripe: 0xd83030, width: 1, wires: [0xd83030, 0x1c1c1c, 0xf2f2ee], desc: 'tunn kabel med liten svart 4-stiftskontakt' },
+  mfm:     { name: $t('MFM-flatkablar (34+20)'), color: 0xa9a9a2, stripe: 0xc9323a, width: 5, ribbon: true, desc: $t('två grå flatkablar: 34 stift för styrning och 20 stift för data') },
+  ide:     { name: $t('IDE-flatkabel (40-pin)'), color: 0xa9a9a2, stripe: 0xc9323a, width: 5, ribbon: true, desc: $t('bred grå flatkabel – den röda kanten ska mot stift 1') },
+  floppy:  { name: $t('Diskettkabel (34-pin)'), color: 0xa9a9a2, stripe: 0xc9323a, width: 4, ribbon: true, desc: $t('grå flatkabel med ett tvinnat parti – den tvinnade änden går till A:') },
+  satad:   { name: 'SATA-data', color: 0xc9323a, stripe: 0xe85a60, width: 2, desc: $t('smal L-formad kontakt, 7 stift') },
+  cdaudio: { name: $t('CD-ljud (4-pin)'), color: 0x1c1c1c, stripe: 0xd83030, width: 1, wires: [0xd83030, 0x1c1c1c, 0xf2f2ee], desc: $t('tunn kabel med liten svart 4-stiftskontakt') },
   // ---- fläktar, lampor, front ----
-  fan3:    { name: '3-pin fläkt', color: 0x1c1c1c, stripe: 0xd83030, width: 1, wires: [0x1c1c1c, 0xd83030, 0xe8c030], desc: 'liten kontakt med 3 stift och styrkant – passar även i 4-pin' },
-  fan4:    { name: '4-pin fläkt', color: 0x1c1c1c, stripe: 0x6a6a6a, width: 1, desc: 'liten vit kontakt med 4 stift' },
-  argb:    { name: '3-pin ARGB (5 V)', color: 0xdcdcdc, stripe: 0x9a9a9a, width: 1, desc: '3 stift med ett tomt hål (5 V-D-G)' },
-  fpanel:  { name: 'Frontpanel', color: 0xc9323a, stripe: 0x2c6fb7, width: 2, rainbow: true, desc: 'små sladdar för startknapp, reset och lampor' },
-  fpanel_at: { name: 'Frontpanel (AT)', color: 0xc9323a, stripe: 0x2c6fb7, width: 2, rainbow: true, desc: 'små sladdar för reset, turbo, lampor och högtalaren' },
-  usb2:    { name: 'USB 2.0 (9-pin)', color: 0x1c1c1c, stripe: 0x9a9a9a, width: 1, desc: 'liten svart kontakt, 9 stift i två rader' },
-  usb3:    { name: 'USB 3.0 (19-pin)', color: 0x2d63c8, stripe: 0x6f9be8, width: 2, desc: 'tjock blå kontakt med 19 stift' },
-  audio:   { name: 'HD Audio', color: 0x1c1c1c, stripe: 0x9a9a9a, width: 1, desc: '9 stift med ett spärrat hål' },
+  fan3:    { name: $t('3-pin fläkt'), color: 0x1c1c1c, stripe: 0xd83030, width: 1, wires: [0x1c1c1c, 0xd83030, 0xe8c030], desc: $t('liten kontakt med 3 stift och styrkant – passar även i 4-pin') },
+  fan4:    { name: $t('4-pin fläkt'), color: 0x1c1c1c, stripe: 0x6a6a6a, width: 1, desc: $t('liten vit kontakt med 4 stift') },
+  argb:    { name: '3-pin ARGB (5 V)', color: 0xdcdcdc, stripe: 0x9a9a9a, width: 1, desc: $t('3 stift med ett tomt hål (5 V-D-G)') },
+  fpanel:  { name: $t('Frontpanel'), color: 0xc9323a, stripe: 0x2c6fb7, width: 2, rainbow: true, desc: $t('små sladdar för startknapp, reset och lampor') },
+  fpanel_at: { name: $t('Frontpanel (AT)'), color: 0xc9323a, stripe: 0x2c6fb7, width: 2, rainbow: true, desc: $t('små sladdar för reset, turbo, lampor och högtalaren') },
+  usb2:    { name: 'USB 2.0 (9-pin)', color: 0x1c1c1c, stripe: 0x9a9a9a, width: 1, desc: $t('liten svart kontakt, 9 stift i två rader') },
+  usb3:    { name: 'USB 3.0 (19-pin)', color: 0x2d63c8, stripe: 0x6f9be8, width: 2, desc: $t('tjock blå kontakt med 19 stift') },
+  audio:   { name: 'HD Audio', color: 0x1c1c1c, stripe: 0x9a9a9a, width: 1, desc: $t('9 stift med ett spärrat hål') },
 };
 
 // Pixelikon för en kontakt (ritas 2D, rakt framifrån)

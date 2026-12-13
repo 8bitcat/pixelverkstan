@@ -1,6 +1,7 @@
 // Systemkrav: vad speldatorn klarar. Datorn räknas om till några få mått ur de riktiga delarna,
 // spelet har min- och rekommenderade krav, och resultatet är fps, ett fel eller mjukvaruläge.
 // Ingen DOM – körs även i Node (tools/spel.mjs).
+import { $t } from '../core/i18n.js';
 
 const GFX_RANK = { MDA: 0, HGC: 1, CGA: 2, EGA: 3, VGA: 4, SVGA: 5, '3D': 6 };
 
@@ -41,8 +42,8 @@ export function machineOf(parts, year) {
   const cpuScore = cpu ? cpu.mhz * (1 + 0.25 * ((cpu.cores || 1) - 1)) : 0;
   const gfx = gpu ? gpu.std : (mb?.video ? 'VGA' : 'MDA');
   return {
-    year, cpu: cpuScore, cpuName: cpu?.name || '–', ram: ram ? ram.mb : 0, vram: gpu ? gpu.vram : 0, gfx, gfxName: gpu?.name || (mb?.video ? 'inbyggd grafik' : 'ingen'),
-    sound: !!(snd || (mb?.audio && year > 1996)), name: cpu ? `${cpu.name} · ${gpu ? gpu.name : 'inbyggd grafik'}` : 'Ingen dator',
+    year, cpu: cpuScore, cpuName: cpu?.name || '–', ram: ram ? ram.mb : 0, vram: gpu ? gpu.vram : 0, gfx, gfxName: gpu?.name || (mb?.video ? $t('inbyggd grafik') : $t('ingen')),
+    sound: !!(snd || (mb?.audio && year > 1996)), name: cpu ? `${cpu.name} · ${gpu ? gpu.name : $t('inbyggd grafik')}` : $t('Ingen dator'),
   };
 }
 
@@ -52,20 +53,20 @@ export function evaluate(gameId, m) {
   if (!q) return { fps: 60, error: null, software: false };
   const old = q.year < 1995, mid = q.year < 2007;
   const out = { fps: 0, error: null, software: false, hint: '' };
-  if (!m.cpu) return { ...out, error: old ? 'No system found' : 'Ingen dator på bordet', hint: 'Sätt ihop en dator på spelbordet först.' };
-  if (m.ram < q.min.ram) return { ...out, error: old ? `Not enough memory to run this program. (${Math.round(q.min.ram * 1024)}K required)` : 'OUT OF MEMORY', hint: `Kräver ${fmtMb(q.min.ram)} minne – datorn har ${fmtMb(m.ram)}.` };
+  if (!m.cpu) return { ...out, error: old ? 'No system found' : $t('Ingen dator på bordet'), hint: $t('Sätt ihop en dator på spelbordet först.') };   // i18n-ok
+  if (m.ram < q.min.ram) return { ...out, error: old ? `Not enough memory to run this program. (${Math.round(q.min.ram * 1024)}K required)` : 'OUT OF MEMORY', hint: $t`Kräver ${fmtMb(q.min.ram)} minne – datorn har ${fmtMb(m.ram)}.` };   // i18n-ok
   if ((GFX_RANK[m.gfx] ?? 0) < (GFX_RANK[q.min.gfx] ?? 0)) {
-    if (q.min.gfx === '3D') return { ...out, error: mid ? 'No 3D accelerator found' : 'DirectX 9 compatible graphics card required', hint: 'Spelet kräver ett 3D-grafikkort.' };
-    return { ...out, error: `This game requires ${q.min.gfx}`, hint: `Grafikkortet klarar bara ${m.gfx}.` };
+    if (q.min.gfx === '3D') return { ...out, error: mid ? 'No 3D accelerator found' : 'DirectX 9 compatible graphics card required', hint: $t('Spelet kräver ett 3D-grafikkort.') };
+    return { ...out, error: `This game requires ${q.min.gfx}`, hint: $t`Grafikkortet klarar bara ${m.gfx}.` };   // i18n-ok
   }
-  if (q.min.vram && m.vram < q.min.vram) return { ...out, error: 'Out of video memory', hint: `Kräver ${fmtMb(q.min.vram)} videominne – kortet har ${fmtMb(m.vram)}.` };
-  if (m.cpu < q.min.cpu) return { ...out, error: old ? 'This program requires a faster processor' : 'Minimum system requirements not met', hint: `Processorn är för långsam (behöver ${Math.round(q.min.cpu)} MHz-poäng, har ${Math.round(m.cpu)}).` };
+  if (q.min.vram && m.vram < q.min.vram) return { ...out, error: 'Out of video memory', hint: $t`Kräver ${fmtMb(q.min.vram)} videominne – kortet har ${fmtMb(m.vram)}.` };   // i18n-ok
+  if (m.cpu < q.min.cpu) return { ...out, error: old ? 'This program requires a faster processor' : 'Minimum system requirements not met', hint: $t`Processorn är för långsam (behöver ${Math.round(q.min.cpu)} MHz-poäng, har ${Math.round(m.cpu)}).` };   // i18n-ok
   // det går – hur bra?
   const cpuK = m.cpu / q.rec.cpu, vramK = q.rec.vram ? m.vram / q.rec.vram : 1, ramK = m.ram >= q.rec.ram ? 1 : 0.7;
   let fps = q.rec.fps * Math.min(1.25, Math.min(cpuK, vramK)) * ramK;
   if (q.rec.gfx === '3D' && m.gfx !== '3D') { out.software = true; fps *= 0.45; }
   out.fps = Math.round(Math.max(4, Math.min(70, fps)));
-  out.smooth = out.fps >= 50 ? 'silkeslent' : out.fps >= 30 ? 'flyter bra' : out.fps >= 18 ? 'hackar' : out.fps >= 8 ? 'diabildsshow' : 'ospelbart';
+  out.smooth = out.fps >= 50 ? $t('silkeslent') : out.fps >= 30 ? $t('flyter bra') : out.fps >= 18 ? $t('hackar') : out.fps >= 8 ? $t('diabildsshow') : $t('ospelbart');
   return out;
 }
 export const fmtMb = (mb) => (mb < 1 ? `${Math.round(mb * 1024)} KB` : mb < 1024 ? `${Math.round(mb)} MB` : `${+(mb / 1024).toFixed(1)} GB`);

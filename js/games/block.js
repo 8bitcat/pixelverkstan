@@ -1,6 +1,7 @@
 // Fallande block i tre lägen: 'tetris' (fyll rader), 'columns' (tre ädelstenar i stapel, matcha tre
 // i rad – vågrätt, lodrätt, diagonalt) och 'lumines' (2×2-block i två färger, rensa kvadrater).
 import { W, H, R, text, hud, overBox, irnd } from './common.js';
+import { $t } from '../core/i18n.js';
 
 const PIECES = [[[1, 1, 1, 1]], [[1, 1], [1, 1]], [[0, 1, 0], [1, 1, 1]], [[1, 0, 0], [1, 1, 1]], [[0, 0, 1], [1, 1, 1]], [[1, 1, 0], [0, 1, 1]], [[0, 1, 1], [1, 1, 0]]];
 const COLS = ['#3fd0e0', '#f0e030', '#b58cff', '#3a78d8', '#e07a2e', '#3fb04a', '#e23b5a'];
@@ -42,10 +43,10 @@ export function create(skin = {}) {
     const cell = (x, y, k) => { R(ctx, OX + x * CS, OY + y * CS, CS - 1, CS - 1, COLS[k]); R(ctx, OX + x * CS, OY + y * CS, CS - 1, 1, 'rgba(255,255,255,.4)'); };
     g.board.forEach((row, y) => row.forEach((v, x) => { if (v) cell(x, y, v - 1); }));
     if (!g.over) g.cur.s.forEach((row, j) => row.forEach((v, i) => { if (v && g.cur.y + j >= 0) cell(g.cur.x + i, g.cur.y + j, g.cur.k); }));
-    text(ctx, 'NÄSTA', OX + BW * CS + 10, 12, dim);
+    text(ctx, $t('NÄSTA'), OX + BW * CS + 10, 12, dim);
     PIECES[g.next].forEach((row, j) => row.forEach((v, i) => { if (v) R(ctx, OX + BW * CS + 10 + i * 7, 20 + j * 7, 6, 6, COLS[g.next]); }));
-    text(ctx, 'RADER ' + g.lines, OX + BW * CS + 10, 50, ink); text(ctx, 'NIVÅ ' + g.level, OX + BW * CS + 10, 60, ink);
-    text(ctx, 'PIL UPP = VRID', 4, 130, dim); text(ctx, 'B = SLÄPP', 4, 138, dim);
+    text(ctx, $t('RADER ') + g.lines, OX + BW * CS + 10, 50, ink); text(ctx, $t('NIVÅ ') + g.level, OX + BW * CS + 10, 60, ink);
+    text(ctx, $t('PIL UPP = VRID'), 4, 130, dim); text(ctx, $t('B = SLÄPP'), 4, 138, dim);
     hud(ctx, g.score, -1);
     if (g.over) overBox(ctx);
   };
@@ -95,9 +96,9 @@ function columns(S, skin) {
     const gem = (x, y, c) => { const px = OX + x * CS, py = OY + y * CS; R(ctx, px + 2, py + 1, CS - 4, CS - 2, GEMS[c - 1]); R(ctx, px + 1, py + 3, CS - 2, CS - 6, GEMS[c - 1]); R(ctx, px + 3, py + 2, 2, 2, '#f4f2ec'); };
     g.board.forEach((row, y) => row.forEach((v, x) => { if (v) gem(x, y, v); }));
     if (!g.over) for (let i = 0; i < 3; i++) if (g.cur.y - i >= 0) gem(g.cur.x, g.cur.y - i, g.cur.c[i]);
-    text(ctx, 'ÄDELSTENAR', OX + BW * CS + 12, 14, '#8a8f9c'); text(ctx, String(g.jewels), OX + BW * CS + 12, 24, '#f4f2ec', true);
-    text(ctx, 'NIVÅ ' + g.level, OX + BW * CS + 12, 44, '#f4f2ec');
-    text(ctx, 'PIL UPP =', 4, 120, '#8a8f9c'); text(ctx, 'BYT ORDNING', 4, 128, '#8a8f9c'); text(ctx, 'B = SLÄPP', 4, 140, '#8a8f9c');
+    text(ctx, $t('ÄDELSTENAR'), OX + BW * CS + 12, 14, '#8a8f9c'); text(ctx, String(g.jewels), OX + BW * CS + 12, 24, '#f4f2ec', true);
+    text(ctx, $t('NIVÅ ') + g.level, OX + BW * CS + 12, 44, '#f4f2ec');
+    text(ctx, $t('PIL UPP ='), 4, 120, '#8a8f9c'); text(ctx, $t('BYT ORDNING'), 4, 128, '#8a8f9c'); text(ctx, $t('B = SLÄPP'), 4, 140, '#8a8f9c');
     if (g.flashT) R(ctx, OX, OY, BW * CS, BH * CS, 'rgba(255,255,255,.15)');
     hud(ctx, g.score, -1);
     if (g.over) overBox(ctx);
@@ -144,7 +145,7 @@ function lumines(S, skin) {
     g.board.forEach((row, y) => row.forEach((v, x) => { if (v) cell(x, y, v); }));
     if (!g.over) { const p = g.cur; if (p.y - 1 >= 0) { cell(p.x, p.y - 1, p.c[0]); cell(p.x + 1, p.y - 1, p.c[1]); } if (p.y >= 0) { cell(p.x, p.y, p.c[2]); cell(p.x + 1, p.y, p.c[3]); } }
     R(ctx, OX + g.line, OY - 4, 1, BH * CS + 8, '#3fd0e0');
-    text(ctx, `KVADRATER ${g.squares}`, 4, 14, '#f4f2ec'); text(ctx, 'PIL UPP = VRID   B = SLÄPP', 4, 150, '#8a8f9c');
+    text(ctx, $t`KVADRATER ${g.squares}`, 4, 14, '#f4f2ec'); text(ctx, $t('PIL UPP = VRID   B = SLÄPP'), 4, 150, '#8a8f9c');
     hud(ctx, g.score, -1);
     if (g.over) overBox(ctx);
   };

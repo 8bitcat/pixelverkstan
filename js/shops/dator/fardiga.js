@@ -13,34 +13,35 @@
 // Ingen DOM här – körs även i Node (tools/fardiga.mjs).
 import { composeBuild, TEMPLATE, byggAvgift } from './orders.js';
 import { retail, sizeText } from './catalog.js';
+import { $t } from '../../core/i18n.js';
 
 // form = utseendet (art-fardig.js), tpl = vad datorn är till för (en ordermall för spec och monteringsavgift),
 // q = var i prisspannet delarna väljs (0 = billigast), pal = butikens påslag, years = när serien finns
 export const LINES = [
   // ---- 80-talet ----
   { id: 'svx', brand: 'Sveadata', serie: 'XT', form: 'klon', years: [1983, 1990], tier: [1, 2], gpu: 'need', q: 0.15, pal: 0.10, tpl: 'dos-kontor',
-    color: '#d8cfb8', accent: '#3a78d8', desc: 'IBM-kompatibel klon i plåtlåda – skärm och tangentbord ingår.' },
-  { id: 'tellus', brand: 'Tellus', serie: 'Hemdator', form: 'hemdator', years: [1984, 1992], tier: [1, 2], gpu: 'need', sound: 1, q: 0.25, pal: 0.12, tpl: 'hemdator',
-    color: '#c9bfa6', accent: '#c9323a', desc: 'Hemdatorn med färgskärm. Packa upp, koppla in, spela King\'s Quest.' },
+    color: '#d8cfb8', accent: '#3a78d8', desc: $t('IBM-kompatibel klon i plåtlåda – skärm och tangentbord ingår.') },
+  { id: 'tellus', brand: 'Tellus', serie: $t('Hemdator'), form: 'hemdator', years: [1984, 1992], tier: [1, 2], gpu: 'need', sound: 1, q: 0.25, pal: 0.12, tpl: 'hemdator',
+    color: '#c9bfa6', accent: '#c9323a', desc: $t('Hemdatorn med färgskärm. Packa upp, koppla in, spela King\'s Quest.') },
   // ---- 90-talet ----
-  { id: 'svat', brand: 'Sveadata', serie: 'Kontor', form: 'klon', years: [1991, 1999], tier: [1, 2], gpu: 'need', q: 0.2, pal: 0.10, tpl: 'win31',
-    color: '#d8d0bc', accent: '#3a78d8', desc: 'Kontorsklonen – nu med Windows förinstallerat.' },
+  { id: 'svat', brand: 'Sveadata', serie: $t('Kontor'), form: 'klon', years: [1991, 1999], tier: [1, 2], gpu: 'need', q: 0.2, pal: 0.10, tpl: 'win31',
+    color: '#d8d0bc', accent: '#3a78d8', desc: $t('Kontorsklonen – nu med Windows förinstallerat.') },
   { id: 'hemma', brand: 'HemmaPC', serie: 'Multimedia', form: 'varuhus', years: [1993, 2003], tier: [2, 3], gpu: 'need', sound: 1, optical: 1, q: 0.35, pal: 0.08, tpl: 'multimedia',
-    color: '#e2dac6', accent: '#e8b230', desc: 'Varuhus-PC:n med CD-ROM, högtalare och en klistermärkesfront. Familjens första.' },
+    color: '#e2dac6', accent: '#e8b230', desc: $t('Varuhus-PC:n med CD-ROM, högtalare och en klistermärkesfront. Familjens första.') },
   // ---- 00-talet ----
   { id: 'kontorsbas', brand: 'Kontorsbas', serie: 'Office', form: 'kontor', years: [1998, 2026], tier: [1, 2], gpu: 'auto', q: 0.15, pal: 0.09, tpl: 'kontor2000',
-    color: '#2a2c32', accent: '#3a9ad8', desc: 'Liten svart låda till kontoret. Ingen märker den – precis som det ska vara.' },
-  { id: 'polaris', brand: 'Polaris', serie: 'Familj', form: 'familj', years: [2000, 2014], tier: [2, 3], gpu: 'need', optical: 1, q: 0.35, pal: 0.10, tpl: 'internet',
-    color: '#b9bdc4', accent: '#e23b5a', desc: 'Silverfärgad familjedator med brännare och tio program man aldrig använder.' },
+    color: '#2a2c32', accent: '#3a9ad8', desc: $t('Liten svart låda till kontoret. Ingen märker den – precis som det ska vara.') },
+  { id: 'polaris', brand: 'Polaris', serie: $t('Familj'), form: 'familj', years: [2000, 2014], tier: [2, 3], gpu: 'need', optical: 1, q: 0.35, pal: 0.10, tpl: 'internet',
+    color: '#b9bdc4', accent: '#e23b5a', desc: $t('Silverfärgad familjedator med brännare och tio program man aldrig använder.') },
   { id: 'lyra', brand: 'Lyra', serie: 'Mediacenter', form: 'media', years: [2005, 2016], tier: [2, 3], gpu: 'auto', optical: 1, q: 0.3, pal: 0.11, tpl: 'htpc',
-    color: '#1c1d22', accent: '#3fd0e0', desc: 'Mediacentret under tv:n, med fjärrkontroll och blå display.' },
+    color: '#1c1d22', accent: '#3fd0e0', desc: $t('Mediacentret under tv:n, med fjärrkontroll och blå display.') },
   // ---- 10-talet och framåt ----
   { id: 'fjader', brand: 'Fjäder', serie: 'Laptop', form: 'laptop', years: [2008, 2026], tier: [1, 2], gpu: 'auto', q: 0.3, pal: 0.10, tpl: 'skola',
-    color: '#c8ccd2', accent: '#3a78d8', desc: 'Tunn bärbar till skolan och soffan.' },
+    color: '#c8ccd2', accent: '#3a78d8', desc: $t('Tunn bärbar till skolan och soffan.') },
   { id: 'askvigg', brand: 'Åskvigg', serie: 'Gaming', form: 'gaming', years: [2009, 2026], tier: [2, 3], gpu: 'need', q: 0.55, pal: 0.15, tpl: 'gaming',
-    color: '#15161a', accent: '#e23b9a', desc: 'Svart torn med glassida och RGB. «Gaming-ready» står det på kartongen.' },
+    color: '#15161a', accent: '#e23b9a', desc: $t('Svart torn med glassida och RGB. «Gaming-ready» står det på kartongen.') },
   { id: 'kubik', brand: 'Kubik', serie: 'Mini', form: 'mini', years: [2012, 2026], tier: [1, 1], gpu: 'auto', q: 0.2, pal: 0.09, tpl: 'kontor',
-    color: '#3a3d44', accent: '#45e06a', desc: 'En liten kub som får plats bakom skärmen.' },
+    color: '#3a3d44', accent: '#45e06a', desc: $t('En liten kub som får plats bakom skärmen.') },
 ];
 export const LINE = Object.fromEntries(LINES.map((l) => [l.id, l]));
 export const OEM = 0.88;      // grossistens pris: delarna × OEM (stordrift)
@@ -82,7 +83,7 @@ export function makeFardiga() {
       const name = `${L.brand} ${L.serie} ${cpuKort(cpu)}`.trim();
       const of = (cat) => build.find((p) => p.cat === cat);
       const ram = of('ram'), disk = of('storage'), opt = build.find((p) => p.cat === 'media' && !String(p.kind).startsWith('floppy')), gk = of('gpu');
-      const spec = [cpuKort(cpu), ram && `${sizeText(ram.mb)} RAM`, disk && sizeText(disk.mb, true), opt && ({ cdrom: 'CD-ROM', cdrw: 'CD-brännare', dvd: 'DVD', dvdrw: 'DVD-brännare', bd: 'Blu-ray' }[opt.kind] || ''), gk && L.gpu === 'need' && gpuKort(gk)].filter(Boolean).join(' · ');
+      const spec = [cpuKort(cpu), ram && `${sizeText(ram.mb)} RAM`, disk && sizeText(disk.mb, true), opt && ({ cdrom: 'CD-ROM', cdrw: $t('CD-brännare'), dvd: 'DVD', dvdrw: $t('DVD-brännare'), bd: 'Blu-ray' }[opt.kind] || ''), gk && L.gpu === 'need' && gpuKort(gk)].filter(Boolean).join(' · ');
       out.push({
         cat: 'fardig', id: `f-${L.id}-${y}`, name, brand: L.brand, maker: L.brand, line: L.id, form: L.form, tpl: L.tpl,
         year: y, until: Math.min(2026, y + GEN), hype: [y, y + 1, y + GEN + 1], cost, pris, pal: L.pal, delar,
@@ -119,15 +120,15 @@ export const upplast = (fit) => !!fit?.items?.oemavtal;
 
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 const MSG = {
-  klon: ['En IBM-kompatibel till kontoret – färdig att koppla in, tack.', 'Jag vill bara ha en PC som fungerar. Inget pyssel.'],
-  hemdator: ['Barnen vill ha en hemdator till jul. Har ni en färdig?', 'En färdig hemdator, tack – med färgskärm!'],
-  varuhus: ['Har ni en färdig multimediadator? Med CD-ROM!', 'Vi vill ha en sån där familjedator med högtalare.'],
-  kontor: ['Tre kontorsdatorer … nej, en räcker. Färdig, tack.', 'Något enkelt till jobbet som funkar direkt.'],
-  familj: ['En färdig familjedator, så vi kan surfa i kväll.', 'Har ni en färdig dator som klarar foton och musik?'],
-  media: ['Jag vill ha ett mediacenter under tv:n – färdigt.', 'Har ni en sån där liten svart filmdator?'],
-  laptop: ['En bärbar till skolan, tack.', 'Har ni laptops? Den ska med på tåget.'],
-  gaming: ['En färdig gamingdator – jag orkar inte vänta på ett bygge!', 'Den där svarta med RGB i fönstret, finns den?'],
-  mini: ['En liten dator som får plats bakom skärmen.', 'Har ni en mini-PC till mormor?'],
+  klon: [$t('En IBM-kompatibel till kontoret – färdig att koppla in, tack.'), $t('Jag vill bara ha en PC som fungerar. Inget pyssel.')],
+  hemdator: [$t('Barnen vill ha en hemdator till jul. Har ni en färdig?'), $t('En färdig hemdator, tack – med färgskärm!')],
+  varuhus: [$t('Har ni en färdig multimediadator? Med CD-ROM!'), $t('Vi vill ha en sån där familjedator med högtalare.')],
+  kontor: [$t('Tre kontorsdatorer … nej, en räcker. Färdig, tack.'), $t('Något enkelt till jobbet som funkar direkt.')],
+  familj: [$t('En färdig familjedator, så vi kan surfa i kväll.'), $t('Har ni en färdig dator som klarar foton och musik?')],
+  media: [$t('Jag vill ha ett mediacenter under tv:n – färdigt.'), $t('Har ni en sån där liten svart filmdator?')],
+  laptop: [$t('En bärbar till skolan, tack.'), $t('Har ni laptops? Den ska med på tåget.')],
+  gaming: [$t('En färdig gamingdator – jag orkar inte vänta på ett bygge!'), $t('Den där svarta med RGB i fönstret, finns den?')],
+  mini: [$t('En liten dator som får plats bakom skärmen.'), $t('Har ni en mini-PC till mormor?')],
 };
 // en kund som vill köpa en färdig dator över disk (eller null). Det som står framme efterfrågas mer.
 export function fardigOrder(game, names, products) {
@@ -139,6 +140,6 @@ export function fardigOrder(game, names, products) {
   const w = (p) => (shown(p) ? 4 : 1) * (p.year >= y - 1 ? 1.4 : 1);
   let r = Math.random() * list.reduce((s, p) => s + w(p), 0), p = list[list.length - 1];
   for (const x of list) { r -= w(x); if (r <= 0) { p = x; break; } }
-  const msg = shown(p) && Math.random() < 0.5 ? `Den där ${p.name} i montern – jag tar den!` : rnd(MSG[p.form] || MSG.kontor);
+  const msg = shown(p) && Math.random() < 0.5 ? $t`Den där ${p.name} i montern – jag tar den!` : rnd(MSG[p.form] || MSG.kontor);
   return { template: 'fardig', title: p.name, name: rnd(names), msg, items: [{ cat: 'fardig', part: p.id }], year: y, product: p.id, fardig: true };
 }

@@ -5,6 +5,7 @@ import { W, H } from './common.js';
 import { SMALL, BIG, textW, eachTextPixel } from '../core/floor-pix.js';
 import { variantFor, eraFor } from './variants.js';
 import { applyEra, ERA_NAME } from './era.js';
+import { $t } from '../core/i18n.js';
 
 const ENGINES = {
   rymd: () => import('./rymd.js'), labyrint2d: () => import('./labyrint2d.js'), plattform: () => import('./plattform.js'),
@@ -59,7 +60,7 @@ export class Play {
     document.body.dataset.screen = 'play';
     this.el.classList.toggle('arcade', this.mode === 'arcade'); this.el.classList.toggle('pc', this.mode === 'pc');
     $('#play-title').textContent = opts.title || '';
-    $('#play-sub').textContent = 'Laddar …';
+    $('#play-sub').textContent = $t('Laddar …');
     this.resize();
     // titelns egen variant: motor, hjälte, palett, känsla – och era-utseendet efter konsolen/datorn
     const variant = variantFor(opts.product, opts.engine);
@@ -75,7 +76,7 @@ export class Play {
     this.bootLen = this.mode === 'console' ? 1.1 : 2.2;
     this.bootT = 0; this.acc = 0; this.frameT = 0; this.fpsSamples = []; this.savedHs = false;
     const eraTxt = ERA_NAME[this.era] ? ` · ${ERA_NAME[this.era]}` : '';
-    $('#play-sub').textContent = this.mode === 'arcade' ? `${opts.product?.coin ? opts.product.coin + ' kr per spel' : 'gratis'}${eraTxt} · ESC = gå därifrån` : this.mode === 'console' ? `${opts.console?.name || 'Konsolen'} i TV-hörnan${eraTxt} · ESC = lägg ner handkontrollen` : `${opts.machine?.name || 'Speldatorn'}${eraTxt} · ESC = res dig`;
+    $('#play-sub').textContent = this.mode === 'arcade' ? $t`${opts.product?.coin ? opts.product.coin + $t(' kr per spel') : $t('gratis')}${eraTxt} · ESC = gå därifrån` : this.mode === 'console' ? $t`${opts.console?.name || $t('Konsolen')} i TV-hörnan${eraTxt} · ESC = lägg ner handkontrollen` : $t`${opts.machine?.name || $t('Speldatorn')}${eraTxt} · ESC = res dig`;
     window.addEventListener('keydown', this.onKey); window.addEventListener('keyup', this.onKey);
     this.canvas.addEventListener('pointerdown', this.onPtr); this.canvas.addEventListener('pointermove', this.onPtr);
     this.resize();
@@ -127,7 +128,7 @@ export class Play {
   saveHs() {
     const sc = this.game?.score || 0;
     if (!this.opts.product || sc <= 0) return;
-    const name = (this.hooks.playerName?.() || 'DU').toUpperCase().replace(/[^A-ZÅÄÖ0-9]/g, '').slice(0, 3) || 'DU';
+    const name = (this.hooks.playerName?.() || $t('DU')).toUpperCase().replace(/[^A-ZÅÄÖ0-9]/g, '').slice(0, 3) || $t('DU');
     this.hs.push({ name, score: sc }); this.hs.sort((a, b) => b.score - a.score); this.hs = this.hs.slice(0, 5);
     try { localStorage.setItem('pixelverkstan_hs_' + this.opts.product.id, JSON.stringify(this.hs)); } catch { /* privat läge */ }
     this.hooks.onScore?.(this.opts.product, sc, this.hs[0]?.score === sc && this.hs[0]?.name === name);
@@ -140,7 +141,7 @@ export class Play {
     if (this.state === 'coin') this.drawCoin(g);
     else if (this.state === 'boot') this.drawBoot(g);
     else if (this.state === 'error') this.drawError(g);
-    else if (this.state === 'load') { g.fillStyle = '#05060a'; g.fillRect(0, 0, W, H); txt(g, 'LADDAR ...', 76, '#8a8f9c', true); }
+    else if (this.state === 'load') { g.fillStyle = '#05060a'; g.fillRect(0, 0, W, H); txt(g, $t('LADDAR ...'), 76, '#8a8f9c', true); }
     ctx.imageSmoothingEnabled = false;
     // ram runt skärmen
     const x = this.ox, y = this.oy, w = W * this.s, h = H * this.s;
@@ -166,10 +167,10 @@ export class Play {
   drawCoin(g) {
     g.fillStyle = '#05060a'; g.fillRect(0, 0, W, H);
     const t = this.t, on = Math.floor(t * 2) % 2;
-    txt(g, (this.opts.title || 'SPEL').toUpperCase(), 30, '#f0e030', true, 2);
+    txt(g, (this.opts.title || $t('SPEL')).toUpperCase(), 30, '#f0e030', true, 2);
     txt(g, 'INSERT COIN', 80, on ? '#f4f2ec' : '#3a3a44', true);
-    txt(g, 'TRYCK SPACE / ENTER ELLER KLICKA', 100, '#8a8f9c');
-    txt(g, 'PILAR = RÖR DIG   SPACE = A   X = B', 112, '#8a8f9c');
+    txt(g, $t('TRYCK SPACE / ENTER ELLER KLICKA'), 100, '#8a8f9c');
+    txt(g, $t('PILAR = RÖR DIG   SPACE = A   X = B'), 112, '#8a8f9c');
     if (this.hs.length) txt(g, `REKORD ${this.hs[0].name} ${this.hs[0].score}`, 130, '#e23b5a');
   }
   drawBoot(g) {
@@ -186,7 +187,7 @@ export class Play {
     const lines = era < 1995
       ? [`C:\\> ${(this.opts.title || 'GAME').replace(/\s+/g, '').toUpperCase().slice(0, 8)}.EXE`, 'Checking memory ... ' + m.ram + ' KB OK', 'Video: ' + (m.gfx || 'VGA') + ' detected', m.sound ? 'Sound Blaster at 220h IRQ 5' : 'No sound card - PC speaker', 'Loading ...']
       : era < 2007 ? ['Starting ' + (this.opts.title || 'game') + ' ...', 'DirectX ' + (era < 2002 ? '7' : '9.0c') + ' initialized', (m.software ? 'No 3D accelerator - software rendering' : '3D accelerator: ' + (m.gfxName || 'OK')), 'Loading textures ...']
-        : ['Loading ' + (this.opts.title || 'game') + ' ...', 'Shader cache: ' + (m.software ? 'software fallback' : 'OK'), 'VRAM: ' + Math.round(m.vram || 0) + ' MB', 'Please wait ...'];
+        : ['Loading ' + (this.opts.title || 'game') + ' ...', 'Shader cache: ' + (m.software ? 'software fallback' : 'OK'), 'VRAM: ' + Math.round(m.vram || 0) + ' MB', 'Please wait ...'];   // i18n-ok
     const shown = Math.min(lines.length, Math.floor(t / 0.4) + 1);
     for (let i = 0; i < shown; i++) txtL(g, lines[i], 8, 12 + i * 12, era < 1995 ? '#c0c0c0' : '#f4f2ec');
     if (Math.floor(t * 3) % 2) txtL(g, '_', 8, 12 + shown * 12, '#c0c0c0');
@@ -197,16 +198,16 @@ export class Play {
     if (era < 1995) {
       g.fillStyle = '#000000'; g.fillRect(0, 0, W, H);
       txtL(g, 'C:\\> ' + (this.opts.title || 'GAME').replace(/\s+/g, '').toUpperCase().slice(0, 8) + '.EXE', 8, 12, '#c0c0c0');
-      txtL(g, e, 8, 28, '#ffff55'); txtL(g, 'Program terminated.', 8, 40, '#c0c0c0'); txtL(g, 'C:\\> _', 8, 56, '#c0c0c0');
+      txtL(g, e, 8, 28, '#ffff55'); txtL(g, 'Program terminated.', 8, 40, '#c0c0c0'); txtL(g, 'C:\\> _', 8, 56, '#c0c0c0');   // i18n-ok
     } else {
       g.fillStyle = era < 2007 ? '#3a6ea5' : '#1c1a22'; g.fillRect(0, 0, W, H);
       g.fillStyle = '#f4f2ec'; g.fillRect(30, 40, W - 60, 70); g.fillStyle = era < 2007 ? '#000080' : '#2a2a34'; g.fillRect(30, 40, W - 60, 12);
-      txtL(g, (this.opts.title || 'Spel'), 34, 43, '#ffffff');
+      txtL(g, (this.opts.title || $t('Spel')), 34, 43, '#ffffff');
       txtL(g, e, 36, 62, '#1a1a1e'); txtL(g, m.hint || '', 36, 74, '#5a5a66');
       g.fillStyle = '#d8d0b8'; g.fillRect(W / 2 - 20, 92, 40, 12); g.fillStyle = '#1a1a1e'; g.strokeStyle = '#1a1a1e'; g.strokeRect(W / 2 - 20 + 0.5, 92.5, 39, 11);
       txtL(g, 'OK', W / 2 - 4, 95, '#1a1a1e');
     }
-    txt(g, 'ENTER = TILLBAKA', H - 12, '#8a8f9c');
+    txt(g, $t('ENTER = TILLBAKA'), H - 12, '#8a8f9c');
   }
 }
 function txt(g, s, y, c, big = false, scale = 1) { const F = big ? BIG : SMALL; g.fillStyle = c; eachTextPixel(F, s, Math.round((W - textW(F, s, scale)) / 2), y, scale, (px, py) => g.fillRect(px, py, scale, scale)); }

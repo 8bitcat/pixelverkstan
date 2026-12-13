@@ -1,6 +1,7 @@
 // Racer: pseudo-3D-väg i fyra lägen – 'road' (Out Run: tid mellan checkpoints), 'gt' (varv och
 // placering mot rivaler), 'kart' (bananer på vägen, turbo-plattor, placering) och 'drift' (natt, skarpa kurvor).
 import { W, H, R, hud, overBox, rnd, irnd, clamp } from './common.js';
+import { $t } from '../core/i18n.js';
 
 export function create(skin = {}) {
   const S = { mode: 'road', car: '#e23b5a', night: false, dirt: false, laps: 3, ...skin };
@@ -28,7 +29,7 @@ export function create(skin = {}) {
     g.pos += g.speed * dt;
     if (M === 'road') { g.score = Math.floor(g.pos / 10); g.time -= dt; if (g.pos > (g.cp + 1) * 2600) { g.cp++; g.time += 30; g.bonus = 1.5; } if (g.time <= 0) g.over = true; }
     else {
-      if (g.pos >= g.lap * LAP) { g.lap++; g.bonus = 1.5; if (g.lap > S.laps) { g.over = true; g.msg = g.rank === 1 ? 'DU VANN!' : `PLATS ${g.rank}`; g.score += g.rank === 1 ? 2000 : Math.max(0, 800 - g.rank * 100); } }
+      if (g.pos >= g.lap * LAP) { g.lap++; g.bonus = 1.5; if (g.lap > S.laps) { g.over = true; g.msg = g.rank === 1 ? $t('DU VANN!') : $t`PLATS ${g.rank}`; g.score += g.rank === 1 ? 2000 : Math.max(0, 800 - g.rank * 100); } }
       g.rank = 1 + g.cars.filter((car) => car.dist > g.pos).length;
       g.score = Math.floor(g.pos / 20) + (8 - g.rank) * 10;
     }
@@ -77,9 +78,9 @@ export function create(skin = {}) {
     else { R(ctx, px - 14, py - 12, 28, 12, S.car); R(ctx, px - 9 + lean, py - 17, 18, 6, '#7ab0e0'); R(ctx, px - 10, py - 12, 20, 1, 'rgba(255,255,255,.4)'); R(ctx, px - 16, py - 4, 6, 5, '#1a1a1e'); R(ctx, px + 10, py - 4, 6, 5, '#1a1a1e'); R(ctx, px - 12, py - 6, 4, 2, night ? '#e23b5a' : '#f0e030'); R(ctx, px + 8, py - 6, 4, 2, night ? '#e23b5a' : '#f0e030'); }
     if (g.boost) R(ctx, px - 6, py - 2, 12, 4, Math.floor(g.t * 20) % 2 ? '#f0e030' : '#3fd0e0');
     if (night) R(ctx, 0, horizon, W, H - horizon, 'rgba(0,0,20,.25)');
-    hud(ctx, g.score, -1, M === 'road' ? `TID ${Math.max(0, Math.ceil(g.time))}   ${Math.round(g.speed)} KM/H` : `VARV ${Math.min(g.lap, S.laps)}/${S.laps}   PLATS ${g.rank}/${g.cars.length + 1}   ${Math.round(g.speed)} KM/H`);
+    hud(ctx, g.score, -1, M === 'road' ? $t`TID ${Math.max(0, Math.ceil(g.time))}   ${Math.round(g.speed)} KM/H` : $t`VARV ${Math.min(g.lap, S.laps)}/${S.laps}   PLATS ${g.rank}/${g.cars.length + 1}   ${Math.round(g.speed)} KM/H`);
     if (g.bonus > 0) { R(ctx, 70, 40, 100, 12, '#f0e030'); R(ctx, 72, 42, 96, 8, '#1a1a1e'); }
-    if (g.over) overBox(ctx, g.msg || 'TIDEN UTE', `${g.score} POÄNG`);
+    if (g.over) overBox(ctx, g.msg || $t('TIDEN UTE'), $t`${g.score} POÄNG`);
   };
   return g;
 }

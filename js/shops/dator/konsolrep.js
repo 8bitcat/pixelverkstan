@@ -9,6 +9,7 @@ import { KFAULTS, KFAULT, CONSOLE, SPOTS, SCREW_TOOLS, FIX_TOOLS, RESERVDEL, RES
 import { KONSOLER } from './products.js';
 import { newBuild } from '../../core/build-ops.js';
 import { priceFor as indexPrice, itemInfo } from './upgrades.js';
+import { $t } from '../../core/i18n.js';
 
 export { KFAULTS, KFAULT, CONSOLE, SPOTS, SCREW_TOOLS, FIX_TOOLS, RESERVDEL, RESERVDELAR, KTEXT };
 export const KONSOL = Object.fromEntries(KONSOLER.map((k) => [k.look.shape, k]));
@@ -191,7 +192,7 @@ export function konChecklist(order, kon) {
 }
 export function stepLabel(s) {
   const spot = SPOTS[s.spot]?.name.toLowerCase() || s.spot;
-  if (s.a === 'replace') return `Byt ${spot}: ${RESERVDEL[s.part]?.name || s.part}`;
+  if (s.a === 'replace') return $t`Byt ${spot}: ${RESERVDEL[s.part]?.name || s.part}`;
   return `${FIX_TOOLS[s.a]?.verb || s.a} ${spot}`;
 }
 
@@ -228,6 +229,6 @@ export function textFor(order) {
   if (!order?.consoleRepair) return null;
   return {
     thing: 'konsol', titleFor: (o, gen, esc) => KTEXT.title(o, esc), modeVerb: KTEXT.modeVerb, modeHelp: KTEXT.modeHelp, modePro: KTEXT.modePro, modeTitle: KTEXT.modeTitle,
-    resultTitle: KTEXT.resultTitle, pickup: KTEXT.resultPickup, doneToast: KTEXT.doneToast, testHead: 'Testa', resultParts: 'Lagning + reservdelar', resultTime: 'Lagningstid',
+    resultTitle: KTEXT.resultTitle, pickup: KTEXT.resultPickup, doneToast: KTEXT.doneToast, testHead: $t('Testa'), resultParts: $t('Lagning + reservdelar'), resultTime: $t('Lagningstid'),
   };
 }

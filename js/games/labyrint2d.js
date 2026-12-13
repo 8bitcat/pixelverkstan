@@ -1,6 +1,7 @@
 // Labyrint: ät prickarna, undvik spökena – kraftpiller vänder på steken. (Pac-Man)
 import { W, H, R, hud, overBox, irnd } from './common.js';
 import { foe as drawFoe } from './sprites.js';
+import { $t } from '../core/i18n.js';
 
 const MAP = [
   '###############',
@@ -83,7 +84,7 @@ export function create(skin = {}) {
       const col = p.power ? (p.power < 2 && Math.floor(g.t * 6) % 2 ? '#f4f2ec' : '#2a4ad8') : gh.c;
       drawFoe(ctx, 'ghost', OX + gh.x * CW + 4, OY + gh.y * CH + 12, Math.floor(g.t * 6) % 2, col);
     }
-    hud(ctx, g.score, g.lives, 'NIVÅ ' + g.level);
+    hud(ctx, g.score, g.lives, $t('NIVÅ ') + g.level);
     if (g.over) overBox(ctx);
   };
   return g;

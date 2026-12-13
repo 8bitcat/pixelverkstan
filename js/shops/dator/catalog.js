@@ -1,26 +1,27 @@
 // Datorbutikens kategorier, epoker och beskrivningar.
 // Själva delarna (5000+, 1983–2026) ligger i parts/<kategori>.js och laddas av parts/index.js.
 // PARTS nedan är de ursprungliga moderna delarna – används som reserv om en kategorifil saknas.
+import { $t } from '../../core/i18n.js';
 
 export const CATS = {
-  case:    { name: 'Chassi', icon: '🗄️', color: '#6b7684' },
-  mb:      { name: 'Moderkort', icon: '🟩', color: '#2f8f46' },
-  cpu:     { name: 'Processor (CPU)', icon: '🧠', color: '#2c6fb7' },
-  cooler:  { name: 'CPU-kylare', icon: '❄️', color: '#58a6c9' },
-  ram:     { name: 'RAM-minne', icon: '📏', color: '#c9323a' },
-  storage: { name: 'Hårddisk/SSD', icon: '💾', color: '#7a5bc9' },
-  media:   { name: 'Diskett/CD/DVD', icon: '💿', color: '#b88a3e' },
-  gpu:     { name: 'Grafikkort', icon: '🎮', color: '#3f9b3a' },
-  sound:   { name: 'Ljudkort', icon: '🔊', color: '#c86a2a' },
-  psu:     { name: 'Nätaggregat', icon: '🔌', color: '#e0a02a' },
-  fans:    { name: 'Chassifläktar', icon: '🌀', color: '#8fa3b8' },
+  case:    { name: $t('Chassi'), icon: '🗄️', color: '#6b7684' },
+  mb:      { name: $t('Moderkort'), icon: '🟩', color: '#2f8f46' },
+  cpu:     { name: $t('Processor (CPU)'), icon: '🧠', color: '#2c6fb7' },
+  cooler:  { name: $t('CPU-kylare'), icon: '❄️', color: '#58a6c9' },
+  ram:     { name: $t('RAM-minne'), icon: '📏', color: '#c9323a' },
+  storage: { name: $t('Hårddisk/SSD'), icon: '💾', color: '#7a5bc9' },
+  media:   { name: $t('Diskett/CD/DVD'), icon: '💿', color: '#b88a3e' },
+  gpu:     { name: $t('Grafikkort'), icon: '🎮', color: '#3f9b3a' },
+  sound:   { name: $t('Ljudkort'), icon: '🔊', color: '#c86a2a' },
+  psu:     { name: $t('Nätaggregat'), icon: '🔌', color: '#e0a02a' },
+  fans:    { name: $t('Chassifläktar'), icon: '🌀', color: '#8fa3b8' },
   // färdiga produkter över disk
-  fardig:  { name: 'Färdiga datorer', icon: '🖥️', color: '#5a8ad8' },
-  konsol:  { name: 'Konsoler', icon: '🕹️', color: '#e23b5a' },
-  spel:    { name: 'Spel', icon: '🎮', color: '#3a78d8' },
-  arkad:   { name: 'Arkadmaskiner', icon: '👾', color: '#f0e030' },
+  fardig:  { name: $t('Färdiga datorer'), icon: '🖥️', color: '#5a8ad8' },
+  konsol:  { name: $t('Konsoler'), icon: '🕹️', color: '#e23b5a' },
+  spel:    { name: $t('Spel'), icon: '🎮', color: '#3a78d8' },
+  arkad:   { name: $t('Arkadmaskiner'), icon: '👾', color: '#f0e030' },
   // reservdelar till konsolreparationer (konsol-fel.js) – köps hos grossisten, byggs aldrig in i en dator
-  reservdel: { name: 'Reservdelar', icon: '🧩', color: '#8a8f9c', spare: true },
+  reservdel: { name: $t('Reservdelar'), icon: '🧩', color: '#8a8f9c', spare: true },
 };
 
 export const CAT_ORDER = ['case', 'mb', 'cpu', 'cooler', 'ram', 'storage', 'media', 'gpu', 'sound', 'psu', 'fans', 'fardig', 'konsol', 'spel', 'reservdel'];
@@ -28,26 +29,26 @@ export const PRODUCT_CATS = ['fardig', 'konsol', 'spel', 'arkad'];
 
 // Epoker (visas i HUD och när ett nytt år börjar)
 export const ERAS = [
-  { from: 1983, title: 'PC-klonernas tid', emoji: '💾' },
-  { from: 1987, title: '386 och VGA', emoji: '🖥️' },
-  { from: 1991, title: 'Multimedia och DOOM', emoji: '💿' },
-  { from: 1996, title: '3D-kort och internet', emoji: '🌐' },
+  { from: 1983, title: $t('PC-klonernas tid'), emoji: '💾' },
+  { from: 1987, title: $t('386 och VGA'), emoji: '🖥️' },
+  { from: 1991, title: $t('Multimedia och DOOM'), emoji: '💿' },
+  { from: 1996, title: $t('3D-kort och internet'), emoji: '🌐' },
   { from: 2000, title: 'Gigahertz-kriget', emoji: '⚡' },
-  { from: 2005, title: 'Flera kärnor', emoji: '🧠' },
+  { from: 2005, title: $t('Flera kärnor'), emoji: '🧠' },
   { from: 2010, title: 'SSD-revolutionen', emoji: '🚀' },
-  { from: 2016, title: 'GTX 1000 och VR', emoji: '🕶️' },
-  { from: 2017, title: 'Ryzen och RGB', emoji: '🌈' },
-  { from: 2021, title: 'AI och ray tracing', emoji: '🤖' },
+  { from: 2016, title: $t('GTX 1000 och VR'), emoji: '🕶️' },
+  { from: 2017, title: $t('Ryzen och RGB'), emoji: '🌈' },
+  { from: 2021, title: $t('AI och ray tracing'), emoji: '🤖' },
 ];
 export const eraOf = (y) => [...ERAS].reverse().find((e) => y >= e.from) || ERAS[0];
 
 // Äldre nivåsystem (behålls för sparfiler); spelet använder årtal
 export const LEVELS = [
-  { xp: 0, title: 'Garagebutik' },
-  { xp: 45, title: 'Kvartersbutik' },
-  { xp: 130, title: 'Datorbutik' },
-  { xp: 260, title: 'Proffsbutik' },
-  { xp: 440, title: 'Megastore' },
+  { xp: 0, title: $t('Garagebutik') },
+  { xp: 45, title: $t('Kvartersbutik') },
+  { xp: 130, title: $t('Datorbutik') },
+  { xp: 260, title: $t('Proffsbutik') },
+  { xp: 440, title: $t('Megastore') },
 ];
 
 const P = [];
@@ -135,11 +136,11 @@ add('fans', 'nf-a12x25-3', 'Noctua NF-A12x25 PWM (3 st)', 1000, 4, { count: 3, t
 export const PARTS = P;
 export const PART = Object.fromEntries(P.map((p) => [p.id, p]));
 
-const PWR_NAME = { molex: 'Molex-ström', pcie6: '6-pin PCIe', pcie8: '8-pin PCIe', '2xpcie8': '2× 8-pin PCIe', '3xpcie8': '3× 8-pin PCIe', '12vhpwr': '12V-2x6 (16-pin)' };
-const SOCKET_NAME = { DIP40: 'DIP-40', S286: '286-sockel', S386: '386-sockel', S486: '486-sockel', AM3plus: 'AM3+', LGA1151v2: 'LGA1151 v2', LGA2011v3: 'LGA2011-3' };
-const MEDIA_NAME = { floppy525: '5,25"-diskett', floppy35: '3,5"-diskett', cdrom: 'CD-ROM', cdrw: 'CD-brännare', dvd: 'DVD-ROM', dvdrw: 'DVD-brännare', bd: 'Blu-ray' };
-const FARDIG_FORM = { klon: 'IBM-klon', hemdator: 'hemdator', varuhus: 'varuhus-PC', kontor: 'kontorsdator', familj: 'familjedator', media: 'mediacenter', laptop: 'laptop', gaming: 'gamingdator', mini: 'mini-PC' };
-const KIND_NAME = { hdd: 'hårddisk', ssd: 'SATA-SSD', nvme: 'M.2 NVMe' };
+const PWR_NAME = { molex: $t('Molex-ström'), pcie6: '6-pin PCIe', pcie8: '8-pin PCIe', '2xpcie8': '2× 8-pin PCIe', '3xpcie8': '3× 8-pin PCIe', '12vhpwr': '12V-2x6 (16-pin)' };
+const SOCKET_NAME = { DIP40: 'DIP-40', S286: $t('286-sockel'), S386: $t('386-sockel'), S486: $t('486-sockel'), AM3plus: 'AM3+', LGA1151v2: 'LGA1151 v2', LGA2011v3: 'LGA2011-3' };
+const MEDIA_NAME = { floppy525: $t('5,25"-diskett'), floppy35: $t('3,5"-diskett'), cdrom: 'CD-ROM', cdrw: $t('CD-brännare'), dvd: 'DVD-ROM', dvdrw: $t('DVD-brännare'), bd: 'Blu-ray' };
+const FARDIG_FORM = { klon: $t('IBM-klon'), hemdator: $t('hemdator'), varuhus: $t('varuhus-PC'), kontor: $t('kontorsdator'), familj: $t('familjedator'), media: $t('mediacenter'), laptop: 'laptop', gaming: $t('gamingdator'), mini: $t('mini-PC') };
+const KIND_NAME = { hdd: $t('hårddisk'), ssd: 'SATA-SSD', nvme: 'M.2 NVMe' };
 
 export const socketName = (s) => SOCKET_NAME[s] || s.replace(/^Socket(\d)/, 'Socket $1').replace(/^Slot/, 'Slot ');
 export function sizeText(mb, decimal = false) {
@@ -154,22 +155,22 @@ const mhzText = (m) => m >= 1000 ? `${(m / 1000).toFixed(m % 1000 ? 1 : 0)} GHz`
 export function specLine(p) {
   const rgb = p.rgb ? ' · RGB' : '';
   switch (p.cat) {
-    case 'reservdel': return p.label || 'Reservdel';
-    case 'cpu': return `${socketName(p.socket)} · ${mhzText(p.mhz)} · ${p.cores} ${p.cores === 1 ? 'kärna' : 'kärnor'} · ${p.watt} W${p.igpu ? ' · inbyggd grafik' : ''}`;
+    case 'reservdel': return p.label || $t('Reservdel');
+    case 'cpu': return `${socketName(p.socket)} · ${mhzText(p.mhz)} · ${p.cores} ${p.cores === 1 ? $t('kärna') : $t('kärnor')} · ${p.watt} W${p.igpu ? $t(' · inbyggd grafik') : ''}`;
     case 'mb': return `${socketName(p.socket)} · ${p.chipset ? p.chipset + ' · ' : ''}${p.ram} · ${p.form}${rgb}`;
-    case 'ram': return `${p.type} · ${sizeText(p.mb)}${p.sticks > 1 ? ` (${p.sticks} st)` : ''} · ${p.speed}${rgb}`;
+    case 'ram': return `${p.type} · ${sizeText(p.mb)}${p.sticks > 1 ? $t` (${p.sticks} st)` : ''} · ${p.speed}${rgb}`;
     case 'storage': return `${p.iface} · ${KIND_NAME[p.kind] || p.kind} · ${sizeText(p.mb, true)}`;
     case 'media': return `${MEDIA_NAME[p.kind] || p.kind} · ${p.iface}`;
     case 'gpu': return `${p.bus} · ${p.std} · ${sizeText(p.vram)} · ${p.watt} W${p.pwr ? ' · ' + PWR_NAME[p.pwr] : ''}${rgb}`;
-    case 'sound': return `${p.bus}-kort`;
-    case 'cooler': return `${{ heatsink: 'kylfläns', 'heatsink-fan': 'fläkt på kylfläns', low: 'låg kylare', tower: 'tornkylare', aio: 'vattenkylning' }[p.look.type] || 'kylare'} · klarar ${p.maxW} W${rgb}`;
-    case 'psu': return `${p.form} · ${p.watt} W${p.eff && p.eff !== 'none' ? ' · 80 PLUS ' + (p.eff === '80plus' ? '' : p.eff[0].toUpperCase() + p.eff.slice(1)) : ''}${p.modular ? ' · modulärt' : ''}`;
-    case 'case': return `${(p.forms || p.fits).join('/')} · ${{ desktop: 'skrivbordslåda', minitower: 'minitorn', tower: 'torn', midi: 'miditorn', full: 'fulltorn', sff: 'litet' }[p.style] || ''} · ${p.fans.length} fläktar${rgb}`;
-    case 'fans': return `${p.count} st ${p.size || 120} mm${rgb}`;
-    case 'konsol': return `${p.handheld ? 'handhållen' : p.computer ? 'hemdator' : p.vr ? 'VR-glasögon' : 'konsol'} · ${p.maker[0].toUpperCase() + p.maker.slice(1)} · het ${p.hype[0]}–${p.hype[2]}`;
+    case 'sound': return $t`${p.bus}-kort`;
+    case 'cooler': return $t`${{ heatsink: $t('kylfläns'), 'heatsink-fan': $t('fläkt på kylfläns'), low: $t('låg kylare'), tower: $t('tornkylare'), aio: $t('vattenkylning') }[p.look.type] || $t('kylare')} · klarar ${p.maxW} W${rgb}`;
+    case 'psu': return `${p.form} · ${p.watt} W${p.eff && p.eff !== 'none' ? ' · 80 PLUS ' + (p.eff === '80plus' ? '' : p.eff[0].toUpperCase() + p.eff.slice(1)) : ''}${p.modular ? $t(' · modulärt') : ''}`;
+    case 'case': return $t`${(p.forms || p.fits).join('/')} · ${{ desktop: $t('skrivbordslåda'), minitower: $t('minitorn'), tower: $t('torn'), midi: $t('miditorn'), full: $t('fulltorn'), sff: $t('litet') }[p.style] || ''} · ${p.fans.length} fläktar${rgb}`;
+    case 'fans': return $t`${p.count} st ${p.size || 120} mm${rgb}`;
+    case 'konsol': return $t`${p.handheld ? $t('handhållen') : p.computer ? $t('hemdator') : p.vr ? $t('VR-glasögon') : $t('konsol')} · ${p.maker[0].toUpperCase() + p.maker.slice(1)} · het ${p.hype[0]}–${p.hype[2]}`;
     case 'spel': return `${p.platform === 'pc' ? 'PC' : p.platform.toUpperCase()} · ${p.brand} · ${p.year}`;
-    case 'fardig': return `Färdigbyggd ${FARDIG_FORM[p.form] || 'dator'}${p.spec ? ' · ' + p.spec : ''}`;
-    case 'arkad': return `${{ upright: 'stående skåp', sitdown: 'sittkabinett', gun: 'ljuspistol', dance: 'dansmatta' }[p.cab]} · ${p.coin ? p.coin + ' kr/spel' : 'gratis'} · drar folk +${p.drag}`;
+    case 'fardig': return $t`Färdigbyggd ${FARDIG_FORM[p.form] || $t('dator')}${p.spec ? ' · ' + p.spec : ''}`;
+    case 'arkad': return $t`${{ upright: $t('stående skåp'), sitdown: $t('sittkabinett'), gun: $t('ljuspistol'), dance: $t('dansmatta') }[p.cab]} · ${p.coin ? p.coin + $t(' kr/spel') : $t('gratis')} · drar folk +${p.drag}`;
   }
   return '';
 }

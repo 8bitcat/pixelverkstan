@@ -646,7 +646,7 @@ function ramBare(R, p, o, [su, sv, z], T, ecc, si) {
   const n = ecc ? T.chips + 1 : T.chips, left = T.simm ? 0.25 : 0.85, right = T.simm ? 0.25 : 0.2;
   const step = (T.len - left - right) / n;
   const cz0 = zb + 0.45, cz1 = cz0 + T.ch;
-  const bmA = TB(T.simm ? 'TMS44C256' : p.type === 'SDR' ? 'KM48S8030' : /DDR[45]/.test(p.type) ? 'H5AN8G8N' : 'HY5DU561', 10), bmB = TB('-70  9612', 10);
+  const bmA = TB(T.simm ? 'TMS44C256' : p.type === 'SDR' ? 'KM48S8030' : /DDR[45]/.test(p.type) ? 'H5AN8G8N' : 'HY5DU561', 10), bmB = TB('-70  9612', 10);   // i18n-ok
   for (let i = 0; i < n; i++) {
     const X0 = left + i * step + (step - T.cw) / 2;
     const cv1 = v1 - X0, cv0 = cv1 - T.cw;     // X speglat mot v

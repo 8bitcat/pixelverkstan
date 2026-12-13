@@ -3,12 +3,13 @@
 // hjälten, hoppa, gräva i alla riktningar (A) och sätta block (B) – Minecraft.
 import { W, H, R, hud, overBox, irnd } from './common.js';
 import { hero as drawHero, foe as drawFoe, item as drawItem } from './sprites.js';
+import { $t } from '../core/i18n.js';
 
 const CS = 8, GW = 30, GH = 16, OY = 12;
 export function create(skin = {}) {
   const S = { mode: 'boulder', hero: 'kid', heroCol: '#3fb04a', dirt: '#8a5a3a', rock: '#8a8f9c', gem: '#3fd0e0', foeKind: 'bat', foeCol: '#e23b5a', ...skin };
   const mine = S.mode === 'mine', lode = S.mode === 'lode';
-  const g = { title: S.title || 'GRÄV', score: 0, lives: 3, over: false, t: 0, level: 1, need: 8, got: 0, blocks: 0 };
+  const g = { title: S.title || $t('GRÄV'), score: 0, lives: 3, over: false, t: 0, level: 1, need: 8, got: 0, blocks: 0 };
   const cell = (x, y) => (y < 0 || y >= GH || x < 0 || x >= GW ? '#' : g.grid[y][x]);
   const set = (x, y, c) => { if (y >= 0 && y < GH && x >= 0 && x < GW) g.grid[y][x] = c; };
   const collect = () => { g.got++; g.score += 25; if (g.got >= g.need) g.exitOpen = true; };
@@ -81,7 +82,7 @@ export function create(skin = {}) {
     for (const f of g.foes) drawFoe(ctx, S.foeKind, f.x * CS, OY + f.y * CS + CS, Math.floor(g.t * 6) % 2, S.foeCol);
     const p = g.p;
     if (g.dead <= 0 || Math.floor(g.t * 8) % 2) drawHero(ctx, S.hero, p.x * CS + 4, OY + p.y * CS + CS, p.dir, p.fr, S.heroCol);
-    hud(ctx, g.score, g.lives, `${lode ? 'GULD' : 'STENAR'} ${g.got}/${g.need}${mine ? `   BLOCK ${g.blocks}  A=GRÄV B=BYGG` : ''}   NIVÅ ${g.level}`);
+    hud(ctx, g.score, g.lives, $t`${lode ? $t('GULD') : $t('STENAR')} ${g.got}/${g.need}${mine ? $t`   BLOCK ${g.blocks}  A=GRÄV B=BYGG` : ''}   NIVÅ ${g.level}`);
     if (g.over) overBox(ctx);
   };
   return g;

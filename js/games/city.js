@@ -1,6 +1,7 @@
 // Stad uppifrån: kör i kvarteren, hämta uppdrag (paket eller passagerare), akta fotgängarna –
 // annars kommer polisen. (GTA, Crazy Taxi, Cyberpunk …)
 import { W, H, R, text, hud, overBox, rnd, irnd, clamp } from './common.js';
+import { $t } from '../core/i18n.js';
 
 const BLOCK = 64, ROAD = 20, N = 6;
 export function create(skin = {}) {
@@ -63,8 +64,8 @@ export function create(skin = {}) {
     if (t) { const a = Math.atan2(t.y - c.y, t.x - c.x), ax = W / 2 + Math.cos(a) * 24, ay = 30 + Math.sin(a) * 12; R(ctx, ax - 2, ay - 2, 4, 4, '#f0e030'); R(ctx, ax + Math.cos(a) * 4 - 1, ay + Math.sin(a) * 4 - 1, 2, 2, '#f0e030'); }
     if (night) R(ctx, 0, 0, W, H, 'rgba(10,10,40,.25)');
     if (g.pop) text(ctx, g.pop.s, W / 2 - 10, 50, '#f0e030', true);
-    hud(ctx, g.score, -1, `TID ${Math.max(0, Math.ceil(g.time))}   ${S.mode === 'taxi' ? (g.rider ? 'KÖR TILL MÅLET' : 'HÄMTA KUNDEN') : `POLIS ${g.wanted}/5`}`);
-    if (g.over) overBox(ctx, g.msg || 'TIDEN UTE', `${g.score} POÄNG`);
+    hud(ctx, g.score, -1, $t`TID ${Math.max(0, Math.ceil(g.time))}   ${S.mode === 'taxi' ? (g.rider ? $t('KÖR TILL MÅLET') : $t('HÄMTA KUNDEN')) : $t`POLIS ${g.wanted}/5`}`);
+    if (g.over) overBox(ctx, g.msg || $t('TIDEN UTE'), $t`${g.score} POÄNG`);
   };
   return g;
 }

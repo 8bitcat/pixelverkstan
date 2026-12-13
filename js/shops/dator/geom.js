@@ -3,6 +3,7 @@
 // Nätagg och hårddisk bor i "källaren" längst ner (v > 18), som i riktiga chassin.
 
 // Upplösning: 16 px per enhet (dubbelt så detaljerat som från början)
+import { $t } from '../../core/i18n.js';
 export const VIEW = { w: 872, h: 504, k: 16, hz: 13, ox: 424, oy: 80 };
 // Högsta detaljnivå: 64 pixlar per enhet (syns när man zoomar in)
 export const MAX_K = 64;
@@ -57,9 +58,9 @@ export const PORTS = {
   HD_AUDIO:  { type: 'audio', owner: 'mb', label: 'HD_AUDIO', box: [2.1, 3.1, 16.1, 16.7, 0.35] },
   SATA_1:    { type: 'satad', owner: 'mb', label: 'SATA 1', box: [13.4, 14.2, 11.3, 12.1, 0.35] },
   SATA_2:    { type: 'satad', owner: 'mb', label: 'SATA 2', box: [13.4, 14.2, 12.1, 12.9, 0.35] },
-  GPU_PWR:   { type: 'gpu', owner: 'gpu', label: 'GPU-ström' },
+  GPU_PWR:   { type: 'gpu', owner: 'gpu', label: $t('GPU-ström') },
   DRIVE_DATA: { type: 'satad', owner: 'bay', label: 'SATA-data' },
-  DRIVE_PWR: { type: 'satap', owner: 'bay', label: 'SATA-ström' },
+  DRIVE_PWR: { type: 'satap', owner: 'bay', label: $t('SATA-ström') },
 };
 
 // Skruvhål (u, v, z)

@@ -2,6 +2,7 @@
 // Varje motor exporterar create(skin, opts) → { update(dt, inp), draw(ctx), score, lives, over, title }
 // inp = { left, right, up, down, a, b, start } (booleans) + inp.hit (a-knappen precis tryckt)
 import { SMALL, BIG, textW, eachTextPixel } from '../core/floor-pix.js';
+import { $t } from '../core/i18n.js';
 
 export const W = 240, H = 160;
 
@@ -20,7 +21,7 @@ export const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b
 // standard-HUD överst: poäng, liv (och valfri extra text)
 export function hud(ctx, score, lives, extra = '', col = '#f4f2ec') {
   R(ctx, 0, 0, W, 9, 'rgba(0,0,0,.55)');
-  text(ctx, 'POÄNG ' + String(score).padStart(6, '0'), 3, 2, col);
+  text(ctx, $t('POÄNG ') + String(score).padStart(6, '0'), 3, 2, col);
   if (lives >= 0) { for (let i = 0; i < lives; i++) R(ctx, W - 8 - i * 6, 2, 4, 5, '#e23b5a'); }
   if (extra) text(ctx, extra, Math.round((W - tw(extra)) / 2), 2, '#f0e030');
 }
@@ -29,7 +30,7 @@ export function overBox(ctx, title = 'GAME OVER', sub = '') {
   R(ctx, 40, 56, W - 80, 44, 'rgba(0,0,0,.8)'); R(ctx, 40, 56, W - 80, 1, '#f4f2ec'); R(ctx, 40, 99, W - 80, 1, '#f4f2ec');
   centered(ctx, title, 64, '#e23b5a', true);
   if (sub) centered(ctx, sub, 80, '#f4f2ec');
-  centered(ctx, 'ENTER = IGEN   ESC = SLUTA', 90, '#8a8f9c');
+  centered(ctx, $t('ENTER = IGEN   ESC = SLUTA'), 90, '#8a8f9c');
 }
 // liten pixelfigur (sidovy), riktning ±1, frame 0-1
 export function dude(ctx, x, y, dir, frame, col, skin = '#f6d7bf', h = 14) {

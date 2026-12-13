@@ -5,6 +5,7 @@
 // skärmen håller sig inom u 0,5–17 × v 0–6. Ritordning = bakifrån och fram.
 import { shade, mix, rainbow } from '../../core/raster.js';
 import { textBitmap } from '../../core/pixfont.js';
+import { $t } from '../../core/i18n.js';
 
 // ---------- småhjälp ----------
 const hash = (a, b) => { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
@@ -452,7 +453,7 @@ export function drawDeskDecor(R, era, t = 0, template = '') {
   if (y < 2000) {
     const sound = ['doom', 'multimedia', 'quake', 'win95', 'internet'].includes(template);
     if (sound) speaker(R, 0.4, 5.9, 0xdcd4bc, 0x3a3a38);
-    else manuals(R, 0.4, 5.9, [[0x1a4a8a, 'FÖNSTER'], [0xe8e4d6, 'DOS'], [0x2a7a3a, 'KALKYL']]);
+    else manuals(R, 0.4, 5.9, [[0x1a4a8a, $t('FÖNSTER')], [0xe8e4d6, 'DOS'], [0x2a7a3a, 'KALKYL']]);
     if (['multimedia', 'quake', 'internet', 'win95'].includes(template) && y >= 1994) jewelStack(R, 3.6, 10.3);
     else diskBox35(R, 3.6, 10.2);
     if (template === 'internet') modem(R, 9.6, 10.2);

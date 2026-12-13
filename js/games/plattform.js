@@ -2,6 +2,7 @@
 // känsla: Mario bumpar ?-block, Sonic accelererar, rullar och fjädrar, Mega Man skjuter, Kong rullar tunnor.
 import { W, H, R, hud, overBox, hit, rnd, irnd, clamp } from './common.js';
 import { hero as drawHero, foe as drawFoe, item as drawItem } from './sprites.js';
+import { $t } from '../core/i18n.js';
 
 const mod = (a, n) => ((a % n) + n) % n;
 export function create(skin = {}) {
@@ -116,7 +117,7 @@ export function create(skin = {}) {
     if (S.kong) { R(ctx, W - 48, 12, 48, 5, '#e23b5a'); drawHero(ctx, 'ape', W - 22, 12, -1, Math.floor(g.t * 2) % 2, '#5a3d2b'); }
     const p = g.p;
     if (p.inv <= 0 || Math.floor(g.t * 10) % 2) drawHero(ctx, S.hero, Math.round(p.x + ox + 3), Math.round(p.y), p.dir, p.onGround ? p.fr : (p.fr === 3 ? 3 : 2), S.heroCol || '#e23b5a');
-    hud(ctx, g.score, g.lives, `${Math.floor(g.dist / 10)} M${S.shoot ? '   B = SKJUT' : ''}`);
+    hud(ctx, g.score, g.lives, `${Math.floor(g.dist / 10)} M${S.shoot ? $t('   B = SKJUT') : ''}`);
     if (g.over) overBox(ctx);
   };
   return g;

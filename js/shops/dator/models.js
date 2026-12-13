@@ -8,21 +8,22 @@ import * as C from './compat.js';
 import { composeBuild, fitsWith, fixOrder } from './orders.js';
 import { priceFor as indexPrice } from './upgrades.js';
 import { parodi } from './parodi.js';
+import { $t } from '../../core/i18n.js';
 
 // vikterna säger vad kritikerna tittar på; tier = vilka delar auto-förslaget siktar på
 export const USES = [
-  { id: 'gamer', name: 'Speldator', suffix: 'Game', icon: '🎮', desc: 'Grafikkort, ljud och fläkt – snabbast vinner.', gpu: 2.2, cpu: 1.2, ram: 0.8, storage: 0.4, sound: 0.6, cheap: 0, tier: [3, 5] },
-  { id: 'kontor', name: 'Kontorsdator', suffix: 'Office', icon: '💼', desc: 'Stabil, tyst och lagom – till brev och kalkyler.', gpu: 0.2, cpu: 0.9, ram: 0.9, storage: 1.0, sound: 0, cheap: 0.8, tier: [1, 3] },
-  { id: 'skola', name: 'Skoldator', suffix: 'Edu', icon: '🎒', desc: 'Tålig och billig – många ska ha en.', gpu: 0.4, cpu: 0.7, ram: 0.8, storage: 0.6, sound: 0.2, cheap: 1.2, tier: [1, 2] },
-  { id: 'budget', name: 'Budgetdator', suffix: 'Eco', icon: '🪙', desc: 'Så billig som möjligt – men den ska funka.', gpu: 0.1, cpu: 0.5, ram: 0.5, storage: 0.5, sound: 0, cheap: 2.0, tier: [1, 1] },
-  { id: 'media', name: 'Mediastudio', suffix: 'Studio', icon: '🎬', desc: 'Minne, lagring och ljud – till musik, bild och film.', gpu: 1.0, cpu: 1.3, ram: 1.6, storage: 1.5, sound: 1.2, cheap: 0, tier: [3, 5] },
+  { id: 'gamer', name: $t('Speldator'), suffix: 'Game', icon: '🎮', desc: $t('Grafikkort, ljud och fläkt – snabbast vinner.'), gpu: 2.2, cpu: 1.2, ram: 0.8, storage: 0.4, sound: 0.6, cheap: 0, tier: [3, 5] },
+  { id: 'kontor', name: $t('Kontorsdator'), suffix: 'Office', icon: '💼', desc: $t('Stabil, tyst och lagom – till brev och kalkyler.'), gpu: 0.2, cpu: 0.9, ram: 0.9, storage: 1.0, sound: 0, cheap: 0.8, tier: [1, 3] },
+  { id: 'skola', name: $t('Skoldator'), suffix: 'Edu', icon: '🎒', desc: $t('Tålig och billig – många ska ha en.'), gpu: 0.4, cpu: 0.7, ram: 0.8, storage: 0.6, sound: 0.2, cheap: 1.2, tier: [1, 2] },
+  { id: 'budget', name: $t('Budgetdator'), suffix: 'Eco', icon: '🪙', desc: $t('Så billig som möjligt – men den ska funka.'), gpu: 0.1, cpu: 0.5, ram: 0.5, storage: 0.5, sound: 0, cheap: 2.0, tier: [1, 1] },
+  { id: 'media', name: $t('Mediastudio'), suffix: 'Studio', icon: '🎬', desc: $t('Minne, lagring och ljud – till musik, bild och film.'), gpu: 1.0, cpu: 1.3, ram: 1.6, storage: 1.5, sound: 1.2, cheap: 0, tier: [3, 5] },
 ];
 export const AUDS = [
-  { id: 'tonaring', name: 'Tonåringar', icon: '🧑‍🎤', wallet: 0.8, desc: 'Vill ha det snabbaste – har veckopeng.' },
-  { id: 'familj', name: 'Familjer', icon: '👨‍👩‍👧', wallet: 1.0, desc: 'En dator som alla ska dela på.' },
-  { id: 'student', name: 'Studenter', icon: '🎓', wallet: 0.7, desc: 'Plugg på dagen, spel på natten. Tomma fickor.' },
-  { id: 'foretag', name: 'Företag', icon: '🏢', wallet: 1.5, desc: 'Betalar bra – om den bara funkar.' },
-  { id: 'pensionar', name: 'Pensionärer', icon: '👴', wallet: 0.9, desc: 'Enkelt och billigt, tack. Ingen krångelmaskin.' },
+  { id: 'tonaring', name: $t('Tonåringar'), icon: '🧑‍🎤', wallet: 0.8, desc: $t('Vill ha det snabbaste – har veckopeng.') },
+  { id: 'familj', name: $t('Familjer'), icon: '👨‍👩‍👧', wallet: 1.0, desc: $t('En dator som alla ska dela på.') },
+  { id: 'student', name: $t('Studenter'), icon: '🎓', wallet: 0.7, desc: $t('Plugg på dagen, spel på natten. Tomma fickor.') },
+  { id: 'foretag', name: $t('Företag'), icon: '🏢', wallet: 1.5, desc: $t('Betalar bra – om den bara funkar.') },
+  { id: 'pensionar', name: $t('Pensionärer'), icon: '👴', wallet: 0.9, desc: $t('Enkelt och billigt, tack. Ingen krångelmaskin.') },
 ];
 export const USE = Object.fromEntries(USES.map((u) => [u.id, u]));
 export const AUD = Object.fromEntries(AUDS.map((a) => [a.id, a]));
@@ -39,11 +40,11 @@ export const compatOf = (use, aud) => COMPAT[use]?.[aud] ?? 0;
 
 // lanseringskampanjer: hype direkt, mot pengar
 export const CAMPAIGNS = [
-  { id: 'ingen', name: 'Ingen kampanj', icon: '🤫', cost: 0, hype: 0, desc: 'Ryktet får sprida sig av sig självt.' },
-  { id: 'flygblad', name: 'Flygblad', icon: '📄', cost: 500, hype: 0.15, desc: 'Lappar i brevlådorna och på Konsums anslagstavla.' },
-  { id: 'annons', name: 'Tidningsannons', icon: '📰', cost: 2500, hype: 0.35, desc: 'Helsida i Datormagazin.' },
-  { id: 'tv', name: 'TV-reklam', icon: '📺', cost: 15000, hype: 0.8, year: 1992, desc: 'Reklamfilm mellan programmen.' },
-  { id: 'natet', name: 'Nätkampanj', icon: '💻', cost: 4000, hype: 0.6, year: 2005, desc: 'Banners, forum och sociala medier.' },
+  { id: 'ingen', name: $t('Ingen kampanj'), icon: '🤫', cost: 0, hype: 0, desc: $t('Ryktet får sprida sig av sig självt.') },
+  { id: 'flygblad', name: $t('Flygblad'), icon: '📄', cost: 500, hype: 0.15, desc: $t('Lappar i brevlådorna och på Konsums anslagstavla.') },
+  { id: 'annons', name: $t('Tidningsannons'), icon: '📰', cost: 2500, hype: 0.35, desc: $t('Helsida i Datormagazin.') },
+  { id: 'tv', name: $t('TV-reklam'), icon: '📺', cost: 15000, hype: 0.8, year: 1992, desc: $t('Reklamfilm mellan programmen.') },
+  { id: 'natet', name: $t('Nätkampanj'), icon: '💻', cost: 4000, hype: 0.6, year: 2005, desc: $t('Banners, forum och sociala medier.') },
 ];
 export const CAMPAIGN = Object.fromEntries(CAMPAIGNS.map((c) => [c.id, c]));
 export const campaignsFor = (year) => CAMPAIGNS.filter((c) => !c.year || year >= c.year).map((c) => ({ ...c, cost: indexPrice(c.cost, year) }));
@@ -74,17 +75,17 @@ export const sortIds = (ids) => [...ids].sort((a, b) => CAT_ORDER.indexOf(DB.par
 export function problems(ids, year, allow = null) {
   const out = [];
   const list = [];
-  for (const id of ids || []) { const p = DB.part[id]; if (!p) out.push(`Okänd del: ${id}`); else list.push(p); }
+  for (const id of ids || []) { const p = DB.part[id]; if (!p) out.push($t`Okänd del: ${id}`); else list.push(p); }
   const P = byCat(list);
-  for (const cat of requiredCats(P)) if (!P[cat]) out.push(`Saknar ${CATS[cat].name.toLowerCase()}`);
+  for (const cat of requiredCats(P)) if (!P[cat]) out.push($t`Saknar ${CATS[cat].name.toLowerCase()}`);
   const seen = {};
   for (const p of list) {
     const key = p.cat === 'media' ? (isFloppy(p) ? 'floppy' : 'optical') : p.cat;
-    if (seen[key]) out.push(`Två av samma sort: ${CATS[p.cat].name.toLowerCase()}`);
+    if (seen[key]) out.push($t`Två av samma sort: ${CATS[p.cat].name.toLowerCase()}`);
     seen[key] = 1;
-    if (!(p.year <= year && (p.until ?? 9999) >= year)) out.push(`${p.name} säljs inte ${year}`);
-    else if (allow && !allow(p)) out.push(`${p.name} får butiken inte sälja än`);
-    if (!fitsWith(p, list.filter((q) => q !== p), year)) out.push(`${p.name} passar inte ihop med resten`);
+    if (!(p.year <= year && (p.until ?? 9999) >= year)) out.push($t`${p.name} säljs inte ${year}`);
+    else if (allow && !allow(p)) out.push($t`${p.name} får butiken inte sälja än`);
+    if (!fitsWith(p, list.filter((q) => q !== p), year)) out.push($t`${p.name} passar inte ihop med resten`);
   }
   return out;
 }
@@ -132,16 +133,16 @@ export function priceInfo(list, price, aud, year) {
 
 // ---------- Datormagazins fyra kritiker ----------
 export const CRITICS = [
-  { id: 'teknik', name: 'Datormagazin', who: 'Teknikredaktionen', icon: '🧪', looks: 'delarna' },
-  { id: 'pris', name: 'Mikrodatorn', who: 'Prisjägaren', icon: '💰', looks: 'priset' },
-  { id: 'malgrupp', name: 'PC Hemma', who: 'Familjesidan', icon: '🎯', looks: 'målgruppen' },
-  { id: 'helhet', name: 'Läsarna', who: 'Insändarsidan', icon: '💌', looks: 'helheten' },
+  { id: 'teknik', name: $t('Datormagazin'), who: $t('Teknikredaktionen'), icon: '🧪', looks: $t('delarna') },
+  { id: 'pris', name: $t('Mikrodatorn'), who: $t('Prisjägaren'), icon: '💰', looks: $t('priset') },
+  { id: 'malgrupp', name: 'PC Hemma', who: $t('Familjesidan'), icon: '🎯', looks: $t('målgruppen') },
+  { id: 'helhet', name: $t('Läsarna'), who: $t('Insändarsidan'), icon: '💌', looks: $t('helheten') },
 ];
 const Q = {
-  teknik: { hi: ['Snabbast vi mätt i år.', 'Här har någon valt delar med hjärnan.', 'Vi hittar inget att klaga på. Det är ovanligt.'], mid: ['Gör jobbet, men inget mer.', 'Helt okej – varken mer eller mindre.', 'Fungerar. Imponerar inte.'], lo: ['Grafikkortet hör hemma på museum.', 'Vi somnade under uppstarten.', 'Delarna verkar valda med ögonbindel.'] },
-  pris: { hi: ['Mer dator för pengarna finns inte.', 'Ett fynd – köp innan de tar slut.', 'Lågt pris utan att det känns billigt.'], mid: ['Priset är … rimligt.', 'Man får vad man betalar för.', 'Varken rea eller rån.'], lo: ['Vem ska ha råd med den här?', 'Dyrt, för att uttrycka det snällt.', 'Vi räknade två gånger. Priset stämde tyvärr.'] },
-  malgrupp: { hi: ['Precis vad {aud} vill ha.', 'Träffar mitt i prick för {aud}.', '{aud} kommer att stå i kö.'], mid: ['{aud} nickar – men jublar inte.', 'Duger åt {aud}, med lite god vilja.'], lo: ['Vem är den här till? Inte {aud} i alla fall.', 'En {use} till {aud}? Någon har inte tänkt klart.', '{aud} lär skaka på huvudet.'] },
-  helhet: { hi: ['Årets dator!', 'Vi vill ha en. Var och en av oss.', 'Ring och beställ. Nu.'], mid: ['Bra, men inte minnesvärd.', 'En dator bland andra.', 'Vi har sett sämre. Och bättre.'], lo: ['Vi väntar på uppföljaren.', 'Nej.', 'Butiken kan bättre än så här.'] },
+  teknik: { hi: [$t('Snabbast vi mätt i år.'), $t('Här har någon valt delar med hjärnan.'), $t('Vi hittar inget att klaga på. Det är ovanligt.')], mid: [$t('Gör jobbet, men inget mer.'), $t('Helt okej – varken mer eller mindre.'), $t('Fungerar. Imponerar inte.')], lo: [$t('Grafikkortet hör hemma på museum.'), $t('Vi somnade under uppstarten.'), $t('Delarna verkar valda med ögonbindel.')] },
+  pris: { hi: [$t('Mer dator för pengarna finns inte.'), $t('Ett fynd – köp innan de tar slut.'), $t('Lågt pris utan att det känns billigt.')], mid: [$t('Priset är … rimligt.'), $t('Man får vad man betalar för.'), $t('Varken rea eller rån.')], lo: [$t('Vem ska ha råd med den här?'), $t('Dyrt, för att uttrycka det snällt.'), $t('Vi räknade två gånger. Priset stämde tyvärr.')] },
+  malgrupp: { hi: [$t('Precis vad {aud} vill ha.'), $t('Träffar mitt i prick för {aud}.'), $t('{aud} kommer att stå i kö.')], mid: [$t('{aud} nickar – men jublar inte.'), $t('Duger åt {aud}, med lite god vilja.')], lo: [$t('Vem är den här till? Inte {aud} i alla fall.'), $t('En {use} till {aud}? Någon har inte tänkt klart.'), $t('{aud} lär skaka på huvudet.')] },
+  helhet: { hi: [$t('Årets dator!'), $t('Vi vill ha en. Var och en av oss.'), $t('Ring och beställ. Nu.')], mid: [$t('Bra, men inte minnesvärd.'), $t('En dator bland andra.'), $t('Vi har sett sämre. Och bättre.')], lo: [$t('Vi väntar på uppföljaren.'), $t('Nej.'), $t('Butiken kan bättre än så här.')] },
 };
 const band = (s) => (s >= 8 ? 'hi' : s >= 5 ? 'mid' : 'lo');
 export function review(m, year, opts = {}) {
@@ -160,7 +161,7 @@ export function review(m, year, opts = {}) {
   const helhet = s10(((teknik + pris + malgrupp) / 30) * 0.85 + rykte / 120 + (opts.prevHof ? 0.08 : 0)) + jitter();
   const scores = [teknik, pris, malgrupp, helhet].map((s) => Math.max(1, Math.min(10, s)));
   const total = scores.reduce((a, b) => a + b, 0);
-  const fill = (t) => { const s = t.replace('{aud}', (AUD[m.aud]?.name || 'kunderna').toLowerCase()).replace('{use}', (USE[m.use]?.name || 'dator').toLowerCase()); return s[0].toUpperCase() + s.slice(1); };
+  const fill = (t) => { const s = t.replace('{aud}', (AUD[m.aud]?.name || $t('kunderna')).toLowerCase()).replace('{use}', (USE[m.use]?.name || $t('dator')).toLowerCase()); return s[0].toUpperCase() + s.slice(1); };
   const quotes = CRITICS.map((c, i) => fill(rnd(Q[c.id][band(scores[i])])));
   return { scores, total, quotes, hof: total >= 32, spec: +spec.toFixed(2), cheap: +cheap.toFixed(2), comp, margin: +pi.margin.toFixed(2) };
 }

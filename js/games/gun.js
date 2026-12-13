@@ -3,6 +3,7 @@
 // Sikte med piltangenter eller mus/touch (inp.mx, inp.my).
 import { W, H, R, text, hud, overBox, rnd, irnd, clamp } from './common.js';
 import { foe as drawFoe } from './sprites.js';
+import { $t } from '../core/i18n.js';
 
 const SPOTS = [[20, 40], [70, 34], [120, 46], [170, 34], [215, 44], [45, 80], [110, 88], [180, 82]];
 export function create(skin = {}) {
@@ -71,7 +72,7 @@ export function create(skin = {}) {
     R(ctx, cx - 4, cy - 4, 9, 1, 'rgba(226,59,90,.5)'); R(ctx, cx - 4, cy + 4, 9, 1, 'rgba(226,59,90,.5)');
     for (let i = 0; i < 6; i++) R(ctx, 4 + i * 6, H - 10, 4, 7, i < g.ammo ? '#f0e030' : '#3a3a44');
     if (g.reload > 0) R(ctx, 4, H - 14, 36 * (1 - g.reload / 0.6), 2, '#f4f2ec');
-    hud(ctx, g.score, g.lives, ducks ? `VÅG ${g.wave}   MISSAR ${g.misses}/3` : 'VÅG ' + g.wave + '   B = LADDA OM');
+    hud(ctx, g.score, g.lives, ducks ? $t`VÅG ${g.wave}   MISSAR ${g.misses}/3` : $t('VÅG ') + g.wave + $t('   B = LADDA OM'));
     if (g.over) overBox(ctx);
   };
   return g;
