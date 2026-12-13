@@ -793,7 +793,7 @@ export class Floor {
       x.fillStyle = '#2a2d33'; x.fillRect(bx + 2, by + 3, 8, 2); x.fillRect(bx + 2, by + 7, 8, 1);
       x.fillStyle = Math.floor(this.t * 2) % 2 ? '#45e06a' : '#2f8f46'; x.fillRect(bx + 9, by + 16, 1, 1);
       if (parts.gpu?.rgb || parts.case.rgb) { x.fillStyle = css(hsl(this.t * 90, 0.9, 0.6)); x.fillRect(bx + 1, by + 11, 10, 1); }
-      const label = 'SPELDATOR', tw = textW(SMALL, label) + 4;
+      const label = $t('SPELDATOR'), tw = textW(SMALL, label) + 4;
       x.fillStyle = '#f4efe2'; x.fillRect(bx - 4, by + 22, tw, 7); ctxText(x, SMALL, label, bx - 2, by + 23, '#17151a');
     }
     return c;
@@ -825,7 +825,7 @@ export class Floor {
       x.fillStyle = '#17151a'; x.fillRect(W - tw - 4, bottom - 7, tw + 2, 8); x.fillStyle = '#f4efe2'; x.fillRect(W - tw - 3, bottom - 6, tw, 6);
       ctxText(x, SMALL, label, W - tw - 2, bottom - 6, '#17151a');
     });
-    if (!parts.length) { x.fillStyle = 'rgba(244,239,226,.85)'; x.fillRect(4, frame.top + frame.shelfH + 4, W - 8, 9); ctxText(x, SMALL, 'TOM', Math.round((W - textW(SMALL, 'TOM')) / 2), frame.top + frame.shelfH + 6, '#9e1b22'); }
+    if (!parts.length) { x.fillStyle = 'rgba(244,239,226,.85)'; x.fillRect(4, frame.top + frame.shelfH + 4, W - 8, 9); ctxText(x, SMALL, $t('TOM'), Math.round((W - textW(SMALL, $t('TOM'))) / 2), frame.top + frame.shelfH + 6, '#9e1b22'); }
     x.drawImage(frame.over, 0, 0);
     return c;
   }
@@ -1250,7 +1250,7 @@ export class Floor {
     }
     // produktkunder: en liten bubbla med det de vill ha
     if ((c.order?.product || c.order?.repair || c.order?.consoleRepair) && (c.phase === 'queue' || c.phase === 'arriving') && !c.moving && !(this.clickable(c))) {
-      const p = c.order.product ? this.shop.part[c.order.product] : null, label = c.order.repair ? 'LAGA?' : c.order.consoleRepair ? `LAGA ${PLATE[c.order.consoleRepair.console] || 'KONSOL'}?` : (p ? (PLATE[p.look?.shape] || p.name.toUpperCase().slice(0, 9)) : '?') + '?';
+      const p = c.order.product ? this.shop.part[c.order.product] : null, label = c.order.repair ? $t('LAGA?') : c.order.consoleRepair ? $t`LAGA ${PLATE[c.order.consoleRepair.console] || $t('KONSOL')}?` : (p ? (PLATE[p.look?.shape] || p.name.toUpperCase().slice(0, 9)) : '?') + '?';
       const w = textW(SMALL, label) + 6, bx = x - Math.round(w / 2), by = head - 18;
       ctx.fillStyle = INK; ctx.fillRect(bx - 1, by - 1, w + 2, 10); ctx.fillRect(x - 1, by + 9, 3, 2);
       ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, by, w, 8); ctx.fillRect(x, by + 8, 1, 2);

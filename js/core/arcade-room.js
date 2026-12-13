@@ -64,7 +64,7 @@ export class ArcadeRoom {
     text(P, SMALL, $t('BUTIKEN'), 470, 49, 0x7de83a);
     // prisdisk-skylt och "1 KR PER SPEL"
     P.rect(300, 20, 90, 12, 0x1a1030); P.box(300, 20, 90, 12, 0xe83fb8);
-    text(P, SMALL, 'ARKADRUMMET', 306, 23, 0xff8ad8);
+    text(P, SMALL, $t('ARKADRUMMET'), 306, 23, 0xff8ad8);
     return P.flush();
   }
 

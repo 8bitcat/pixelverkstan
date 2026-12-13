@@ -182,7 +182,7 @@ export function makeVendor(kind) {
   if (kind === 'kaffe') {
     P.rect(2, 4, W - 4, H - 6, 0x2a2d33); P.hl(2, 4, W - 4, 0x5a5f6a); P.vl(2, 4, H - 6, 0x4a4f5a);
     P.rect(4, 6, W - 8, 18, 0x17181c); P.box(4, 6, W - 8, 18, 0x3a3d44);
-    text(P, SMALL, 'KAFFE', 6, 9, 0xffd23a); P.rect(7, 17, 14, 4, 0x8a5a2a); P.hl(7, 17, 14, 0xc98a4a);
+    text(P, SMALL, $t('KAFFE'), 6, 9, 0xffd23a); P.rect(7, 17, 14, 4, 0x8a5a2a); P.hl(7, 17, 14, 0xc98a4a);
     P.rect(6, 27, W - 12, 3, 0xe23b5a); P.rect(6, 32, W - 12, 3, 0x45b964); P.rect(6, 37, W - 12, 3, 0x3a78d8);
     P.rect(10, 42, 14, 10, 0x0b0c10); P.rect(14, 46, 6, 5, 0xf4f1ea); P.px(15, 45, 0x6b4226);
     P.rect(4, H - 4, W - 8, 2, 0x0e0d12);
@@ -193,7 +193,7 @@ export function makeVendor(kind) {
     const cols = [0xffd23a, 0xe23b5a, 0x45b964, 0x3a78d8, 0xff9a4d, 0xb58cff];
     for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const k = cols[(r * 3 + c) % cols.length]; P.rect(7 + c * 6, 10 + r * 7, 5, 5, k); P.px(7 + c * 6, 10 + r * 7, mix(k, 0xffffff, 0.5)); }
     for (let r = 0; r < 4; r++) P.hl(6, 15 + r * 7, W - 12, 0x8a8f9c);
-    text(P, SMALL, 'GODIS', 6, 41, 0xffffff);
+    text(P, SMALL, $t('GODIS'), 6, 41, 0xffffff);
     P.rect(8, 48, 18, 6, 0x2a2d33); P.px(27, 44, 0x2a2d33); P.px(28, 44, 0xd8b24a);
     P.rect(4, H - 4, W - 8, 2, 0x0e0d12);
   }
@@ -330,7 +330,7 @@ export function makeGameDesk(W, year) {
   const chx = 22, chy = H - 4;
   P.rect(chx - 8, chy - 22, 16, 12, 0x2f6f7a); P.hl(chx - 8, chy - 22, 16, 0x4a9aaa); P.rect(chx - 9, chy - 10, 18, 5, 0x3b8894); P.hl(chx - 9, chy - 10, 18, 0x5ab0c0);
   P.rect(chx - 1, chy - 5, 2, 4, 0x2a2d33); P.rect(chx - 6, chy - 1, 12, 1, 0x2a2d33); P.px(chx - 6, chy, 0x5a5a66); P.px(chx + 5, chy, 0x5a5a66);
-  const label = 'SPELBORD', tw = textW(SMALL, label) + 6;
+  const label = $t('SPELBORD'), tw = textW(SMALL, label) + 6;
   P.rect(W - tw - 4, top + 9, tw, 8, 0xd8b85a); P.box(W - tw - 4, top + 9, tw, 8, 0x8a6a2a); text(P, SMALL, label, W - tw - 1, top + 11, 0x3a2a10);
   return { img: P.flush(), W, H, screen: { x: x0, y: y0, w: sw, h: sh }, desk: true, seat: { x: chx, y: chy - 6 } };
 }
@@ -657,7 +657,7 @@ export function makeProp(p) {
   if (p.kind === 'crates') { H = d + 22; P = new Pix(w, H); box(P, 0, H - 22, w, 22, 0xb58f5a); box(P, 3, H - 40, w - 12, 18, 0xc9a36b); box(P, 8, H - 54, w - 20, 14, 0xa07a48); }
   else if (p.kind === 'barrel') { H = d + 12; P = new Pix(w, H); for (let y = 2; y < H; y++) for (let x = 1; x < w - 1; x++) P.px(x, y, mix(0x5a5f6a, 0x8a8f9c, Math.sin(x / w * 3.14) * 0.6 + (bayer(x, y) - 0.5) * 0.1)); P.ell(w / 2, 3, w / 2 - 1, 3, 0x6a6f7c, 1, 3); P.hl(1, 8, w - 2, 0x3a3f4a); P.hl(1, H - 8, w - 2, 0x3a3f4a); P.rect(3, 12, w - 6, 8, 0xe23b5a); }
   else if (p.kind === 'bin') { H = d + 10; P = new Pix(w, H); for (let y = 3; y < H; y++) for (let x = 1; x < w - 1; x++) P.px(x, y, (x % 3 === 0) ? 0x5a5f6a : 0x6a6f7c); P.rect(0, 1, w, 3, 0x3a3f4a); P.hl(0, 1, w, 0x8a8f9c); P.rect(w / 2 - 2, 0, 4, 2, 0x8a8f9c); }
-  else if (p.kind === 'stand') { H = d + 26; P = new Pix(w + 6, H); P.rect(1, 6, w + 4, 18, 0xf4efe2); P.box(1, 6, w + 4, 18, 0x17151a); P.rect(1, 6, w + 4, 6, 0xc9323a); text(P, SMALL, 'REA', 4, 14, 0xc9323a); P.rect(2, 24, 3, H - 24, 0x3a3f4a); P.rect(w + 1, 24, 3, H - 24, 0x3a3f4a); return { img: P.flush(), x: p.x0 - 3, y: p.y1 - H, sort: p.y1 }; }
+  else if (p.kind === 'stand') { const t = $t('REA'), sw = Math.max(w + 4, textW(SMALL, t) + 5), e = (sw - w - 4) >> 1; H = d + 26; P = new Pix(sw + 2, H); P.rect(1, 6, sw, 18, 0xf4efe2); P.box(1, 6, sw, 18, 0x17151a); P.rect(1, 6, sw, 6, 0xc9323a); text(P, SMALL, t, 1 + ((sw - textW(SMALL, t)) >> 1), 14, 0xc9323a); P.rect(2 + e, 24, 3, H - 24, 0x3a3f4a); P.rect(w + 1 + e, 24, 3, H - 24, 0x3a3f4a); return { img: P.flush(), x: p.x0 - 3 - e, y: p.y1 - H, sort: p.y1 }; }
   else if (p.kind === 'verkstad') return makeVerkstad(p);
   else if (p.kind === 'pillar') { H = p.y1 - 7; P = new Pix(w, H); for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) P.px(x, y, mix(0xd8d0c8, 0xf4efe2, Math.sin(x / w * 3.14) * 0.8 + (hash(x, y >> 2, 42) - 0.5) * 0.1)); P.rect(0, 0, w, 4, 0xc8a24a); P.rect(0, H - 6, w, 6, 0xc8a24a); P.vl(w - 1, 0, H, 0x8a8478); return { img: P.flush(), x: p.x0, y: 7, sort: p.y1 }; }
   else { H = d + 10; P = new Pix(w, H); box(P, 0, 0, w, H, 0xb58f5a); }

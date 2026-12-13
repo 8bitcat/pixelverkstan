@@ -167,7 +167,7 @@ function paintVaruhus(P, lokal) {
     P.hl(x0 + 2, y0 + 20, w - 4, 0xb8b0a0); P.vl(x0 + 14, y0 + 2, h - 4, 0xb8b0a0); P.vl(x0 + 28, y0 + 2, h - 4, 0xb8b0a0);
     for (const [dx, dy] of [[7, 6], [22, 7], [34, 16], [9, 24], [24, 25], [35, 4]]) { P.rect(x0 + dx - 1, y0 + dy - 1, 3, 3, 0xc9323a); P.px(x0 + dx, y0 + dy - 2, 0xff8a8a); }
     P.rect(x0 + 17, y0 + 14, 5, 5, 0xd8b24a); P.px(x0 + 19, y0 + 13, 0xfff2a0);   // huvudbutiken
-    P.rect(x0, y0 + h + 1, w, 7, 0x2a2c32); text(P, SMALL, 'KEDJAN', x0 + Math.round((w - textW(SMALL, 'KEDJAN')) / 2), y0 + h + 2, 0xf0b030);
+    P.rect(x0, y0 + h + 1, w, 7, 0x2a2c32); const kt = $t('KEDJAN'); text(P, SMALL, kt, x0 + Math.round((w - textW(SMALL, kt)) / 2), y0 + h + 2, 0xf0b030);
   }
   if (lokal === 9) {
     P.hl(6, 58, 500, 0xf0d070); P.hl(6, 82, 500, 0xc8a24a);
@@ -514,7 +514,7 @@ function paintShabby(P) {
     P.px(x, y, c);
   }
   for (let by = y0 + 3; by < y1; by += 12) { P.px(x0, by, 0x3a3a44); P.px(x1 - 2, by, 0x3a3a44); }
-  if (x0 === WIN[1][0]) { P.rect(x0 + 8, y0 + 20, 26, 12, 0xf4efe2); P.box(x0 + 8, y0 + 20, 26, 12, 0x17151a); text(P, SMALL, $t('TRASIG'), x0 + 10, y0 + 23, 0xc9323a); }
+  if (x0 === WIN[1][0]) { const t = $t('TRASIG'), w = Math.max(26, textW(SMALL, t) + 5); P.rect(x0 + 8, y0 + 20, w, 12, 0xf4efe2); P.box(x0 + 8, y0 + 20, w, 12, 0x17151a); text(P, SMALL, t, x0 + 10, y0 + 23, 0xc9323a); }
   }
   // spindelväv i övre hörnen
   const web = (cx, cy, dir) => { for (let i = 0; i < 14; i++) { P.px(cx + dir * i, cy + Math.round(i * 0.55), 0x9a9a90, 0.5); P.px(cx + dir * Math.round(i * 0.5), cy + i, 0x9a9a90, 0.5); P.px(cx + dir * i, cy + Math.round(i * 0.2), 0x9a9a90, 0.35); } for (let i = 3; i < 13; i += 4) for (let j = 0; j <= i; j++) P.px(cx + dir * (i - Math.round(j * 0.55)), cy + Math.round(j * (i / 13) + i * 0.3), 0xb8b8b0, 0.35); };
