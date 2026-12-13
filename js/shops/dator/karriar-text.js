@@ -3,7 +3,7 @@
 //
 // Verkstadsbrevet: tre färdigheter, nivå 1–5. Poäng per jobb = 2 + stjärnor (+1 utan hjälp), så ett felfritt
 // jobb med hjälp ger 5 poäng. STEG är poängen som krävs för nivå 1, 2, 3, 4 och 5.
-import { $t, $kr } from '../../core/i18n.js';
+import { $t, $tc, $kr } from '../../core/i18n.js';
 
 export const SKILLS = [
   {
@@ -92,6 +92,8 @@ export const T = {
   title: $t('🏆 Karriären'),
   close: $t('Stäng'),
   tabs: { tid: $t('📅 Tidslinjen'), brev: $t('📜 Verkstadsbrevet'), lokal: $t('🏬 Lokalen'), stad: $t('🏙 Staden'), uppdrag: $t('✅ Uppdrag'), kapitel: $t('📚 Årtionden'), gava: $t('🎁 Belöning') },
+  // telefon liggande: ikon över en kort text, så att alla sju flikar får plats på 812 punkter (css/mobil.css .kar-tabs)
+  tabsKort: { tid: $tc('flik', 'Tid'), brev: $tc('flik', 'Brev'), lokal: $tc('flik', 'Lokal'), stad: $tc('flik', 'Stad'), uppdrag: $tc('flik', 'Uppdrag'), kapitel: $tc('flik', 'Årtionden'), gava: $tc('flik', 'Belöning') },
   nextGoal: $t('🎯 Nästa mål'),
   alsoGoals: $t('Sedan:'),
   coopNote: $t('Ni spelar i värdens butik – det här är värdens karriär.'),

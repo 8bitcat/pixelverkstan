@@ -84,6 +84,8 @@ let upptagen = -1e9;          // senast en dialog var öppen (performance.now)
 const PAUS_MS = 1200;
 export function koa(item) { ko.push(item); }
 export const koLangd = () => ko.length;
+// testerna: töm kön och stäng en firanderuta som står öppen (t.ex. «Välkommen till Gatuplan» när testet köper lokaler)
+export function tomKo() { ko.length = 0; if (document.querySelector('#modal .dlg[data-kar-ko]')) closeModal(); current = null; }
 // en ruta i taget, bara när ingen annan dialog är öppen och man står i butiken
 // En händelse med val (game.events.pending) går före: står en ruta ur kön öppen stängs den och kommer tillbaka efteråt.
 export function tick(game, { screen } = {}) {
@@ -294,7 +296,9 @@ export function openKarriar(game, tab = null) {
   const goals = KA.nastaMal(game, { board });
   const tabs = Object.entries(T.tabs).filter(([id]) => (id !== 'stad' || board) && (id !== 'kapitel' || game.shop.artionden)).map(([id, label]) => {
     const dot = (id === 'uppdrag' && !game.mirror && KA.uppdragVantar(game)) || (id === 'gava' && !game.mirror && KA.gavaKlar());
-    return `<button class="tab ${ST.tab === id ? 'on' : ''}" data-tab="${id}">${label}${dot ? '<i class="kar-prick"></i>' : ''}</button>`;
+    // «📅 Tidslinjen» → ikonen och texten var för sig; på telefon visas ikonen över den korta texten (T.tabsKort)
+    const [ikon, ...rest] = String(label).split(' '), kort = T.tabsKort?.[id] || rest.join(' ');
+    return `<button class="tab ${ST.tab === id ? 'on' : ''}" data-tab="${id}" title="${esc(rest.join(' '))}"><span class="tab-ikon">${ikon}</span> <span class="tab-lang">${esc(rest.join(' '))}</span><span class="tab-kort">${esc(kort)}</span>${dot ? '<i class="kar-prick"></i>' : ''}</button>`;
   }).join('');
   const top = goals[0] ? `<div class="kar-nasta" data-goto="${goals[0].tab}">${sprHtml('mal', 3)}<div><small>${T.nextGoal}</small><b>${esc(goals[0].text)}</b><div class="xpbar kar-bar"><i style="width:${Math.round(Math.min(1, goals[0].frac) * 100)}%"></i></div></div></div>
     ${goals.length > 1 ? `<div class="kar-sedan"><small>${T.alsoGoals}</small>${goals.slice(1, 3).map((g) => `<button class="kar-sedan-mal" data-goto="${g.tab}">${g.ikon} ${esc(g.text)}</button>`).join('')}</div>` : ''}` : '';
