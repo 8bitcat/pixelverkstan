@@ -162,7 +162,8 @@ const fri = ALLA.filter(([a]) => !GENERISKA.has(a));
 function bygg(lista, flaggor) {
   if (!lista.length) return null;
   const alt = [...lista].sort((a, b) => b[0].length - a[0].length).map(([a]) => ESC(a)).join('|');
-  return new RegExp(`(?<![${BOK}])(${alt})(?![${BOK}])`, flaggor);
+  // svensk genitiv och en siffra direkt efter räknas som ordslut: «Nintendos skruvar» → «Nintendas skruvar», nForce4 → nFarce4
+  return new RegExp(`(?<![${BOK}])(${alt})(?=s?(?![${BOK.replace('0-9', '')}]))`, flaggor);
 }
 // märken som också är vanliga ord («sega kunder», «en gigabyte») byts bara med versal (Sega, SEGA), som förkortningarna
 export const KANSLIGA = new Set(['Sega', 'Gigabyte', 'Patriot', 'Steam', 'Award', 'Phoenix', 'Halo', 'Marvel', 'Creative', 'Valve',
