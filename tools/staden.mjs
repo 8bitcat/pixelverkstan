@@ -109,11 +109,11 @@ function simulate(startYear, kind, policy = 'forsta', seed = 1) {
     ok(!/[&]/.test(d.short), `${d.name}: skylten går att skriva med pixeltypsnittet`);
   }
   for (let y = 1983; y <= 2026; y++) {
-    const n = C.RIVALS.filter((d) => d.from <= y && (!d.until || y < d.until)).length;
+    const n = C.RIVALS.filter((d) => !d.reserv && d.from <= y && (!d.until || y < d.until)).length;   // reserverna öppnar bara vid behov
     ok(n >= 3 && n <= 6, `${y}: ${n} butiker i staden (3–6)`);
   }
   for (const [y, want] of [[1983, ['radiohandel', 'postorderfirma']], [1995, ['datorkedja', 'varuhusets elektronikavdelning']], [2005, ['stormarknad', 'nätbutik']], [2018, ['nätjätte', 'e-sportbutik']]]) {
-    const kinds = C.RIVALS.filter((d) => d.from <= y && (!d.until || y < d.until)).map((d) => d.kind);
+    const kinds = C.RIVALS.filter((d) => !d.reserv && d.from <= y && (!d.until || y < d.until)).map((d) => d.kind);
     ok(want.every((k) => kinds.includes(k)), `${y}: ${want.join(' + ')} finns (${kinds.join(', ')})`);
   }
 }

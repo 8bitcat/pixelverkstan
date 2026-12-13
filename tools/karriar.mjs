@@ -279,7 +279,7 @@ const payBuild = (g, stars = 3, pro = false, kind = 'bygg') => g.pay({ price: 50
   // nytt år ger levelup → ui-karriar gör glad 'nytt_ar' (webbläsartestet prövar)
   const st = KA.lokalStege(g);
   ok(st.length === 9 && st[1].status === 'nu' && st[2].status === 'nasta' && st[5].status === 'last' && st[8].status === 'last' && st[0].status === 'klar', `lokalstegen: ${st.map((l) => l.status).join(',')}`);
-  ok(st[2].cost === shop.fit.priceFor(18000, g.year) && st[5].borta === 12 && st[4].arcade, 'pris, tak och arkadrum');
+  ok(st[2].cost === shop.fit.priceFor(shop.fit.ITEMS.find((i) => i.id === 'lokal3').cost, g.year) && st[5].borta === 12 && st[4].arcade, 'pris, tak och arkadrum');
   const s92 = KA.slapps(g, 1992);
   ok(s92.parts.length >= 4 && s92.parts[0].year === 1992 && s92.consoles.some((p) => /Super Nintendo|SNES/i.test(p.name)), `släpps 1992: ${s92.parts.length} delar, ${s92.consoles.map((p) => p.name).join(', ')}`);
   ok(KA.slapps(g, 1995).os.includes('Windows 95') && KA.slapps(g, 1993).events.some((e) => /DOOM/.test(e.title)), 'Windows 95 och DOOM på tidslinjen');

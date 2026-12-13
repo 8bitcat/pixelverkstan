@@ -1,7 +1,7 @@
 // Färdigbyggda datorer (shops/dator/fardiga.js): logiken i Node och sedan i webbläsaren med skärmdumpar.
 //   node tools/fardiga.mjs [url]      (url = http://localhost:8793/index.html som standard; "-" hoppar över webbläsaren)
 // Prövar: modeller finns varje år 1983–2026 och följer tiden (delarna säljs det året, nyare år = nyare processor),
-// märkena är påhittade, marginalen är 8–15 % och alltid lägre än ett eget bygge, kunderna vill ha dem (allt oftare
+// märkena är påhittade, marginalen är 16–30 % (pal × PAL_SKALA) och alltid lägre än ett eget bygge, kunderna vill ha dem (allt oftare
 // med åren), grossistavtalet låses upp av Kvartersbutiken eller Datorbygge 3, montern, försäljningen över disk med
 // jämförelsen, säljaren som säljer dem och den egna märkesserien. I webbläsaren: grossistens flik, montern på
 // golvet, orderdialogen och Butikens lista med lås – skärmdumpar tools/out/fardiga-*.png.
@@ -51,7 +51,7 @@ for (const p of all) {
   if (j.vinst < j.eget) lower++;
   sumF += j.vinst; sumE += j.eget;
 }
-ok(minPal >= 0.07 && maxPal <= 0.16, `påslag ${Math.round(minPal * 100)}–${Math.round(maxPal * 100)} % (ska vara 8–15)`);
+ok(minPal >= 0.15 && maxPal <= 0.31, `påslag ${Math.round(minPal * 100)}–${Math.round(maxPal * 100)} % (ska vara 16–30, docs/BALANS.md)`);
 ok(lower === all.length, `färdigbyggd ger alltid mindre än eget bygge (${lower}/${all.length})`);
 ok(sumF / sumE < 0.45, `i snitt ${Math.round((sumF / sumE) * 100)} % av vinsten på ett eget bygge`);
 // eget bygge av samma delar: påslag 30 % + montering, alltså 40–60 % på delarna
