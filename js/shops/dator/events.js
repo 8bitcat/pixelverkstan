@@ -66,15 +66,15 @@ export const EVENTS = [
     effect: { sales: { gamer: 1.4 }, cats: { gpu: 1.5 } }, choices: [
       { id: 'sponsra', label: $t('Sponsra LAN-partyt (3 000 kr)'), cost: 3000, effect: { spawn: 1.3, stars: 3, hype: { gamer: 0.3 } }, text: $t('Butikens namn på bannern. Gamers minns.') },
       { id: 'nej', label: $t('Låt bli'), text: $t('Du stannar hemma.') }] },
-  { id: 'hempc98', year: 1998, dur: 3, icon: '🏢', title: 'Hem-PC-reformen', text: $t('Anställda får hyra en dator av jobbet skattefritt. Företag beställer datorer i klump – till den butik som har en färdig kontorsmodell.'),
+  { id: 'hempc98', year: 1998, dur: 3, icon: '🏢', title: $t('Hem-PC-reformen'), text: $t('Anställda får hyra en dator av jobbet skattefritt. Företag beställer datorer i klump – till den butik som har en färdig kontorsmodell.'),
     effect: { spawn: 1.3, sales: { kontor: 1.6 } }, choices: [
       { id: 'avtal', label: $t('Teckna avtal: 12 kontorsdatorer'), need: 'model:kontor', effect: { bulk: { n: 12, use: 'kontor', name: $t('Verkstadsbolaget'), mul: 0.92 } }, text: $t('Verkstadsbolaget beställer tolv av din kontorsmodell. Fyll lagret!') },
       { id: 'nej', label: $t('Sälj styckvis'), text: $t('Företagen går till kedjorna. Privatkunderna kommer ändå.') }] },
-  { id: 'y2k99', year: 1999, dur: 1, icon: '⏰', title: 'Y2K-paniken', text: $t('Ska datorerna stanna vid tolvslaget? Kunderna kommer med gamla burkar och vill ha dem "kontrollerade". Tidningarna eldar på.'),
+  { id: 'y2k99', year: 1999, dur: 1, icon: '⏰', title: $t('Y2K-paniken'), text: $t('Ska datorerna stanna vid tolvslaget? Kunderna kommer med gamla burkar och vill ha dem "kontrollerade". Tidningarna eldar på.'),
     effect: { repair: 0.4, spawn: 1.2 }, choices: [
       { id: 'kontroll', label: $t('Sälj Y2K-kontroll (+300 kr per jobb)'), effect: { bonus: 300 }, text: $t('En klisterlapp och en BIOS-titt. Kunderna sover gott.') },
       { id: 'lugna', label: $t('Lugna kunderna gratis'), effect: { stars: 6 }, text: $t('Ärligt – och ryktet växer.') }] },
-  { id: 'dotcom00', year: 2000, dur: 1, icon: '📉', title: 'Dotcom-kraschen', text: $t('IT-bolagen går omkull och dumpar sina lager. Grossisten säljer billigt – men kunderna håller i plånboken.'),
+  { id: 'dotcom00', year: 2000, dur: 1, icon: '📉', title: $t('Dotcom-kraschen'), text: $t('IT-bolagen går omkull och dumpar sina lager. Grossisten säljer billigt – men kunderna håller i plånboken.'),
     effect: { spawn: 0.75 }, choices: [
       { id: 'kop', label: $t('Passa på: allt −30 % hos grossisten i år'), effect: { price: { all: 0.7 } }, text: $t('Du fyller lagret medan andra räds.') },
       { id: 'spara', label: $t('Håll i pengarna'), effect: { stars: 3 }, text: $t('Försiktigt. Kassan står kvar.') }] },
@@ -130,7 +130,7 @@ export const EVENTS = [
     effect: { price: { gpu: 1.8 }, cats: { gpu: 2 } }, choices: [
       { id: 'salj', label: $t('Sälj lagret till gruvarbetarna (+8 000 kr)'), effect: { money: 8000, stars: -6 }, text: $t('Kontanter i handen – och tomma hyllor. Spelarna muttrar.') },
       { id: 'hall', label: $t('Håll korten åt spelarna'), effect: { stars: 6, hype: { gamer: 0.3 } }, text: $t('Ett kort per kund. Ryktet växer.') }] },
-  { id: 'fortnite18', year: 2018, dur: 2, icon: '🪂', title: 'Fortnite-febern', text: $t('Gratis, på allt, överallt. Barnen vill ha 144 fps och en RGB-tangentbord.'),
+  { id: 'fortnite18', year: 2018, dur: 2, icon: '🪂', title: $t('Fortnite-febern'), text: $t('Gratis, på allt, överallt. Barnen vill ha 144 fps och en RGB-tangentbord.'),
     effect: { spawn: 1.3, sales: { gamer: 1.3 } }, choices: [
       { id: 'bygg', label: $t('Färdigbyggd "Fortnite-dator" i fönstret'), effect: { hype: { gamer: 0.3 }, lo: 1.2 }, text: $t('Ett fast pris, ett namn barnen känner igen.') },
       { id: 'nej', label: $t('Bara sälja'), text: $t('Delarna går ändå.') }] },
