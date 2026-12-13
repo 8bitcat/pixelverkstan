@@ -139,7 +139,7 @@ G({ s: 'S286', c: 'diskret logik', ram: 'DIP', rs: 4, max: 4, sl: '2/6/0/0/0/0',
 
 // ================= 80386 =================
 G({ s: 'S386', c: 'C&T CS8230', ram: 'SIMM30', rs: 8, max: 16, sl: '1/7/0/0/0/0', st: [], fd: false, pw: 'AT', f: 'BabyAT', life: 3 }, [
-  ['Intel 301 386-systemkort 16 MHz', 1986, 1200, 5, 'T u1988', { c: 'Intel diskret logik', ram: 'DIP', rs: 4, max: 2, sl: '2/6/0/0/0/0' }],
+  ['Intel 301 386-systemkort 16 MHz', 1986, 1200, 5, 'T u1988', { c: 'Intel diskret logik', ram: 'DIP', rs: 4, max: 2, sl: '2/6/0/0/0/0' }],   // i18n-ok
   ['AMI 386 Mark I', 1986, 1100, 5, 'T u1988', { c: 'diskret logik', ram: 'DIP', rs: 4, max: 4, sl: '2/6/0/0/0/0' }],
   ['AMI 386 Mark II', 1987, 900, 5, 'T u1990', { c: 'diskret logik', ram: 'DIP', rs: 4, max: 8, sl: '2/6/0/0/0/0' }],
   ['Micronics 386-20 AT', 1987, 850, 4, 'T u1990', { sl: '2/6/0/0/0/0' }],
@@ -598,7 +598,7 @@ G({ s: 'Socket939', c: 'nForce4 Ultra', ram: 'DDR', rs: 4, max: 4096, sl: '0/0/0
   ['ASUS A8V Deluxe', 2004, 150, 4, 'p20 u2006', { c: 'VIA K8T800 Pro', sl: '0/0/0/5/1/0' }],
   ['MSI K8N Neo2 Platinum', 2004, 150, 5, 'p20 u2006', { c: 'nForce3 Ultra', sl: '0/0/0/5/1/0' }],
   ['MSI K8T Neo2-F', 2004, 110, 3, 'p20 u2006', { c: 'VIA K8T800 Pro', sl: '0/0/0/5/1/0' }],
-  ['Abit AV8', 2004, 130, 4, 'p20 u2006', { c: 'VIA K8T800 Pro', sl: '0/0/0/5/1/0' }],
+  ['Abit AV8', 2004, 130, 4, 'p20 u2006', { c: 'VIA K8T800 Pro', sl: '0/0/0/5/1/0' }],   // i18n-ok
   ['DFI LanParty UT nF3 250Gb (939)', 2004, 160, 5, 'p20 u2006', { c: 'nForce3 250Gb', sl: '0/0/0/5/1/0' }],
   ['ASUS A8N-SLI', 2004, 180, 5, 'u2006', { c: 'nForce4 SLI', sl: '0/0/0/3/0/4' }],
   ['ASUS A8N-SLI Deluxe', 2005, 200, 5, 'u2007', { c: 'nForce4 SLI', sl: '0/0/0/3/0/4' }],
@@ -664,7 +664,7 @@ G({ s: 'AM2', c: 'nForce 570 Ultra', ram: 'DDR2', rs: 4, max: 8192, sl: '0/0/0/3
   ['Gigabyte GA-MA790X-DS4', 2007, 130, 4, 'u2009', { c: 'AMD 790X' }],
   ['Gigabyte GA-MA790FX-DQ6', 2007, 250, 5, 'cp8 u2009', { c: 'AMD 790FX' }],
   ['ASRock ALiveNF7G-HDready', 2007, 60, 1, 'v u2009', { c: 'GeForce 7050/nForce 630a' }],
-  ['Biostar TA690G AM2', 2007, 70, 2, 'M v u2009', { c: 'AMD 690G', sl: '0/0/0/2/0/2' }],
+  ['Biostar TA690G AM2', 2007, 70, 2, 'M v u2009', { c: 'AMD 690G', sl: '0/0/0/2/0/2' }],   // i18n-ok
   ['ECS GeForce6100PM-M2', 2007, 45, 1, 'M v u2009', { c: 'GeForce 6100/nForce 405', rs: 2, max: 4096, sl: '0/0/0/2/0/2' }],
   ['ASUS M3A78-EM', 2008, 90, 3, 'M v u2009', { c: 'AMD 780G', sl: '0/0/0/2/0/2' }],
   ['ASUS M3N78-VM', 2008, 80, 2, 'M v u2009', { c: 'GeForce 8200', sl: '0/0/0/2/0/2' }],
@@ -685,7 +685,7 @@ G({ s: 'AM2', c: 'nForce 570 Ultra', ram: 'DDR2', rs: 4, max: 8192, sl: '0/0/0/3
   ['ASRock K10N78M', 2008, 55, 1, 'M v u2009', { c: 'GeForce 8200', sl: '0/0/0/1/0/2' }],
   ['ASRock AOD790GX/128M', 2008, 110, 3, 'v u2009', { c: 'AMD 790GX' }],
   ['ASRock A780FullHD', 2008, 75, 2, 'v u2009', { c: 'AMD 780G' }],
-  ['Biostar TA790GX A2+', 2008, 110, 3, 'v u2009', { c: 'AMD 790GX' }],
+  ['Biostar TA790GX A2+', 2008, 110, 3, 'v u2009', { c: 'AMD 790GX' }],   // i18n-ok
   ['Biostar TF560 A2+', 2008, 55, 1, 'u2009', { c: 'nForce 560' }],
   ['Foxconn A7GMX-K', 2008, 60, 1, 'M v u2009', { c: 'AMD 780G', sl: '0/0/0/2/0/2' }],
   ['J&W MINIX 780G-SP128MB', 2008, 110, 3, 'I v u2010', { c: 'AMD 780G', sl: '0/0/0/0/0/1' }],
@@ -839,7 +839,7 @@ G({ s: 'AM3', c: 'AMD 790X', ram: 'DDR3', rs: 4, max: 16384, sl: '0/0/0/2/0/4', 
   ['MSI 785GM-E65', 2009, 100, 3, 'M v u2011', { c: 'AMD 785G' }],
   ['MSI 770-C45', 2009, 75, 2, 'cp4 u2011', { c: 'AMD 770' }],
   ['ASRock M3A790GXH/128M', 2009, 110, 3, 'v u2011', { c: 'AMD 790GX' }],
-  ['Biostar TA790GXE', 2009, 100, 3, 'v u2011', { c: 'AMD 790GX' }],
+  ['Biostar TA790GXE', 2009, 100, 3, 'v u2011', { c: 'AMD 790GX' }],   // i18n-ok
   ['ECS A785GM-M', 2009, 65, 1, 'M v cp4 u2011', { c: 'AMD 785G' }],
   ['ASUS M4A89GTD PRO', 2010, 150, 4, 'v u2012', { c: 'AMD 890GX' }],
   ['ASUS M4A89TD PRO', 2010, 170, 4, 'u2012', { c: 'AMD 890FX' }],
@@ -859,7 +859,7 @@ G({ s: 'AM3', c: 'AMD 790X', ram: 'DDR3', rs: 4, max: 16384, sl: '0/0/0/2/0/4', 
   ['ASRock 880GM-LE', 2010, 60, 1, 'M v u2012', { c: 'AMD 880G' }],
   ['ASRock 870 Extreme3', 2010, 90, 3, 'u2012', { c: 'AMD 870' }],
   ['ASRock N68-S', 2010, 45, 1, 'M v u2012', { c: 'GeForce 7025/nForce 630a', ram: 'DDR2', rs: 2, max: 8192 }],
-  ['Biostar TA890FXE', 2010, 140, 4, 'u2012', { c: 'AMD 890FX' }],
+  ['Biostar TA890FXE', 2010, 140, 4, 'u2012', { c: 'AMD 890FX' }],   // i18n-ok
   ['ECS A890GXM-A', 2010, 90, 3, 'M v u2012', { c: 'AMD 890GX' }],
   ['ASUS M4A78LT-M LE', 2011, 50, 1, 'M v u2013', { c: 'AMD 760G' }],
   ['Gigabyte GA-880GM-UD2H', 2011, 75, 2, 'M v u2013', { c: 'AMD 880G' }],
@@ -956,7 +956,7 @@ G({ s: 'FM1', c: 'A75', ram: 'DDR3', rs: 4, max: 32768, sl: '0/0/0/2/0/3', slM: 
   ['ASRock A75 Pro4', 2011, 100, 3, 'u2013'],
   ['ASRock A75M-HVS', 2011, 70, 2, 'M u2013', { rs: 2 }],
   ['ECS A75F-A', 2011, 90, 2, 'u2013'],
-  ['Biostar TA75M+', 2011, 75, 2, 'M u2013'],
+  ['Biostar TA75M+', 2011, 75, 2, 'M u2013'],   // i18n-ok
 ]);
 
 // ================= LGA 2011 – Core i7 Extreme (X79) =================
@@ -1086,7 +1086,7 @@ G({ s: 'AM3plus', c: 'AMD 990FX', ram: 'DDR3', rs: 4, max: 32768, sl: '0/0/0/2/0
   ['Gigabyte GA-78LMT-USB3', 2012, 65, 1, 'M v u2016', { c: 'AMD 760G' }],
   ['MSI 970A-G43', 2012, 80, 2, 'u2016', { c: 'AMD 970', sl: '0/0/0/2/0/4' }],
   ['ASRock N68-GS4 FX', 2012, 45, 1, 'M v u2015', { c: 'GeForce 7025/nForce 630a', rs: 2 }],
-  ['Biostar TA970XE', 2012, 80, 2, 'u2015', { c: 'AMD 970' }],
+  ['Biostar TA970XE', 2012, 80, 2, 'u2015', { c: 'AMD 970' }],   // i18n-ok
   ['ASUS M5A97 LE R2.0', 2013, 90, 2, 'u2017', { c: 'AMD 970', sl: '0/0/0/2/0/4' }],
   ['Gigabyte GA-970A-UD3P', 2013, 100, 3, 'u2017', { c: 'AMD 970' }],
   ['ASRock 990FX Extreme9', 2013, 230, 5, 'u2016'],

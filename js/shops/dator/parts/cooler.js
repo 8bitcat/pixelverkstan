@@ -95,12 +95,12 @@ K('Intel', [
   ['Intel boxed-kylare Pentium III (FC-PGA)', 2000, 2003, 20, 3, 40, 's370', 'heatsink-fan', 'intel'],
   ['Intel boxed-kylare Pentium 4 (Socket 423)', 2000, 2002, 20, 3, 75, 'p423', 'heatsink-fan', 'intel'],
   ['Intel boxed-kylare Pentium 4 (Socket 478)', 2001, 2006, 20, 3, 90, 'p478', 'heatsink-fan', 'intel'],
-  ['Intel boxed-kylare Pentium 4 Prescott (kopparkärna)', 2004, 2006, 25, 3, 105, 'p478', 'heatsink-fan', 'intelcu'],
+  ['Intel boxed-kylare Pentium 4 Prescott (kopparkärna)', 2004, 2006, 25, 3, 105, 'p478', 'heatsink-fan', 'intelcu'],   // i18n-ok
   ['Intel boxed-kylare LGA775 (aluminium)', 2004, 2011, 15, 2, 84, 'l775', 'heatsink-fan', 'intel'],
-  ['Intel boxed-kylare LGA775 (kopparkärna)', 2005, 2011, 20, 3, 130, 'l775', 'heatsink-fan', 'intelcu'],
+  ['Intel boxed-kylare LGA775 (kopparkärna)', 2005, 2011, 20, 3, 130, 'l775', 'heatsink-fan', 'intelcu'],   // i18n-ok
   ['Intel boxed-kylare Core i7 (LGA1366)', 2008, 2012, 20, 3, 130, 'l1366', 'heatsink-fan', 'intelcu'],
   ['Intel boxed-kylare E97379 (LGA115x)', 2009, 2017, 15, 2, 95, 'l115x', 'heatsink-fan', 'intel'],
-  ['Intel boxed-kylare LGA115x (kopparkärna)', 2009, 2014, 20, 2, 95, 'l115x', 'heatsink-fan', 'intelcu'],
+  ['Intel boxed-kylare LGA115x (kopparkärna)', 2009, 2014, 20, 2, 95, 'l115x', 'heatsink-fan', 'intelcu'],   // i18n-ok
   ['Intel Thermal Solution BXTS13A', 2011, 2014, 35, 4, 130, 'l2011', 'tower', 'blk'],
   ['Intel Thermal Solution BXTS15A', 2011, 2014, 40, 4, 150, 'l2011', 'tower', 'blue'],
   ['Intel Liquid Cooling RTS2011LC', 2011, 2014, 80, 5, 150, 'l2011', 'aio', 'allblk'],
@@ -119,10 +119,10 @@ K('AMD', [
   ['AMD boxed-kylare K6/K6-2', 1997, 2001, 15, 2, 30, 's57', 'heatsink-fan', 'amd'],
   ['AMD boxed-kylare Athlon (Slot A)', 1999, 2001, 25, 4, 70, 'slota', 'heatsink-fan', 'amd'],
   ['AMD boxed-kylare Athlon/Duron (Socket A)', 2000, 2004, 20, 3, 70, 'sA', 'heatsink-fan', 'amd'],
-  ['AMD boxed-kylare Athlon XP (kopparkärna)', 2002, 2006, 25, 3, 80, 'sA', 'heatsink-fan', 'cu'],
+  ['AMD boxed-kylare Athlon XP (kopparkärna)', 2002, 2006, 25, 3, 80, 'sA', 'heatsink-fan', 'cu'],   // i18n-ok
   ['AMD boxed-kylare Athlon 64/Sempron', 2003, 2008, 15, 2, 89, 'k8', 'heatsink-fan', 'amd'],
   ['AMD boxed-kylare Athlon 64 (heatpipe)', 2004, 2007, 20, 3, 110, 'k8', 'low', 'cu'],
-  ['AMD boxed-kylare Phenom (kopparkärna)', 2007, 2011, 20, 3, 125, 'k8', 'heatsink-fan', 'cu'],
+  ['AMD boxed-kylare Phenom (kopparkärna)', 2007, 2011, 20, 3, 125, 'k8', 'heatsink-fan', 'cu'],   // i18n-ok
   ['AMD boxed-kylare Athlon II/Phenom II', 2009, 2013, 15, 2, 95, 'k8', 'heatsink-fan', 'amd'],
   ['AMD boxed-kylare Phenom II X6 (heatpipe)', 2010, 2013, 20, 3, 125, 'k8', 'low', 'cu'],
   ['AMD boxed-kylare A-serien APU', 2011, 2016, 15, 2, 100, 'k8', 'heatsink-fan', 'amd'],
@@ -144,14 +144,14 @@ K('PC Power & Cooling', [
   ['PC Power & Cooling Cooler Guy Pentium', 1994, 1997, 30, 4, 25, 's4 s57', 'heatsink-fan', 'beige'],
 ]);
 K('Thermalloy', [
-  ['Thermalloy passiv kylfläns 486', 1993, 1997, 8, 1, 8, 's486', 'heatsink', 'passive'],
-  ['Thermalloy kylfläns med fläkt Pentium', 1994, 1998, 15, 2, 22, 's4 s57', 'heatsink-fan', 'beige'],
-  ['Thermalloy kylfläns Pentium Pro', 1995, 1998, 20, 3, 40, 's8', 'heatsink', 'passive'],
+  ['Thermalloy passiv kylfläns 486', 1993, 1997, 8, 1, 8, 's486', 'heatsink', 'passive'],   // i18n-ok
+  ['Thermalloy kylfläns med fläkt Pentium', 1994, 1998, 15, 2, 22, 's4 s57', 'heatsink-fan', 'beige'],   // i18n-ok
+  ['Thermalloy kylfläns Pentium Pro', 1995, 1998, 20, 3, 40, 's8', 'heatsink', 'passive'],   // i18n-ok
 ]);
 K('Aavid Thermal Technologies', [
-  ['Aavid kylfläns med fläkt 486DX4', 1994, 1997, 12, 2, 10, 's486', 'heatsink-fan', 'beige'],
-  ['Aavid kylfläns med fläkt Pentium MMX', 1996, 1999, 15, 2, 30, 's57', 'heatsink-fan', 'beige'],
-  ['Aavid kylfläns med fläkt Pentium Pro', 1996, 1998, 25, 4, 45, 's8', 'heatsink-fan', 'beige'],
+  ['Aavid kylfläns med fläkt 486DX4', 1994, 1997, 12, 2, 10, 's486', 'heatsink-fan', 'beige'],   // i18n-ok
+  ['Aavid kylfläns med fläkt Pentium MMX', 1996, 1999, 15, 2, 30, 's57', 'heatsink-fan', 'beige'],   // i18n-ok
+  ['Aavid kylfläns med fläkt Pentium Pro', 1996, 1998, 25, 4, 45, 's8', 'heatsink-fan', 'beige'],   // i18n-ok
 ]);
 K('Globalwin', [
   ['Globalwin VOS32', 1999, 2001, 30, 4, 60, 'slot1 slota', 'heatsink-fan', 'blk'],
@@ -190,18 +190,18 @@ K('Thermaltake', [
   ['Thermaltake Floe DX RGB 360 TT Premium Edition', 2021, 2024, 180, 5, 300, MODERN, 'aio', 'allblk', { rgb: true }],
 ]);
 K('Evercool', [
-  ['Evercool kylare med fläkt 486', 1993, 1997, 10, 1, 8, 's486', 'heatsink-fan', 'beige'],
-  ['Evercool kylare med fläkt Pentium', 1995, 1999, 12, 1, 25, 's57', 'heatsink-fan', 'beige'],
-  ['Evercool kylare med fläkt Slot 1', 1998, 2001, 20, 2, 45, 'slot1', 'heatsink-fan', 'beige'],
-  ['Evercool kylare med fläkt Socket 370', 1999, 2003, 12, 1, 40, 's370', 'heatsink-fan', 'blk'],
+  ['Evercool kylare med fläkt 486', 1993, 1997, 10, 1, 8, 's486', 'heatsink-fan', 'beige'],   // i18n-ok
+  ['Evercool kylare med fläkt Pentium', 1995, 1999, 12, 1, 25, 's57', 'heatsink-fan', 'beige'],   // i18n-ok
+  ['Evercool kylare med fläkt Slot 1', 1998, 2001, 20, 2, 45, 'slot1', 'heatsink-fan', 'beige'],   // i18n-ok
+  ['Evercool kylare med fläkt Socket 370', 1999, 2003, 12, 1, 40, 's370', 'heatsink-fan', 'blk'],   // i18n-ok
   ['Evercool kopparkylare Socket A', 2002, 2006, 18, 2, 85, 'sA', 'heatsink-fan', 'cu'],
-  ['Evercool kylare med fläkt Socket 478', 2002, 2006, 15, 1, 90, 'p478', 'heatsink-fan', 'blk'],
+  ['Evercool kylare med fläkt Socket 478', 2002, 2006, 15, 1, 90, 'p478', 'heatsink-fan', 'blk'],   // i18n-ok
   ['Evercool Transformer 4', 2009, 2013, 30, 3, 150, 'l775 l1366 l115x k8', 'tower', 'blk'],
 ]);
 K('Cooler Master', [
-  ['Cooler Master kylare med fläkt Pentium MMX', 1997, 2000, 15, 2, 30, 's57', 'heatsink-fan', 'blk'],
-  ['Cooler Master kylare med fläkt Slot 1/A', 1998, 2001, 25, 3, 60, 'slot1 slota', 'heatsink-fan', 'blk'],
-  ['Cooler Master kylare med fläkt Socket 370/A', 1999, 2003, 20, 2, 70, 's370 sA', 'heatsink-fan', 'blk'],
+  ['Cooler Master kylare med fläkt Pentium MMX', 1997, 2000, 15, 2, 30, 's57', 'heatsink-fan', 'blk'],   // i18n-ok
+  ['Cooler Master kylare med fläkt Slot 1/A', 1998, 2001, 25, 3, 60, 'slot1 slota', 'heatsink-fan', 'blk'],   // i18n-ok
+  ['Cooler Master kylare med fläkt Socket 370/A', 1999, 2003, 20, 2, 70, 's370 sA', 'heatsink-fan', 'blk'],   // i18n-ok
   ['Cooler Master Aero 7', 2004, 2006, 30, 3, 90, 'sA p478 k8', 'heatsink-fan', 'blue'],
   ['Cooler Master Hyper 6', 2004, 2006, 50, 4, 110, 'p478 k8', 'tower', 'cu'],
   ['Cooler Master Hyper TX2', 2008, 2011, 25, 3, 130, 'l775 k8 l115x', 'tower', 'blk'],

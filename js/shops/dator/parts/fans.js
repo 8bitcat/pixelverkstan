@@ -10,7 +10,7 @@ const sek = (usd, y) => rnd(usd * SEK_PER_USD[y] * 1.25);
 
 function add(o) {
   const id = o.id || 'fans-' + slug(o.name);
-  if (IDS.has(id)) throw new Error(`dubblett ${id}`);
+  if (IDS.has(id)) throw new Error(`dubblett ${id}`);   // i18n-ok
   IDS.add(id);
   const part = { id, cat: 'fans', name: o.name, brand: o.brand, year: o.year, until: o.until, cost: o.cost, tier: o.tier,
     rgb: !!o.rgb, count: o.count, size: o.size, look: { frame: o.frame, blade: o.blade } };
@@ -272,7 +272,7 @@ for (const [brand, base, size, year, until, usd, tier, o] of F) {
     for (const pk of o.packs || [1]) {
       const official = typeof pk === 'string';
       const n = official ? +pk : pk;
-      const packTxt = n === 1 ? '' : official ? ` (${n}-pack)` : ` (${n} st)`;
+      const packTxt = n === 1 ? '' : official ? ` (${n}-pack)` : ` (${n} st)`;   // i18n-ok
       const name = base + (cn ? `, ${cn}` : '') + packTxt;
       const usdTotal = usd * n * (official ? (n >= 5 ? 0.8 : 0.9) : 1);
       add({ name, brand, size, year, until, count: n, tier, rgb: o.rgb, frame, blade, cost: sek(usdTotal, year) });

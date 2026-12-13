@@ -127,7 +127,7 @@ SIMM30_BRANDS.forEach(([brand, a, b, pcb], bi) => {
       for (const n of packs) {
         const mb = cap * n, speed = s30speed(y);
         const usd = mb * SIMM_USD_MB.SIMM30[y] * (cap < 1 ? 1.2 : 1) + n * 4;
-        add({ name: `${brand} ${capName} 30-pin SIMM ${speed}${n > 1 ? ` (${n} st)` : ''}`, brand, type: 'SIMM30', year: y, until: y + 3,
+        add({ name: `${brand} ${capName} 30-pin SIMM ${speed}${n > 1 ? ` (${n} st)` : ''}`, brand, type: 'SIMM30', year: y, until: y + 3,   // i18n-ok
           mb, sticks: n, speed, cost: sek(usd, y), tier: tierFor(mb, y, brand === 'Kingston' ? 0.2 : 0), look: { ...SIMM_GREEN, color: pcb } });
       }
     }
@@ -152,7 +152,7 @@ SIMM72_BRANDS.forEach(([brand, a, b, pcb], bi) => {
         for (const n of packs) {
           const mb = cap * n;
           const usd = mb * SIMM_USD_MB.SIMM72[y] * (kind === 'EDO' && y <= 1996 ? 1.08 : 1) * (cap >= 32 && y <= 1996 ? 1.15 : 1) + n * 4;
-          add({ name: `${brand} ${cap}MB 72-pin ${kind} SIMM ${speed}${n > 1 ? ` (${n} st)` : ''}`, brand, type: 'SIMM72', year: y,
+          add({ name: `${brand} ${cap}MB 72-pin ${kind} SIMM ${speed}${n > 1 ? ` (${n} st)` : ''}`, brand, type: 'SIMM72', year: y,   // i18n-ok
             until: Math.min(y + 3, r[1] + 1), mb, sticks: n, speed, cost: sek(usd, y), tier: tierFor(mb, y, kind === 'EDO' ? 0.2 : 0),
             look: { ...SIMM_GREEN, color: pcb } });
         }
@@ -228,10 +228,10 @@ function series(s) {
   const colors = s.colors || [['', s.look.color, s.look.accent]];
   for (const sp of s.speeds) {
     const S = SPEEDS[T][sp];
-    if (!S) throw new Error(`okänd hastighet ${sp}`);
+    if (!S) throw new Error(`okänd hastighet ${sp}`);   // i18n-ok
     for (const k of s.kits) {
       const K = KITS[T][k];
-      if (!K) throw new Error(`okänd sats ${T} ${k}`);
+      if (!K) throw new Error(`okänd sats ${T} ${k}`);   // i18n-ok
       const m = /^(\d+)x(\d+)(m?)$/.exec(k);
       const n = +m[1], per = m[3] ? +m[2] : +m[2] * 1024, mb = n * per;
       const y0 = Math.max(s.years[0], S[0], K[0], s.cl === false ? JEDEC[sp] || 0 : 0);
@@ -356,7 +356,7 @@ const RED = '#b3262e', BLK = '#1c1c1e', WHT = '#e6e6e4', BLU = '#1f4fa8', GRY = 
   { brand: 'Kingston', line: 'HyperX Genesis', years: [2011, 2013], speeds: ['DDR3-1600', 'DDR3-1866', 'DDR3-2133'], kits: ['2x4', '4x4', '2x8'], look: { color: '#5a5f66', accent: BLK, style: 'hyperx' }, prem: 1.2, adj: 0.4, cl: { 'DDR3-2133': 'CL11' } },
   { brand: 'Kingston', line: 'HyperX Beast', years: [2012, 2015], speeds: ['DDR3-1866', 'DDR3-2133', 'DDR3-2400'], kits: ['2x4', '2x8', '4x8'], look: { color: '#2a2c30', accent: RED, style: 'hyperx' }, prem: 1.35, adj: 0.7, cl: { 'DDR3-2133': 'CL11', 'DDR3-2400': 'CL11' } },
   { brand: 'Kingston', line: 'HyperX Fury', years: [2014, 2017], speeds: ['DDR3-1600', 'DDR3-1866'], kits: ['2x8'], look: { style: 'fury' }, prem: 1.05, cl: 'CL10',
-    colors: [['svart', '#1e1e1e', '#c9323a'], ['blå', BLU, '#e0e0e0'], ['röd', RED, BLK], ['vit', WHT, BLK]] },
+    colors: [['svart', '#1e1e1e', '#c9323a'], ['blå', BLU, '#e0e0e0'], ['röd', RED, BLK], ['vit', WHT, BLK]] },   // i18n-ok
   { brand: 'Kingston', line: 'HyperX Savage', years: [2014, 2017], speeds: ['DDR3-1866', 'DDR3-2133', 'DDR3-2400'], kits: ['2x4', '2x8'], look: { color: RED, accent: BLK, style: 'hyperx' }, prem: 1.2, adj: 0.5, cl: { 'DDR3-2133': 'CL11', 'DDR3-2400': 'CL11' } },
   { brand: 'Kingston', line: 'HyperX Predator', years: [2013, 2017], speeds: ['DDR3-2133', 'DDR3-2400', 'DDR3-2666'], kits: ['2x4', '2x8', '4x8'], look: { color: BLK, accent: GRY, style: 'hyperx' }, prem: 1.4, adj: 0.8, cl: { 'DDR3-2133': 'CL11', 'DDR3-2400': 'CL11' } },
   { brand: 'Corsair', line: 'Value Select', years: [2008, 2017], speeds: ['DDR3-1333', 'DDR3-1600'], kits: ['1x2', '1x4', '1x8', '2x4'], look: BARE('#2e6b3c'), prem: 0.95, adj: -0.3, cl: false },
@@ -365,15 +365,15 @@ const RED = '#b3262e', BLK = '#1c1c1e', WHT = '#e6e6e4', BLU = '#1f4fa8', GRY = 
   { brand: 'Corsair', line: 'Dominator GT', years: [2009, 2012], speeds: ['DDR3-2000', 'DDR3-2133', 'DDR3-2400'], kits: ['2x2', '3x2', '2x4'], look: DOM(RED), prem: 1.9, adj: 1.2, cl: { 'DDR3-2000': 'CL8' } },
   { brand: 'Corsair', line: 'Dominator Platinum', years: [2012, 2017], speeds: ['DDR3-1866', 'DDR3-2400', 'DDR3-2666'], kits: ['2x4', '2x8', '4x8'], look: DOM('#d0d4d8', '#2a2a2c'), prem: 1.8, adj: 1.1 },
   { brand: 'Corsair', line: 'Vengeance', years: [2011, 2017], speeds: ['DDR3-1600', 'DDR3-1866'], kits: ['2x4', '2x8'], look: { style: 'spreader' }, prem: 1.1, adj: 0.2,
-    colors: [['blå', BLU, '#c8ccd0'], ['svart', BLK, GRY], ['röd', RED, BLK, 2012]] },
+    colors: [['blå', BLU, '#c8ccd0'], ['svart', BLK, GRY], ['röd', RED, BLK, 2012]] },   // i18n-ok
   { brand: 'Corsair', line: 'Vengeance Low Profile', years: [2012, 2016], speeds: ['DDR3-1600'], kits: ['2x4', '2x8'], look: { style: 'lpx' }, prem: 1.08, adj: 0.1,
-    colors: [['svart', BLK, GRY], ['blå', BLU, '#c8ccd0'], ['röd', RED, BLK], ['vit', WHT, '#6a6f76'], ['gul', '#e8c030', BLK]] },
+    colors: [['svart', BLK, GRY], ['blå', BLU, '#c8ccd0'], ['röd', RED, BLK], ['vit', WHT, '#6a6f76'], ['gul', '#e8c030', BLK]] },   // i18n-ok
   { brand: 'Corsair', line: 'Vengeance Pro', years: [2013, 2017], speeds: ['DDR3-1866', 'DDR3-2400'], kits: ['2x4', '2x8'], look: { style: 'spreader' }, prem: 1.3, adj: 0.6,
-    colors: [['silver', '#b8bcc0', BLK], ['röd', RED, BLK], ['blå', BLU, BLK], ['guld', '#c9a13a', BLK]] },
+    colors: [['silver', '#b8bcc0', BLK], ['röd', RED, BLK], ['blå', BLU, BLK], ['guld', '#c9a13a', BLK]] },   // i18n-ok
   { brand: 'G.Skill', line: 'Ripjaws', years: [2010, 2014], speeds: ['DDR3-1333', 'DDR3-1600'], kits: ['2x2', '2x4', '4x4'], look: { style: 'ripjaws' }, prem: 1.1, adj: 0.3, cl: { 'DDR3-1333': 'CL7' },
-    colors: [['röd', RED, BLK], ['blå', BLU, BLK]] },
+    colors: [['röd', RED, BLK], ['blå', BLU, BLK]] },   // i18n-ok
   { brand: 'G.Skill', line: 'Ripjaws X', years: [2011, 2017], speeds: ['DDR3-1600', 'DDR3-2133'], kits: ['2x4', '2x8'], look: { style: 'ripjaws' }, prem: 1.1, adj: 0.3,
-    colors: [['röd', RED, BLK], ['blå', BLU, BLK], ['svart', BLK, GRY]] },
+    colors: [['röd', RED, BLK], ['blå', BLU, BLK], ['svart', BLK, GRY]] },   // i18n-ok
   { brand: 'G.Skill', line: 'Ripjaws Z', years: [2011, 2015], speeds: ['DDR3-1600', 'DDR3-2133', 'DDR3-2400'], kits: ['4x4', '4x8', '8x8'], look: { color: RED, accent: BLK, style: 'ripjaws' }, prem: 1.25, adj: 0.6, cl: { 'DDR3-2400': 'CL11' } },
   { brand: 'G.Skill', line: 'Sniper', years: [2011, 2015], speeds: ['DDR3-1600', 'DDR3-1866'], kits: ['2x4', '2x8'], look: SPREAD(BLK, '#c9323a'), prem: 1.05, adj: 0.1 },
   { brand: 'G.Skill', line: 'Trident', years: [2009, 2012], speeds: ['DDR3-2000', 'DDR3-2133', 'DDR3-2400'], kits: ['2x2', '3x2', '2x4'], look: { color: BLK, accent: RED, style: 'trident' }, prem: 1.7, adj: 1 },
@@ -390,7 +390,7 @@ const RED = '#b3262e', BLK = '#1c1c1e', WHT = '#e6e6e4', BLU = '#1f4fa8', GRY = 
     colors: [['Black Mamba', BLK, RED], ['Venom Red', RED, BLK]] },
   { brand: 'TeamGroup', line: 'Elite', years: [2010, 2017], speeds: ['DDR3-1333', 'DDR3-1600'], kits: ['1x4', '1x8'], look: BARE('#2a6438'), prem: 0.88, adj: -0.5, cl: false },
   { brand: 'TeamGroup', line: 'Vulcan', years: [2013, 2016], speeds: ['DDR3-1600', 'DDR3-1866', 'DDR3-2133'], kits: ['2x4', '2x8'], look: { style: 'spreader' }, prem: 1.05, adj: 0.1,
-    colors: [['röd', RED, BLK], ['guld', '#c9a13a', BLK]] },
+    colors: [['röd', RED, BLK], ['guld', '#c9a13a', BLK]] },   // i18n-ok
   { brand: 'ADATA', line: 'XPG Gaming', years: [2010, 2016], speeds: ['DDR3-1600', 'DDR3-2000', 'DDR3-2400'], kits: ['2x2', '2x4', '2x8'], look: SPREAD(RED, BLK), prem: 1.15, adj: 0.3 },
   { brand: 'ADATA', line: 'Premier', years: [2011, 2017], speeds: ['DDR3-1333', 'DDR3-1600'], kits: ['1x4', '1x8'], look: BARE('#2a6438'), prem: 0.88, adj: -0.5, cl: false },
   { brand: 'Mushkin', line: 'Blackline', years: [2011, 2015], speeds: ['DDR3-1600', 'DDR3-1866', 'DDR3-2133'], kits: ['2x4', '2x8'], look: SPREAD(BLK, '#4a4d52'), prem: 1.15, adj: 0.3 },
@@ -428,7 +428,7 @@ const LPX_CL = { 'DDR4-2133': 'CL13', 'DDR4-2400': 'CL14', 'DDR4-2666': 'CL16', 
   { brand: 'Kingston', line: 'Server Premier ECC', years: [2018, 2025], speeds: ['DDR4-2666', 'DDR4-3200'], kits: ['1x16', '1x32'], look: ECC, prem: 1.3, adj: 0.3, cl: false },
   { brand: 'Samsung', line: 'ECC Registered', years: [2015, 2025], speeds: ['DDR4-2400', 'DDR4-2666', 'DDR4-3200'], kits: ['1x16', '1x32'], look: { ...ECC, color: '#2a6438' }, prem: 1.35, adj: 0.3, cl: false },
   { brand: 'Kingston', line: 'HyperX Fury', years: [2015, 2020], speeds: ['DDR4-2400', 'DDR4-3200'], kits: ['2x8', '2x16'], look: { style: 'fury' }, prem: 1.05, cl: { 'DDR4-2400': 'CL15', 'DDR4-3200': 'CL18' },
-    colors: [['svart', '#1e1e1e', '#c9323a'], ['röd', RED, BLK], ['vit', WHT, BLK], ['blå', BLU, '#e0e0e0', 2015, 2016]] },
+    colors: [['svart', '#1e1e1e', '#c9323a'], ['röd', RED, BLK], ['vit', WHT, BLK], ['blå', BLU, '#e0e0e0', 2015, 2016]] },   // i18n-ok
   { brand: 'Kingston', line: 'HyperX Fury RGB', years: [2019, 2020], speeds: ['DDR4-3200', 'DDR4-3600'], kits: ['2x8', '2x16'], look: FURY(), rgb: true, prem: 1.1, adj: 0.2, cl: { 'DDR4-3600': 'CL17' } },
   { brand: 'Kingston', line: 'HyperX Savage', years: [2015, 2018], speeds: ['DDR4-2400', 'DDR4-2666', 'DDR4-3000'], kits: ['2x8', '4x8'], look: { color: RED, accent: BLK, style: 'hyperx' }, prem: 1.2, adj: 0.4, cl: { 'DDR4-2400': 'CL14', 'DDR4-2666': 'CL13' } },
   { brand: 'Kingston', line: 'HyperX Predator', years: [2014, 2020], speeds: ['DDR4-3000', 'DDR4-3200', 'DDR4-4000'], kits: ['2x8', '2x16'], look: { color: BLK, accent: GRY, style: 'hyperx' }, prem: 1.35, adj: 0.7, cl: { 'DDR4-2666': 'CL13', 'DDR4-3200': 'CL16' } },
@@ -440,9 +440,9 @@ const LPX_CL = { 'DDR4-2133': 'CL13', 'DDR4-2400': 'CL14', 'DDR4-2666': 'CL16', 
   { brand: 'Corsair', line: 'Vengeance LPX', years: [2014, 2025], speeds: ['DDR4-2400', 'DDR4-3000', 'DDR4-3200', 'DDR4-3600'], kits: ['2x4', '2x8', '2x16', '2x32'], skip: ['2x8@DDR4-3200'],
     look: { color: '#1b1b1b', accent: '#e8c030', style: 'lpx' }, prem: 1.05, cl: LPX_CL, life: 6 },
   { brand: 'Corsair', line: 'Vengeance LPX', years: [2015, 2020], speeds: ['DDR4-3000', 'DDR4-3200'], kits: ['2x8', '2x16'], look: { style: 'lpx' }, prem: 1.07, cl: LPX_CL,
-    colors: [['röd', RED, BLK], ['vit', WHT, '#6a6f76', 2016, 2019], ['blå', BLU, '#c8ccd0', 2016, 2019]] },
+    colors: [['röd', RED, BLK], ['vit', WHT, '#6a6f76', 2016, 2019], ['blå', BLU, '#c8ccd0', 2016, 2019]] },   // i18n-ok
   { brand: 'Corsair', line: 'Vengeance LED', years: [2016, 2019], speeds: ['DDR4-3000', 'DDR4-3200'], kits: ['2x8', '2x16'], look: { style: 'spreader' }, prem: 1.2, adj: 0.3, cl: LPX_CL,
-    colors: [['röd LED', BLK, RED], ['vit LED', BLK, WHT], ['blå LED', BLK, '#3a7bd5']] },
+    colors: [['röd LED', BLK, RED], ['vit LED', BLK, WHT], ['blå LED', BLK, '#3a7bd5']] },   // i18n-ok
   { brand: 'Corsair', line: 'Vengeance RGB', years: [2016, 2019], speeds: ['DDR4-3000', 'DDR4-3200'], kits: ['2x8', '4x8', '2x16'], look: { style: 'rgbbar' }, rgb: true, prem: 1.25, adj: 0.4, cl: LPX_CL,
     colors: [['svart', '#26282c', '#9aa0a6'], ['vit', '#e9e9e6', '#9aa0a6']] },
   { brand: 'Corsair', line: 'Vengeance RGB PRO', years: [2018, 2025], speeds: ['DDR4-3200', 'DDR4-3600'], kits: ['2x8', '2x16', '2x32'], look: { style: 'rgbbar' }, rgb: true, prem: 1.2, adj: 0.3, cl: LPX_CL,
@@ -454,7 +454,7 @@ const LPX_CL = { 'DDR4-2133': 'CL13', 'DDR4-2400': 'CL14', 'DDR4-2666': 'CL16', 
   { brand: 'Corsair', line: 'Dominator Platinum RGB', years: [2018, 2025], speeds: ['DDR4-3200', 'DDR4-3600'], kits: ['2x8', '2x16', '2x32'], look: { style: 'dominator' }, rgb: true, prem: 1.75, adj: 1.1, cl: { 'DDR4-3200': 'CL16' },
     colors: [['svart', '#2a2a2c', '#d0d4d8'], ['vit', '#e9e9e6', '#b8bcc0', 2020]] },
   { brand: 'G.Skill', line: 'Ripjaws 4', years: [2014, 2017], speeds: ['DDR4-2400', 'DDR4-2666'], kits: ['4x4', '4x8'], look: { style: 'ripjaws' }, prem: 1.1, adj: 0.3, cl: { 'DDR4-2400': 'CL15', 'DDR4-2666': 'CL15' },
-    colors: [['röd', RED, BLK], ['blå', BLU, BLK], ['svart', BLK, GRY]] },
+    colors: [['röd', RED, BLK], ['blå', BLU, BLK], ['svart', BLK, GRY]] },   // i18n-ok
   { brand: 'G.Skill', line: 'Ripjaws V', years: [2015, 2025], speeds: ['DDR4-3000', 'DDR4-3200', 'DDR4-3600'], kits: ['2x8', '2x16', '2x32'], look: { style: 'ripjaws' }, prem: 1.08, adj: 0.1,
     cl: { 'DDR4-2400': 'CL15', 'DDR4-3200': 'CL16', 'DDR4-3600': 'CL16', 'DDR4-4000': 'CL18' }, colors: [['Blazing Red', RED, BLK], ['Classic Black', BLK, GRY], ['Steel Blue', '#3a5a80', BLK, 2016, 2019]] },
   { brand: 'G.Skill', line: 'Trident Z', years: [2016, 2021], speeds: ['DDR4-3200', 'DDR4-3600', 'DDR4-4000', 'DDR4-4400'], kits: ['2x8', '2x16'], look: { style: 'trident' }, prem: 1.5, adj: 0.8,
@@ -472,20 +472,20 @@ const LPX_CL = { 'DDR4-2133': 'CL13', 'DDR4-2400': 'CL14', 'DDR4-2666': 'CL16', 
   { brand: 'Crucial', line: '', years: [2014, 2025], speeds: ['DDR4-2133', 'DDR4-2400', 'DDR4-2666', 'DDR4-3200'], kits: ['1x8', '1x16', '1x32'], look: BARE('#2e6b3c'), cl: false },
   { brand: 'Crucial', line: 'ECC UDIMM', years: [2017, 2025], speeds: ['DDR4-2666', 'DDR4-3200'], kits: ['1x16', '1x32'], look: ECC, prem: 1.3, adj: 0.3, cl: false },
   { brand: 'Crucial', line: 'Ballistix Sport LT', years: [2015, 2019], speeds: ['DDR4-2400', 'DDR4-3200'], kits: ['2x8', '2x16'], look: { style: 'ballistix' }, prem: 1, adj: 0,
-    colors: [['grå', '#6a6f76', BLK], ['röd', RED, BLK], ['vit', WHT, '#6a6f76']] },
+    colors: [['grå', '#6a6f76', BLK], ['röd', RED, BLK], ['vit', WHT, '#6a6f76']] },   // i18n-ok
   { brand: 'Crucial', line: 'Ballistix Tactical', years: [2015, 2018], speeds: ['DDR4-2666', 'DDR4-3000'], kits: ['2x8', '4x8'], look: BALL(BLK, '#e8c030'), prem: 1.2, adj: 0.4 },
   { brand: 'Crucial', line: 'Ballistix Elite', years: [2015, 2019], speeds: ['DDR4-2666', 'DDR4-3000', 'DDR4-3200'], kits: ['2x8', '4x8', '2x16'], look: BALL('#2a2c30', '#c9a13a'), prem: 1.35, adj: 0.6 },
   { brand: 'Crucial', line: 'Ballistix', years: [2019, 2022], speeds: ['DDR4-3200', 'DDR4-3600'], kits: ['2x8', '2x16', '2x32'], look: { style: 'ballistix' }, prem: 1.08, adj: 0.2, cl: { 'DDR4-3200': 'CL16', 'DDR4-3600': 'CL16' },
-    colors: [['svart', BLK, '#9aa0a6'], ['röd', RED, BLK], ['vit', WHT, '#6a6f76']] },
+    colors: [['svart', BLK, '#9aa0a6'], ['röd', RED, BLK], ['vit', WHT, '#6a6f76']] },   // i18n-ok
   { brand: 'Crucial', line: 'Ballistix MAX', years: [2020, 2022], speeds: ['DDR4-4000', 'DDR4-4400', 'DDR4-5000'], kits: ['2x8', '2x16'], look: BALL('#3a3d40', '#d8dce0'), prem: 1.5, adj: 1, cl: { 'DDR4-4000': 'CL18', 'DDR4-4400': 'CL19', 'DDR4-5000': 'CL19' } },
   { brand: 'Crucial', line: 'Ballistix RGB', years: [2020, 2022], speeds: ['DDR4-3200', 'DDR4-3600'], kits: ['2x8', '2x16'], look: { style: 'ballistix' }, rgb: true, prem: 1.15, adj: 0.3, cl: { 'DDR4-3600': 'CL16' },
     colors: [['svart', BLK, '#9aa0a6'], ['vit', WHT, '#6a6f76']] },
   { brand: 'Crucial', line: 'Pro', years: [2023, 2025], speeds: ['DDR4-3200'], kits: ['1x8', '2x8', '1x16', '2x16', '1x32', '2x32'], look: SPREAD('#2a2c30', GRY), prem: 1.05, cl: 'CL22' },
   { brand: 'TeamGroup', line: 'Elite', years: [2015, 2025], speeds: ['DDR4-2133', 'DDR4-2400', 'DDR4-2666', 'DDR4-3200'], kits: ['1x8', '1x16'], look: BARE('#2a6438'), prem: 0.9, adj: -0.5, cl: false },
   { brand: 'TeamGroup', line: 'T-Force Vulcan', years: [2017, 2020], speeds: ['DDR4-2400', 'DDR4-3000'], kits: ['2x8'], look: { style: 'spreader' }, prem: 1.02,
-    colors: [['röd', RED, BLK], ['guld', '#c9a13a', BLK]] },
+    colors: [['röd', RED, BLK], ['guld', '#c9a13a', BLK]] },   // i18n-ok
   { brand: 'TeamGroup', line: 'T-Force Vulcan Z', years: [2019, 2025], speeds: ['DDR4-3200', 'DDR4-3600'], kits: ['2x8', '2x16', '2x32'], look: { style: 'spreader' }, prem: 1.0,
-    colors: [['grå', '#6a6f76', BLK], ['röd', RED, BLK]] },
+    colors: [['grå', '#6a6f76', BLK], ['röd', RED, BLK]] },   // i18n-ok
   { brand: 'TeamGroup', line: 'T-Force Night Hawk RGB', years: [2017, 2020], speeds: ['DDR4-3000', 'DDR4-3200'], kits: ['2x8'], look: RGBBAR('#2a2c30', '#8a9199'), rgb: true, prem: 1.2, adj: 0.3 },
   { brand: 'TeamGroup', line: 'T-Force Delta RGB', years: [2018, 2025], speeds: ['DDR4-3000', 'DDR4-3200', 'DDR4-3600'], kits: ['2x8', '2x16'], look: { style: 'rgbbar' }, rgb: true, prem: 1.1, adj: 0.2,
     colors: [['svart', BLK, '#6a6f76'], ['vit', WHT, '#9aa0a6']] },
@@ -501,14 +501,14 @@ const LPX_CL = { 'DDR4-2133': 'CL13', 'DDR4-2400': 'CL14', 'DDR4-2666': 'CL16', 
   { brand: 'ADATA', line: 'XPG Z1', years: [2016, 2019], speeds: ['DDR4-2400', 'DDR4-3000', 'DDR4-3200'], kits: ['2x8', '2x16'], look: SPREAD(RED, BLK), prem: 1.15, adj: 0.3 },
   { brand: 'ADATA', line: 'XPG Spectrix D41', years: [2018, 2022], speeds: ['DDR4-3000', 'DDR4-3200', 'DDR4-3600'], kits: ['2x8', '2x16'], look: RGBBAR('#4a4d52', BLK), rgb: true, prem: 1.15, adj: 0.3 },
   { brand: 'ADATA', line: 'XPG Spectrix D50', years: [2020, 2025], speeds: ['DDR4-3200', 'DDR4-3600'], kits: ['2x8', '2x16', '2x32'], look: { style: 'rgbbar' }, rgb: true, prem: 1.15, adj: 0.3,
-    colors: [['grå', '#6a6f76', BLK], ['vit', WHT, '#9aa0a6']] },
+    colors: [['grå', '#6a6f76', BLK], ['vit', WHT, '#9aa0a6']] },   // i18n-ok
   { brand: 'ADATA', line: 'XPG Gammix D10', years: [2019, 2025], speeds: ['DDR4-3000', 'DDR4-3200'], kits: ['2x8', '2x16'], look: { style: 'spreader' }, prem: 1.0,
-    colors: [['svart', BLK, '#6a6f76'], ['röd', RED, BLK]] },
+    colors: [['svart', BLK, '#6a6f76'], ['röd', RED, BLK]] },   // i18n-ok
   { brand: 'Mushkin', line: 'Blackline', years: [2015, 2020], speeds: ['DDR4-2400', 'DDR4-2666', 'DDR4-3000'], kits: ['2x8', '2x16'], look: SPREAD(BLK, '#4a4d52'), prem: 1.08, adj: 0.2 },
   { brand: 'Mushkin', line: 'Redline', years: [2016, 2025], speeds: ['DDR4-3200', 'DDR4-3600', 'DDR4-4000'], kits: ['2x8', '2x16', '2x32'], look: SPREAD(BLK, RED), prem: 1.2, adj: 0.4 },
   { brand: 'Mushkin', line: 'Essentials', years: [2016, 2025], speeds: ['DDR4-2400', 'DDR4-2666', 'DDR4-3200'], kits: ['1x8', '1x16'], look: BARE('#2a6438'), prem: 0.9, adj: -0.5, cl: false },
   { brand: 'GeIL', line: 'EVO Potenza', years: [2015, 2019], speeds: ['DDR4-2400', 'DDR4-3000', 'DDR4-3200'], kits: ['2x8', '2x16'], look: { style: 'spreader' }, prem: 1.05, adj: 0.1,
-    colors: [['röd', RED, BLK], ['svart', BLK, '#6a6f76']] },
+    colors: [['röd', RED, BLK], ['svart', BLK, '#6a6f76']] },   // i18n-ok
   { brand: 'GeIL', line: 'EVO X', years: [2017, 2020], speeds: ['DDR4-3000', 'DDR4-3200', 'DDR4-3600'], kits: ['2x8', '2x16'], look: RGBBAR(BLK, '#6a6f76'), rgb: true, prem: 1.2, adj: 0.3 },
   { brand: 'GeIL', line: 'Super Luce', years: [2016, 2019], speeds: ['DDR4-2400', 'DDR4-3000'], kits: ['2x8', '2x16'], look: SPREAD(BLK, '#3a7bd5'), prem: 1.1, adj: 0.2 },
   { brand: 'Samsung', line: '', years: [2014, 2025], speeds: ['DDR4-2133', 'DDR4-2400', 'DDR4-2666', 'DDR4-3200'], kits: ['1x8', '1x16', '1x32'], look: BARE('#2a6438'), prem: 0.9, adj: -0.5, cl: false },
@@ -569,7 +569,7 @@ const BEAST5_CL = { 'DDR5-4800': 'CL38', 'DDR5-5200': 'CL40', 'DDR5-5600': 'CL36
   { brand: 'TeamGroup', line: 'T-Force Delta RGB', years: [2021, 2026], speeds: ['DDR5-6000', 'DDR5-6400', 'DDR5-7200'], kits: ['2x16', '2x32'], look: { style: 'rgbbar' }, rgb: true, prem: 1.1, adj: 0.2, cl: Z5_CL,
     colors: [['svart', BLK, '#6a6f76'], ['vit', WHT, '#9aa0a6']] },
   { brand: 'TeamGroup', line: 'T-Force Vulcan', years: [2022, 2026], speeds: ['DDR5-5200', 'DDR5-5600', 'DDR5-6000'], kits: ['2x16', '2x32'], look: { style: 'spreader' }, prem: 1.0, cl: Z5_CL,
-    colors: [['svart', BLK, '#6a6f76'], ['röd', RED, BLK]] },
+    colors: [['svart', BLK, '#6a6f76'], ['röd', RED, BLK]] },   // i18n-ok
   { brand: 'TeamGroup', line: 'T-Create Expert', years: [2022, 2026], speeds: ['DDR5-6000', 'DDR5-6400', 'DDR5-7200'], kits: ['2x16', '2x32'], look: SPREAD('#2a2c30', '#6a6f76'), prem: 1.1, adj: 0.2, cl: Z5_CL },
   { brand: 'TeamGroup', line: 'T-Force Xtreem', years: [2024, 2026], speeds: ['DDR5-7600', 'DDR5-8000', 'DDR5-8200'], kits: ['2x16', '2x24'], look: SPREAD('#b8bcc0', BLK), prem: 1.4, adj: 0.8, cl: Z5_CL },
   { brand: 'Patriot', line: 'Signature', years: [2022, 2026], speeds: ['DDR5-4800', 'DDR5-5600'], kits: ['1x16', '1x32'], look: BARE('#2a6438'), prem: 0.9, adj: -0.5, cl: false },

@@ -55,22 +55,22 @@ AT('Compucase', 'Compucase XT-chassi (flip-top)', 1983, 1989, ['XT'], 'desktop',
 AT('Enlight', 'Enlight AT desktop-chassi', 1984, 1991, ['AT', 'BabyAT'], 'desktop', 'beige-at', [3, 0, 1, 0], [], 120, 3);
 AT('Chenbro', 'Chenbro AT desktop-chassi', 1985, 1992, ['AT', 'BabyAT'], 'desktop', 'beige-at', [3, 0, 1, 0], [], 100, 2);
 AT('Addtronics', 'Addtronics AT full tower', 1985, 1993, ['AT', 'BabyAT'], 'full', 'beige-tower', [6, 0, 2, 0], [], 250, 4);
-AT('Amax', 'Amax XT desktop-chassi med turboknapp', 1985, 1990, ['XT'], 'desktop', 'beige-xt', [4, 0, 0, 0], [], 85, 2);
-AT('Compucase', 'Compucase Baby AT desktop med turbo-LED', 1986, 1993, ['XT', 'BabyAT'], 'desktop', 'beige-xt', [3, 1, 1, 0], [], 70, 1);
-AT('Enlight', 'Enlight Baby AT desktop med nyckellås', 1987, 1994, ['XT', 'BabyAT'], 'desktop', 'beige-at', [3, 1, 1, 0], [], 90, 2);
-AT('YY', 'YY minitower med turboknapp', 1987, 1995, ['BabyAT'], 'minitower', 'beige-tower', [3, 2, 1, 0], [], 70, 2);
+AT('Amax', 'Amax XT desktop-chassi med turboknapp', 1985, 1990, ['XT'], 'desktop', 'beige-xt', [4, 0, 0, 0], [], 85, 2);   // i18n-ok
+AT('Compucase', 'Compucase Baby AT desktop med turbo-LED', 1986, 1993, ['XT', 'BabyAT'], 'desktop', 'beige-xt', [3, 1, 1, 0], [], 70, 1);   // i18n-ok
+AT('Enlight', 'Enlight Baby AT desktop med nyckellås', 1987, 1994, ['XT', 'BabyAT'], 'desktop', 'beige-at', [3, 1, 1, 0], [], 90, 2);   // i18n-ok
+AT('YY', 'YY minitower med turboknapp', 1987, 1995, ['BabyAT'], 'minitower', 'beige-tower', [3, 2, 1, 0], [], 70, 2);   // i18n-ok
 AT('In Win', 'In Win AT minitower', 1988, 1995, ['BabyAT'], 'minitower', 'beige-tower', [3, 1, 2, 0], [], 75, 2);
-AT('Chenbro', 'Chenbro full tower med nyckellås', 1989, 1997, ['AT', 'BabyAT'], 'full', 'beige-tower', [6, 2, 3, 0], ['front1'], 180, 4);
-AT('Enlight', 'Enlight midi tower med LED-display', 1989, 1996, ['AT', 'BabyAT'], 'tower', 'beige-tower', [4, 2, 2, 0], [], 110, 3);
-AT('Amax', 'Amax AT full tower med LED-display', 1990, 1997, ['AT', 'BabyAT'], 'full', 'beige-tower', [6, 2, 4, 0], ['front1'], 220, 4);
+AT('Chenbro', 'Chenbro full tower med nyckellås', 1989, 1997, ['AT', 'BabyAT'], 'full', 'beige-tower', [6, 2, 3, 0], ['front1'], 180, 4);   // i18n-ok
+AT('Enlight', 'Enlight midi tower med LED-display', 1989, 1996, ['AT', 'BabyAT'], 'tower', 'beige-tower', [4, 2, 2, 0], [], 110, 3);   // i18n-ok
+AT('Amax', 'Amax AT full tower med LED-display', 1990, 1997, ['AT', 'BabyAT'], 'full', 'beige-tower', [6, 2, 4, 0], ['front1'], 220, 4);   // i18n-ok
 AT('Compucase', 'Compucase slimline Baby AT desktop', 1990, 1996, ['BabyAT'], 'desktop', 'beige-at', [2, 1, 1, 0], [], 50, 1);
-AT('YY', 'YY desktop med LED-display', 1990, 1996, ['BabyAT'], 'desktop', 'beige-at', [3, 1, 1, 0], [], 60, 1);
+AT('YY', 'YY desktop med LED-display', 1990, 1996, ['BabyAT'], 'desktop', 'beige-at', [3, 1, 1, 0], [], 60, 1);   // i18n-ok
 AT('Elan Vital', 'Elan Vital AT tower', 1990, 1996, ['AT', 'BabyAT'], 'tower', 'beige-tower', [5, 2, 2, 0], [], 150, 3);
-AT('Addtronics', 'Addtronics minitower med turbo-LED', 1991, 1997, ['BabyAT'], 'minitower', 'beige-tower', [3, 2, 1, 0], [], 70, 2);
+AT('Addtronics', 'Addtronics minitower med turbo-LED', 1991, 1997, ['BabyAT'], 'minitower', 'beige-tower', [3, 2, 1, 0], [], 70, 2);   // i18n-ok
 AT('Codegen', 'Codegen Baby AT desktop', 1992, 1998, ['BabyAT'], 'desktop', 'beige-at', [3, 2, 1, 0], [], 45, 1);
 AT('Chieftec', 'Chieftec AT midi tower', 1992, 1999, ['BabyAT'], 'tower', 'beige-tower', [4, 2, 2, 0], [], 70, 2);
-AT('Chenbro', 'Chenbro minitower med LED-display', 1993, 1999, ['BabyAT'], 'minitower', 'beige-tower', [3, 2, 2, 0], [], 55, 1);
-AT('In Win', 'In Win AT midi tower med nyckellås', 1994, 1999, ['BabyAT'], 'tower', 'beige-tower', [4, 2, 3, 0], [], 70, 2);
+AT('Chenbro', 'Chenbro minitower med LED-display', 1993, 1999, ['BabyAT'], 'minitower', 'beige-tower', [3, 2, 2, 0], [], 55, 1);   // i18n-ok
+AT('In Win', 'In Win AT midi tower med nyckellås', 1994, 1999, ['BabyAT'], 'tower', 'beige-tower', [4, 2, 3, 0], [], 70, 2);   // i18n-ok
 AT('Enlight', 'Enlight EN-8700 full tower (AT)', 1995, 1999, ['AT', 'BabyAT'], 'full', 'beige-tower', [5, 2, 4, 0], ['rear'], 130, 4);
 AT('SuperMicro', 'SuperMicro SC-serien full tower (AT)', 1995, 1999, ['AT', 'BabyAT'], 'full', 'beige-tower', [5, 2, 6, 0], ['front1', 'rear'], 190, 5);
 AT('CFI', 'CFI Baby AT minitower', 1995, 1999, ['BabyAT'], 'minitower', 'beige-tower', [3, 2, 2, 0], [], 45, 1);
@@ -100,7 +100,7 @@ C({ ...BX, brand: 'AOpen', name: 'AOpen HQ45', year: 1999, until: 2003, tier: 2,
 C({ ...BX, brand: 'Compucase', name: 'Compucase 6A-serien midi tower', year: 1999, until: 2004, tier: 1, forms: F98, style: 'midi', bays: [4, 2, 2, 0], fans: [], usd: 40 });
 C({ ...BX, brand: 'AOpen', name: 'AOpen H600A', year: 2000, until: 2004, tier: 3, forms: F98, style: 'midi', bays: [4, 2, 3, 0], fans: ['front1', 'rear'], usd: 75 }, [['', 75], [' (svart)', 80, { name: 'AOpen H600B', col: 'black', front: 'black-atx' }]]);
 C({ ...BX, brand: 'Chieftec', name: 'Chieftec Dragon DX-01', year: 2001, until: 2006, tier: 3, forms: F98, style: 'midi', bays: [4, 2, 6, 0], fans: ['front1', 'rear'], usd: 70 }, [
-  ['WD', 70], ['BD', 70, { col: 'black', front: 'black-atx' }], ['SL', 75, { col: 'silver', front: 'silver-atx' }], ['BD med fönster', 80, { name: 'Chieftec Dragon DX-01BD-U (fönster)', col: 'black', front: 'black-atx', window: true, year: 2002 }],
+  ['WD', 70], ['BD', 70, { col: 'black', front: 'black-atx' }], ['SL', 75, { col: 'silver', front: 'silver-atx' }], ['BD med fönster', 80, { name: 'Chieftec Dragon DX-01BD-U (fönster)', col: 'black', front: 'black-atx', window: true, year: 2002 }],   // i18n-ok
 ]);
 C({ ...BX, brand: 'Chieftec', name: 'Chieftec Bravo BH-01', year: 2002, until: 2006, tier: 2, forms: F98, style: 'midi', bays: [4, 2, 4, 0], fans: ['rear'], usd: 55 }, [['W', 55], ['B', 55, { col: 'black', front: 'black-atx' }]]);
 C({ ...BX, brand: 'In Win', name: 'In Win J535', year: 2001, until: 2005, tier: 2, forms: F98, style: 'midi', bays: [4, 2, 4, 0], fans: ['rear'], usd: 60 });
@@ -119,7 +119,7 @@ C({ ...AL, brand: 'Thermaltake', name: 'Thermaltake Xaser II', year: 2002, until
 C({ ...AL, brand: 'Thermaltake', name: 'Thermaltake Xaser III V1000A', year: 2003, until: 2006, tier: 4, forms: F98, style: 'midi', bays: [5, 2, 6, 0], fans: ['front1', 'front2', 'rear', 'top1'], usd: 150, window: true, col: 'black', front: 'black-atx' });
 C({ ...AL, brand: 'Cooler Master', name: 'Cooler Master Wave Master', year: 2003, until: 2007, tier: 4, forms: F98, style: 'midi', bays: [4, 2, 4, 0], fans: ['front1', 'rear'], usd: 150 }, [[' (silver)', 150], [' (svart)', 150, { col: 'black', front: 'black-atx' }]]);
 C({ ...AL, brand: 'Antec', name: 'Antec Sonata', year: 2003, until: 2006, tier: 3, forms: F98, style: 'midi', bays: [3, 2, 4, 0], fans: ['rear'], usd: 110, col: 'black', front: 'black-atx' });
-C({ ...AL, brand: 'Antec', name: 'Antec Lanboy', year: 2004, until: 2007, tier: 3, forms: FA, style: 'midi', bays: [3, 2, 4, 0], fans: ['front1', 'rear'], usd: 110, window: true }, [[' (silver)', 110], [' (svart)', 110, { col: 'black', front: 'black-atx' }], [' (blå)', 110, { col: 'blue', front: 'black-atx' }]]);
+C({ ...AL, brand: 'Antec', name: 'Antec Lanboy', year: 2004, until: 2007, tier: 3, forms: FA, style: 'midi', bays: [3, 2, 4, 0], fans: ['front1', 'rear'], usd: 110, window: true }, [[' (silver)', 110], [' (svart)', 110, { col: 'black', front: 'black-atx' }], [' (blå)', 110, { col: 'blue', front: 'black-atx' }]]);   // i18n-ok
 C({ ...AL, brand: 'Cooler Master', name: 'Cooler Master Praetorian', year: 2004, until: 2007, tier: 4, forms: FA, style: 'midi', bays: [4, 2, 4, 0], fans: ['front1', 'rear'], usd: 150 }, [[' PAC-T01 (silver)', 150], [' PAC-T01 (svart)', 150, { col: 'black', front: 'black-atx' }]]);
 C({ ...AL, brand: 'Cooler Master', name: 'Cooler Master Stacker STC-T01', year: 2004, until: 2008, tier: 5, forms: FA, style: 'full', bays: [9, 1, 4, 0], fans: ['front1', 'rear'], usd: 200 }, [[' (silver)', 200], [' (svart)', 200, { col: 'black', front: 'black-atx' }]]);
 C({ ...AL, brand: 'Thermaltake', name: 'Thermaltake Tsunami Dream', year: 2004, until: 2007, tier: 3, forms: FA, style: 'midi', bays: [4, 2, 4, 0], fans: ['front1', 'rear'], usd: 110, window: true }, [[' (silver)', 110], [' (svart)', 110, { col: 'black', front: 'black-atx' }]]);
@@ -156,9 +156,9 @@ C(BK({ brand: 'NZXT', name: 'NZXT Apollo', year: 2007, until: 2010, tier: 2, win
 C(BK({ brand: 'NZXT', name: 'NZXT Tempest', year: 2008, until: 2011, tier: 3, front: 'mesh', window: true, bays: [3, 1, 8, 0], fans: ['front1', 'front2', 'rear', 'top1', 'top2'], usd: 100 }));
 C(BK({ brand: 'NZXT', name: 'NZXT Hades', year: 2009, until: 2011, tier: 3, window: true, bays: [4, 1, 5, 0], fans: ['front1', 'rear', 'top1'], usd: 90 }));
 C(BK({ brand: 'NZXT', name: 'NZXT Gamma', year: 2009, until: 2013, tier: 1, front: 'mesh', bays: [4, 1, 6, 0], fans: ['rear'], usd: 40 }));
-C(BK({ brand: 'NZXT', name: 'NZXT Phantom', year: 2009, until: 2013, tier: 4, style: 'full', front: 'solid', window: true, bays: [5, 1, 7, 0], fans: ['front1', 'rear', 'top1'], usd: 140 }), [[' (svart)', 140], [' (vit)', 140, WH], [' (röd)', 140, { col: 'red', year: 2010 }]]);
+C(BK({ brand: 'NZXT', name: 'NZXT Phantom', year: 2009, until: 2013, tier: 4, style: 'full', front: 'solid', window: true, bays: [5, 1, 7, 0], fans: ['front1', 'rear', 'top1'], usd: 140 }), [[' (svart)', 140], [' (vit)', 140, WH], [' (röd)', 140, { col: 'red', year: 2010 }]]);   // i18n-ok
 C(BK({ brand: 'NZXT', name: 'NZXT Tempest EVO', year: 2010, until: 2013, tier: 3, front: 'mesh', window: true, bays: [3, 1, 8, 0], fans: ['front1', 'front2', 'rear', 'top1', 'top2'], usd: 110 }));
-C(BK({ brand: 'NZXT', name: 'NZXT Phantom 410', year: 2011, until: 2014, tier: 3, front: 'solid', window: true, bays: [3, 0, 6, 0], fans: ['front1', 'rear', 'top1'], usd: 100 }), [[' (svart)', 100], [' (vit)', 100, WH], [' (röd)', 100, { col: 'red' }], [' (gunmetal)', 100, { col: 'gun' }]]);
+C(BK({ brand: 'NZXT', name: 'NZXT Phantom 410', year: 2011, until: 2014, tier: 3, front: 'solid', window: true, bays: [3, 0, 6, 0], fans: ['front1', 'rear', 'top1'], usd: 100 }), [[' (svart)', 100], [' (vit)', 100, WH], [' (röd)', 100, { col: 'red' }], [' (gunmetal)', 100, { col: 'gun' }]]);   // i18n-ok
 C(BK({ brand: 'NZXT', name: 'NZXT Source 210', year: 2011, until: 2015, tier: 1, front: 'mesh', bays: [3, 0, 8, 0], fans: ['rear'], usd: 40 }), [[' (svart)', 40], [' (vit)', 40, WH], [' Elite', 50, { window: true, year: 2012 }]]);
 C(BK({ brand: 'NZXT', name: 'NZXT H2', year: 2011, until: 2014, tier: 3, front: 'solid', bays: [3, 0, 8, 0], fans: ['front1', 'front2', 'rear'], usd: 100 }), [[' (svart)', 100], [' (vit)', 100, WH]]);
 C(BK({ brand: 'Cooler Master', name: 'Cooler Master Stacker 830', year: 2006, until: 2010, tier: 5, style: 'full', bays: [9, 1, 5, 0], fans: ['front1', 'rear', 'top1'], usd: 230 }), [['', 230], [' Evolution', 240, { window: true, year: 2007 }]]);
@@ -177,7 +177,7 @@ C(BK({ brand: 'Cooler Master', name: 'Cooler Master CM 690 II Advanced', year: 2
 C(BK({ brand: 'Cooler Master', name: 'Cooler Master Silencio 550', year: 2011, until: 2015, tier: 3, front: 'solid', bays: [2, 1, 5, 0], fans: ['front1', 'rear'], usd: 80 }));
 C(BK({ brand: 'Cooler Master', name: 'Cooler Master CM Storm Trooper', year: 2011, until: 2015, tier: 4, style: 'full', front: 'mesh', window: true, bays: [9, 0, 8, 0], fans: ['front1', 'front2', 'rear', 'top1'], usd: 180 }));
 C(BK({ brand: 'Cooler Master', name: 'Cooler Master Cosmos II', year: 2011, until: 2016, tier: 5, style: 'full', front: 'solid', window: true, bays: [3, 0, 13, 0], fans: ['front1', 'front2', 'rear', 'top1'], usd: 350 }));
-C(BK({ brand: 'Thermaltake', name: 'Thermaltake Soprano', year: 2006, until: 2010, tier: 3, bays: [4, 1, 5, 0], fans: ['front1', 'rear'], usd: 90 }), [[' (svart, fönster)', 90, { window: true }], [' (silver)', 90, { col: 'silver', front: 'silver-atx' }]]);
+C(BK({ brand: 'Thermaltake', name: 'Thermaltake Soprano', year: 2006, until: 2010, tier: 3, bays: [4, 1, 5, 0], fans: ['front1', 'rear'], usd: 90 }), [[' (svart, fönster)', 90, { window: true }], [' (silver)', 90, { col: 'silver', front: 'silver-atx' }]]);   // i18n-ok
 C(BK({ brand: 'Thermaltake', name: 'Thermaltake Mozart TX', year: 2006, until: 2009, tier: 5, style: 'full', col: 'silver', front: 'silver-atx', bays: [8, 0, 6, 0], fans: ['front1', 'front2', 'rear', 'top1'], usd: 400 }));
 C(BK({ brand: 'Thermaltake', name: 'Thermaltake Matrix VX', year: 2007, until: 2010, tier: 1, bays: [4, 1, 4, 0], fans: ['rear'], usd: 45 }));
 C(BK({ brand: 'Thermaltake', name: 'Thermaltake Armor+ MX', year: 2008, until: 2011, tier: 4, style: 'full', window: true, bays: [8, 1, 4, 0], fans: ['front1', 'rear', 'top1'], usd: 180 }));

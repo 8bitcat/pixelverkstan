@@ -6,18 +6,18 @@ export const SCHEMA = 'computerstoretycoon';                     // djuplänken 
 
 export const TEXTER = {
   sv: {
-    spelar: '{namn} spelar Computer Store Tycoon nu – hjälp till i butiken',
-    ny: '{namn} är nu din kompis i Computer Store Tycoon',
-    sidaRubrik: 'Kompisinbjudan', sidaBjuder: '{namn} vill driva datorbutik med dig!', sidaKod: 'Kompiskod',
-    sidaOppna: 'Öppna spelet', sidaHamta: 'Hämta i App Store',
-    sidaHjalp: 'Har du spelet? Tryck «Öppna spelet». Annars: hämta det och skriv koden under Kompisar.',
-    sidaOkand: 'Den här kompiskoden finns inte (längre).',
+    spelar: '{namn} spelar Computer Store Tycoon nu – hjälp till i butiken',   // i18n-ok
+    ny: '{namn} är nu din kompis i Computer Store Tycoon',   // i18n-ok
+    sidaRubrik: 'Kompisinbjudan', sidaBjuder: '{namn} vill driva datorbutik med dig!', sidaKod: 'Kompiskod',   // i18n-ok
+    sidaOppna: 'Öppna spelet', sidaHamta: 'Hämta i App Store',   // i18n-ok
+    sidaHjalp: 'Har du spelet? Tryck «Öppna spelet». Annars: hämta det och skriv koden under Kompisar.',   // i18n-ok
+    sidaOkand: 'Den här kompiskoden finns inte (längre).',   // i18n-ok
   },
   en: {
     spelar: '{namn} is playing Computer Store Tycoon now – help out in the store',
     ny: '{namn} is now your friend in Computer Store Tycoon',
-    sidaRubrik: 'Friend invite', sidaBjuder: '{namn} wants to run a computer store with you!', sidaKod: 'Friend code',
-    sidaOppna: 'Open the game', sidaHamta: 'Get it on the App Store',
+    sidaRubrik: 'Friend invite', sidaBjuder: '{namn} wants to run a computer store with you!', sidaKod: 'Friend code',   // i18n-ok
+    sidaOppna: 'Open the game', sidaHamta: 'Get it on the App Store',   // i18n-ok
     sidaHjalp: 'Have the game? Tap «Open the game». Otherwise: get it and enter the code under Friends.',
     sidaOkand: 'This friend code does not exist (anymore).',
   },

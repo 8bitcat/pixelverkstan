@@ -20,7 +20,7 @@
 //   pengarNiva(kr)   → 0–12 (tiopotensen: 0 = under 1 000 kr, 1 = under 10 000 …)
 // Utan nät eller när servern svarar fel kastar funktionerna KompisFel (e.fel = 'nat' | 'kod' | 'egen' | 'full' |
 // 'manga' | …, e.message = en svensk text som UI:t kan visa). I spelslingan: rapporteraStatus(…).catch(() => {}).
-import { $t } from './i18n.js';
+import { $t, LANG } from './i18n.js';
 
 export const SERVER = 'https://pixelverkstan.8bitcat.io';
 export const APPSTORE = 'https://apps.apple.com/app/id6846566603';
@@ -65,7 +65,7 @@ async function post(vag, data, ms = TID_MS) {
   return d;
 }
 
-const inst = { namn: '', sprak: 'sv', token: null };
+const inst = { namn: '', sprak: LANG, token: null };   // spelets språk: servern skriver notiserna på det (server/src/texter.js)
 let synkad = false;
 export function installera({ namn, sprak, token } = {}) {
   if (namn !== undefined && String(namn) !== inst.namn) { inst.namn = String(namn || '').slice(0, 16); synkad = false; }

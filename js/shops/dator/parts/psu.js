@@ -25,45 +25,45 @@ function at(brand, name, year, until, watt, usd, tier, style = 'at-silver', x = 
 }
 
 at('IBM', 'IBM 5160 PC/XT 130W', 1983, 1987, 130, 220, 3, 'at-beige');
-at('Astec', 'Astec 135W XT-nätagg', 1983, 1988, 135, 120, 2);
-at('Lite-On', 'Lite-On 150W XT-nätagg', 1984, 1990, 150, 90, 2);
+at('Astec', 'Astec 135W XT-nätagg', 1983, 1988, 135, 120, 2);   // i18n-ok
+at('Lite-On', 'Lite-On 150W XT-nätagg', 1984, 1990, 150, 90, 2);   // i18n-ok
 at('IBM', 'IBM 5170 PC/AT 192W', 1984, 1989, 192, 300, 4, 'at-beige');
-at('Astec', 'Astec 200W AT-nätagg', 1985, 1992, 200, 150, 3);
+at('Astec', 'Astec 200W AT-nätagg', 1985, 1992, 200, 150, 3);   // i18n-ok
 at('PC Power & Cooling', 'PC Power & Cooling 150W XT', 1985, 1990, 150, 130, 4);
-at('HiPro', 'HiPro 150W XT-nätagg', 1985, 1989, 150, 70, 1);
-at('Delta', 'Delta 150W XT-nätagg', 1985, 1991, 150, 80, 2);
+at('HiPro', 'HiPro 150W XT-nätagg', 1985, 1989, 150, 70, 1);   // i18n-ok
+at('Delta', 'Delta 150W XT-nätagg', 1985, 1991, 150, 80, 2);   // i18n-ok
 at('PC Power & Cooling', 'PC Power & Cooling 200W AT', 1986, 1992, 200, 170, 4);
-at('Delta', 'Delta 180W AT-nätagg', 1986, 1992, 180, 95, 2);
-at('HiPro', 'HiPro 200W AT-nätagg', 1986, 1993, 200, 90, 2);
-at('Astec', 'Astec 150W Baby AT-nätagg', 1986, 1991, 150, 90, 2);
-at('Lite-On', 'Lite-On 200W AT-nätagg', 1987, 1993, 200, 85, 2);
-at('Seventeam', 'Seventeam 200W AT-nätagg', 1987, 1994, 200, 70, 1);
-at('Astec', 'Astec 220W AT-nätagg', 1987, 1994, 220, 120, 3);
-at('Sparkle', 'Sparkle 200W AT-nätagg', 1988, 1995, 200, 65, 1);
-at('Delta', 'Delta 230W AT-nätagg', 1988, 1995, 230, 90, 2);
-at('Deer', 'Deer 150W XT-nätagg', 1988, 1992, 150, 45, 1);
+at('Delta', 'Delta 180W AT-nätagg', 1986, 1992, 180, 95, 2);   // i18n-ok
+at('HiPro', 'HiPro 200W AT-nätagg', 1986, 1993, 200, 90, 2);   // i18n-ok
+at('Astec', 'Astec 150W Baby AT-nätagg', 1986, 1991, 150, 90, 2);   // i18n-ok
+at('Lite-On', 'Lite-On 200W AT-nätagg', 1987, 1993, 200, 85, 2);   // i18n-ok
+at('Seventeam', 'Seventeam 200W AT-nätagg', 1987, 1994, 200, 70, 1);   // i18n-ok
+at('Astec', 'Astec 220W AT-nätagg', 1987, 1994, 220, 120, 3);   // i18n-ok
+at('Sparkle', 'Sparkle 200W AT-nätagg', 1988, 1995, 200, 65, 1);   // i18n-ok
+at('Delta', 'Delta 230W AT-nätagg', 1988, 1995, 230, 90, 2);   // i18n-ok
+at('Deer', 'Deer 150W XT-nätagg', 1988, 1992, 150, 45, 1);   // i18n-ok
 at('PC Power & Cooling', 'PC Power & Cooling Turbo-Cool 250 AT', 1989, 1995, 250, 190, 5);
-at('Deer', 'Deer 200W AT-nätagg', 1989, 1996, 200, 50, 1);
+at('Deer', 'Deer 200W AT-nätagg', 1989, 1996, 200, 50, 1);   // i18n-ok
 at('PC Power & Cooling', 'PC Power & Cooling Silencer 200 AT', 1990, 1996, 200, 130, 4);
-at('Astec', 'Astec 250W AT-nätagg', 1990, 1997, 250, 110, 3);
-at('Lite-On', 'Lite-On 230W AT-nätagg', 1991, 1997, 230, 70, 2);
+at('Astec', 'Astec 250W AT-nätagg', 1990, 1997, 250, 110, 3);   // i18n-ok
+at('Lite-On', 'Lite-On 230W AT-nätagg', 1991, 1997, 230, 70, 2);   // i18n-ok
 at('PC Power & Cooling', 'PC Power & Cooling Turbo-Cool 300 AT', 1991, 1999, 300, 180, 5);
-at('Enermax', 'Enermax 235W AT-nätagg', 1991, 1997, 235, 75, 3);
-at('Seventeam', 'Seventeam 230W AT-nätagg', 1992, 1998, 230, 50, 1);
-at('Delta', 'Delta 200W Baby AT-nätagg', 1992, 1998, 200, 55, 2);
-at('Sparkle', 'Sparkle 250W AT-nätagg', 1993, 1999, 250, 55, 2);
-at('HiPro', 'HiPro 230W AT-nätagg', 1993, 1999, 230, 50, 1);
-at('Enermax', 'Enermax 300W AT-nätagg', 1994, 1999, 300, 90, 4);
-at('Deer', 'Deer 250W AT-nätagg', 1994, 1999, 250, 35, 1);
-at('Antec', 'Antec 250W AT-nätagg', 1994, 1999, 250, 55, 2);
-at('Delta', 'Delta 250W AT-nätagg', 1994, 1999, 250, 60, 2);
+at('Enermax', 'Enermax 235W AT-nätagg', 1991, 1997, 235, 75, 3);   // i18n-ok
+at('Seventeam', 'Seventeam 230W AT-nätagg', 1992, 1998, 230, 50, 1);   // i18n-ok
+at('Delta', 'Delta 200W Baby AT-nätagg', 1992, 1998, 200, 55, 2);   // i18n-ok
+at('Sparkle', 'Sparkle 250W AT-nätagg', 1993, 1999, 250, 55, 2);   // i18n-ok
+at('HiPro', 'HiPro 230W AT-nätagg', 1993, 1999, 230, 50, 1);   // i18n-ok
+at('Enermax', 'Enermax 300W AT-nätagg', 1994, 1999, 300, 90, 4);   // i18n-ok
+at('Deer', 'Deer 250W AT-nätagg', 1994, 1999, 250, 35, 1);   // i18n-ok
+at('Antec', 'Antec 250W AT-nätagg', 1994, 1999, 250, 55, 2);   // i18n-ok
+at('Delta', 'Delta 250W AT-nätagg', 1994, 1999, 250, 60, 2);   // i18n-ok
 at('PC Power & Cooling', 'PC Power & Cooling Silencer 250 AT', 1995, 1999, 250, 120, 4);
-at('Channel Well', 'Channel Well 200W AT-nätagg', 1995, 1999, 200, 30, 1);
-at('Enermax', 'Enermax 250W AT-nätagg', 1996, 1999, 250, 60, 3);
-at('Sparkle', 'Sparkle 300W AT-nätagg', 1997, 1999, 300, 50, 2);
-at('Seventeam', 'Seventeam 300W AT-nätagg', 1997, 1999, 300, 45, 2);
-at('Deer', 'Deer 300W AT-nätagg', 1997, 1999, 300, 30, 1);
-at('Antec', 'Antec 300W AT-nätagg', 1997, 1999, 300, 60, 3);
+at('Channel Well', 'Channel Well 200W AT-nätagg', 1995, 1999, 200, 30, 1);   // i18n-ok
+at('Enermax', 'Enermax 250W AT-nätagg', 1996, 1999, 250, 60, 3);   // i18n-ok
+at('Sparkle', 'Sparkle 300W AT-nätagg', 1997, 1999, 300, 50, 2);   // i18n-ok
+at('Seventeam', 'Seventeam 300W AT-nätagg', 1997, 1999, 300, 45, 2);   // i18n-ok
+at('Deer', 'Deer 300W AT-nätagg', 1997, 1999, 300, 30, 1);   // i18n-ok
+at('Antec', 'Antec 300W AT-nätagg', 1997, 1999, 300, 60, 3);   // i18n-ok
 
 // ---------------------------------------------------------------- ATX/SFX
 function conn(y, w, e) {
@@ -117,16 +117,16 @@ function S(d, models) {
 }
 
 // ---- Tidiga ATX-agg (20-pin, utan ATX12V) ----
-S({ brand: 'Astec', tpl: 'Astec {w}W ATX-nätagg', year: 1996, until: 2000, tier: 2 }, [[200, 45], [250, 55, { year: 1997 }]]);
-S({ brand: 'Delta', tpl: 'Delta {w}W ATX-nätagg', year: 1996, until: 2000, tier: 2 }, [[230, 45], [300, 60, { year: 1998, until: 2001 }]]);
-S({ brand: 'Sparkle', tpl: 'Sparkle {w}W ATX-nätagg', year: 1997, until: 2001, tier: 2 }, [[235, 40], [300, 55, { year: 1998, until: 2002 }]]);
-S({ brand: 'Seventeam', tpl: 'Seventeam {w}W ATX-nätagg', year: 1997, until: 2001, tier: 1 }, [[250, 35], [300, 45, { year: 1999, until: 2002 }]]);
+S({ brand: 'Astec', tpl: 'Astec {w}W ATX-nätagg', year: 1996, until: 2000, tier: 2 }, [[200, 45], [250, 55, { year: 1997 }]]);   // i18n-ok
+S({ brand: 'Delta', tpl: 'Delta {w}W ATX-nätagg', year: 1996, until: 2000, tier: 2 }, [[230, 45], [300, 60, { year: 1998, until: 2001 }]]);   // i18n-ok
+S({ brand: 'Sparkle', tpl: 'Sparkle {w}W ATX-nätagg', year: 1997, until: 2001, tier: 2 }, [[235, 40], [300, 55, { year: 1998, until: 2002 }]]);   // i18n-ok
+S({ brand: 'Seventeam', tpl: 'Seventeam {w}W ATX-nätagg', year: 1997, until: 2001, tier: 1 }, [[250, 35], [300, 45, { year: 1999, until: 2002 }]]);   // i18n-ok
 S({ brand: 'Enermax', tpl: 'Enermax {m} {w}W', year: 1997, until: 2001, tier: 3, accent: '#d4452a' }, [[250, 55, { m: 'EG251P-VB' }], [300, 70, { m: 'EG301P-VB', year: 1998, until: 2002 }]]);
 S({ brand: 'Antec', tpl: 'Antec {m} {w}W', year: 1997, until: 2001, tier: 3, accent: '#c9323a' }, [[250, 50, { m: 'PP-253X' }], [300, 65, { m: 'PP-303X', year: 1998, until: 2002 }]]);
-S({ brand: 'Deer', tpl: 'Deer {w}W ATX-nätagg', year: 1998, until: 2002, tier: 1 }, [[250, 25], [300, 30, { year: 1999, until: 2003 }]]);
-S({ brand: 'HiPro', tpl: 'HiPro {w}W ATX-nätagg', year: 1998, until: 2002, tier: 1 }, [[250, 35]]);
+S({ brand: 'Deer', tpl: 'Deer {w}W ATX-nätagg', year: 1998, until: 2002, tier: 1 }, [[250, 25], [300, 30, { year: 1999, until: 2003 }]]);   // i18n-ok
+S({ brand: 'HiPro', tpl: 'HiPro {w}W ATX-nätagg', year: 1998, until: 2002, tier: 1 }, [[250, 35]]);   // i18n-ok
 S({ brand: 'PC Power & Cooling', tpl: 'PC Power & Cooling Silencer 275 ATX', year: 1999, until: 2002, tier: 4, accent: '#2c6fb7' }, [[275, 90]]);
-S({ brand: 'Channel Well', tpl: 'Channel Well {w}W ATX-nätagg', year: 1999, until: 2003, tier: 1 }, [[250, 25]]);
+S({ brand: 'Channel Well', tpl: 'Channel Well {w}W ATX-nätagg', year: 1999, until: 2003, tier: 1 }, [[250, 25]]);   // i18n-ok
 
 // ---- ATX 20-pin + ATX12V (Pentium 4-eran) ----
 S({ brand: 'Enermax', tpl: 'Enermax {m} {w}W', year: 2000, life: 4, tier: 3, accent: '#d4452a' }, [
@@ -142,7 +142,7 @@ S({ brand: 'PC Power & Cooling', tpl: 'PC Power & Cooling {m}', year: 2000, life
   [400, 150, { m: 'Turbo-Cool 400 ATX', tier: 5 }], [310, 99, { m: 'Silencer 310', year: 2001 }], [410, 130, { m: 'Silencer 410', year: 2002 }],
   [510, 190, { m: 'Turbo-Cool 510', year: 2002, tier: 5 }], [510, 230, { m: 'Turbo-Cool 510 Deluxe', year: 2003, tier: 5 }],
 ]);
-S({ brand: 'Deer', tpl: 'Deer {w}W P4-nätagg', year: 2001, life: 4, tier: 1 }, [[300, 25], [350, 30, { year: 2002 }], [400, 35, { year: 2003 }]]);
+S({ brand: 'Deer', tpl: 'Deer {w}W P4-nätagg', year: 2001, life: 4, tier: 1 }, [[300, 25], [350, 30, { year: 2002 }], [400, 35, { year: 2003 }]]);   // i18n-ok
 S({ brand: 'Chieftec', tpl: 'Chieftec {m}', year: 2001, life: 4, tier: 2, accent: '#2c6fb7' }, [
   [340, 35, { m: 'HPC-340-102 340W' }], [360, 40, { m: 'HPC-360-202 360W', year: 2002 }], [420, 55, { m: 'HPC-420-302DF 420W', year: 2003 }],
 ]);

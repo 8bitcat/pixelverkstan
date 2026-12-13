@@ -7,13 +7,13 @@ export const LAST_YEAR = 2026;
 
 // Processorsocklar (desktop). brands = vilka tillverkare som gjorde CPU:er till sockeln.
 export const SOCKETS = {
-  DIP40:      { years: [1983, 1990], brands: ['intel', 'amd', 'nec', 'harris', 'siemens'], note: '8088/8086/V20/V30 – 40 ben i två rader' },
+  DIP40:      { years: [1983, 1990], brands: ['intel', 'amd', 'nec', 'harris', 'siemens'], note: '8088/8086/V20/V30 – 40 ben i två rader' },   // i18n-ok
   S286:       { years: [1984, 1992], brands: ['intel', 'amd', 'harris', 'siemens'], note: '80286 (PLCC/PGA)' },
   S386:       { years: [1986, 1995], brands: ['intel', 'amd', 'cyrix', 'ibm'], note: '386DX/SX' },
   S486:       { years: [1989, 1997], brands: ['intel', 'amd', 'cyrix', 'ibm', 'ti', 'umc'], note: 'Socket 1/2/3 – 486' },
   Socket4:    { years: [1993, 1995], brands: ['intel'], note: 'Pentium 60/66' },
   Socket5:    { years: [1994, 1997], brands: ['intel', 'amd', 'cyrix'], note: 'Pentium 75–133' },
-  Socket7:    { years: [1995, 2001], brands: ['intel', 'amd', 'cyrix', 'idt', 'rise'], note: 'Pentium MMX, K6, 6x86, WinChip (även Super Socket 7)' },
+  Socket7:    { years: [1995, 2001], brands: ['intel', 'amd', 'cyrix', 'idt', 'rise'], note: 'Pentium MMX, K6, 6x86, WinChip (även Super Socket 7)' },   // i18n-ok
   Socket8:    { years: [1995, 1998], brands: ['intel'], note: 'Pentium Pro' },
   Slot1:      { years: [1997, 2001], brands: ['intel'], note: 'Pentium II/III, Celeron (kassett)' },
   Socket370:  { years: [1998, 2003], brands: ['intel', 'via'], note: 'Celeron, Pentium III, VIA C3' },
@@ -24,14 +24,14 @@ export const SOCKETS = {
   Socket754:  { years: [2003, 2007], brands: ['amd'], note: 'Athlon 64, Sempron' },
   Socket939:  { years: [2004, 2007], brands: ['amd'], note: 'Athlon 64, Athlon 64 X2, FX' },
   LGA775:     { years: [2004, 2011], brands: ['intel'], note: 'Pentium 4/D, Core 2 Duo/Quad (LGA 775)' },
-  AM2:        { years: [2006, 2009], brands: ['amd'], note: 'Athlon 64 X2, Phenom (även AM2+)' },
+  AM2:        { years: [2006, 2009], brands: ['amd'], note: 'Athlon 64 X2, Phenom (även AM2+)' },   // i18n-ok
   AM3:        { years: [2009, 2013], brands: ['amd'], note: 'Phenom II, Athlon II' },
   LGA1366:    { years: [2008, 2012], brands: ['intel'], note: 'Core i7 900-serien (X58)' },
-  LGA1156:    { years: [2009, 2011], brands: ['intel'], note: 'Core i3/i5/i7 första generationen' },
+  LGA1156:    { years: [2009, 2011], brands: ['intel'], note: 'Core i3/i5/i7 första generationen' },   // i18n-ok
   LGA1155:    { years: [2011, 2014], brands: ['intel'], note: 'Sandy/Ivy Bridge' },
   FM1:        { years: [2011, 2013], brands: ['amd'], note: 'A-serien Llano' },
   AM3plus:    { years: [2011, 2017], brands: ['amd'], note: 'FX-serien Bulldozer/Piledriver' },
-  FM2:        { years: [2012, 2016], brands: ['amd'], note: 'A-serien Trinity/Richland/Kaveri (även FM2+)' },
+  FM2:        { years: [2012, 2016], brands: ['amd'], note: 'A-serien Trinity/Richland/Kaveri (även FM2+)' },   // i18n-ok
   LGA2011:    { years: [2011, 2014], brands: ['intel'], note: 'Core i7 Extreme (X79)' },
   LGA1150:    { years: [2013, 2016], brands: ['intel'], note: 'Haswell/Broadwell' },
   LGA2011v3:  { years: [2014, 2017], brands: ['intel'], note: 'Haswell-E/Broadwell-E (X99)' },
@@ -49,7 +49,7 @@ export const SOCKETS = {
 
 // Arbetsminne
 export const MEMORY = {
-  DIP:    { years: [1983, 1991], note: 'lösa DRAM-kretsar i socklar på moderkortet (t.ex. 41256)' },
+  DIP:    { years: [1983, 1991], note: 'lösa DRAM-kretsar i socklar på moderkortet (t.ex. 41256)' },   // i18n-ok
   SIMM30: { years: [1987, 1996], note: '30-pin SIMM' },
   SIMM72: { years: [1993, 1999], note: '72-pin SIMM (FPM/EDO)' },
   SDR:    { years: [1997, 2003], note: 'SDRAM DIMM 168-pin (PC66/100/133)' },
@@ -72,7 +72,7 @@ export const BUSES = {
 
 // Hårddiskgränssnitt
 export const STORAGE_IF = {
-  MFM:  { years: [1983, 1991], note: 'ST-506 MFM/RLL, kräver kontrollerkort' },
+  MFM:  { years: [1983, 1991], note: 'ST-506 MFM/RLL, kräver kontrollerkort' },   // i18n-ok
   IDE:  { years: [1988, 2009], note: 'IDE/ATA/PATA, 40-pin flatkabel' },
   SATA: { years: [2003, 2026], note: 'SATA' },
   NVMe: { years: [2014, 2026], note: 'M.2 NVMe' },

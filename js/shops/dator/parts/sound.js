@@ -89,7 +89,7 @@ s('TerraTec Aureon 7.1 Space', 'TerraTec', 2003, 2007, 'PCI', 99, 4, PCB.dkgreen
 s('Creative Sound Blaster Live! 24-bit (SB0410)', 'Creative', 2004, 2008, 'PCI', 39, 1, PCB.green, '#e8c030');
 s('Creative Sound Blaster Audigy 2 Value (SB0400)', 'Creative', 2004, 2008, 'PCI', 69, 3, PCB.black, '#c0c6cc');
 s('Creative Sound Blaster Audigy 4 Pro', 'Creative', 2004, 2007, 'PCI', 249, 5, PCB.black, '#d8b24a');
-s('Chaintech AV-710', 'Chaintech', 2004, 2008, 'PCI', 29, 1, PCB.green, '#c0c6cc');
+s('Chaintech AV-710', 'Chaintech', 2004, 2008, 'PCI', 29, 1, PCB.green, '#c0c6cc');   // i18n-ok
 s('Creative Sound Blaster Audigy SE (SB0570)', 'Creative', 2005, 2011, 'PCI', 39, 1, PCB.black, '#c0c6cc');
 s('Creative Sound Blaster X-Fi XtremeMusic (SB0460)', 'Creative', 2005, 2009, 'PCI', 129, 4, PCB.black, '#c0c6cc');
 s('Creative Sound Blaster X-Fi Platinum', 'Creative', 2005, 2008, 'PCI', 199, 5, PCB.black, '#d8b24a');
@@ -136,7 +136,7 @@ s('Creative Sound Blaster AE-7', 'Creative', 2019, 2026, 'PCIe', 199, 5, PCB.bla
 s('Creative Sound Blaster AE-9', 'Creative', 2019, 2026, 'PCIe', 349, 5, PCB.black, '#d8b24a');
 s('Creative Sound Blaster Z SE', 'Creative', 2019, 2026, 'PCIe', 99, 3, PCB.black, '#c9323a');
 s('ASUS Xonar SE', 'ASUS', 2019, 2026, 'PCIe', 49, 1, PCB.black, '#c0c6cc');
-s('EVGA NU Audio Card', 'EVGA', 2019, 2022, 'PCIe', 249, 5, PCB.black, '#9aa4ae', true);
+s('EVGA NU Audio Card', 'EVGA', 2019, 2022, 'PCIe', 249, 5, PCB.black, '#9aa4ae', true);   // i18n-ok
 s('Creative Sound Blaster AE-5 Plus', 'Creative', 2020, 2026, 'PCIe', 159, 4, PCB.black, '#c9323a', true);
 s('Creative Sound Blaster Audigy Fx V2', 'Creative', 2022, 2026, 'PCIe', 69, 2, PCB.black, '#c0c6cc');
 

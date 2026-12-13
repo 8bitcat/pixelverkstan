@@ -8,8 +8,38 @@ import { RESERVDELAR } from '../konsol-fel.js';
 import { APPLAGE } from '../../../core/applage.js';
 import { parodiDel } from '../parodi.js';
 import { makeFardiga } from '../fardiga.js';
+import { $t, SV } from '../../../core/i18n.js';
 
 export const DB = { parts: [], part: {}, byYear: new Map(), loaded: false };
+
+// ---------- språket: delarnas namn ----------
+// Namnen är produktnamn och översätts inte (id:t räknas ur det svenska namnet och sparas), men de svenska orden i dem
+// – «AT-nätagg», «med nyckellås», «(svart)», «(2 st)», chipset «diskret logik» – byts mot spelets språk när databasen
+// laddas. Logiken som läser namnet använder ektaNamn() (../parodi.js), som får det svenska originalet.
+const NAMNORD = SV ? [] : [
+  ['boxed-kylare', $t('boxed-kylare')], ['desktop-chassi', $t('desktop-chassi')], ['diskret logik', $t('diskret logik')],   // i18n-ok
+  ['kopparkylare', $t('kopparkylare')], ['kopparkärna', $t('kopparkärna')], ['kylfläns', $t('kylfläns')], ['kylare', $t('kylare')],   // i18n-ok
+  ['fläkt', $t('fläkt')], ['passiv', $t('passiv')], ['turboknapp', $t('turboknapp')], ['nyckellås', $t('nyckellås')],   // i18n-ok
+  ['fönster', $t('fönster')], ['chassi', $t('chassi')], ['systemkort', $t('systemkort')], ['nätagg', $t('nätagg')],   // i18n-ok
+  ['serien', $t('serien')], ['kombi', $t('kombi')], ['med', $t('med')],   // i18n-ok
+  ['svart', $t('svart')], ['vit', $t('vit')], ['röd', $t('röd')], ['blå', $t('blå')], ['grå', $t('grå')], ['gul', $t('gul')], ['guld', $t('guld')],   // i18n-ok
+];
+const NAMNORD_RE = NAMNORD.length
+  ? new RegExp(`(^|[^\\p{L}])(${[...NAMNORD].map(([s]) => s).sort((a, b) => b.length - a.length).join('|')})(?!\\p{L})`, 'gu') : null;
+const NAMNORD_TILL = Object.fromEntries(NAMNORD);
+/** «Astec 200W AT-nätagg (2 st)» → «Astec 200W AT PSU (2 pcs)»; på svenska orörd. */
+export function namnPaSprak(s) {
+  if (!NAMNORD_RE || typeof s !== 'string') return s;
+  return s.replace(NAMNORD_RE, (_, fore, ord) => (fore === '-' ? ' ' : fore) + NAMNORD_TILL[ord])
+    .replace(/\((\d+) st\)/g, (_, n) => $t`(${n} st)`);
+}
+function delPaSprak(p) {
+  const name = namnPaSprak(p.name), chipset = namnPaSprak(p.chipset);
+  if (name === p.name && chipset === p.chipset) return;
+  if (!p.ekta) Object.defineProperty(p, 'ekta', { value: { name: p.name, brand: p.brand }, enumerable: false, configurable: true });
+  p.name = name;
+  if (p.chipset !== undefined) p.chipset = chipset;
+}
 
 const LEGACY_FIX = {
   mb: (p) => ({ form: p.size, ramSlots: 4, ramMaxMB: 192000, slots: { isa8: 0, isa16: 0, vlb: 0, pci: 0, agp: 0, pcie: 2 }, storage: ['SATA', 'NVMe'], floppy: false, power: 'ATX24', cpuPower: 'EPS8', video: false, audio: true, chipset: '', year: 2022, cost: p.cost, tier: p.tier }),
@@ -51,6 +81,7 @@ export async function loadParts() {
   for (const p of RESERVDELAR) out.push({ rgb: false, lvl: 1, ...p });
   // appen: varje del och produkt får sitt parodinamn (originalet ligger kvar i p.ekta för logiken)
   if (APPLAGE) { for (const p of out) parodiDel(p); for (const p of PRODUCTS) parodiDel(p); }
+  if (!SV) for (const p of out) if (K.CATEGORIES.includes(p.cat)) delPaSprak(p);
   const index = () => {
     DB.parts = out;
     DB.part = Object.fromEntries(out.map((p) => [p.id, p]));
