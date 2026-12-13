@@ -87,6 +87,8 @@
   /* i bygget: under beställningen till vänster (lådan och arbetsytan får vara i fred) */
   body[data-screen="build"] #toasts { right: auto; left: calc(6px + var(--sa-l)); width: calc(var(--bk) - 12px); }
   body[data-screen="build"]:has(#build-sheet.open) #toasts { width: calc(var(--bk-open) - 12px); }
+  /* en öppen ruta har sina knappar nere till höger (Stäng, Grymt!, Ta emot): beskeden flyttar till vänster hörn */
+  body:has(#modal:not(.hidden)) #toasts { right: auto; left: calc(6px + var(--sa-l)); }
   #friendbuilds { top: auto; bottom: calc(4px + var(--sa-b)); left: calc(6px + var(--sa-l)); right: auto; width: var(--kol); }
   #chatlog { left: calc(var(--kol) + 18px + var(--sa-l)); bottom: 8px; max-width: 46vw; }
 
