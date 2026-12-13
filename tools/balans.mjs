@@ -8,6 +8,7 @@
 //   node tools/balans.mjs vanlig 5            en spelare, fem körningar
 //   node tools/balans.mjs alla 3 --json F     dessutom allt som JSON (för docs/BALANS.md)
 //   node tools/balans.mjs alla 3 --mal        avslutar med kontroll mot målen (slutkod 1 om något missas)
+//   node tools/balans.mjs vanlig 3 --efter 240  spelar vidare upp till 240 min efter 2026 (eller tills Legend): slutspelet
 //
 // Målen (Carl 2026-12-13): ~45–90 min per årtionde för en vanlig spelare (hela karriären ~5–7 h), ingen vägg där man
 // står still > 15 min, färdigbyggda ger märkbart mindre per såld men frigör tid, Startkapital hjälper men gör inte
@@ -36,11 +37,13 @@ const ST = await import(ROOT + 'js/core/staff.js');
 const KE = await import(ROOT + 'js/core/kedja.js');
 const R = await import(ROOT + 'js/core/rival.js');
 const AR = await import(ROOT + 'js/core/artionden.js');
+const SL = await import(ROOT + 'js/core/slutspel.js').catch(() => null);   // slutspelet (äldre kodversioner har det inte)
 const { starsFor } = await import(ROOT + 'js/core/build-ops.js');
 const { SLOT_SIZES } = await import(ROOT + 'js/core/floor-plans.js');
 const { composeBuild, templatesFor } = await import(ROOT + 'js/shops/dator/orders.js');
 const { KONSOLER, SPEL, hypeAt } = await import(ROOT + 'js/shops/dator/products.js');
 await shop.init();
+if (process.env.BALANS_UTAN_SLUTSPEL) shop.slutspel = null;   // jämförelse: spelet utan slutspelet
 const F = shop.fit, KON = shop.konsol, FA = shop.fardiga;
 const fmt = (n) => Math.round(n).toLocaleString('sv-SE');
 
@@ -75,7 +78,7 @@ export function korning(profilId, runSeed = 1, opts = {}) {
   simMs = RealDate.UTC(2027, 0, 4, 7, 0, 0);
   const startYear = opts.startYear || 1983, slutYear = opts.till || 2026;
   const game = new Game(shop, { fresh: true, startYear, slot: 'sim' });
-  const out = { profil: profilId, seed: runSeed, ar: [], lokaler: {}, hander: [], vaggar: [], kop: [], fardig: { n: 0, vinst: 0, eget: 0 }, rivaler: [], cnt: {}, pers: { n: 0, netto: 0 }, marg: {}, anv: {}, rest: {}, in: {}, ut: {}, bel: { gava: 0, uppdrag: 0, borta: 0, kapitel: 0, mal: 0, kop: 0 }, tider: {} };
+  const out = { profil: profilId, seed: runSeed, ar: [], lokaler: {}, hander: [], vaggar: [], kop: [], fardig: { n: 0, vinst: 0, eget: 0 }, rivaler: [], cnt: {}, pers: { n: 0, netto: 0 }, marg: {}, anv: {}, rest: {}, in: {}, ut: {}, bel: { gava: 0, uppdrag: 0, borta: 0, kapitel: 0, mal: 0, kop: 0 }, tider: {}, slut_: { legend: null, galor: [], kop: 0 } };
   let speltid = 0;   // sekunder vid skärmen
   const salda = new Map();
   let act = 'annat', busy = 0, inShop = true, building = null, lastLook = -99, nBuilds = 0, lastMilestone = 0, lastLokalT = 0;
@@ -97,6 +100,9 @@ export function korning(profilId, runSeed = 1, opts = {}) {
     if (type === 'karriar' && d?.typ === 'kapitel') { out.bel.kapitel += 0; note('kapitel', d.title); milestone('kapitel'); }
     if (type === 'artionde' && d?.typ === 'mal') { out.bel.mal += d.kr; note('mal', d.mal); milestone('mål'); }
     if (type === 'karriar' && d?.typ === 'fardighet') { note('fardighet', d.title); milestone('färdighet'); }
+    // slutspelet: en pokal på galan och titeln Legend är något nytt
+    if (type === 'karriar' && d?.typ === 'gala') { out.slut_.galor.push({ y: d.ar, m: d.medalj, p: d.poang, r: d.ribba }); if (d.medalj) { note('gala', d.medalj); milestone('gala'); } }
+    if (type === 'karriar' && d?.typ === 'legend') { out.slut_.legend = { t: +(speltid / 60).toFixed(1), y: game.year }; note('legend', ''); milestone('legend'); }
   });
   // årsrader
   const bokfort = () => Object.entries(out.in).reduce((a, [k, v]) => a + (k.startsWith('tot:') ? 0 : v), 0) - Object.values(out.ut).reduce((a, v) => a + v, 0);
@@ -259,6 +265,15 @@ export function korning(profilId, runSeed = 1, opts = {}) {
     }
     // filialer
     if (KE.filialMax(game) && !KE.kanOppna(game)) cands.push({ id: 'filial', cost: KE.filialCost(game), prio: 85, go: () => { const ok = KE.openFilial(game); if (ok) { note('filial', KE.filialer(game).length); milestone('filial'); } return ok; } });
+    // slutspelet: bygg ut filialerna, ställ ut i museet, kampanja inför galan, sponsra e-sport
+    if (SL && SL.harSlutspel(game) && !process.env.BALANS_UTAN_SLUTSPEL) {
+      const slutKop = (id, cost, prio, go, ms) => cands.push({ id, cost, prio, slut: true, go: () => { const m0 = game.money, ok = go(); if (ok) { out.slut_.kop += m0 - game.money; if (ms) milestone(ms); } return ok; } });
+      for (const f of KE.filialer(game)) if (SL.filialNiva(f) < 3 && (game.lokal || 1) >= 9) slutKop('upp' + f.id, SL.filialUppCost(game, f), 80 - 8 * (SL.filialNiva(f) - 1), () => SL.filialUpp(game, f.id), 'filialnivå');
+      for (const sal of SL.museumLista(game)) for (const x of sal.pjaser) if (!x.har && SL.museumOppet(game) && game.year >= x.from) slutKop('m:' + x.id, x.cost, 57, () => SL.museumKop(game, x.id), 'museum');
+      if (!SL.kanKampanj(game) || (SL.galaMed(game) && (game.lokal || 1) >= (shop.slutspel.KAMPANJ.lokal || 0) && game.slut.kampanjSeason !== SL.seasonNu(game))) slutKop('kampanj', SL.kampanjCost(game), 61, () => SL.galaKampanj(game), null);
+      const e = [...shop.slutspel.ESPORT].reverse().find((x) => (game.lokal || 1) >= x.lokal && (!x.efter || game.slut.esport.some((y) => y.id === x.efter)));
+      if (e && game.slut.esportSeason !== SL.seasonNu(game)) slutKop('es:' + e.id, SL.esportCost(game, e), 59, () => SL.esportSponsra(game, e.id), 'e-sport');
+    }
     for (const c of cands) c.prio += (rand() - 0.5) * 40 * P.brus;
     cands.sort((a, b) => b.prio - a.prio);
     for (const c of cands) {
@@ -281,7 +296,10 @@ export function korning(profilId, runSeed = 1, opts = {}) {
   let pass = 0;
   // startpaketet
   game.buyMany(shop.starterKit(game));
-  while (game.year < slutYear && pass < maxPass) {
+  // --efter N: spela vidare N minuter efter 2026 (eller tills Legend) – mäter slutspelet, räknas inte i målen
+  const efter = opts.efter || 0;
+  const vidare = () => game.year < slutYear || (efter > 0 && !out.slut_.legend && out.tider[slutYear] != null && speltid < (out.tider[slutYear] + efter) * 60);
+  while (vidare() && pass < maxPass) {
     pass++;
     // ny dag: medan du var borta, streak, dagens belöning
     if (pass > 1) {
@@ -293,7 +311,7 @@ export function korning(profilId, runSeed = 1, opts = {}) {
     if (rand() < P.gava) { const m0 = game.money, r = KA.oppnaGava(game); if (r) out.bel.gava += r.belopp + Math.max(0, game.money - m0 - r.belopp); }
     let passT = 0, nextMission = 60;
     const passLen = P.pass * 60 * (0.8 + 0.4 * rand());
-    while (passT < passLen && game.year < slutYear) {
+    while (passT < passLen && vidare()) {
       passT += dt; speltid += dt; simMs += dt * 1000;
       game.update(dt, { shopVisible: inShop });
       // golvet: kunderna går in, ställer sig i kön, hämtar och betalar
@@ -342,6 +360,7 @@ export function korning(profilId, runSeed = 1, opts = {}) {
   out.slut = { money: Math.round(game.money), lokal: game.lokal, staff: game.staff.length, fil: (game.filialer || []).length, skills: { ...game.career.skills }, kap: Object.keys(game.career.art?.kap || {}), served: game.stats.served, lost: game.stats.lost, earned: Math.round(game.stats.earned) };
   const C = shop.city;
   out.rivaler = C.RIVALS.filter((d) => game.city?.r?.[d.id]).map((d) => ({ id: d.id, why: game.city.r[d.id].why, closed: game.city.r[d.id].closed, passed: game.city.r[d.id].passed }));
+  if (game.slut) out.slut_.slutet = { museum: Object.keys(game.slut.museum).length, niva: KE.filialer(game).reduce((n, f) => n + (f.niva || 1), 0), esport: game.slut.esport.length, stadsdelar: game.slut.stadsdelar, legendMal: SL ? SL.legendLista(game).filter((m) => m.klar).length : 0 };
   out.minOpen = Math.min(...out.ar.filter((a) => a.y > startYear + 1).map((a) => a.open));
   out.maxOpen = Math.max(...out.ar.map((a) => a.open));
   return out;
@@ -372,6 +391,9 @@ export function sammanstall(runs) {
     fardig: { n: fard.n / runs.length, perSald: fard.n ? fard.vinst / fard.n : 0, egetPerSald: fard.n ? fard.eget / fard.n : 0 },
     bel, belAndel: { gava: bel.gava / earned, uppdrag: bel.uppdrag / earned, borta: bel.borta / earned, mal: bel.mal / earned, kop: bel.kop / earned },
     minOpen: Math.min(...runs.map((r) => r.minOpen)), maxOpen: Math.max(...runs.map((r) => r.maxOpen)), konkurs: snitt(runs.map((r) => r.rivaler.filter((x) => x.why === 'konkurs').length)),
+    slutspel: { legend: runs.filter((r) => r.slut_?.legend).length, legendT: snitt(runs.map((r) => r.slut_?.legend?.t).filter((x) => x != null)), legendY: snitt(runs.map((r) => r.slut_?.legend?.y).filter((x) => x != null)), kop: snitt(runs.map((r) => r.slut_?.kop || 0)),
+      museum: snitt(runs.map((r) => r.slut_?.slutet?.museum || 0)), niva: snitt(runs.map((r) => r.slut_?.slutet?.niva || 0)), esport: snitt(runs.map((r) => r.slut_?.slutet?.esport || 0)), mal: snitt(runs.map((r) => r.slut_?.slutet?.legendMal || 0)),
+      galor: snitt(runs.map((r) => (r.slut_?.galor || []).length)), guld: snitt(runs.map((r) => (r.slut_?.galor || []).filter((g) => g.m === 'guld').length)), medalj: snitt(runs.map((r) => (r.slut_?.galor || []).filter((g) => g.m).length)) },
     slut: { money: snitt(runs.map((r) => r.slut.money)), lokal: snitt(runs.map((r) => r.slut.lokal)), fil: snitt(runs.map((r) => r.slut.fil)), kap: snitt(runs.map((r) => r.slut.kap.length)), lost: snitt(runs.map((r) => r.slut.lost / Math.max(1, r.slut.served + r.slut.lost))) } };
 }
 const m1 = (x) => (x == null ? '–' : x.toFixed(0));
@@ -384,6 +406,7 @@ export function skrivUt(S) {
   console.log(`Färdigbyggda: ${S.fardig.n.toFixed(0)} sålda, ${fmt(S.fardig.perSald)} kr per st mot ${fmt(S.fardig.egetPerSald)} kr för eget bygge`);
   console.log(`Belöningar (andel av intäkterna): gåvan ${(S.belAndel.gava * 100).toFixed(1)} %, uppdrag ${(S.belAndel.uppdrag * 100).toFixed(1)} %, borta ${(S.belAndel.borta * 100).toFixed(1)} %, kapitelmål ${(S.belAndel.mal * 100).toFixed(1)} %, köp ${(S.belAndel.kop * 100).toFixed(1)} %`);
   console.log(`Konkurrenter öppna: ${S.minOpen}–${S.maxOpen}, konkurser ${S.konkurs.toFixed(1)}. Slut: ${fmt(S.slut.money)} kr, lokal ${S.slut.lokal.toFixed(1)}, ${S.slut.fil.toFixed(1)} filialer, ${S.slut.kap.toFixed(1)} kapitel, ${(S.slut.lost * 100).toFixed(0)} % tröttnade`);
+  if (S.slutspel) { const L = S.slutspel; console.log(`Slutspel: Legend ${L.legend}/${S.runs}${L.legendT != null ? ` (${m1(L.legendT)} min, ${L.legendY.toFixed(0)})` : ''}, ${L.mal.toFixed(1)}/6 legendmål, museet ${L.museum.toFixed(1)}/16, filialnivåer ${L.niva.toFixed(1)}, e-sport ${L.esport.toFixed(1)}, galor ${L.galor.toFixed(1)} (${L.medalj.toFixed(1)} pokaler, ${L.guld.toFixed(1)} guld), köpt för ${fmt(L.kop)} kr`); }
   console.log('  år   min  kassa      kr/h   lokal pers fil  bygg fel kons  mål kap  andel plats öppna');
   for (const a of S.arTab) if (a.y % 3 === 0 || a.y === 2026 || a.y === S.arTab[0].y) console.log(`  ${a.y} ${a.min.toFixed(1).padStart(4)} ${fmt(a.money).padStart(10)} ${fmt(a.perH).padStart(9)}  ${a.lokal.toFixed(1)}  ${a.staff.toFixed(1)} ${a.fil.toFixed(1)}  ${a.bygg.toFixed(1)} ${a.fel.toFixed(1)} ${a.konsol.toFixed(1)}  ${a.mal.toFixed(0).padStart(3)} ${a.kap.toFixed(1)}  ${a.andel == null ? '–' : a.andel.toFixed(0).padStart(3) + ' %'} ${a.rank?.toFixed(1)} ${a.open.toFixed(1)}`);
 }
@@ -414,14 +437,14 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '
   const args = process.argv.slice(2);
   const flag = (f) => { const i = args.indexOf(f); return i >= 0 ? (args.splice(i, 1), true) : false; };
   const val = (f) => { const i = args.indexOf(f); if (i < 0) return null; const v = args[i + 1]; args.splice(i, 2); return v; };
-  const json = val('--json'), mal = flag('--mal'), flagDbg = flag('--dbg');
+  const json = val('--json'), mal = flag('--mal'), flagDbg = flag('--dbg'), efterMin = +(val('--efter') || 0);
   const vem = args[0] && args[0] !== 'alla' ? [args[0]] : Object.keys(PROFILER);
   const n = +(args[1] || 3);
   const all = {};
   const t0 = RealDate.now();
   for (const p of vem) {
     const runs = [];
-    for (let i = 1; i <= n; i++) runs.push(korning(p, i));
+    for (let i = 1; i <= n; i++) runs.push(korning(p, i, { efter: efterMin }));
     if (flagDbg) for (const r of runs) console.log('IN', JSON.stringify(r.in), '\nUT', JSON.stringify(r.ut)), console.log('SUMMA', ...['in', 'ut'].map((k) => k + ' ' + JSON.stringify(Object.entries(r[k]).reduce((a, [kk, v]) => { const c = kk.split(':')[1]; a[c] = Math.round(((a[c] || 0) + v) / 1000 * 1000); return a; }, {})))), console.log('REST', JSON.stringify(r.rest), 'avgifter', r.avgifter, 'löner', r.in['tot:loner'], 'personalens jobb', JSON.stringify(r.pers)), console.log('ANV', JSON.stringify(Object.fromEntries(Object.entries(r.anv).map(([k, v]) => [k, Math.round(v / 60)])))), console.log('MARG', JSON.stringify(Object.fromEntries(Object.entries(r.marg).map(([d, m]) => [d, { n: m.n, pris: Math.round(m.pris / m.n), delar: Math.round(m.delar / m.n), s: Math.round(m.tid / m.n) }])))), console.log(r.profil, r.seed, 'lager', r.lager, JSON.stringify(r.cnt), 'kop', r.kop.length, r.kop.slice(0, 40).map((k) => `${k.y}:${k.id}`).join(' '));
     all[p] = sammanstall(runs);
     skrivUt(all[p]);

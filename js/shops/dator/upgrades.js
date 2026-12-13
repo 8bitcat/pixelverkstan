@@ -131,7 +131,7 @@ export const ITEMS = [
   // efter Megastore (Carl 2026-12-13: «gör så att du kan ha en större affär») – sena mål
   { id: 'lokal7', name: $t('Varuhuset'), icon: '🏢', group: 'lokal', year: 1992, cost: 130000, lokal: 7, needs: 'lokal6', drag: 2, rykte: 1, krav: { staff: 4 }, desc: $t('Ett helt varuhus: fler montrar, en verkstadsavdelning med flera bänkar (fem jobb samtidigt) och en egen konsolavdelning.') },
   { id: 'lokal8', name: $t('Kedjan'), icon: '🏙️', group: 'lokal', year: 1995, cost: 200000, lokal: 8, needs: 'lokal7', drag: 2, rykte: 2, krav: { chef: 2 }, desc: $t('Huvudbutiken blir flaggskepp och du får öppna filialer i staden. Varje filial drar in pengar varje månad och tar marknadsandelar – men behöver en butikschef ur personalen.') },
-  { id: 'lokal9', name: $t('Imperiet'), icon: '🏛️', group: 'lokal', year: 2000, cost: 400000, lokal: 9, needs: 'lokal8', drag: 3, rykte: 3, krav: { filialer: 2 }, desc: $t('Huvudkontoret: guld, glas och sex filialer. Låser upp din egen märkesserie av färdigbyggda datorer.') },
+  { id: 'lokal9', name: $t('Imperiet'), icon: '🏛️', group: 'lokal', year: 2000, cost: 320000, lokal: 9, needs: 'lokal8', drag: 3, rykte: 3, krav: { filialer: 2 }, desc: $t('Huvudkontoret: guld, glas och sex filialer. Låser upp din egen märkesserie av färdigbyggda datorer.') },
   { id: 'egenserie', name: $t('Egen märkesserie'), icon: '👑', group: 'lager', year: 1990, cost: 40000, needs: 'oemavtal', krav: { lokal: 9 }, desc: $t('Butikens eget namn på de färdigbyggda datorerna: +10 procentenheter på varje såld – och fler köper.') },
   // verkstaden
   { id: 'skruvdragare', name: $t('Elektrisk skruvdragare'), icon: '🪛', group: 'verkstad', year: 1990, cost: 1400, desc: $t('Alla skruvar i ett moment på ett klick – bygget går fortare.') },

@@ -15,7 +15,35 @@ prylar, bås, personal och filialer, hämtar dagens belöning och uppdragen och 
 `--mal` prövar målen nedan, och `BALANS_ROOT=<mapp>` kör samma simulering mot en annan kodversion (så togs «före»
 fram: `git archive HEAD js`).
 
-## Före och efter (3 körningar per spelare, samma simulering)
+## Slutspelet och andra balansrundan (dec 2026)
+
+Efter Imperiet fanns inget att köpa och kassan växte till 1,45 milj. Nu finns slutspelet (fliken 👑 Imperiet i
+Karriären, `core/slutspel.js`, data i `shops/dator/slutspel.js`): filialnivå 2–3 (80 000 / 170 000, ×1,5 / ×2,1 i
+intäkt), två nya stadsdelar (Flygplatsen och Tech-parken, filial 7–8) när alla sex har nivå 2, datormuseet
+(16 klassiker i fyra salar, 14 000–60 000 kr, entré varje månad), galan «Årets butik» varje år från Datorhuset
+(guld/silver/brons, ribba som höjs, galakampanj 30 000 kr), e-sport i arkadrummet (LAN-kväll → Stadsmästerskapet →
+Grand Final, 20 000 / 70 000 / 200 000 kr) och titeln Legend när sex mål är klara. Allt köpbart kräver Imperiet;
+galan börjar tidigare men kostar inget. Simuleringen köper slutspelet och räknar galans pokaler, filialnivåer,
+museipjäser och e-sport som milstolpar (de bryter väggar).
+
+| Vanlig spelare (3 körningar) | Före | Efter |
+|---|---|---|
+| 80-, 90-, 00-, 10-, 20-talet (min) | 92 / 73 / 59 / 58 / 32 | **81 / 75 / 60 / 56 / 33** |
+| Hela karriären | 5,2 h | 5,1 h |
+| Väggar > 15 min | 2,7 per körning, längsta 35 min | **0** |
+| Lokalerna (min) | … Kedjan 169, Imperiet 216 | … Kedjan 179, Imperiet 231 |
+| Kassa på slutet | 1,45 milj kr | 152 000 kr (1,24 milj köpt i slutspelet) |
+| Slutspel till 2026 | – | museet 12/16, 25 pokaler (10 guld), Legend 0/3 – med `--efter 300` Legend i alla tre vid ~335 min |
+| Slarvig / skicklig / startkapital | 6,6 / 4,5 / 4,8 h | 6,4 / 4,3 / 4,7 h; Legend 3/3 / 0/3 / 1/3 |
+| Väggar slarvig / skicklig | – | 1,3 (21 min) / 0,7 (26 min) |
+| Mål i `--mal` | 2 missade | **alla 20 nådda** |
+
+Ändringar för tempot: jobb från före 1988 ger +1 XP (`orders.XP_TIDIG`, 80-talsbyggena är långsamma), Imperiet
+kostar 320 000 i stället för 400 000 (`upgrades.js`), och galans pokaler och slutspelets köp fyller tiden
+Kedjan → Imperiet → 2026. `BALANS_UTAN_SLUTSPEL=1` kör simuleringen utan slutspelet, `--efter N` spelar N minuter
+efter 2026 (eller tills Legend).
+
+## Före och efter, första balansrundan (3 körningar per spelare, samma simulering)
 
 | | Före | Efter |
 |---|---|---|
@@ -68,10 +96,12 @@ fram: `git archive HEAD js`).
 
 ## Kvar och osäkert
 
-- 80-talet tar 92 min för en vanlig spelare (målet 45–90), mest för att 80-talsbyggena är långsamma.
-- Väggarna: 2–3 per karriär på 20–35 min, oftast medan man sparar till Varuhuset eller Imperiet.
-- Efter Imperiet (vanlig ~216 min av 314) finns inget mer att köpa; filialerna ger då pengar utan mål. Slarvig
-  (korta pass) får dessutom mycket «medan du var borta» (24 % av intäkterna) och slutar med 3 milj.
+- Marginalen är liten: vanlig hela karriären 5,1 h mot gränsen 5 h (en enskild körning gav 4,9 h). Simuleringen är
+  kaotisk – små ändringar flyttar Imperiet 15–20 min åt båda hållen. Bedöm alltid med `alla 3 --mal`.
+- Skicklig har kvar en vägg på upp till 26 min (Kedjan → Imperiet); målet gäller vanlig.
+- Legend nås före 2026 bara av slarvig (korta pass, mycket «medan du var borta», 25 %) och ibland startkapital;
+  vanlig blir Legend runt en halvtimme efter 2026 – spelet fortsätter efter 2026, och galan hålls varje år.
+- Slarvig slutar ändå med 3,7 milj: «borta»-intäkterna är större än slutspelets köp.
 - Artiondenas kapitel blir sällan helt klara (0,7–1,7 av 5): målen kräver bestämda kundbeställningar.
 - Simuleringen är en modell: byggtiderna (130–200 s per dator), hur ofta spelaren tittar runt och hur mycket som
   köps in är uppskattningar. Kör om `tools/balans.mjs` efter större ändringar.

@@ -375,10 +375,13 @@ export function feeFor(order) { return order.consoleRepair ? konFee(order) : ord
 // ur XP). Jobbets råa XP (mallens xp + 2 per stjärna + 5 utan hjälp) skalas så att ett år blir ungefär sex jobb i alla
 // epoker: dyra sena byggen går inte fortare genom åren än 80-talets kontorsdatorer. Personalens jobb ger knappt en tredjedel,
 // försäljning över disk och postorder en enda.
-export const XP_SKALA = 0.14, XP_BAS = 1, XP_TAK = 6, XP_PERSONAL = 0.3;
+// Före 1988 ger ett jobb en XP extra: 80-talets byggen är långsamma och man lär sig spelet (vanlig spelare 92 → ~80 min
+// på 80-talet, docs/BALANS.md).
+export const XP_SKALA = 0.14, XP_BAS = 1, XP_TAK = 6, XP_PERSONAL = 0.3, XP_TIDIG = { till: 1988, plus: 1 };
 export function xpScale(raw, order, result) {
   if (!order || order.product) return 1;
-  const xp = Math.max(2, Math.min(XP_TAK, Math.round(raw * XP_SKALA + XP_BAS)));
+  const tidig = (order.year ?? 9999) < XP_TIDIG.till ? XP_TIDIG.plus : 0;
+  const xp = Math.max(2, Math.min(XP_TAK, Math.round(raw * XP_SKALA + XP_BAS + tidig)));
   return result?.staff ? Math.max(1, Math.round(xp * XP_PERSONAL)) : xp;
 }
 export function xpFor(order) { return order.consoleRepair ? konXp(order) : order.service ? 10 : order.model ? 18 : order.product ? ({ konsol: 6, fardig: 4 }[DB.part[order.product]?.cat] || 3) : order.repair ? 10 + 4 * (order.repair.stars || 1) : (TEMPLATE[order.template]?.xp || 14); }
