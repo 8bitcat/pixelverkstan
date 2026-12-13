@@ -161,6 +161,17 @@ export function renderHud(game, h, room = null) {
     ${h.quick ? `<button class="btn hud-quick" data-h="quick" title="Snabbmenyn – allt går att nå med tangenterna">📋 Meny${kb('quick')}</button>` : ''}
     <button class="btn" data-h="menu" title="Meny – byt startår eller butik">☰</button>`;
   $('#hud').querySelectorAll('[data-h]').forEach((b) => (b.onclick = () => h[b.dataset.h]()));
+  // knapparnas ord i en egen span: på en låg skärm (iPhone liggande) visas bara ikonen (css: #hud .btn .hl)
+  for (const b of $('#hud').querySelectorAll('.btn')) {
+    for (const n of [...b.childNodes]) {
+      if (n.nodeType !== 3) continue;
+      const m = n.textContent.match(/[A-Za-zÅÄÖåäöÉé][A-Za-zÅÄÖåäöÉé ]*[A-Za-zÅÄÖåäöÉé]/);
+      if (!m) continue;
+      const rest = n.splitText(m.index), efter = rest.splitText(m[0].length);
+      const s = document.createElement('span'); s.className = 'hl'; s.textContent = rest.textContent;
+      rest.replaceWith(s); void efter;
+    }
+  }
 }
 
 // appen (core/ui-app.js): ett verktyg som inte kommit än visar köpet Proffsverkstaden i stället för 📅 år

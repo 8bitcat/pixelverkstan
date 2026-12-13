@@ -37,6 +37,9 @@ const esc = UI.esc;
 // högerklick på butiksgolvet ska inte öppna webbläsarens meny
 $('#floor').addEventListener('contextmenu', (e) => e.preventDefault());
 let game = null, floor = null, build = null, arcade = null, screen = 'menu', hudDirty = true;
+// golvet lägger sig under HUD:en (floor.resize läser dess höjd) – när HUD:en byter höjd (fler chips, ny knapp) skalas om
+let hudH = -1;
+function hudHojd() { const h = document.getElementById('hud')?.offsetHeight || 0; if (h !== hudH) { hudH = h; floor?.resize(); } }
 // 3D-läget (js/3d/shop3d.js) laddas först när man slår på det
 let view3d = null, want3d = false;
 try { want3d = localStorage.getItem('pixelverkstan_3d') === '1'; } catch {}
@@ -732,7 +735,7 @@ function loop(now) {
     if (screen === 'shop') {
       if (is3d()) { view3d.update(dt); view3d.render(); } else floor.draw();
       ordersTimer -= dt;
-      if (hudDirty) { UI.renderHud(game, hudHandlers, coop ? { code: net.code, count: (coop instanceof CoopHost ? coop.players.size + 1 : coop.list.length) } : null); hudDirty = false; }
+      if (hudDirty) { UI.renderHud(game, hudHandlers, coop ? { code: net.code, count: (coop instanceof CoopHost ? coop.players.size + 1 : coop.list.length) } : null); hudDirty = false; hudHojd(); }
       if (ordersTimer <= 0) { UI.renderOrders(game, openBuild, floor.players); ordersTimer = 0.5; }
       KUI.tick(game, { screen });   // belöningsrutor som väntar visas när ingen annan ruta är öppen
     }
