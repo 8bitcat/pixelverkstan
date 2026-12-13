@@ -61,7 +61,7 @@ for (const t of Object.keys(TABS)) {
 }
 ok(res.tid.tl && res.tid.ar === 3 && res.tid.icons >= 6 && /Släpps 1992/.test(res.tid.t), `Tidslinjen: banan, ${res.tid.ar} år framåt, ${res.tid.icons} nya delar med bild («${res.tid.t}»)`);
 ok(res.brev.n === 3 && res.brev.pips === 3 && res.brev.sig, 'Verkstadsbrevet: tre färdigheter på nivå 1, sigillet');
-ok(res.lokal.n === 6 && res.lokal.nu === 1 && res.lokal.last === 4 && res.lokal.buy && res.lokal.fasad === 6, 'Lokalen: sex lokaler, nuvarande markerad, fyra låsta, köpknapp');
+ok(res.lokal.n === 9 && res.lokal.nu === 1 && res.lokal.last === 7 && res.lokal.buy && res.lokal.fasad === 9, `Lokalen: nio lokaler, nuvarande markerad, sju låsta, köpknapp (${JSON.stringify(res.lokal)})`);
 ok(res.stad.sky && res.stad.rows >= 3, `Staden: gatan och topplistan (${res.stad.rows} rader)`);
 ok(res.uppdrag.n === 4, 'Uppdrag: tre dagliga och ett i veckan');
 ok(res.gava.n === 7 && res.gava.nu === 1 && res.gava.take, 'Belöning: sju kort, dagens markerat, «Ta emot!»');
