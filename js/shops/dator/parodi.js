@@ -6,7 +6,7 @@
 // körs också i Node (tools/parodi.mjs, tools/parodi-lista.mjs).
 //
 // Var det läggs på (main.js/parts/index.js anropar, allt bara när APPLAGE = 'app'):
-//   parodiDel(p)       varje del och produkt i loadParts(): brand, name, desc (originalet sparas i p.ekta)
+//   parodiDel(p)       varje del och produkt i loadParts(): brand, name, desc, spec … (originalet sparas i p.ekta)
 //   parodi(text)       fri text: händelser, kundrepliker, ordermallar, konsolreparationen, DOS/Windows på skärmen …
 //   pixeltext          core/pixfont.js setTextFilter(parodi): allt som ritas med pixeltypsnitten (logotyper på delarna,
 //                      skyltar, skrivbordets skärm) och canvasens fillText går genom parodi()
@@ -192,7 +192,7 @@ export function parodiMarke(brand) {
   return b ? somKallan(String(brand), b) : parodi(brand);
 }
 // ett objekts fält som visas för spelaren
-const FALT = ['name', 'desc', 'title', 'sub', 'text', 'label'];
+const FALT = ['name', 'desc', 'title', 'sub', 'text', 'label', 'spec'];   // spec: de färdigbyggda datorernas delar (fardiga.js)
 /** En del eller produkt ur katalogen: brand, namn och beskrivning. Originalet sparas i p.ekta (logiken läser det). */
 export function parodiDel(p) {
   if (!p || p.ekta) return p;

@@ -53,14 +53,16 @@ export const FORM_NAME = { klon: 'IBM-klon', hemdator: 'hemdator', varuhus: 'var
 
 const runda = (n, s = 10) => Math.round(n / s) * s;
 // CPU-namnet utan märket: «Intel Pentium 100» → «Pentium 100», «AMD Ryzen 5 5600» → «Ryzen 5 5600»
+// Delarnas namn är redan översatta och (i appen) parodierade, så förkortningen känner igen båda formerna
+// (Intel/Intol, GeForce/GeFarce …). I appen går namnet och spec dessutom genom parodiDel (parts/index.js, parodi.js).
 export function cpuKort(cpu) {
-  const n = String(cpu?.name || '').replace(/^(Intel|AMD|Cyrix|IBM|NEC|Harris|Siemens|VIA|IDT|Rise|UMC|Texas Instruments)\s+/i, '');
+  const n = String(cpu?.name || '').replace(/^(Intel|Intol|AMD|AMB|Cyrix|Cyrex|IBM|IMB|NEC|NEK|Harris|Harrys|Siemens|Siemenz|VIA|VIO|IDT|IDF|Rise|Rize|UMC|UMK|Texas Instruments|Texaz Instrument)\s+/i, '');
   return n.replace(/\s+\d[\d,.]*\s*(MHz|GHz)$/i, '').trim().split(/\s+/).slice(0, 3).join(' ');
 }
 // grafikkortets namn kort: «ATI Radeon 9700 Pro» → «Radeon 9700 Pro», «Hercules Monochrome Display Adapter» → «Hercules Monochrome»
 export function gpuKort(gk) {
   const n = String(gk?.name || '');
-  const m = n.match(/(GeForce|Radeon|Riva|Voodoo|Arc|Rage|Matrox|Quadro)\b.*/i);
+  const m = n.match(/(GeForce|GeFarce|Radeon|Radeen|Riva|Rivo|Voodoo|Vodou|Arc|Rage|Matrox|Matrix|Quadro|Kvadro)\b.*/i);
   if (m) return m[0].split(/\s+/).slice(0, 4).join(' ');
   return n.split(/\s+/).slice(0, 2).join(' ');
 }

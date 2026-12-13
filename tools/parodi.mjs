@@ -4,7 +4,8 @@
 //   2. appläget: katalogen (delar + produkter: namn, märke, beskrivning) innehåller inget ord ur FORBJUDNA
 //   3. appläget, genomspelning i flera epoker (1983 … 2021): kunder, beställningar, grossisten, lagret, butiken,
 //      modeller, personal, staden, Karriären, byggvyn och speldatorns skärm – all text i DOM:en, på canvas (fillText)
-//      och i pixeltypsnittet (pixfont/floor-pix/desk-screen) kontrolleras mot FORBJUDNA
+//      och i pixeltypsnittet (pixfont/floor-pix/desk-screen) kontrolleras mot FORBJUDNA – också de färdigbyggdas
+//      monter och en färdigbyggd order (spec ärver delarnas namn: GeForce → GeFarce)
 //   node tools/parodi.mjs [bas=http://127.0.0.1:8786]
 import { createRequire } from 'module';
 import fs from 'fs';
@@ -87,7 +88,7 @@ await page.evaluate(async () => {
 const db = await page.evaluate(async () => {
   const { PRODUCTS } = await import('./js/shops/dator/products.js');
   const rader = [];
-  for (const p of [...PV.game.shop.parts, ...PRODUCTS]) for (const f of ['name', 'brand', 'desc', 'title', 'sub']) if (typeof p[f] === 'string') rader.push(p[f]);
+  for (const p of [...PV.game.shop.parts, ...PRODUCTS]) for (const f of ['name', 'brand', 'desc', 'title', 'sub', 'spec']) if (typeof p[f] === 'string') rader.push(p[f]);   // spec: färdigbyggda datorer
   return rader;
 });
 const dbTraff = [];
@@ -122,6 +123,33 @@ for (const ar of AR) {
   for (const cat of dialoger) { await page.evaluate((c) => import('./js/core/ui.js').then((m) => m.openShop(PV.game, c)), cat); await page.waitForTimeout(120); await samla(); }
   for (const tab of ['platser', 'skylt', 'trivsel', 'lager', 'verkstad']) { await page.evaluate((t) => import('./js/core/ui.js').then((m) => { m.closeModal(); m.openFittings(PV.game, t); }), tab); await page.waitForTimeout(120); await samla(); }
   for (const f of ['openStock', 'openModels', 'openStaff', 'openCity', 'openNews']) { await page.evaluate((fn) => import('./js/core/ui.js').then((m) => { m.closeModal(); try { m[fn](PV.game); } catch (e) { /* inte i den här epoken */ } }), f); await page.waitForTimeout(150); await samla(); }
+  // färdigbyggda datorer (shops/dator/fardiga.js): montern och en kund som vill köpa en – specen ärver delarnas namn
+  const fardig = await page.evaluate(async () => {
+    const g = PV.game, F = g.shop.fardiga, UI = await import('./js/core/ui.js');
+    UI.closeModal();
+    const list = g.shop.onSale(g.year).filter((p) => p.cat === 'fardig');
+    if (!list.length || !F) return null;
+    g.fit.items.oemavtal = 1;
+    for (const p of list) { g.stock[p.id] = (g.stock[p.id] || 0) + 1; g.shown[p.id] = (g.shown[p.id] || 0) + 1; }
+    UI.openShowcase(g, { cats: ['fardig'], title: 'Färdiga datorer' });
+    return list.map((p) => `${p.name}: ${p.spec}`);
+  });
+  if (fardig) {
+    await page.waitForTimeout(200); await samla();
+    sett.fardig = [...(sett.fardig || []), ...fardig];
+    if (ar === 1999) await page.screenshot({ path: path.join(OUT, `parodi-fardig-monter-${process.env.PV_LANG || 'sv'}.png`) });
+    await page.evaluate(() => import('./js/core/ui.js').then((UI) => {
+      UI.closeModal();
+      const g = PV.game, F = g.shop.fardiga, p = g.shop.onSale(g.year).filter((x) => x.cat === 'fardig')[0];
+      const o = { ...F.fardigOrder(g, ['Lisa'], [p]), price: F.fardigPris(p, g.year, g.fit) };
+      const c = g.spawn(o); c.phase = 'queue'; c.x = 318; c.y = 176; c.patience = Infinity;
+      PV.floor.onCustomerClick(c);
+    }));
+    await page.waitForTimeout(250); await samla();
+    const fo = await page.evaluate(() => !!document.querySelector('#modal [data-fardig-jamf]'));
+    if (fo) sett.fardigOrder = (sett.fardigOrder || 0) + 1;
+    if (ar === 1999) await page.screenshot({ path: path.join(OUT, `parodi-fardig-order-${process.env.PV_LANG || 'sv'}.png`) });
+  }
   await page.evaluate(() => import('./js/core/ui-karriar.js').then((m) => { import('./js/core/ui.js').then((u) => u.closeModal()); m.openKarriar(PV.game); }));
   await page.waitForTimeout(200); await samla();
   await page.evaluate(() => import('./js/core/ui.js').then((m) => m.closeModal()));
@@ -141,6 +169,10 @@ for (const [namn, lista] of [['DOM (dialoger, HUD, kunder)', [...sett.dom]], ['c
   for (const rad of lista) for (const o of traffar(rad)) t.push({ ord: o, var: rad });
   ok(!t.length, `${namn}: ${lista.length} texter utan riktiga varumärken${t.length ? ':\n      ' + sammanfatta(t) : ''}`);
 }
+// de färdigbyggda: montern och en färdigbyggd order öppnades, och deras spec går genom parodin
+const fTraff = [];
+for (const rad of sett.fardig || []) for (const o of traffar(rad)) fTraff.push({ ord: o, var: rad });
+ok((sett.fardig || []).length > 0 && sett.fardigOrder > 0 && !fTraff.length, `färdigbyggda: ${(sett.fardig || []).length} modeller i montern, ${sett.fardigOrder || 0} färdigbyggda ordrar, inga riktiga namn i spec${fTraff.length ? ':\n      ' + sammanfatta(fTraff) : ` (t.ex. «${(sett.fardig || [])[1]?.slice(0, 90)}»)`}`);
 // exempel på det som syntes (så att det går att se att parodin faktiskt används)
 const prov = [...sett.dom].filter((r) => /Intol|AMB|NVIDEA|Windoors|Macrosoft|IMB|Sonny|Nintenda|Samsong|Seegate/.test(r)).slice(0, 6);
 ok(prov.length > 0, `parodinamnen syns i spelet:\n      ${prov.map((r) => r.slice(0, 90)).join('\n      ')}`);
