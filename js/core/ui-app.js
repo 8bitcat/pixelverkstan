@@ -145,6 +145,7 @@ export async function openInstallningar({ onBack = null } = {}) {
     </div>
     <div class="inst-knappar">
       ${KOP.medLas() ? `<button class="btn" data-i="aterstall">${T.aterstall}</button>` : ''}
+      ${api.game?.()?.lara ? `<button class="btn" data-i="guide">${$t('🎯 Visa guiden igen')}</button>` : ''}
       <button class="btn" data-i="betyg">${T.betygsatt}</button>
       <button class="btn" data-i="fler">${T.flerspelKnapp}</button>
       <button class="btn" data-i="avatar">${T.avatar}</button>
@@ -167,6 +168,12 @@ export async function openInstallningar({ onBack = null } = {}) {
   dlg.querySelectorAll('[data-i]').forEach((b) => (b.onclick = async () => {
     const i = b.dataset.i;
     if (i === 'aterstall') { const r = await KOP.aterstall(); if (r.text) UI.toast(r.text, r.n ? 'good' : ''); }
+    if (i === 'guide') {   // grundregeln: guiden går att öppna igen – en genomgång av alla steg utan belöningar
+      const g = api.game?.();
+      if (g) { g.lara = { i: 0, visad: -1, karriar: !!g.lara?.karriar, klar: false, igen: true }; g.save(); }
+      UI.closeModal();
+      if (document.body.dataset.screen !== 'shop') await api.fortsatt();
+    }
     if (i === 'betyg') BET.betygsatt();
     if (i === 'integritet') BET.oppnaLank(INTEGRITET);
     if (i === 'fler') openFlerspel(UI, { onBack: tillbaka });

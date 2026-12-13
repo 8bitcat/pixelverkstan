@@ -1049,4 +1049,9 @@ export default {
   "Tryck på Sökande.": "Tap Applicants.",
   "Välj något att ställa ut och tryck på Köp.": "Pick something to put on display and tap Buy.",
   "Lönen kostar varje månad – spara ihop lite mer först, eller flytta till en större lokal.": "Wages cost money every month – save up a bit more first, or move to bigger premises.",
+  "Nästa ›": "Next ›",
+  "Klar!": "Done!",
+  "Hoppa över guiden": "Skip the guide",
+  "Guiden finns kvar under ⚙️ Inställningar → Visa guiden igen.": "You can find the guide again under ⚙️ Settings → Show the guide again.",
+  "🎯 Visa guiden igen": "🎯 Show the guide again",
 };

@@ -82,7 +82,7 @@ function tryck(dlg, sel, text, ocksaAv = false) {
 }
 
 export function ensureLara(game, sparad = null) {
-  if (sparad && typeof sparad === 'object') { game.lara = { i: Math.max(0, Math.min(MAL.length, sparad.i | 0)), visad: sparad.visad ?? -1, karriar: !!sparad.karriar, klar: !!sparad.klar }; return; }
+  if (sparad && typeof sparad === 'object') { game.lara = { i: Math.max(0, Math.min(MAL.length, sparad.i | 0)), visad: sparad.visad ?? -1, karriar: !!sparad.karriar, klar: !!sparad.klar, igen: !!sparad.igen }; return; }
   // äldre sparning utan guide: den som redan kommit en bit behöver den inte
   const veteran = (game.stats?.served || 0) >= 3 || (game.lokal || 1) >= 2;
   game.lara = { i: 0, visad: -1, karriar: false, klar: veteran };
@@ -94,7 +94,7 @@ export function tick(game, dt, ui) {
   if (AV || !game || game.mirror || !game.lara || game.shop?.id !== 'dator') { tipsDolj(); return gom(); }   // målen gäller datorbutiken
   const L = game.lara;
   if (fira) { fira.t -= dt; if (fira.t <= 0) fira = null; }
-  if (!L.klar) {
+  if (!L.klar && !L.igen) {   // igen = genomgången från Inställningar: stegas med Nästa, utan belöningar
     const m = MAL[L.i];
     if (!m) L.klar = true;
     else if (m.klar(game)) {
@@ -124,6 +124,11 @@ function el() {
     if (b.dataset.lara === 'ok') { L.visad = L.i; g.save(); }
     else if (b.dataset.lara === 'visa') { L.visad = -1; }
     else if (b.dataset.lara === 'ga') { L.visad = L.i; rot._ui?.oppna?.(MAL[L.i]); }
+    else if (b.dataset.lara === 'nasta') { L.i++; L.visad = -1; if (L.i >= MAL.length) { L.klar = true; L.igen = false; } g.save(); }
+    else if (b.dataset.lara === 'hoppa') {   // grundregeln: guiden kan hoppas över och öppnas igen under Inställningar
+      L.klar = true; L.igen = false; g.save();
+      g.emit('toast', { text: $t('Guiden finns kvar under ⚙️ Inställningar → Visa guiden igen.'), kind: '' });
+    }
     sig = ''; rita(g, rot._ui);
   });
   // Karriär öppnad (knappen i HUD:en) = sista målet klart
@@ -170,8 +175,11 @@ function rita(game, ui) {
     const ga = m.mal && m.mal !== 'order' && ui?.oppna;
     r.innerHTML = `<div class="lara-kort"><div class="lara-mentor"></div><div class="lara-txt">
       <small>${$t`LÄRLINGSMÅL ${L.i + 1} AV ${MAL.length}`}</small><b>${m.ikon} ${m.titel(game)}</b><p>${text}</p>
-      ${m.belon ? `<p class="lara-belon">${$t`Belöning: ${$kr(m.belon)}`}</p>` : ''}${steg(L.i)}
-      <div class="lara-knappar">${ga ? `<button class="btn btn-go" data-lara="ga">${$t('Visa mig')}</button>` : ''}<button class="btn" data-lara="ok">${$t('Okej!')}</button></div></div></div>`;
+      ${m.belon && !L.igen ? `<p class="lara-belon">${$t`Belöning: ${$kr(m.belon)}`}</p>` : ''}${steg(L.i)}
+      <div class="lara-knappar">${L.igen
+        ? `<button class="btn btn-go" data-lara="nasta">${L.i + 1 < MAL.length ? $t('Nästa ›') : $t('Klar!')}</button>`
+        : `${ga ? `<button class="btn btn-go" data-lara="ga">${$t('Visa mig')}</button>` : ''}<button class="btn" data-lara="ok">${$t('Okej!')}</button>`}
+      <button class="btn btn-small lara-hoppa" data-lara="hoppa">${$t('Hoppa över guiden')}</button></div></div></div>`;
     const mc = r.querySelector('.lara-mentor');
     try { const p = portrait(MENTOR, '#9fd0e8'); p.classList.add('lara-portratt'); mc.append(p); } catch { /* ingen bild */ }
     mc.insertAdjacentHTML('beforeend', `<span>${$t('Sune')}</span>`);

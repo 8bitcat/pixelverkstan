@@ -160,7 +160,7 @@ export class Game {
       this.slut = null; ensureSlut(this, d.slut || null);
       // lärlingsmålen (core/lara.js): äldre sparningar som redan sålt tre datorer eller byggt ut behöver ingen guide
       const la = d.lara;
-      this.lara = la && typeof la === 'object' ? { i: Math.max(0, la.i | 0), visad: Number.isFinite(la.visad) ? la.visad : -1, karriar: !!la.karriar, klar: !!la.klar }
+      this.lara = la && typeof la === 'object' ? { i: Math.max(0, la.i | 0), visad: Number.isFinite(la.visad) ? la.visad : -1, karriar: !!la.karriar, klar: !!la.klar, igen: !!la.igen }
         : { i: 0, visad: -1, karriar: false, klar: (this.stats?.served || 0) >= 3 || this.lokal >= 2 };
       return true;
     } catch { return false; }

@@ -162,3 +162,5 @@ body.lara-aktiv #hud .kar-mal-chip { display: none; }
 .extra-ikon .pxi, .prow .ico .pxi, .slot-closed .pxi, .fit-head b .pxi, .kit b .pxi { width: 32px; height: 32px; vertical-align: -8px; }
 .dlg-body .pxi { vertical-align: -3px; }
 .inst-rad .pxi { width: 32px; height: 32px; vertical-align: -9px; margin-right: 4px; }
+/* guiden kan hoppas över (grundregeln, 2026-12-13): en liten knapp till vänster, de stora knapparna till höger */
+.lara-knappar .lara-hoppa { margin-right: auto; order: -1; min-height: 36px; font-size: 15px; padding: 2px 10px; opacity: .8; }
