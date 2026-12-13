@@ -215,7 +215,7 @@ function ecoLogo(x, a, b) {
     P(x, a + 11 + Math.cos(ang) * 10, b + 10 + Math.sin(ang) * 8, i < 8 ? 0x00aaaa : 0x55ff55);
   }
   sprite(x, ['  2', '22222', ' 222', ' 2 2', '2   2'], a + 16, b + 1, 0, 0xffff55);
-  T(x, 'ENERGI', a, b + 12, 0x55ffff);
+  T(x, $t('ENERGI'), a, b + 12, 0x55ffff);
 }
 function vendorLogo(x, cx, b, sc = 1) {
   TC(x, 'PIXELTECH', cx, b, 0xf2f2f2, sc);

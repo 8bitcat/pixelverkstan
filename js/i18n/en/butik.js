@@ -1855,4 +1855,5 @@ export default {
   "TID {0}   {1} KM/H": "TIME {0}   {1} KM/H",
   "VARV {0}/{1}   PLATS {2}/{3}   {4} KM/H": "LAP {0}/{1}   POS {2}/{3}   {4} KM/H",
   "FDD (diskett)": "FDD (floppy)",
+  "ENERGI": "ENERGY",
 };
