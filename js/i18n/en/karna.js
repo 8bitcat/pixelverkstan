@@ -990,4 +990,17 @@ export default {
   "🚫 Blockera": "🚫 Block",
   "Blockera?": "Block?",
   "🚫 {0} är blockerad.": "🚫 {0} is blocked.",
+  // slutspelet: filialnivåer, datormuseet, «Årets butik», e-sport och Legend
+  "Flygplatsen": "The Airport",
+  "Tech-parken": "The Tech Park",
+  "Bygg ut alla sex filialer till nivå 2, så öppnar två nya stadsdelar.": "Upgrade all six branches to level 2 and two new districts open.",
+  "sedan {0}": "since {0}",
+  "Flygplatsen och Tech-parken öppnar när alla sex filialer har nivå 2.": "The Airport and the Tech Park open when all six branches are level 2.",
+  "<b>{0}</b><small>{1} · nivå {2} · {3}{4}/mån</small>": "<b>{0}</b><small>{1} · level {2} · {3}{4}/month</small>",
+  " Entrén: <b>+{0}/mån</b>.": " Tickets: <b>+{0}/month</b>.",
+  "{0} lag · +{1} på galan · +{2} stjärnor": "{0} teams · +{1} at the gala · +{2} stars",
+  " · {0} gånger": " · {0} times",
+  "Legend!": "Legend!",
+  "👑 Till Imperiet": "👑 To the Empire",
+  "INGA POKALER ÄN": "NO TROPHIES YET",
 };

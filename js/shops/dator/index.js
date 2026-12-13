@@ -16,6 +16,7 @@ import * as city from './konkurrenter.js';
 import * as karriar from './karriar-text.js';
 import * as fardiga from './fardiga.js';
 import * as artionden from './artionden.js';
+import * as slutspel from './slutspel.js';
 import { trophiesFor } from '../../core/artionden.js';
 import { iconCanvas } from './art.js';
 import { Desk } from './desk.js';
@@ -79,6 +80,8 @@ export default {
   // årtiondenas kapitel med mål och pokaler (artionden.js – logiken i core/artionden.js)
   artionden,
   trophiesFor,
+  // slutspelet: filialernas nivåer, datormuseet, «Årets butik», e-sport och Legend (slutspel.js – logiken i core/slutspel.js)
+  slutspel,
   // tjänster (services.js)
   services,
   serviceOrder: services.serviceOrder,

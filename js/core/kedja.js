@@ -13,7 +13,11 @@ export const PLATSER = [
   { id: 'norra', name: $t('Norra'), icon: '🌲', mul: 0.9 },
   { id: 'gallerian', name: $t('Gallerian'), icon: '🛍️', mul: 1.25 },
   { id: 'stationen', name: $t('Stationen'), icon: '🚉', mul: 1.1 },
+  // slutspelet (core/slutspel.js): öppnar när alla sex filialerna i Imperiet har nivå 2
+  { id: 'flygplatsen', name: $t('Flygplatsen'), icon: '✈️', mul: 1.3, ny: true },
+  { id: 'techparken', name: $t('Tech-parken'), icon: '🔬', mul: 1.2, ny: true },
 ];
+export const MAX_FILIALER = 8;
 export const FILIAL_COST = 120000;    // 1990 års kronor (shop.fit.priceFor räknar om)
 export const FILIAL_BASE = 1500;      // bruttointäkt per månad och filial, 1990 års kronor (9 000 gav sex filialer och miljoner som inte gick att använda, tools/balans.mjs)
 export const PULL_PER_FILIAL = 0.35;  // dragningskraft per filial (rival.js playerPull)
@@ -24,28 +28,33 @@ const idx = (game) => (game.shop.fit?.priceFor ? game.shop.fit.priceFor(1000, ga
 const r50 = (n) => Math.round(n / 50) * 50;
 
 export const filialer = (game) => (Array.isArray(game.filialer) ? game.filialer : []);
-export const filialMax = (game) => game.shop.fit?.FILIAL_MAX?.[game.lokal || 1] || 0;
+// de nya stadsdelarna (slutspelet, game.slut.stadsdelar) ger två platser till i Imperiet
+const nyaOppna = (game) => !!game.slut?.stadsdelar;
+export const filialMax = (game) => { const m = game.shop.fit?.FILIAL_MAX?.[game.lokal || 1] || 0; return m >= 6 && nyaOppna(game) ? m + 2 : m; };
+// filialens nivå (1–3) och vad den ger (shop.slutspel: FILIAL_NIVA_MUL / FILIAL_NIVA_PULL)
+const niva = (f) => Math.max(1, Math.min(3, f?.niva | 0 || 1));
+const nivaMul = (game, f, key) => game.shop.slutspel?.[key]?.[niva(f)] ?? 1;
 export const filialCost = (game) => r50(FILIAL_COST * idx(game));
 // anställda som kan bli butikschef (nivå 2+, inte på kurs eller mitt i ett jobb)
 export const chefKandidater = (game) => (game.staff || []).filter((s) => (s.level || 1) >= CHEF_LEVEL && !s.course && !s.job);
-export const ledigaPlatser = (game) => PLATSER.filter((p) => !filialer(game).some((f) => f.plats === p.id));
+export const ledigaPlatser = (game) => PLATSER.filter((p) => (!p.ny || nyaOppna(game)) && !filialer(game).some((f) => f.plats === p.id));
 
 // vad filialen drar in per månad: brutto (plats, chefens förmåga, rykte) minus chefens lön
 export function filialBrutto(game, f) {
   const p = PLATSER.find((x) => x.id === f.plats) || PLATSER[1];
   const c = f.chef?.stats || { bygg: 2, service: 2, salj: 2 };
   const skill = 1 + 0.06 * ((c.salj || 0) + (c.service || 0) + (c.bygg || 0) - 6) + 0.08 * ((f.chef?.level || 2) - 2);
-  return r50(FILIAL_BASE * idx(game) * p.mul * skill * (1 + Math.min(20, game.rykte || 0) / 40));
+  return r50(FILIAL_BASE * idx(game) * p.mul * skill * (1 + Math.min(20, game.rykte || 0) / 40) * nivaMul(game, f, 'FILIAL_NIVA_MUL'));
 }
 export const filialNetto = (game, f) => filialBrutto(game, f) - (f.chef?.lon || 0);
 export const kedjaNetto = (game) => filialer(game).reduce((s, f) => s + filialNetto(game, f), 0);
-export const kedjaPull = (game) => PULL_PER_FILIAL * Math.min(6, filialer(game).length);
+export const kedjaPull = (game) => filialer(game).slice(0, MAX_FILIALER).reduce((s, f) => s + PULL_PER_FILIAL * nivaMul(game, f, 'FILIAL_NIVA_PULL'), 0);
 
 // varför det inte går att öppna en filial just nu ('' = det går)
 export function kanOppna(game) {
   const max = filialMax(game);
   if (!max) return $t`Filialer kräver ${game.shop.fit?.LOKAL_NAME?.[8] || $t('Kedjan')}`;
-  if (filialer(game).length >= max) return max < 6 ? $t`Fullt: ${max} filialer. ${game.shop.fit?.LOKAL_NAME?.[9] || $t('Imperiet')} rymmer sex.` : $t('Alla platser i staden har en filial.');
+  if (filialer(game).length >= max) return max < 6 ? $t`Fullt: ${max} filialer. ${game.shop.fit?.LOKAL_NAME?.[9] || $t('Imperiet')} rymmer sex.` : max === 6 && game.shop.slutspel ? $t('Bygg ut alla sex filialer till nivå 2, så öppnar två nya stadsdelar.') : $t('Alla platser i staden har en filial.');
   if (!chefKandidater(game).length) return $t`Ingen i personalen kan bli butikschef (nivå ${CHEF_LEVEL} krävs, ledig)`;
   if (game.money < filialCost(game)) return $t`Kostar ${$kr(filialCost(game))}`;
   return '';
@@ -62,7 +71,7 @@ export function openFilial(game, staffId, platsId = null) {
   game.money -= cost;
   game.staff = game.staff.filter((x) => x !== s);
   const chef = { name: s.name, look: s.look, role: s.role, level: s.level || CHEF_LEVEL, stats: { ...s.stats }, lon: s.lon };
-  (game.filialer ||= []).push({ id: game.nextId++, plats: plats.id, chef, year: game.year, earned: 0 });
+  (game.filialer ||= []).push({ id: game.nextId++, plats: plats.id, chef, year: game.year, earned: 0, niva: 1 });
   game.stats.filialer = filialer(game).length;
   game.emit('toast', { text: $t`🏙️ Filialen på ${plats.name} har öppnat! ${s.name} är butikschef.`, kind: 'good' });
   game.emit('glad', { orsak: 'filial', text: $t`Filial ${plats.name}`, n: filialer(game).length });
@@ -96,5 +105,5 @@ export function kedjaTick(game) {
 export function cleanFilialer(list) {
   if (!Array.isArray(list)) return [];
   return list.filter((f) => f && typeof f === 'object' && PLATSER.some((p) => p.id === f.plats) && f.chef && typeof f.chef === 'object')
-    .slice(0, 6).map((f) => ({ id: f.id | 0, plats: f.plats, year: f.year | 0, earned: +f.earned || 0, chef: { name: String(f.chef.name || 'Chef'), look: f.chef.look || null, role: f.chef.role || 'saljare', level: f.chef.level | 0 || 2, stats: f.chef.stats || { bygg: 2, service: 2, salj: 2 }, lon: +f.chef.lon || 0 } }));
+    .slice(0, MAX_FILIALER).map((f) => ({ id: f.id | 0, plats: f.plats, year: f.year | 0, earned: +f.earned || 0, niva: Math.max(1, Math.min(3, f.niva | 0 || 1)), chef: { name: String(f.chef.name || 'Chef'), look: f.chef.look || null, role: f.chef.role || 'saljare', level: f.chef.level | 0 || 2, stats: f.chef.stats || { bygg: 2, service: 2, salj: 2 }, lon: +f.chef.lon || 0 } }));
 }

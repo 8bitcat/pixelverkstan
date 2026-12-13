@@ -16,7 +16,7 @@ export const STAGES = [
 export const stageFor = (year) => [...STAGES].reverse().find((s) => year >= s.from) || STAGES[0];
 const fmt = (n) => $n(Math.round(n));
 export const bars = (v) => '▮'.repeat(Math.round(v * 5)) + '▯'.repeat(5 - Math.round(v * 5));
-import { kedjaPull } from './kedja.js';
+import { kedjaPull, filialMax } from './kedja.js';
 import { $t, $n, $kr, $k, $ord } from './i18n.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -174,7 +174,7 @@ export function needsFor(game, gap) {
   if (rykte < 20) { const n = Math.min(20 - rykte, Math.ceil(gap / 0.09)); out.push({ icon: '⭐', text: $t`+${n} i rykte (≈ ${n * 6} stjärnor från nöjda kunder)`, covers: n * 0.09 >= gap }); }
   if (lokal < 9) { const nm = F?.LOKAL_NAME?.[lokal + 1] || $t`lokal ${lokal + 1}`; out.push({ icon: '🏬', text: $t`Flytta till ${nm}`, covers: 0.28 >= gap }); }
   if (drag < 20) { const n = Math.min(20 - drag, 10, Math.ceil(gap / 0.025)); out.push({ icon: '🪧', text: $t`+${n} dragningskraft (skyltar, bås, annonser)`, covers: n * 0.025 >= gap }); }
-  if (lokal >= 8 && (game.filialer || []).length < 6) out.push({ icon: '🏙️', text: $t('Öppna en filial'), covers: 0.35 >= gap });
+  if (lokal >= 8 && (game.filialer || []).length < filialMax(game)) out.push({ icon: '🏙️', text: $t('Öppna en filial'), covers: 0.35 >= gap });
   if (staff < 6 && game.shop.staff) out.push({ icon: '👥', text: $t('Anställ en till i personalen'), covers: 0.1 >= gap });
   if (game.shop.models && (game.models || []).filter((m) => m.state === 'sale').length < 3) out.push({ icon: '🧩', text: $t('Sälj en egen datormodell via postorder'), covers: 0.12 >= gap });
   out.push({ icon: '🛠️', text: $t('Bygg utan misstag och låt ingen kund tröttna – tre stjärnor per jobb'), covers: false });

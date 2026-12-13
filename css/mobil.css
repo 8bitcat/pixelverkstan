@@ -166,8 +166,10 @@
   .kar-dlg .kar-nasta b { font-size: 17px; }
   .kar-dlg .kar-sedan { display: none; }
   .kar-dlg .kar-tabs { margin-top: 6px; }
-  /* Karriärens flikar: ikon över kort text, alla sju syns utan att raden behöver dras i sidled */
+  /* Karriärens flikar: ikon över kort text, alla åtta syns utan att raden behöver dras i sidled
+     (pricken på sista fliken hålls innanför raden, annars sticker den ut två punkter) */
   #modal .kar-tabs { overflow: visible; gap: 3px; }
+  #modal .kar-tabs .tab:last-child .kar-prick { right: -1px; }
   #modal .kar-tabs .tab { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 2px 2px 1px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
   .kar-tabs .tab-ikon { font-size: 17px; line-height: 1.1; }
   .kar-tabs .tab-lang { display: none; }

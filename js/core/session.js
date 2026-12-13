@@ -4,6 +4,7 @@
 // ska gå via act().
 
 import { openFilial, closeFilial } from './kedja.js';
+import { filialUpp, museumKop, galaKampanj, esportSponsra } from './slutspel.js';
 
 export const COMMANDS = {
   buy: (g, { id, n = 1 }) => g.buy(id, n),
@@ -39,6 +40,11 @@ export const COMMANDS = {
   // Kedjan (core/kedja.js): filial med en butikschef ur personalen
   openFilial: (g, { staffId, plats }) => openFilial(g, staffId == null ? null : staffId | 0, plats ? String(plats) : null),
   closeFilial: (g, { id }) => closeFilial(g, id | 0),
+  // slutspelet (core/slutspel.js)
+  filialUpp: (g, { id }) => filialUpp(g, id | 0),
+  museumKop: (g, { id }) => museumKop(g, String(id)),
+  galaKampanj: (g) => galaKampanj(g),
+  esportSponsra: (g, { id }) => esportSponsra(g, String(id)),
   deskBuild: (g, { parts }) => g.deskBuild(parts || {}),
   buyArcade: (g, { id }) => g.buyArcade(String(id)),
   swapItem: (g, { customerId, orderId, index, part }) => g.swapItem({ customerId, orderId }, index | 0, String(part)),

@@ -8,6 +8,8 @@ import { initRival, tickRival, stageFor, ensureCity, cityYear, rivalName } from 
 import { ensureCareer, careerPaid, careerKind, tipBonus, diagMul, tierCap, repairCap } from './karriar.js';
 // Kedjan: filialer med butikschefer (core/kedja.js)
 import { kedjaTick, cleanFilialer } from './kedja.js';
+// slutspelet: filialernas nivåer, datormuseet, «Årets butik»-galan, e-sport och Legend (core/slutspel.js)
+import { ensureSlut, slutUpdate, slutTick } from './slutspel.js';
 // Årtiondenas kapitel: mål per årtionde och pokaler (core/artionden.js)
 import { artEvent } from './artionden.js';
 import { $t, $n, $kr } from './i18n.js';
@@ -63,6 +65,7 @@ export class Game {
     this.ledger = null;     // snapshot vid årets början
     this.career = null;     // Karriären: färdigheter och vad som firats (core/karriar.js)
     this.filialer = [];     // Kedjan: filialer med butikschefer (core/kedja.js)
+    this.slut = null;       // slutspelet (core/slutspel.js)
     // mirror = klient i co-op: läget kommer från värden, ingen egen simulering eller sparning
     this.mirror = !!opts.mirror;
     if (this.mirror) { this.startYear = opts.startYear ?? 2021; this.xp = 0; this.money = 0; this.stock = {}; this.stats = { served: 0, declined: 0, lost: 0, earned: 0, stars: 0 }; this.tutorialStep = 99; }
@@ -92,6 +95,7 @@ export class Game {
     initRival(this); this.years = []; this.awards = []; this.ledger = this.newLedger(startYear);
     this.supplier = 'lokal'; this.partners = []; this.filialer = [];
     this.career = null; ensureCareer(this, { sxp: {} });
+    this.slut = null; ensureSlut(this, { season: 0 });
     // händelser före startåret har redan hänt
     this.events = { seen: (this.shop.events?.EVENTS || []).filter((e) => e.year < startYear).map((e) => e.id), active: [], pending: null, dyn: {} };
     this.save();
@@ -110,7 +114,7 @@ export class Game {
     // lådor som är på väg sparas som framme
     const deliveries = this.deliveries.map((d) => ({ id: d.id, items: d.items, state: 'arrived' }));
     if (this.career) this.career.seen = Date.now();   // «Medan du var borta» räknar från senaste sparningen
-    const data = { v: 7, money, xp, stock, shown: this.shown, deliveries, stats: this.stats, tutorialStep, startYear: this.startYear, start, nextId: this.nextId, fit: this.fit, demand: this.demand, deskPc: this.deskPc, models: this.models, events: this.events, bulk: this.bulk, staff: this.staff, staffing: this.staffing, rival: this.rival, city: this.city, years: this.years, awards: this.awards, ledger: this.ledger, supplier: this.supplier, partners: this.partners, career: this.career, filialer: this.filialer };
+    const data = { v: 7, money, xp, stock, shown: this.shown, deliveries, stats: this.stats, tutorialStep, startYear: this.startYear, start, nextId: this.nextId, fit: this.fit, demand: this.demand, deskPc: this.deskPc, models: this.models, events: this.events, bulk: this.bulk, staff: this.staff, staffing: this.staffing, rival: this.rival, city: this.city, years: this.years, awards: this.awards, ledger: this.ledger, supplier: this.supplier, partners: this.partners, career: this.career, filialer: this.filialer, slut: this.slut };
     try { localStorage.setItem(this.saveKey, JSON.stringify(data)); } catch { /* privat läge */ }
   }
   load() {
@@ -151,6 +155,8 @@ export class Game {
       try { this.city = d.city && typeof d.city === 'object' ? d.city : null; ensureCity(this); } catch (e) { console.warn('staden', e); this.city = null; }
       // karriären (äldre sparningar får färdigheter efter det de gjort); seen = när spelet senast sparades
       this.career = null; ensureCareer(this, d.career || null); this._seenAtLoad = this.career.seen || 0;
+      // slutspelet (äldre sparningar: inget utställt, ingen gala – säsongen börjar där man står)
+      this.slut = null; ensureSlut(this, d.slut || null);
       return true;
     } catch { return false; }
   }
@@ -635,6 +641,7 @@ export class Game {
   // varje månad: avgifter dras, program utan bås eller ur tiden avslutas
   feeTick() {
     if (this.filialer?.length) { kedjaTick(this); this.save(); this.emit('change'); }
+    if (slutTick(this)) this.emit('change');   // datormuseets entré
     const S = this.shop.suppliers;
     if (!S) return;
     for (const b of [...(this.partners || [])]) { const pr = S.PARTNER[b]; if (!pr || pr.until < this.year) this.leavePartner(b, $t('programmet finns inte längre')); else if (!S.hasBooth(this.fit, b)) this.leavePartner(b, $t('märkesbåset är borta')); }
@@ -872,6 +879,8 @@ export class Game {
     if (this.rival) tickRival(this, dt);
     this.feeT = (this.feeT || 0) + dt;
     if (this.feeT >= 60) { this.feeT = 0; this.feeTick(); }
+    // slutspelet: «Årets butik»-galan när spelåret byts (även efter 2026)
+    slutUpdate(this);
     // leveranser
     for (const d of this.deliveries) {
       if (d.state === 'coming' && this.time >= d.eta) {

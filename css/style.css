@@ -650,11 +650,11 @@ kbd {
 .kar-stege { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 14px; color: #8a7a5a; }
 .kar-stege li.ok { color: var(--green); }
 .kar-lokaler { display: flex; flex-direction: column; gap: 6px; }
-.kar-lokal { display: grid; grid-template-columns: 84px 1fr auto; gap: 10px; align-items: center; background: #fff; border: 2px solid var(--ink); padding: 4px 8px 4px 4px; }
-.kar-lokal.nu { background: #fbe8a6; border-width: 3px; }
-.kar-lokal.last { background: var(--paper2); color: #6d6660; }
-.kar-lokal b { font: 20px var(--head); display: block; line-height: 1; }
-.kar-lokal small { display: block; font-size: 15px; color: var(--muted); line-height: 1.05; }
+.kar-lokal, .slut-steg { display: grid; grid-template-columns: 84px 1fr auto; gap: 10px; align-items: center; background: #fff; border: 2px solid var(--ink); padding: 4px 8px 4px 4px; }
+.kar-lokal.nu, .slut-steg.nu { background: #fbe8a6; border-width: 3px; }
+.kar-lokal.last, .slut-steg.last { background: var(--paper2); color: #6d6660; }
+.kar-lokal b, .slut-steg b { font: 20px var(--head); display: block; line-height: 1; }
+.kar-lokal small, .slut-steg small { display: block; font-size: 15px; color: var(--muted); line-height: 1.05; }
 .kar-lokal .kar-desc { font-style: italic; }
 .kar-fasad { width: 84px; height: 60px; image-rendering: pixelated; border: 2px solid var(--ink); }
 .kar-lokal-r { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; }
@@ -706,8 +706,8 @@ kbd {
   .kar-kort { min-height: 100px; }
   .kar-kort .kar-spr { width: 24px; height: 24px; }
   .kar-nasta b { font-size: 19px; }
-  .kar-lokal { grid-template-columns: 60px 1fr auto; }
-  .kar-fasad { width: 60px; height: 43px; }
+  .kar-lokal, .slut-steg { grid-template-columns: 60px 1fr auto; }
+  .kar-fasad, .slut-steg .slut-krona { width: 60px; height: 43px; }
   .kar-box-ikon { width: 104px; height: 104px; }
   .kar-box-ikon canvas[data-rays] { width: 104px; height: 104px; }
   .kar-box-ikon .kar-spr { width: 54px; height: 54px; }
@@ -738,7 +738,7 @@ kbd {
 .kar-kapitel-head b { font: 21px var(--head); display: block; line-height: 1; }
 .kar-kapitel-head b small { font: 15px var(--body, inherit); color: var(--muted); }
 .kar-kapitel-head small { display: block; font-size: 15px; color: var(--muted); line-height: 1.1; }
-.kar-pokal { width: 44px; height: 40px; image-rendering: pixelated; }
+.kar-pokal, .slut-pokal { width: 44px; height: 40px; image-rendering: pixelated; }
 .kar-tag.fore { background: #e3dac9; }
 .kar-tag.stangd { background: #f3c1b8; }
 .kar-mal-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 6px 0 0 4px; }
@@ -748,3 +748,34 @@ kbd {
 .kar-mal small { font-size: 14px; color: var(--muted); }
 .kar-mal .kar-bar { height: 6px; margin-top: 2px; }
 @media (max-width: 900px) { .kar-mal-lista { grid-template-columns: 1fr; } }
+/* 👑 Imperiet: slutspelet (core/ui-slutspel.js) */
+.slut-cv { display: block; width: 100%; height: auto; margin: 4px 0 6px; image-rendering: pixelated; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.slut-legend { background: #2b2738; color: #fff6d8; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 6px 10px 8px; margin: 6px 0 4px; }
+.slut-legend.klar { background: linear-gradient(#3b3456, #5a3a10); }
+.slut-legend-head { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
+.slut-legend-head b { font: 24px var(--head); color: var(--gold); display: block; line-height: 1; letter-spacing: 1px; }
+.slut-legend-head small { font-size: 15px; color: #d8cfc0; }
+.slut-legend .kar-mal b { color: #fff6d8; }
+.slut-legend .kar-mal.klar b { color: #8be36b; }
+.slut-legend .kar-mal small { color: #b9b2a6; }
+.kar-filial-knappar { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; align-items: center; }
+.slut-salar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.slut-sal { background: #fff; border: 2px solid var(--ink); padding: 4px 6px; }
+.slut-sal > b { font: 19px var(--head); display: block; }
+.slut-sal > b small { font: 15px var(--font); color: var(--muted); }
+.slut-pjaser { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.slut-pjas { display: grid; grid-template-columns: 44px 1fr; gap: 4px; align-items: center; font-size: 14px; line-height: 1; }
+.slut-pjas canvas { width: 44px; height: 38px; }
+.slut-pjas:not(.har) canvas { opacity: .45; filter: grayscale(.8); }
+.slut-pjas-namn { display: block; margin-bottom: 2px; }
+.slut-pjas .btn { min-height: 32px; font-size: 15px; padding: 2px 6px; }
+.slut-pjas .ok { color: var(--green); }
+.slut-gala { display: grid; grid-template-columns: 1fr auto; gap: 10px; background: #fff; border: 2px solid var(--ink); padding: 6px 8px; }
+.slut-gala-nu { font-size: 17px; }
+.slut-delar { display: flex; flex-wrap: wrap; gap: 3px 6px; font-size: 14px; margin: 2px 0 4px; }
+.slut-del { background: #fbe8a6; border: 1px solid var(--ink); padding: 0 4px; }
+.slut-del.noll { background: var(--paper2); color: var(--muted); }
+.slut-senaste { font-size: 15px; display: flex; flex-direction: column; gap: 2px; min-width: 150px; }
+.slut-senaste small { color: var(--muted); }
+.slut-krona { width: 84px; height: 60px; image-rendering: pixelated; border: 2px solid var(--ink); object-fit: contain; background: #2b2738; }
+@media (max-width: 900px) { .slut-salar { grid-template-columns: 1fr; } .slut-gala { grid-template-columns: 1fr; } }

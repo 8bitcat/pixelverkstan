@@ -91,9 +91,9 @@ export const VECKOUPPDRAG = [
 export const T = {
   title: $t('🏆 Karriären'),
   close: $t('Stäng'),
-  tabs: { tid: $t('📅 Tidslinjen'), brev: $t('📜 Verkstadsbrevet'), lokal: $t('🏬 Lokalen'), stad: $t('🏙 Staden'), uppdrag: $t('✅ Uppdrag'), kapitel: $t('📚 Årtionden'), gava: $t('🎁 Belöning') },
-  // telefon liggande: ikon över en kort text, så att alla sju flikar får plats på 812 punkter (css/mobil.css .kar-tabs)
-  tabsKort: { tid: $tc('flik', 'Tid'), brev: $tc('flik', 'Brev'), lokal: $tc('flik', 'Lokal'), stad: $tc('flik', 'Stad'), uppdrag: $tc('flik', 'Uppdrag'), kapitel: $tc('flik', 'Årtionden'), gava: $tc('flik', 'Belöning') },
+  tabs: { tid: $t('📅 Tidslinjen'), brev: $t('📜 Verkstadsbrevet'), lokal: $t('🏬 Lokalen'), stad: $t('🏙 Staden'), uppdrag: $t('✅ Uppdrag'), kapitel: $t('📚 Årtionden'), imperiet: $t('👑 Imperiet'), gava: $t('🎁 Belöning') },
+  // telefon liggande: ikon över en kort text, så att alla åtta flikar får plats på 812 punkter (css/mobil.css .kar-tabs)
+  tabsKort: { tid: $tc('flik', 'Tid'), brev: $tc('flik', 'Brev'), lokal: $tc('flik', 'Lokal'), stad: $tc('flik', 'Stad'), uppdrag: $tc('flik', 'Uppdrag'), kapitel: $tc('flik', 'Årtionden'), imperiet: $tc('flik', 'Imperiet'), gava: $tc('flik', 'Belöning') },
   nextGoal: $t('🎯 Nästa mål'),
   alsoGoals: $t('Sedan:'),
   coopNote: $t('Ni spelar i värdens butik – det här är värdens karriär.'),

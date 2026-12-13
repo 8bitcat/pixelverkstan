@@ -384,4 +384,7 @@ export default {
   "Stad": "City",
   "Uppdrag": "Missions",
   "Årtionden": "Decades",
+  // slutspelet: filialnivåer, datormuseet, «Årets butik», e-sport och Legend
+  "👑 Imperiet": "👑 Empire",
+  "flik|Imperiet": "Empire",
 };

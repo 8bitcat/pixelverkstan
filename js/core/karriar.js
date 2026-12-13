@@ -17,6 +17,7 @@ import { MAX_STAFF } from './staff.js';
 import { APPLAGE } from './applage.js';
 import { artKolla, artNasta, kapitelText } from './artionden.js';
 import { filialNetto } from './kedja.js';
+import { slutText, slutNasta } from './slutspel.js';
 import { $t, $n, $kr } from './i18n.js';
 
 const XPY = 30;   // = XP_PER_YEAR i game.js (importeras inte – game.js importerar den här filen)
@@ -349,6 +350,7 @@ export function karriarText(game, d) {
     if (d.typ === 'niva' && d.niva) return { ...d, title: D.T.niva(d.niva, (game.shop.levels || [])[d.niva - 1]?.title || ''), text: D.T.nivaText };
     if (d.typ === 'omsprungen') return { ...d, title: D.T.omsprungen(game.shop.city?.RIVAL?.[d.rival]?.name || '') };
     if (d.typ === 'kapitel') { const t = kapitelText(game, d.kap, d.kr); if (t) return { ...d, ...t }; }
+    if (d.typ === 'gala' || d.typ === 'legend' || d.typ === 'esport') { const t = slutText(game, d); if (t) return { ...d, ...t }; }
   } catch { /* värdens text */ }
   return d;
 }
@@ -452,6 +454,7 @@ export function nastaMal(game, { idag = datumAv(), board = null } = {}) {
   const nl = lokalStege(game).find((l) => l.status === 'nasta'), guided = (game.stats?.served || 0) >= (game.shop.tutorialCount || 3);
   if (nl) out.push({ bana: 'lokal', ikon: '🏬', text: nl.afford ? T.moveTo(nl.name) : T.moneyTo(fmt(nl.cost - game.money), nl.name), frac: (guided ? 1 : 0.4) * (nl.afford ? 0.95 : Math.max(0, Math.min(0.94, game.money / Math.max(1, nl.cost)))), tab: 'lokal' });
   out.push(...artNasta(game));   // årtiondets kapitel
+  out.push(...slutNasta(game));  // slutspelet: närmaste Legend-målet (Imperiet)
   if (board?.next) out.push({ bana: 'stad', ikon: '🏙', text: T.passGoal(board.next.name, board.me.pct, board.next.pct), frac: Math.min(0.98, board.me.pct / Math.max(1, board.next.pct)), tab: 'stad' });
   if (!game.mirror) {
     const u = dagensUppdrag(game, idag);
