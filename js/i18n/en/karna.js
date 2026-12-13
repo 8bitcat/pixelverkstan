@@ -956,4 +956,7 @@ export default {
   "Visa hela": "Show all",
   "Delar + montering": "Parts + assembly",
   "Byggtid": "Build time",
+  "händelse: dyrare än vanligt": "event: pricier than usual",
+  "händelse: billigare än vanligt": "event: cheaper than usual",
+  " Prova filtret \"Kommande\".": " Try the \"Coming\" filter.",
 };

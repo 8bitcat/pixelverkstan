@@ -447,13 +447,13 @@ export function openShop(game, tab = null, onClose = null) {
       const btn = lock
         ? `<button class="btn btn-small" data-lock="1" title="${esc(game.needFor(p))}">🔒 ${$kr(game.costOf(p))}</button>`
         : sale
-          ? `<button class="btn btn-small btn-gold" data-buy="${p.id}" ${game.costOf(p) > game.money ? 'disabled' : ''}>${$t`Köp ${$kr(game.costOf(p))}`}${game.costOf(p) !== p.cost ? ` <small title="händelse: ${game.costOf(p) > p.cost ? $t('dyrare') : $t('billigare')} än vanligt">${game.costOf(p) > p.cost ? '📈' : '📉'}</small>` : ''}</button>`
+          ? `<button class="btn btn-small btn-gold" data-buy="${p.id}" ${game.costOf(p) > game.money ? 'disabled' : ''}>${$t`Köp ${$kr(game.costOf(p))}`}${game.costOf(p) !== p.cost ? ` <small title="${game.costOf(p) > p.cost ? $t('händelse: dyrare än vanligt') : $t('händelse: billigare än vanligt')}">${game.costOf(p) > p.cost ? '📈' : '📉'}</small>` : ''}</button>`
           : `<button class="btn btn-small" disabled>${p.year > y ? `📅 ${p.year}` : $t('Utgången')}</button>`;
       rows += `<div class="prow shoprow ${lock ? 'locked' : ''}" style="${sale ? '' : 'opacity:.55'}"><span data-icon="${p.id}"></span>
         <div><div class="nm">${esc(p.name)}</div><div class="sp">${esc(shop.specLine(p))} · ${p.year}${lock ? ` · <b class="lock-need">🔒 ${esc(game.needFor(p))}</b>` : ''}</div></div>
         <div class="own">${$t`i lager<br><b>${game.stockFree(p.id)}</b>`}${game.incoming(p.id) ? ` <small title="på väg">+${game.incoming(p.id)}🚚</small>` : ''}</div>${btn}</div>`;
     }
-    if (!shown.length) rows = `<p style="font-size:19px">${$t`Inga delar matchar.${st.filter === 'sale' ? ' Prova filtret "Kommande".' : ''}`}</p>`;
+    if (!shown.length) rows = `<p style="font-size:19px">${$t`Inga delar matchar.${st.filter === 'sale' ? $t(' Prova filtret "Kommande".') : ''}`}</p>`;
     const chip = (f, label) => `<button class="tab ${st.filter === f ? 'on' : ''}" data-filter="${f}">${label}</button>`;
     const kit = shop.starterKit ? shop.starterKit(game) : [];
     const kitCost = kit.reduce((s, [id, n]) => s + game.costOf(shop.part[id]) * n, 0);
