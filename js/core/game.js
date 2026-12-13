@@ -607,7 +607,7 @@ export class Game {
     if (this.money < cost) { this.emit('toast', { text: 'Inte tillräckligt med pengar!', kind: 'bad' }); return false; }
     this.money -= cost;
     let box = this.deliveries.find((d) => d.state === 'coming' && d.packUntil > this.time);
-    if (!box) { box = { id: this.nextId++, items: {}, state: 'coming', eta: this.time + DELIVERY_TIME * (this.supplierInfo.time || 1), packUntil: this.time + PACK_WINDOW }; this.deliveries.push(box); }
+    if (!box) { box = { id: this.nextId++, items: {}, state: 'coming', eta: this.time + DELIVERY_TIME * (this.supplierInfo.time || 1) * (this.budbilMul || 1), packUntil: this.time + PACK_WINDOW }; this.deliveries.push(box); }
     box.items[id] = (box.items[id] || 0) + n;
     this.save(); this.emit('change');
     return true;
@@ -958,6 +958,7 @@ export class Game {
     this.money += p.total; this.xp += p.xp;
     this.stats.served++; this.stats.earned += p.total; this.stats.stars += p.stars;
     careerPaid(this, p, c?.order);
+    this.emit('betald', { p, order: c?.order || null });   // appen (core/ui-app.js): första vinsten, notisfrågan
     if (c?.order.tutorial !== undefined) {
       this.tutorialStep++;
       if (this.tutorialStep === this.shop.tutorialCount) setTimeout(() => this.emit('toast', { text: 'Nu kör du på egen hand! Fyll på lagret hos 🛒 Grossisten.', kind: '' }), 3500);

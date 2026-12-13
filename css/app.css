@@ -1,0 +1,119 @@
+/* Appens egna skärmar (js/core/ui-app.js): startskärmen, Extra, Inställningar, Kompisar, notisfrågan och Fler spel.
+   Samma pixelformspråk som resten av spelet: bläckkontur, hårda skuggor, VT323/Jersey 10, pappersbeige och guld.
+   Pekskärm: knapparna är minst 44 px höga, inget under notchen (safe-area), iPhone 13 mini liggande (812×375). */
+
+/* ---------- startskärmen ---------- */
+#menu .app-start {
+  display: grid; grid-template-columns: minmax(240px, 1fr) minmax(280px, 1.15fr); gap: 18px; align-items: center;
+  width: min(980px, 100%); padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+.app-vanster { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+.app-logga { width: 100%; max-width: 420px; height: auto; image-rendering: pixelated; align-self: center; filter: drop-shadow(4px 4px 0 #0e0c12); }
+.app-spela { font-size: 34px; padding: 10px 16px 8px; min-height: 78px; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: 5px 5px 0 var(--ink); }
+.app-spela small { font: 18px var(--font); text-shadow: none; opacity: .95; }
+.app-lank { background: none; border: 0; color: #d8cfbf; font: 18px var(--font); text-decoration: underline; cursor: pointer; min-height: 44px; }
+.app-lank:hover { color: #fff; }
+.app-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.app-tile {
+  position: relative; text-align: left; background: var(--paper); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+  padding: 8px 12px; min-height: 64px; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 2px; color: var(--ink);
+}
+.app-tile span { font: 23px var(--head); letter-spacing: .5px; line-height: 1; }
+.app-tile small { font: 17px var(--font); color: var(--muted); line-height: 1; }
+.app-tile:hover { background: #fffbe8; }
+.app-tile:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.app-tile .kar-prick, .app-start .kar-prick { position: absolute; top: -6px; right: -6px; }
+.kar-prick.gron { background: var(--green2); }
+#a-gava { background: #fff3c4; }
+#a-extra { background: #f3e7ff; }
+@media (max-width: 700px) and (orientation: portrait) { #menu .app-start { grid-template-columns: 1fr; } }
+@media (max-height: 430px) {
+  #menu { padding: 8px 12px; }
+  #menu .app-start { gap: 14px; }
+  .app-logga { max-width: 330px; }
+  .app-spela { min-height: 64px; font-size: 30px; }
+  .app-tile { min-height: 54px; padding: 6px 10px; }
+  .app-tile span { font-size: 21px; }
+  .app-tile small { font-size: 15px; }
+  .app-grid { gap: 8px; }
+}
+
+/* ---------- dialogerna ---------- */
+.app-dlg .dlg-foot .btn { min-height: 44px; }
+.app-intro { font-size: 19px; margin: 0 0 10px; color: var(--muted); }
+.extra-not { font-size: 16px; color: var(--muted); margin: 10px 0 0; text-align: center; }
+
+/* Extra */
+.extra-dlg .dlg-head { background: #5b2a86; }
+.extra-lista { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.extra-rad { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; background: #fff; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 8px 10px; }
+.extra-rad b { display: block; font: 23px var(--head); font-weight: 400; line-height: 1; }
+.extra-rad small { display: block; font-size: 17px; color: var(--muted); line-height: 1.05; margin-top: 2px; }
+.extra-belopp { display: block; font-style: normal; font-size: 17px; color: var(--green); margin-top: 3px; }
+.extra-ikon { width: 52px; height: 52px; display: grid; place-items: center; font-size: 30px; background: var(--paper2); border: 3px solid var(--ink); }
+.extra-kop { min-width: 92px; min-height: 44px; font-size: 20px; }
+.extra-ok { font: 19px var(--head); color: var(--green); padding: 0 6px; }
+.extra-rad.agd { background: #f3fbef; }
+.extra-rad.markerad { outline: 4px solid var(--gold); outline-offset: 2px; animation: extra-puls 1s steps(2) 3; }
+@keyframes extra-puls { 50% { outline-color: #fff3c4; } }
+
+/* Inställningar */
+.inst { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.inst-rad { display: flex; align-items: center; justify-content: space-between; background: #fff; border: 3px solid var(--ink); padding: 4px 6px 4px 12px; font: 22px var(--head); }
+.inst-vippa { min-width: 70px; min-height: 40px; font-size: 19px; background: var(--paper2); }
+.inst-vippa.pa { background: var(--green2); color: #fff; text-shadow: 1px 1px 0 #1d5a2c; }
+.inst-knappar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.inst-knappar .btn { min-height: 44px; text-align: left; }
+
+/* notisfrågan */
+.notis-dlg .dlg-head { background: var(--blue); }
+.notis-ruta { display: flex; gap: 14px; align-items: center; }
+.notis-ruta p { font-size: 21px; margin: 0; }
+.notis-klocka { font-size: 46px; animation: notis-ring 1.2s steps(4) infinite; }
+@keyframes notis-ring { 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+
+/* Kompisar */
+.kompis-dlg .dlg-head { background: var(--green); }
+.kompis-topp { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.kompis-kod { background: #1c1a22; color: #8ee08a; border: 3px solid var(--ink); padding: 4px 12px; box-shadow: 3px 3px 0 var(--ink); }
+.kompis-kod small { display: block; color: #b8b0a2; font-size: 15px; }
+.kompis-kod b { font: 34px var(--head); letter-spacing: 4px; }
+.kompis-topp .btn { min-height: 48px; }
+.kompis-lagg { display: flex; gap: 8px; }
+.kompis-lagg input { flex: 1; min-width: 0; font: 22px var(--font); border: 3px solid var(--ink); padding: 4px 8px; text-transform: uppercase; background: #fff; user-select: text; -webkit-user-select: text; min-height: 44px; }
+.kompis-lagg .btn { min-height: 44px; }
+.kompis-fel { color: var(--red2); font-size: 18px; margin: 6px 0 0; }
+.kompis-lista { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.kompis-rad { display: flex; align-items: center; gap: 8px; background: #fff; border: 3px solid var(--ink); padding: 6px 8px; }
+.kompis-rad > div { flex: 1; min-width: 0; }
+.kompis-rad b { display: block; font: 22px var(--head); font-weight: 400; }
+.kompis-rad small { font-size: 17px; color: var(--muted); }
+.kompis-rad.nu { background: #f0fbe9; }
+.kompis-rad .btn { min-height: 40px; }
+.kompis-x { background: var(--paper2); }
+.kompis-h { font: 22px var(--head); margin: 12px 0 6px; font-weight: 400; }
+.kompis-rum { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
+.kompis-rum > .btn { min-height: 44px; }
+@media (max-width: 560px) { .kompis-rum { grid-template-columns: 1fr; } }
+
+/* Fler spel */
+.flerspel { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.flerspel-app { display: flex; flex-direction: column; align-items: center; gap: 6px; background: #fff; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 8px 6px; cursor: pointer; min-height: 44px; }
+.flerspel-app img { width: 72px; height: 72px; border: 2px solid var(--ink); border-radius: 16px; image-rendering: auto; }
+.flerspel-app b { font: 17px var(--font); font-weight: 400; line-height: 1; text-align: center; color: var(--ink); }
+.flerspel-app:hover { background: #fffbe8; }
+.flerspel-app:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+/* låsta verktyg (grossistens/butikens lista) */
+.extra-las { margin-left: 6px; }
+
+/* mindre skärmar: dialogerna fyller höjden och knapparna ligger kvar */
+@media (max-height: 430px) {
+  .app-dlg { max-height: calc(100vh - 16px); }
+  .extra-rad { grid-template-columns: 44px 1fr auto; padding: 6px 8px; }
+  .extra-ikon { width: 44px; height: 44px; font-size: 24px; }
+  .extra-rad small { font-size: 16px; }
+}
+
+/* stängkrysset i appens dialoger: minst 44 px att trycka på */
+.app-dlg .dlg-head .x { min-width: 44px; min-height: 44px; }

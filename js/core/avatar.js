@@ -7,6 +7,7 @@ import {
   HAIR_STYLES, TOP_TYPES, BOTTOM_TYPES, HAT_TYPES, GLASSES_TYPES, BEARD_TYPES, BAG_TYPES, BUILDS,
 } from './people.js';
 import { openModal, closeModal, toast, esc } from './ui.js';
+import { har as kopHar } from './kop.js';
 
 export const AVATAR_KEY = 'pixelverkstan_avatar';
 export const NAME_MAX = 12;
@@ -187,10 +188,13 @@ export function avatarPortrait(av, size = 48) {
 // ---------- redigeraren ----------
 const uniq = (a) => [...new Set(a.map((c) => c.toLowerCase()))];
 const CLOTH = uniq([...SHIRT, '#f28bb3', '#9fd356', '#1d1d22']);
+const GULD = ['#d8b24a', '#ffd23a', '#b8860b'];
+const klader = () => (kopHar('supporter') ? uniq([...GULD, ...CLOTH]) : CLOTH);
 const PAL = {
   skin: uniq([...SKIN, '#ffe3cc', '#3f2618']),
   hair: uniq([...HAIR, '#7b4fb8', '#e0702a']),
-  shirt: CLOTH, accent: CLOTH, cap: CLOTH,
+  // köpet Supporter i appen (core/kop.js): guldfärgerna först bland kläderna
+  get shirt() { return klader(); }, get accent() { return klader(); }, get cap() { return klader(); },
   pants: uniq([...PANTS, '#d9433b', '#3a7bd5', '#8e5bd1', '#b83d7a', '#f0b429', '#e8e3d6']),
   shoes: uniq([...SHOES, '#46a35a', '#8e5bd1', '#f28bb3']),
   bagColor: uniq([...BAG_COLORS, '#2aa39a', '#f28bb3', '#e8e3d6']),

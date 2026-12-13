@@ -101,6 +101,17 @@ export function paintClouds() {
   return P.flush();
 }
 
+// guldskylten i skyltfönstret (köpet Supporter i appen, core/kop.js → fit.items.guldskylt) – ritas sist, ovanpå
+// brädorna i Källarhålan
+function paintGuldskylt(P) {
+  const x0 = 20, y0 = 57, w = 60, h = 11;
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) P.px(x, y, mix(0xb8860b, 0xffd23a, (y - y0) / h * 0.7 + (bayer(x, y) - 0.5) * 0.25));
+  P.box(x0, y0, w, h, 0x5a3a08); P.hl(x0 + 1, y0 + 1, w - 2, 0xfff2a0);
+  const t = 'SUPPORTER', tw = textW(SMALL, t);
+  text(P, SMALL, t, Math.round(x0 + (w - tw) / 2), y0 + 3, 0x4a2a00);
+  for (const sx of [x0 + 4, x0 + w - 5]) { P.px(sx, y0 + 5, 0xffffff); P.px(sx - 1, y0 + 5, 0xfff2a0); P.px(sx + 1, y0 + 5, 0xfff2a0); P.px(sx, y0 + 4, 0xfff2a0); P.px(sx, y0 + 6, 0xfff2a0); }
+}
+
 // ---------- Rummet ----------
 // opts: { lokal: 1|2|3, items: { … }, sign, openSlots }  – lokalen styr hur slitet eller fint rummet är
 export function paintRoom(theme, opts = {}) {
@@ -123,6 +134,7 @@ export function paintRoom(theme, opts = {}) {
   if (opts.plan?.partition) paintPartition(P, opts.plan);
   if (lokal === 2) paintPlain(P, wall);
   if (lokal === 6) paintLuxury(P);
+  if (items.guldskylt) paintGuldskylt(P);
   return P;
 }
 // Gatuplan: rent men enkelt – några lagade fläckar, en spricka kvar, sparsamt ljus

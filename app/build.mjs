@@ -17,7 +17,8 @@ const WWW = path.join(APP, 'www');
 const FONTS = path.join(APP, 'vendor', 'fonts');
 
 // det som bara behövs på webben (relativt repots rot)
-const BARA_WEBB = ['js/3d', 'js/shops/restaurang'];
+// net.js (MQTT via jsdelivr) behövs inte: appen kör samarbetsläget via reläet (core/transport.js)
+const BARA_WEBB = ['js/3d', 'js/shops/restaurang', 'js/core/net.js'];
 const fel = [], varningar = [];
 // raden börjar med en kommentar (// … eller ett /* … */-block) före träffen
 const kommentar = (t, i) => /^\s*(\/\/|\*|\/\*)/.test(t.slice(t.lastIndexOf('\n', i) + 1, i)) || /\/\/[^'"`]*$/.test(t.slice(t.lastIndexOf('\n', i) + 1, i));
@@ -35,6 +36,11 @@ for (const rel of ['index.html', 'css', 'js']) {
 for (const b of BARA_WEBB) if (fs.existsSync(path.join(WWW, b))) throw new Error(`${b} kom med i appen`);
 // typsnitten lokalt
 fs.cpSync(FONTS, path.join(WWW, 'fonts'), { recursive: true });
+// appens bilder: loggan på startskärmen och ikonerna i 🎮 Fler spel (core/ui-app.js, core/flerspel.js)
+for (const rel of ['assets/app', 'assets/flerspel']) {
+  if (!fs.existsSync(path.join(ROOT, rel))) throw new Error(`saknas i spelet: ${rel}`);
+  fs.cpSync(path.join(ROOT, rel), path.join(WWW, rel), { recursive: true });
+}
 
 // ---------- registret över verksamheter: bara Datorbutiken
 const regFil = path.join(WWW, 'js', 'shops', 'index.js');
@@ -60,6 +66,7 @@ fs.writeFileSync(regFil, '// app/build.mjs: appen Computer Store Tycoon har bara
       if (fs.existsSync(abs)) continue;
       const relRot = path.relative(WWW, abs).split(path.sep).join('/');
       // 3D-läget laddas bara när man slår på det (main.js enable3D), och det går inte i appen
+      if (relRot === 'js/core/net.js') { varningar.push(`${path.relative(WWW, p).split(path.sep).join('/')}: ${mal} finns inte i appen (bara webbens MQTT-reserv)`); continue; }
       if (relRot.startsWith('js/3d/')) { varningar.push(`${path.relative(WWW, p).split(path.sep).join('/')}: ${mal} finns inte i appen (3D-läget är avstängt där)`); continue; }
       fel.push(`${path.relative(WWW, p)}: importerar ${mal}, som inte finns i appen`);
     }
@@ -94,7 +101,7 @@ fs.writeFileSync(idx, html);
 const VITLISTA = ['https://apps.apple.com/', 'https://pixelverkstan.8bitcat.io', 'wss://pixelverkstan.8bitcat.io', 'https://stats.8bitcat.io/', 'https://8bitcat.github.io/pixelverkstan/'];
 const OTA = ['https://api.github.com/repos/8bitcat/pixelverkstan/', 'https://github.com/8bitcat/pixelverkstan/releases/'];
 // net.js laddar MQTT från jsdelivr för samarbetsläget – byts mot reläet på pixelverkstan.8bitcat.io (etapp 6, APP-PLAN.md)
-const VARNA_BARA = ['js/core/net.js'];
+const VARNA_BARA = [];
 (function gå(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);

@@ -1,0 +1,311 @@
+// Appens egna skärmar i Computer Store Tycoon, ritade i spelets pixelstil (core/ui.js openModal, css/app.css):
+// startskärmen, 💎 Extra (köpen), ⚙️ Inställningar, 👥 Kompisar, notisfrågan och 🎮 Fler spel – och kopplingen till
+// spelet: betygsfrågan i glada ögonblick, första vinsten, notisfrågan efter första lyckade bygget, intro_klar och
+// kompisstatusen till pixelverkstan.8bitcat.io. Grundreglerna: SPELMENYER.md (högst två tryck till det viktiga).
+//
+// main.js äger spelet och lobbyn och ger ett api (init): { game(), net(), coopHost(), senaste(), fortsatt(), valjAr(),
+// oppnaGava(), oppnaKarriar(), avatar(tillbaka), namn(), hostRoom(), joinRoom(kod) } – den här modulen anropar bara det.
+import * as UI from './ui.js';
+import { T } from './apptext.js';
+import { APPLAGE, APP } from './applage.js';
+import { VERSION } from '../version.js';
+import * as KOP from './kop.js';
+import * as BET from './betyg.js';
+import * as NOT from './notiser.js';
+import * as K from './kompis.js';
+import * as KA from './karriar.js';
+import * as Matt from './matt.js';
+import * as Ljud from './ljud.js';
+import { openFlerspel } from './flerspel.js';
+import { djuplankInit } from './djuplank.js';
+
+const $ = (s) => document.querySelector(s);
+const esc = UI.esc;
+const fmt = (n) => Math.round(n).toLocaleString('sv-SE');
+let api = null;
+export const INTEGRITET = 'https://8bitcat.github.io/pixelverkstan/integritet.html';
+
+// ---------- start ----------
+export function init(a) {
+  api = a;
+  KOP.startKop();
+  // ett låst startår (core/karriar.js) öppnar Extra med «Alla startår» markerad
+  KA.setOnLastStartar(() => { if (!KOP.medLas()) return false; UI.closeModal(); openExtra('allastartar'); return true; });
+  KOP.vidKop(() => { if (document.body.dataset.screen === 'menu' && APPLAGE) renderStart(); });
+  // ett verktyg som inte kommit än (🏪 Butiken → Verkstad) går att låsa upp med Proffsverkstaden
+  UI.appKrok.verktygLas = (it) => (KOP.medLas() && KOP.PROFFS_PRYLAR.includes(it.id) && !KOP.kopt('proffsverkstad')
+    ? `<button class="btn btn-small btn-gold" data-appkop="proffsverkstad">${esc(T.lastVerktyg(it.year))}</button>` : '');
+  UI.appKrok.oppnaKop = (id) => { const g = api.game?.(); openExtra(id, { onBack: g ? () => UI.openFittings(g, 'verkstad') : null }); };
+  NOT.notisInit((l) => oppnaDjup(typeof l === 'string' ? { mal: l.split('/')[0], kod: l.split('/')[1] } : l));
+  djuplankInit(oppnaDjup);
+  // kompisstatusen: var 20:e sekund (kompis.js skickar högst en gång i minuten, direkt när rum/spelar ändras)
+  setInterval(() => rapportera(), 20000);
+  document.addEventListener('visibilitychange', () => rapportera(document.hidden ? { spelar: false } : {}));
+}
+
+// ---------- startskärmen (appen) ----------
+// Stort «Spela» (fortsätt där man var), dagens belöning, Karriären, Extra, Kompisar, Inställningar och Fler spel.
+export function renderStart() {
+  const s = api.senaste?.() || null;   // { year, money, lokalNamn } för den senaste sparningen
+  const gava = KA.gavaKlar(), streak = KA.streakNu();
+  const btn = (id, label, sub, extra = '') => `<button class="app-tile" id="${id}"><span>${label}</span><small>${sub}</small>${extra}</button>`;
+  const spelarNu = kompisCache.filter((k) => k.spelarNu).length;
+  $('#menu').innerHTML = `<div class="app-start">
+    <div class="app-vanster">
+      <img class="app-logga" src="assets/app/logga.png" alt="${esc(APP.namn)}" width="585" height="292">
+      <button class="btn btn-go app-spela" id="a-spela">${T.spela}<small>${s ? esc(T.spelaFortsatt(s.year, s.lokalNamn, fmt(s.money))) : T.spelaNy}</small></button>
+      <button class="app-lank" id="a-ar">${T.bytAr}</button>
+    </div>
+    <div class="app-grid">
+      ${btn('a-gava', T.gava, streak ? `🔥 ${streak} · ${gava ? T.gavaKlar : T.gavaTagen}` : gava ? T.gavaKlar : T.gavaTagen, gava ? '<i class="kar-prick"></i>' : '')}
+      ${btn('a-karriar', T.karriar, T.karriarSub)}
+      ${btn('a-extra', T.extra, T.extraSub)}
+      ${btn('a-kompisar', T.kompisar, spelarNu ? T.kompisarSpelar(spelarNu) : T.kompisarSub, spelarNu ? '<i class="kar-prick gron"></i>' : '')}
+      ${btn('a-inst', T.installningar, T.installningarSub)}
+      ${btn('a-fler', T.flerspel, T.flerspelSub)}
+    </div>
+  </div>`;
+  $('#a-spela').onclick = () => api.fortsatt();
+  $('#a-ar').onclick = () => api.valjAr();
+  $('#a-gava').onclick = () => api.oppnaGava();
+  $('#a-karriar').onclick = () => api.oppnaKarriar();
+  $('#a-extra').onclick = () => openExtra();
+  $('#a-kompisar').onclick = () => openKompisar();
+  $('#a-inst').onclick = () => openInstallningar();
+  $('#a-fler').onclick = () => openFlerspel(UI);
+  // kompisarna i bakgrunden (för pricken), bara om identiteten redan finns
+  if (K.minKod() && Date.now() - kompisT > 60000) { kompisT = Date.now(); K.kompisar().then((l) => { const fore = kompisCache.filter((k) => k.spelarNu).length; kompisCache = l; if (l.filter((k) => k.spelarNu).length !== fore && document.body.dataset.screen === 'menu') renderStart(); }).catch(() => {}); }
+}
+let kompisCache = [], kompisT = 0;
+
+// HUD-knapparna i appen (core/ui.js renderHud anropar h.appBtns)
+export function hudBtns() {
+  if (!KOP.medLas()) return '';
+  return `<button class="btn" data-h="extra" title="${esc(T.extraSub)}">💎</button>`;
+}
+
+// ---------- 💎 Extra ----------
+export async function openExtra(markera = null, { onBack = null } = {}) {
+  const g = api?.game?.(), mirror = !!g?.mirror;
+  const rad = (p) => {
+    const ager = !KOP.forbruk(p) && KOP.kopt(p.id) && KOP.medLas(), pris = KOP.prisFor(p);
+    const belopp = KOP.forbruk(p) ? `<i class="extra-belopp">${g && !mirror ? esc(T.beloppNu(fmt(KOP.belopp(g, p.id)), g.year)) : esc(T.beloppSenare)}</i>` : '';
+    return `<div class="extra-rad ${markera === p.id ? 'markerad' : ''} ${ager ? 'agd' : ''}" data-rad="${p.id}">
+      <span class="extra-ikon">${p.ikon}</span>
+      <div><b>${esc(p.namn)}</b><small>${esc(p.text)}</small>${belopp}</div>
+      ${ager ? `<span class="extra-ok">${T.upplast}</span>` : `<button class="btn btn-gold extra-kop" data-kop="${p.id}">${pris ? esc(pris) : KOP.medLas() ? T.hamtarPris : T.ingetPris}</button>`}
+    </div>`;
+  };
+  const rita = () => {
+    const las = KOP.PRODUKTER.filter((p) => !KOP.forbruk(p)), pengar = KOP.PRODUKTER.filter(KOP.forbruk);
+    return `<p class="app-intro">${T.extraIntro}</p>
+      <div class="extra-lista">${las.map(rad).join('')}</div>
+      <div class="extra-lista">${pengar.map(rad).join('')}</div>
+      <p class="extra-not">${T.engangsrad}<br>${T.forbrukRad}</p>`;
+  };
+  const dlg = UI.openModal(T.extraTitel, rita(), [
+    { label: T.aterstall, onClick: async () => { const r = await KOP.aterstall(); if (r.text) UI.toast(r.text, r.n ? 'good' : ''); uppdatera(); } },
+    { label: onBack ? '← Tillbaka' : 'Stäng', cls: '', onClick: () => { UI.closeModal(); onBack?.(); } },
+  ]);
+  dlg.classList.add('dlg-wide', 'app-dlg', 'extra-dlg');
+  const koppla = () => dlg.querySelectorAll('[data-kop]').forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    const r = await KOP.kopa(b.dataset.kop);
+    if (r.ok) { try { Ljud.spela(KOP.forbruk(r.prod) ? 'kassa' : 'belonning'); } catch { /* */ } }
+    if (r.text) UI.toast(r.text, r.ok ? 'good' : 'bad');
+    uppdatera();
+  }));
+  const uppdatera = () => { if (!document.body.contains(dlg)) return; dlg.querySelector('.dlg-body').innerHTML = rita(); koppla(); };
+  koppla();
+  if (markera) requestAnimationFrame(() => dlg.querySelector(`[data-rad="${markera}"]`)?.scrollIntoView({ block: 'center' }));
+  KOP.hamtaPriser().then(uppdatera, () => {});
+  return dlg;
+}
+
+// ---------- ⚙️ Inställningar ----------
+export async function openInstallningar({ onBack = null } = {}) {
+  const li = Ljud.installningar();
+  const notisPa = !NOT.avstangda() && (await NOT.tillatet().catch(() => false));
+  const vippa = (id, label, pa) => `<div class="inst-rad"><span>${label}</span><button class="btn btn-small inst-vippa ${pa ? 'pa' : ''}" data-vippa="${id}" aria-pressed="${pa}">${pa ? T.pa : T.av}</button></div>`;
+  const body = `<div class="inst">
+      ${vippa('musik', T.musik, li.musik)}
+      ${vippa('ljud', T.ljud, li.ljud)}
+      ${NOT.notiserFinns() ? vippa('notiser', T.notiser, notisPa) : ''}
+    </div>
+    <div class="inst-knappar">
+      ${KOP.medLas() ? `<button class="btn" data-i="aterstall">${T.aterstall}</button>` : ''}
+      <button class="btn" data-i="betyg">${T.betygsatt}</button>
+      <button class="btn" data-i="fler">${T.flerspelKnapp}</button>
+      <button class="btn" data-i="avatar">${T.avatar}</button>
+      <button class="btn" data-i="integritet">${T.integritet}</button>
+    </div>
+    <p class="extra-not">${esc(T.version(VERSION))}</p>`;
+  const dlg = UI.openModal(T.instTitel, body, [{ label: onBack ? '← Tillbaka' : 'Stäng', onClick: () => { UI.closeModal(); onBack?.(); } }]);
+  dlg.classList.add('app-dlg');
+  const tillbaka = () => openInstallningar({ onBack });
+  dlg.querySelectorAll('[data-vippa]').forEach((b) => (b.onclick = async () => {
+    const pa = b.getAttribute('aria-pressed') !== 'true', id = b.dataset.vippa;
+    if (id === 'musik') Ljud.sattMusik(pa);
+    if (id === 'ljud') Ljud.sattLjud(pa);
+    let ok = pa;
+    if (id === 'notiser') { ok = await NOT.sattPa(pa); if (pa && !ok) UI.toast(T.notiserNekade, ''); if (!pa) UI.toast(T.notiserAvText, ''); }
+    b.classList.toggle('pa', ok); b.setAttribute('aria-pressed', String(ok)); b.textContent = ok ? T.pa : T.av;
+  }));
+  dlg.querySelectorAll('[data-i]').forEach((b) => (b.onclick = async () => {
+    const i = b.dataset.i;
+    if (i === 'aterstall') { const r = await KOP.aterstall(); if (r.text) UI.toast(r.text, r.n ? 'good' : ''); }
+    if (i === 'betyg') BET.betygsatt();
+    if (i === 'integritet') BET.oppnaLank(INTEGRITET);
+    if (i === 'fler') openFlerspel(UI, { onBack: tillbaka });
+    if (i === 'avatar') api.avatar(tillbaka);
+  }));
+  return dlg;
+}
+
+// ---------- 🔔 notisfrågan ----------
+// Spelets egen ruta först, sedan iOS. Bara en gång, bara i appen (där tilläggen finns), aldrig vid start.
+export function fragaNotiser({ kompis = null, efter = null } = {}) {
+  if (!NOT.notiserFinns() || NOT.fragatOmLov()) return false;
+  const dlg = UI.openModal(T.notisTitel, `<div class="notis-ruta"><span class="notis-klocka">🔔</span><p>${esc(kompis ? T.notisKompisText(kompis) : T.notisText)}</p></div>`, [
+    { label: T.notisNej, onClick: () => { UI.closeModal(); NOT.avstaLov(); efter?.(); } },
+    { label: T.notisJa, cls: 'btn-go', onClick: async () => { UI.closeModal(); await NOT.begarLov(); efter?.(); } },
+  ], { closable: false });
+  dlg.classList.add('app-dlg', 'notis-dlg');
+  return true;
+}
+// väntar tills ingen annan ruta är öppen (belöningsrutor, resultatet)
+let notisVantar = null;
+function koaNotisfraga(opts) {
+  if (notisVantar || !NOT.notiserFinns() || NOT.fragatOmLov()) return;
+  notisVantar = setInterval(() => {
+    if (UI.modalOpen() || document.body.dataset.screen !== 'shop') return;
+    clearInterval(notisVantar); notisVantar = null;
+    fragaNotiser(opts);
+  }, 1500);
+}
+
+// ---------- 👥 Kompisar ----------
+const sedanText = (ms) => {
+  const d = Math.max(0, Date.now() - (ms || 0)), m = Math.floor(d / 60000);
+  return m < 2 ? T.tidNyss : m < 60 ? T.tidMin(m) : m < 1440 ? T.tidTim(Math.floor(m / 60)) : T.tidDag(Math.floor(m / 1440));
+};
+export async function openKompisar({ onBack = null, nyKod = null } = {}) {
+  const rita = (st) => {
+    const { kod = null, lista = null, fel = '' } = st;
+    return `<div class="kompis-topp">
+        <div class="kompis-kod"><small>${T.minKod}</small><b>${kod ? esc(kod) : '······'}</b></div>
+        <button class="btn btn-go" data-k="bjud" ${kod ? '' : 'disabled'}>${T.bjudIn}</button>
+      </div>
+      <div class="kompis-lagg"><input id="k-kod" maxlength="40" placeholder="${T.kodPlats}" autocomplete="off" autocapitalize="characters"><button class="btn btn-gold" data-k="lagg">${T.laggTill}</button></div>
+      ${fel ? `<p class="kompis-fel">${esc(fel)}</p>` : ''}
+      <div class="kompis-lista">${lista === null ? `<p class="app-intro">${T.hamtar}</p>` : !lista.length ? `<p class="app-intro">${T.ingaKompisar}</p>` : lista.map((k) => {
+        const l = k.lage || {}, nu = k.spelarNu;
+        return `<div class="kompis-rad ${nu ? 'nu' : ''}"><div><b>${esc(k.namn || 'Kompis')}</b><small>${nu ? T.spelarNu : esc(T.sedd(sedanText(k.sedd)))}${l.ar || l.butik ? ' · ' + esc(T.lageRad(l.ar, l.butik)) : ''}</small></div>
+          ${nu && l.rum ? `<button class="btn btn-go btn-small" data-gamed="${esc(l.rum)}">${T.gaMed}</button>` : ''}
+          <button class="btn btn-small kompis-x" data-tabort="${esc(k.pid)}" data-namn="${esc(k.namn || '')}" title="${T.taBort}">✕</button></div>`;
+      }).join('')}</div>
+      <h3 class="kompis-h">${T.spelaIhop}</h3>
+      <div class="kompis-rum">
+        <button class="btn btn-go" data-k="vard">${T.startaRum}</button>
+        <div class="kompis-lagg"><input id="k-rum" maxlength="4" placeholder="${T.rumKod}" autocomplete="off" autocapitalize="characters"><button class="btn btn-gold" data-k="rum">${T.gaMedKod}</button></div>
+      </div>
+      <p class="extra-not">${T.startaRumSub}</p>`;
+  };
+  let st = { kod: K.minKod(), lista: null, fel: '' };
+  const dlg = UI.openModal(T.kompisTitel, rita(st), [{ label: onBack ? '← Tillbaka' : 'Stäng', onClick: () => { UI.closeModal(); onBack?.(); } }]);
+  dlg.classList.add('dlg-wide', 'app-dlg', 'kompis-dlg');
+  const body = dlg.querySelector('.dlg-body');
+  const visa = (ny) => { st = { ...st, ...ny }; if (!document.body.contains(dlg)) return; const v = body.querySelector('#k-kod')?.value || ''; body.innerHTML = rita(st); body.querySelector('#k-kod').value = v; koppla(); };
+  const hamta = async () => {
+    try {
+      const id = await K.jag({ namn: api.namn(), sprak: 'sv' });
+      visa({ kod: id.kod });
+      const lista = await K.kompisar();
+      kompisCache = lista; kompisT = Date.now();
+      visa({ lista, fel: '' });
+    } catch (e) { visa({ lista: st.lista || [], fel: e.message }); }
+  };
+  const laggTill = async (text) => {
+    try {
+      const r = await K.bjud(text);
+      UI.toast(r.ny ? T.nyKompis(r.kompis?.namn || 'Kompis') : T.redanKompis(r.kompis?.namn || 'Kompis'), 'good');
+      await hamta();
+      if (r.ny && document.body.contains(dlg)) setTimeout(() => fragaNotiser({ kompis: r.kompis?.namn || 'Kompis', efter: () => openKompisar({ onBack }) }), 700);
+    } catch (e) { visa({ fel: e.message }); }
+  };
+  function koppla() {
+    const q = (s) => body.querySelector(s);
+    q('[data-k="bjud"]').onclick = async () => {
+      const kod = st.kod, url = K.kompisLank(kod);
+      try { if (navigator.share) { await navigator.share({ title: APP.namn, text: T.bjudText(kod), url }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
+      try { await navigator.clipboard?.writeText(url); UI.toast(T.kopierad, 'good'); } catch { UI.toast(url, ''); }
+    };
+    const kodIn = q('#k-kod');
+    kodIn.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') q('[data-k="lagg"]').click(); };
+    q('[data-k="lagg"]').onclick = () => { const v = kodIn.value.trim(); if (v) laggTill(v); };
+    body.querySelectorAll('[data-gamed]').forEach((b) => (b.onclick = () => { UI.closeModal(); api.joinRoom(b.dataset.gamed); }));
+    body.querySelectorAll('[data-tabort]').forEach((b) => (b.onclick = () => {
+      if (b.dataset.sakert !== '1') { b.dataset.sakert = '1'; b.textContent = T.taBort + '?'; b.title = T.taBortFraga(b.dataset.namn); return; }
+      K.taBort(b.dataset.tabort).then(hamta, (e) => visa({ fel: e.message }));
+    }));
+    q('[data-k="vard"]').onclick = () => { UI.closeModal(); api.hostRoom(); };
+    const rumIn = q('#k-rum');
+    rumIn.oninput = () => { rumIn.value = rumIn.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); };
+    rumIn.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') q('[data-k="rum"]').click(); };
+    q('[data-k="rum"]').onclick = () => { if (rumIn.value.length === 4) { UI.closeModal(); api.joinRoom(rumIn.value); } };
+  }
+  koppla();
+  await hamta();
+  if (nyKod) await laggTill(nyKod);
+  return dlg;
+}
+
+// ---------- djuplänkar och notiser ----------
+export function oppnaDjup(t) {
+  if (!t || !api) return;
+  const { mal, kod } = t;
+  if (mal === 'kompis') return openKompisar({ nyKod: kod });
+  if (mal === 'kompisar') return openKompisar();
+  if (mal === 'rum') return api.joinRoom(kod);
+  if (mal === 'extra') return openExtra();
+  if (mal === 'flerspel') return openFlerspel(UI);
+  if (mal === 'installningar') return openInstallningar();
+  if (mal === 'gava') return api.oppnaGava();
+  if (mal === 'karriar') return api.oppnaKarriar();
+  if (mal === 'spela') { if (!api.game()) api.fortsatt(); }
+}
+
+// ---------- kopplingen till spelet ----------
+// main.js setupGame → koppla(game): betygsfrågan, första vinsten, notisfrågan, intro_klar och det köpta (kop.js)
+export function koppla(game) {
+  if (!game) return;
+  KOP.vidSpel(game);
+  if (game.mirror) return;
+  BET.raknaSpeldag();
+  NOT.sattLokal(game.shop.fit?.LOKAL_NAME?.[game.lokal || 1]);
+  const tut = game.shop.tutorialCount || 0;
+  game.on((typ, data) => {
+    if (typ === 'glad') BET.betygOgonblick(data?.orsak || 'glad');
+    if (typ === 'betald' && data?.p && !data.p.product) {
+      Matt.h('forsta_vinst');
+      koaNotisfraga();
+    }
+    if (typ === 'change' && tut && game.tutorialStep >= tut && (game.stats?.served || 0) >= tut) Matt.h('intro_klar');
+    if (typ === 'fit') NOT.sattLokal(game.shop.fit?.LOKAL_NAME?.[game.lokal || 1]);
+  });
+  rapportera();
+}
+
+// kompisarna ser vilket år och vilken lokal man har och om man spelar nu (och ett öppet rum)
+function rapportera(extra = {}, tvinga = false) {
+  if (!api) return;
+  const g = api.game?.();
+  if (!g && extra.spelar !== false) return;
+  const net = api.net?.(), host = api.coopHost?.();
+  const lage = g ? {
+    ar: g.year, lokal: g.lokal || 1, butik: g.shop?.fit?.LOKAL_NAME?.[g.lokal || 1] || '', rykte: g.rykte || 0,
+    pengar: K.pengarNiva(g.money), spelar: !document.hidden, rum: host && net?.code ? net.code : null,
+  } : { spelar: false, rum: null };
+  K.installera({ namn: api.namn() });
+  K.rapporteraStatus({ ...lage, ...extra }, { tvinga }).catch(() => {});
+}

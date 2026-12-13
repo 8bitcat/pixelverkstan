@@ -150,6 +150,7 @@ export function renderHud(game, h, room = null) {
     ${room ? `<button class="chip room-chip" data-h="room" title="Rummet – koden och spelarna">👥 ${esc(room.code)} · ${room.count}</button><button class="btn" data-h="chat" title="Chatta (Enter)">💬</button>` : ''}
     <div class="hud-spacer"></div>
     ${h.karriarBtns ? h.karriarBtns(game, kb) : ''}
+    ${h.appBtns ? h.appBtns(game) : ''}
     ${game.shop.fit ? '<button class="btn" data-h="fit" title="Bås, hyllor, inredning och lokal">🏪 Butiken' + kb('fit') + '</button>' : ''}
     ${game.hasArcadeRoom ? '<button class="btn" data-h="arcade" title="Arkadrummet – gå in och spela">🕹️ Arkad' + kb('arcade') + '</button>' : ''}
     ${game.shop.models ? '<button class="btn" data-h="models" title="Egna datormodeller – lansera, recenseras, sälj">🧩 Modeller' + kb('models') + '</button>' : ''}
@@ -161,6 +162,9 @@ export function renderHud(game, h, room = null) {
     <button class="btn" data-h="menu" title="Meny – byt startår eller butik">☰</button>`;
   $('#hud').querySelectorAll('[data-h]').forEach((b) => (b.onclick = () => h[b.dataset.h]()));
 }
+
+// appen (core/ui-app.js): ett verktyg som inte kommit än visar köpet Proffsverkstaden i stället för 📅 år
+export const appKrok = { verktygLas: null, oppnaKop: null };
 
 // ---------- Beställningskort ----------
 export function renderOrders(game, onBuild, players = []) {
@@ -607,7 +611,7 @@ export function openFittings(game, tab = null, slot = null) {
       const list = F.ITEMS.filter((it) => group.includes(it.group) && (it.group !== 'lokal' || fit.items[it.id] || !it.needs || fit.items[it.needs]));
       body = `<div class="plist">${list.map((it) => {
         const owned = !!fit.items[it.id], cost = F.priceFor(it.cost, y), soon = it.year > y, need = it.needs && !fit.items[it.needs];
-        const btn = owned ? '<span class="owned">✓ har</span>' : soon ? `<button class="btn btn-small" disabled>📅 ${it.year}</button>` : need ? `<button class="btn btn-small" disabled title="kräver ${esc(F.itemInfo(it.needs)?.name || '')}">🔒 ${fmt(cost)} kr</button>`
+        const btn = owned ? '<span class="owned">✓ har</span>' : soon ? (appKrok.verktygLas?.(it, y) || `<button class="btn btn-small" disabled>📅 ${it.year}</button>`) : need ? `<button class="btn btn-small" disabled title="kräver ${esc(F.itemInfo(it.needs)?.name || '')}">🔒 ${fmt(cost)} kr</button>`
           : `<button class="btn btn-small btn-gold" data-item="${it.id}" ${cost > game.money ? 'disabled' : ''}>Köp ${fmt(cost)} kr</button>`;
         return `<div class="prow itemrow ${owned ? 'owned-row' : ''}"><span class="ico">${it.icon}</span><div><div class="nm">${esc(it.name)}</div><div class="sp">${esc(it.desc)}${need ? ` · <b>kräver ${esc(F.itemInfo(it.needs)?.name || '')}</b>` : ''}</div><div class="chips">${statChips(it)}</div></div>${btn}</div>`;
       }).join('')}</div>`;
@@ -616,6 +620,7 @@ export function openFittings(game, tab = null, slot = null) {
       [st.pick !== null ? { label: '← Alla platser', onClick: () => { st.pick = null; render(); } } : { label: 'Stäng', onClick: closeModal }]);
     dlg.classList.add('dlg-wide');
     dlg.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { st.tab = b.dataset.tab; st.pick = null; render(); }));
+    dlg.querySelectorAll('[data-appkop]').forEach((b) => (b.onclick = () => appKrok.oppnaKop?.(b.dataset.appkop, render)));
     dlg.querySelectorAll('[data-slot]').forEach((b) => (b.onclick = () => { st.pick = +b.dataset.slot; render(); }));
     dlg.querySelectorAll('[data-slot-prev]').forEach((el) => {
       const i = +el.dataset.slotPrev, cur = fit.slots[i], sl = { size: SLOT_SIZES[i] };

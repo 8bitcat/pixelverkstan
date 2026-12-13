@@ -8,7 +8,8 @@ import { runCommand } from './core/session.js';
 import { starsFor } from './core/build-ops.js';
 import { SPOTS as WALK_SPOTS } from './core/floor-walk.js';
 import { SHOPKEEPER, portrait } from './core/people.js';
-import { Net, cleanCode } from './core/net.js';
+// co-op: reläet på vår server, på webben MQTT-mäklarna som reserv (core/transport.js)
+import { vardNat, gastNat, cleanCode } from './core/transport.js';
 import { CoopHost, CoopClient, applyEcon } from './core/coop.js';
 import { Play } from './games/runtime.js';
 import { ArcadeRoom } from './core/arcade-room.js';
@@ -21,6 +22,15 @@ import { startaAppuppdatering } from './core/appuppdatering.js';
 // Karriären: progressionsbanorna, dagens belöning, uppdrag och «medan du var borta» (core/karriar.js, ui-karriar.js)
 import * as KA from './core/karriar.js';
 import * as KUI from './core/ui-karriar.js';
+// appen (Computer Store Tycoon): startskärm, köp, kompisar, notiser, parodinamn (docs/APP-PLAN.md)
+import * as UIA from './core/ui-app.js';
+import * as K from './core/kompis.js';
+import { T as AT } from './core/apptext.js';
+import { APP } from './core/applage.js';
+import { setTextFilter } from './core/pixfont.js';
+import { parodi, parodiCanvas, startDomParodi } from './shops/dator/parodi.js';
+// appen visar parodinamn på märken och spel (Intol, NVIDEA …) – i pixeltexten, på canvas och i dialogerna
+if (APPLAGE) { setTextFilter(parodi); parodiCanvas(); startDomParodi(); }
 
 const $ = (s) => document.querySelector(s);
 const esc = UI.esc;
@@ -161,6 +171,7 @@ const mainShop = () => SHOPS.find((s) => s.module)?.module;
 async function renderMenu() {
   migrateSaves();
   await avatarReady;
+  if (APPLAGE) { UIA.renderStart(); return; }   // appens startskärm (core/ui-app.js)
   const av = myAvatar();
   $('#menu').innerHTML = `<div class="menu-card">
     <h1>Pixel<span class="r">verkstan</span></h1>
@@ -304,6 +315,7 @@ function setupGame(shopModule, opts) {
     if (type === 'review') setTimeout(() => UI.showReview(game, data), 600);
   });
   KUI.koppla(game, { hud: () => { hudDirty = true; } });
+  if (APPLAGE) UIA.koppla(game);   // köpen, betygsfrågan, notisfrågan, kompisstatusen
   floor.onBoxClick = (d) => { if (!UI.modalOpen()) UI.openDelivery(game, d); };
   floor.onShowcaseClick = (what) => {
     if (UI.modalOpen()) return;
@@ -504,6 +516,8 @@ const hudHandlers = {
   gava: () => KUI.openGava(game),
   karriarChips: (g) => KUI.hudChips(g, g.city ? cityBoard(g) : null),
   karriarBtns: (g, kb) => KUI.hudBtns(g, kb),
+  appBtns: () => (APPLAGE ? UIA.hudBtns() : ''),
+  extra: () => UIA.openExtra(),
   stock: () => UI.openStock(game),
   room: () => openRoomInfo(),
   chat: () => openChat(),
@@ -607,11 +621,10 @@ function openCoopMenu() {
 
 async function hostRoom(mod, opts) {
   await avatarReady;
-  net = new Net();
-  net.on('status', () => { if (lobbyState) renderLobby(); });
   UI.toast('Skapar rum …');
-  try { await net.host(); } catch (e) { UI.toast(e.message, 'bad'); net = null; return; }
+  try { net = await vardNat((n) => n.on('status', () => { if (lobbyState) renderLobby(); })); } catch (e) { UI.toast(e.message, 'bad'); net = null; return; }
   coop = new CoopHost(net, app);
+  if (APPLAGE) K.oppnatRum(net.code).catch(() => {});   // kompisarna ser rummet i sin lista (▶ Gå med)
   lobbyPlayers = coop.playerList();
   lobbyState = { host: true, mod, opts };
   show('lobby'); renderLobby();
@@ -622,13 +635,12 @@ async function joinRoom(raw) {
   if (code.length !== 4) return UI.toast('Rumskoden har fyra bokstäver.', 'bad');
   await avatarReady;
   UI.closeModal();
-  net = new Net();
-  net.on('status', () => { if (lobbyState) renderLobby(); });
-  coop = new CoopClient(net, app);
   lobbyState = { host: false, code, connecting: true };
   lobbyPlayers = [];
   show('lobby'); renderLobby();
-  try { await net.join(code); } catch (e) { UI.toast(e.message, 'bad'); endCoop(); return; }
+  // CoopClient kopplas på varje nät som provas (reläet först, på webben MQTT som reserv)
+  try { net = await gastNat(code, (n) => { net = n; n.on('status', () => { if (lobbyState) renderLobby(); }); coop = new CoopClient(n, app); }); } catch (e) { UI.toast(e.message, 'bad'); endCoop(); return; }
+  if (!lobbyState) return;   // man hann lämna medan det kopplade upp
   // ta bort ?rum= så att en omladdning inte går med en gång till
   if (location.search.includes('rum=')) history.replaceState(null, '', location.pathname);
   lobbyState.connecting = false;
@@ -652,9 +664,9 @@ function renderLobby() {
   const players = lobbyPlayers.length ? lobbyPlayers : [{ id: 'me', ...myAvatar(), host: L.host }];
   $('#lobby').innerHTML = `<div class="menu-card lobby-card">
     <h1>Lobby</h1>
-    <p class="sub">${L.host ? 'Be kompisarna öppna Pixelverkstan, trycka på 👥 Spela tillsammans och skriva koden:' : L.connecting ? 'Ansluter till rummet …' : 'Du är med! Väntar på att värden öppnar butiken …'}</p>
+    <p class="sub">${L.host ? (APPLAGE ? esc(AT.lobbyVard) : 'Be kompisarna öppna Pixelverkstan, trycka på 👥 Spela tillsammans och skriva koden:') : L.connecting ? 'Ansluter till rummet …' : 'Du är med! Väntar på att värden öppnar butiken …'}</p>
     <div class="room-code">${code.split('').map((c) => `<span>${c}</span>`).join('')}</div>
-    ${L.host ? `<div class="room-link"><input readonly value="${esc(link)}"><button class="btn btn-small" id="l-copy">📋 Kopiera länk</button></div>` : ''}
+    ${L.host && APPLAGE ? `<div class="room-link"><button class="btn btn-small" id="l-dela">${AT.dela}</button></div>` : L.host ? `<div class="room-link"><input readonly value="${esc(link)}"><button class="btn btn-small" id="l-copy">📋 Kopiera länk</button></div>` : ''}
     ${netStatusText()}
     <h3>Spelare (${players.length})</h3>
     <div class="lobby-players">${players.map((p) => `<div class="lobby-player" style="--pc:${esc(p.color || '#7ee8fa')}"><span data-look="${esc(p.id)}"></span><b>${esc(p.name)}</b><small>${p.host ? '👑 värd' : 'spelare'}</small></div>`).join('')}</div>
@@ -667,6 +679,11 @@ function renderLobby() {
   $('#l-leave').onclick = () => endCoop();
   const copy = $('#l-copy');
   if (copy) copy.onclick = () => { navigator.clipboard?.writeText(link).then(() => UI.toast('Länken är kopierad!', 'good'), () => {}); };
+  const dela = $('#l-dela');
+  if (dela) dela.onclick = async () => {
+    try { if (navigator.share) return await navigator.share({ title: APP.namn, text: AT.delaText(code) }); } catch (e) { if (e?.name === 'AbortError') return; }
+    navigator.clipboard?.writeText(AT.delaText(code)).then(() => UI.toast(AT.kopierad, 'good'), () => {});
+  };
   const st = $('#l-start');
   if (st) st.onclick = () => { lobbyState = null; start(L.mod, L.opts); };
 }
@@ -736,7 +753,46 @@ window.addEventListener('beforeunload', () => {
 });
 document.fonts?.ready.then(() => { hudDirty = true; });
 
-renderMenu().then(() => {
+// ---------- appen: api till core/ui-app.js ----------
+const senasteAr = (mod) => {
+  const last = +store.get('pixelverkstan_last_' + mod.id);
+  return last && readSave(mod.id, last, mod.lastYear) ? last : null;
+};
+// fortsätt senaste sparningen – eller ett nytt spel från första öppna startåret (1983)
+function appFortsatt(extra = {}) {
+  const mod = mainShop(), y = senasteAr(mod) || KA.startarUpplasta(mod.startYears || [])[0] || mod.startYears?.[0]?.year;
+  if (!y) return Promise.resolve();
+  store.set('pixelverkstan_last_' + mod.id, y);
+  return start(mod, readSave(mod.id, y, mod.lastYear) ? { slot: y, startYear: y, ...extra } : { fresh: true, startYear: y, slot: y, ...extra });
+}
+// lämnar det egna spelet (sparat) innan man går med i en kompis rum
+function lamnaEgetSpel() {
+  if (!game || coop) return;
+  game.save(); build.order = null; arcade = null; game = null; floor = null; build = null;
+  UI.closeModal(); show('menu');
+}
+if (APPLAGE) UIA.init({
+  game: () => game,
+  net: () => net,
+  coopHost: () => coop instanceof CoopHost,
+  senaste: () => {
+    const mod = mainShop(), y = mod && senasteAr(mod);
+    const sv = y && readSave(mod.id, y, mod.lastYear);
+    return sv ? { year: sv.year, money: sv.money, lokalNamn: mod.fit?.LOKAL_NAME?.[mod.fit?.lokalOf ? mod.fit.lokalOf(sv.fit || {}) : 1] || '' } : null;
+  },
+  fortsatt: () => appFortsatt(),
+  valjAr: () => { const mod = mainShop(); chooseStartYear(mod, (opts) => start(mod, opts)); },
+  oppnaGava: async () => { if (game) return KUI.openGava(game); await appFortsatt({ gava: true }); },
+  oppnaKarriar: async () => { if (!game) await appFortsatt(); if (game) KUI.openKarriar(game); },
+  avatar: (tillbaka) => AV?.openAvatarPicker?.({ title: '🧑 Mina avatarer', text: 'Välj vem som spelar, ändra en avatar eller skapa en ny.', onPick: tillbaka, onCancel: tillbaka }),
+  namn: () => AV?.loadAvatar?.().name || '',
+  hostRoom: () => { if (coop) return UI.toast(AT.lamnaForst, ''); const mod = mainShop(); requireName(() => chooseStartYear(mod, (opts) => { lamnaEgetSpel(); hostRoom(mod, opts); }, '👥 Vilket spel vill ni köra?')); },
+  joinRoom: (kod) => { if (coop) return UI.toast(AT.lamnaForst, ''); requireName(() => { lamnaEgetSpel(); joinRoom(kod); }); },
+});
+// appen: första starten går rakt in i spelet (1983, Källarhålan, de guidade kunderna) – startskärmen kommer sedan
+const forstaAppstart = APPLAGE && !store.get('pixelverkstan_app_startad') && !hasAnySave() && !new URLSearchParams(location.search).get('rum');
+if (APPLAGE) store.set('pixelverkstan_app_startad', '1');
+(forstaAppstart ? (migrateSaves(), appFortsatt()) : renderMenu()).then(() => {
   // inbjudningslänk: ?rum=ABCD
   const room = cleanCode(new URLSearchParams(location.search).get('rum'));
   if (room.length === 4) requireName(() => joinRoom(room));
