@@ -151,8 +151,10 @@ async function info() {
   }
   // åldersgräns: varje fält uttryckligen (en ny app har null överallt). Ja/nej → false, grader → NONE ⇒ 4+.
   // Spelet: ingen reklam, inget våld, inga hasardspel, inga lådor med slump (köpen ger alltid samma sak), ingen fri
-  // webbläsare. MEN samarbetsläget har en chatt (fritext ≤ 80 tecken, main.js sendChat) mellan spelarna i samma rum
-  // (fyra bokstäver som värden delar) – därför messagingAndChat = true. Inget sparas av servern (reläet skickar bara vidare).
+  // webbläsare. Samarbetsläget har sedan 2026-12-13 bara snabbfraser (core/snabbfraser.js: färdiga fraser + pixelemojis,
+  // ingen fritext, bara en nyckel går över nätet) mellan spelarna i samma rum, plus blockering. Det är fortfarande ett sätt
+  // för spelarna att kommunicera med varandra, så messagingAndChat = true står kvar (det ärliga svaret; Pixelcity har
+  // samma svar och är 4+). userGeneratedContent = false: inget fritt innehåll delas – namnen filtreras (namnfilter.js).
   const ald = await call('GET', `/v1/appInfos/${i.id}/ageRatingDeclaration`);
   const a = ald.data.attributes, ny = {};
   const JANEJ = ['messagingAndChat', 'gambling', 'parentalControls', 'advertising', 'healthOrWellnessTopics', 'unrestrictedWebAccess', 'lootBox', 'socialMedia', 'ageAssurance', 'userGeneratedContent', 'socialMediaAgeRestricted'];
@@ -163,7 +165,7 @@ async function info() {
     if (k in ny || ['kidsAgeBand', 'ageRatingOverride', 'ageRatingOverrideV2', 'koreaAgeRatingOverride', 'developerAgeRatingInfoUrl'].includes(k)) continue;
     if (typeof v === 'boolean') ny[k] = false; else if (typeof v === 'string' && /^(NONE|INFREQUENT_OR_MILD|FREQUENT_OR_INTENSE|INFREQUENT_MILD|FREQUENT_INTENSE)$/.test(v)) ny[k] = 'NONE';
   }
-  ny.messagingAndChat = true;   // chatten i samarbetsläget (se ovan) – Pixelcity har samma svar och är 4+
+  ny.messagingAndChat = true;   // snabbfraserna i samarbetsläget (se ovan) – Pixelcity har samma svar och är 4+
   // nya frågor 2026 (null även på godkända appar): ingen dejting, ingen delad position. Vägrar Apple dem: utan dem.
   const nya = { datingAndRelationships: false, sharedLocation: false };
   try {
