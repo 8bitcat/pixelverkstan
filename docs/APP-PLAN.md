@@ -23,6 +23,16 @@ grundreglerna (`memory/feedback_ios-appar-grundregler.md`), `D:\GamesProjects\SP
   staden (i dag en i `core/rival.js`) med marknadsandel, topplista i Karriären, drag som priskrig/öppnar filial,
   och man kan gå om dem en i taget (mål i progressionen).
 
+## Carls tillägg 2026-12-13 (kväll)
+
+- «Rita allt du behöver»: all ny grafik ritas i pixelstil (skillen pixel-fable), inget lånat.
+- «Skapa musik, ställ dig i kön»: AI-musik och -ljud (`ai-ljud/gen_cst_*.py`, kön i `_lock/KO.md`), ljudsystemet `js/core/ljud.js`.
+- «Tydliga progressioner så man arbetar sig igenom flera årtionden»: varje årtionde ska ha egna mål och upplåsningar.
+- «Gör så att du kan ha en större affär»: fler och större lokaler efter Megastore (t.ex. varuhus, kedja med filialer).
+- «Man ska inte behöva skruva ihop varje dator längre fram – man ska kunna sälja färdigbyggda, men då tjänar man mycket mindre»:
+  färdigbyggda datorer (påhittade märken i OEM-stil) köps hos grossisten och säljs över disk med låg marginal. De låses upp
+  längre fram i progressionen, och personal kan sköta flödet.
+
 ## Progressionsbanorna (det spelaren alltid ser)
 
 1. **Tidslinjen** 1983 → 2026: år för år, med «släpps nästa år» (nya delar, konsoler, Windows-versioner) så man
