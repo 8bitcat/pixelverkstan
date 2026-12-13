@@ -158,4 +158,12 @@
   .build-top #build-guide.open .guide { position: absolute; left: 60px; right: 60px; top: 4px; z-index: 30; width: auto; }
   .build-top #build-guide.open .guide-txt { -webkit-line-clamp: unset; display: block; }
   body[data-screen="build"] #chatlog { left: calc(var(--bk) + 12px + var(--sa-l)); bottom: 8px; }
+
+  /* Karriären: målet överst blir en rad och «Sedan» göms (målen står också i HUD:en), så att flikens innehåll syns direkt */
+  .kar-dlg .kar-nasta { padding: 3px 8px; gap: 8px; box-shadow: 2px 2px 0 var(--ink); }
+  .kar-dlg .kar-nasta canvas { width: 30px !important; height: auto !important; }
+  .kar-dlg .kar-nasta small { display: none; }
+  .kar-dlg .kar-nasta b { font-size: 17px; }
+  .kar-dlg .kar-sedan { display: none; }
+  .kar-dlg .kar-tabs { margin-top: 6px; }
 }
