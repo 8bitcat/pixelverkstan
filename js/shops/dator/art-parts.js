@@ -1,5 +1,5 @@
 // Pixelgrafik för komponenterna som monteras: CPU, kylare, RAM, lagring, grafikkort, ljudkort,
-// disketter/optiska enheter, nätagg, fläktar och skruvar – 1983–2026.
+// disketter/optiska enheter, nätagg, fläktar och skruvar – 1983–2036.
 //
 // ANKARE – alla draw*(R, p, o) tar valfritt o.at = [u, v, z] och ritar relativt det. Utan o.at
 // används byggvyns nuvarande platser (G i geom.js), så gamla anrop fungerar oförändrat.
@@ -53,7 +53,7 @@ export function cpuKind(p) {
   if (s === 'SocketA') return 'die';
   if (s === 'Socket423' || s === 'Socket478') return 'p4';
   if (s === 'TR4' || s === 'sTRX4') return 'tr';
-  if (pkg === 'am-lga' || s === 'AM5') return 'am-lga';
+  if (pkg === 'am-lga' || s === 'AM5' || s === 'AM6') return 'am-lga';
   if (pkg === 'lga' || s.startsWith('LGA')) return 'lga';
   if (pkg === 'am-pga') return 'am-pga';
   if (pkg === 'pga') return 'p5';
@@ -96,7 +96,7 @@ function cpuIhs(R, p, o, at, k) {
   const intel = k === 'lga' || k === 'p4' || (k !== 'am-pga' && k !== 'am-lga' && k !== 'tr' && L.brand === 'intel');
   let hu = 1.55, hv = 1.55;
   if (k === 'lga') {
-    if (!s || s === 'LGA1700' || s === 'LGA1851') { hu = 1.35; hv = 1.65; }
+    if (!s || s === 'LGA1700' || s === 'LGA1851' || s === 'LGA2000') { hu = 1.35; hv = 1.65; }
     else if (s === 'LGA2011' || s === 'LGA2011v3' || s === 'LGA2066') { hu = 1.8; hv = 1.6; }
     else if (s === 'LGA1366') { hu = 1.45; hv = 1.6; }
     else { hu = 1.35; hv = 1.35; }
@@ -118,7 +118,7 @@ function cpuIhs(R, p, o, at, k) {
   R.box(cu - hu + e1, cu + hu - e1, cv - hv + e1, cv + hv - e1, z + 0.25, z + 0.31, (f, x, y, W, H) => {
     if (f !== 'top') return shade(nick, 0.8);
     if (k === 'am-lga' && (x < 0.3 || x > W - 0.3) && y > 0.5 && y < H - 0.5) { const sm = smd(x, y, 0.85, 0.11); return sm >= 0 ? sm : sub; }
-    if (k === 'lga' && (!s || s === 'LGA1700' || s === 'LGA1851') && (y < 0.22 || y > H - 0.22) && (x < W * 0.28 || x > W * 0.72)) { const sm = smd(x, y, 0.7, 0.11); return sm >= 0 ? sm : sub; }
+    if (k === 'lga' && (!s || s === 'LGA1700' || s === 'LGA1851' || s === 'LGA2000') && (y < 0.22 || y > H - 0.22) && (x < W * 0.28 || x > W * 0.72)) { const sm = smd(x, y, 0.7, 0.11); return sm >= 0 ? sm : sub; }
     if (!intel && !inRound(x, y, 0, 0, W, H, 0.22)) return sub;
     return brushed(shade(nick, x < 0.04 || y < 0.04 ? 1.1 : 0.9), x, y);
   }, id);
@@ -594,6 +594,7 @@ const RAMT = {
   DDR3: { len: 6.4, h: 1.95, key: [0.4], pitch: 0.052, chips: 8, cw: 0.5, ch: 0.62 },
   DDR4: { len: 6.4, h: 2.05, key: [0.52], pitch: 0.044, chips: 8, cw: 0.46, ch: 0.64, bow: true },
   DDR5: { len: 6.4, h: 2.05, key: [0.47], pitch: 0.044, chips: 8, cw: 0.46, ch: 0.64, pmic: true },
+  DDR6: { len: 6.4, h: 2.1, key: [0.43], pitch: 0.04, chips: 8, cw: 0.46, ch: 0.64, pmic: true },   // framtiden: som DDR5, annat nyckelspår
 };
 const RAM_H = { spreader: 2.25, fury: 2.75, lpx: 2.0, rgbbar: 2.75, trident: 2.75, dominator: 3.3, ballistix: 2.45, hyperx: 2.4, ripjaws: 2.75 };
 
@@ -646,7 +647,7 @@ function ramBare(R, p, o, [su, sv, z], T, ecc, si) {
   const n = ecc ? T.chips + 1 : T.chips, left = T.simm ? 0.25 : 0.85, right = T.simm ? 0.25 : 0.2;
   const step = (T.len - left - right) / n;
   const cz0 = zb + 0.45, cz1 = cz0 + T.ch;
-  const bmA = TB(T.simm ? 'TMS44C256' : p.type === 'SDR' ? 'KM48S8030' : /DDR[45]/.test(p.type) ? 'H5AN8G8N' : 'HY5DU561', 10), bmB = TB('-70  9612', 10);   // i18n-ok
+  const bmA = TB(T.simm ? 'TMS44C256' : p.type === 'SDR' ? 'KM48S8030' : /DDR[456]/.test(p.type) ? (p.type === 'DDR6' ? 'H6CN16G8N' : 'H5AN8G8N') : 'HY5DU561', 10), bmB = TB('-70  9612', 10);   // i18n-ok
   for (let i = 0; i < n; i++) {
     const X0 = left + i * step + (step - T.cw) / 2;
     const cv1 = v1 - X0, cv0 = cv1 - T.cw;     // X speglat mot v

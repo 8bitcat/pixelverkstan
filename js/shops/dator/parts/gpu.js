@@ -1,11 +1,11 @@
-// Grafikkort 1983–2026 – riktiga produkter, svenska butikspriser det året.
+// Grafikkort 1983–2036 – riktiga produkter (2027–2036: påhittade efterföljare, sist i filen), svenska butikspriser det året.
 // Äldre kort (1983–2006) är handskrivna rader; moderna PCIe-kort genereras
 // från en kretstabell (pris, TDP, minne) × tillverkarnas riktiga serier.
-import { SEK_PER_USD } from './canon.js';
+import { SEK_PER_USD, LAST_YEAR } from './canon.js';
 
 const G = [];
 const seen = new Set();
-const rate = (y) => SEK_PER_USD[Math.min(2026, Math.max(1983, y))];
+const rate = (y) => SEK_PER_USD[Math.min(LAST_YEAR, Math.max(1983, y))];
 // USD-lanseringspris → svenska kronor inkl. moms det året (avrundat till tior)
 const kr = (usd, y) => Math.max(50, Math.round((usd * rate(y) * 1.25) / 10) * 10);
 const slug = (s) => s.toLowerCase()
@@ -532,7 +532,7 @@ function gen(lb, out0, chips, lines, pcbFn = oldPcb) {
     for (const k of keys) {
       const c = C[k];
       if (!c) throw new Error(`gpu.js: okänd krets ${k} (${s.b})`);   // i18n-ok
-      const year = Math.max(c.y, s.y0 || 0), until = Math.min(c.u, s.u1 || 2026);
+      const year = Math.max(c.y, s.y0 || 0), until = Math.min(c.u, s.u1 || LAST_YEAR);
       if (year > until) continue;
       const style = s.st || c.st || 'dual';
       const fans = s.f ?? c.f ?? (style === 'triple' || style === 'astral' ? 3 : style === 'dual' || style === 'fe' ? 2 : style === 'agp-heatsink' ? 0 : 1);
@@ -1469,6 +1469,109 @@ gen('intel', ['HDMI', 'DP'], {
   S('Sparkle', (c) => `Sparkle ${c.l} GUARDIAN OC`, 'dual', 2, '#2a2b2f', '#9aa4ae', 'b570', { k: 1.0 }),   // i18n-ok
   S('Acer', (c) => `Acer Predator BiFrost ${c.L} OC`, 'dual', 2, '#1c1d20', '#3ab0d8', 'a750 a770', { k: 1.05, rgb: true }),   // i18n-ok
 ], () => PCB.black);
+
+// ================= Framtiden 2027–2036 (docs/FRAMTIDEN.md) =================
+// Påhittade generationer från de riktiga tillverkarna: GeForce RTX 60/70/80, Radeon RX 10000/11000/12000 och
+// Intel Arc C/D/E. Samma «PCIe»-buss och samma 12V-2x6-kontakt som i dag.
+const NV_FUT = (g) => [
+  { ...FE, only: `rtx${g}70 rtx${g}80 rtx${g}90`, col: '#a3a8ad', len: 2 },
+  S('ASUS', (c) => `ASUS ROG Astral ${c.L} OC`, 'astral', 4, '#15161a', '#c9323a', `rtx${g}70ti rtx${g}80 rtx${g}90`, { k: 1.4, rgb: true }),   // i18n-ok
+  S('ASUS', (c) => `ASUS TUF Gaming ${c.L} OC`, 'triple', 3, '#2a2b2e', '#d8b24a', `rtx${g}60ti rtx${g}70 rtx${g}70ti rtx${g}80`, { k: 1.15, rgb: true }),   // i18n-ok
+  S('ASUS', (c) => `ASUS Dual ${c.L} OC`, 'dual', 2, '#2b2d31', '#c0c6cc', `rtx${g}50 rtx${g}60 rtx${g}60ti`, { k: 1.04 }),   // i18n-ok
+  S('MSI', (c) => `MSI ${c.L} GAMING TRIO OC`, 'triple', 3, '#26282c', '#b8bcc2', `rtx${g}60ti rtx${g}70 rtx${g}70ti rtx${g}80 rtx${g}90`, { k: 1.12, rgb: true }),
+  S('MSI', (c) => `MSI ${c.L} SUPRIM SOC`, 'triple', 3, '#3a3b3f', '#b8bcc2', `rtx${g}80 rtx${g}90`, { k: 1.28, rgb: true }),
+  S('MSI', (c) => `MSI ${c.L} VENTUS 2X OC`, 'dual', 2, '#2a2b2f', '#9aa4ae', `rtx${g}50 rtx${g}60 rtx${g}60ti rtx${g}70`, { k: 1.02 }),
+  S('Gigabyte', (c) => `Gigabyte ${c.l} GAMING OC ${c.g}G`, 'triple', 3, '#26282c', '#e07a2e', `rtx${g}60 rtx${g}60ti rtx${g}70 rtx${g}70ti rtx${g}80 rtx${g}90`, { k: 1.08, rgb: true }),   // i18n-ok
+  S('Gigabyte', (c) => `Gigabyte ${c.l} WINDFORCE OC ${c.g}G`, 'triple', 3, '#2b2e33', '#9aa4ae', `rtx${g}50 rtx${g}60 rtx${g}60ti rtx${g}70`, { k: 1.0 }),   // i18n-ok
+  S('Zotac', (c) => `Zotac Gaming ${c.L} Twin Edge OC`, 'dual', 2, '#26282c', '#e8c030', `rtx${g}50 rtx${g}60 rtx${g}60ti`, { k: 1.02 }),   // i18n-ok
+  S('Zotac', (c) => `Zotac Gaming ${c.L} AMP Extreme INFINITY`, 'triple', 3, '#26282c', '#e8c030', `rtx${g}70ti rtx${g}80 rtx${g}90`, { k: 1.2, rgb: true }),   // i18n-ok
+  S('PNY', (c) => `PNY ${c.L} OC Triple Fan`, 'triple', 3, '#1f2023', '#76b900', `rtx${g}70 rtx${g}70ti rtx${g}80`, { k: 1.02 }),   // i18n-ok
+  S('Palit', (c) => `Palit ${c.L} GamingPro OC`, 'triple', 3, '#26282c', '#3a8fd8', `rtx${g}60ti rtx${g}70 rtx${g}70ti rtx${g}80`, { k: 1.04, rgb: true }),   // i18n-ok
+];
+// [namn, år, sista år, USD, segment, watt, kontakt, VRAM MB, extra]
+gen('nvidia', ['HDMI', 'DP'], {
+  rtx6050: ['GeForce RTX 6050', 2027, 2030, 269, 1, 130, 'pcie8', 8192, {}],
+  rtx6060: ['GeForce RTX 6060', 2027, 2030, 329, 2, 150, 'pcie8', 12288, {}],
+  rtx6060ti: ['GeForce RTX 6060 Ti', 2027, 2030, 449, 3, 190, 'pcie8', 16384, {}],
+  rtx6070: ['GeForce RTX 6070', 2027, 2030, 599, 3, 250, '12vhpwr', 16384, {}],
+  rtx6070ti: ['GeForce RTX 6070 Ti', 2027, 2030, 799, 4, 300, '12vhpwr', 20480, { len: 3 }],
+  rtx6080: ['GeForce RTX 6080', 2027, 2030, 1099, 5, 360, '12vhpwr', 24576, { len: 3 }],
+  rtx6090: ['GeForce RTX 6090', 2027, 2030, 2199, 5, 575, '12vhpwr', 49152, { len: 3 }],
+}, NV_FUT('60'), () => PCB.black);
+gen('nvidia', ['HDMI', 'DP'], {
+  rtx7050: ['GeForce RTX 7050', 2030, 2033, 279, 1, 130, 'pcie8', 12288, {}],
+  rtx7060: ['GeForce RTX 7060', 2030, 2033, 349, 2, 150, 'pcie8', 16384, {}],
+  rtx7060ti: ['GeForce RTX 7060 Ti', 2030, 2033, 469, 3, 190, 'pcie8', 16384, {}],
+  rtx7070: ['GeForce RTX 7070', 2030, 2033, 629, 3, 250, '12vhpwr', 20480, {}],
+  rtx7070ti: ['GeForce RTX 7070 Ti', 2030, 2033, 849, 4, 300, '12vhpwr', 24576, { len: 3 }],
+  rtx7080: ['GeForce RTX 7080', 2030, 2033, 1199, 5, 380, '12vhpwr', 32768, { len: 3 }],
+  rtx7090: ['GeForce RTX 7090', 2030, 2033, 2299, 5, 600, '12vhpwr', 65536, { len: 3 }],
+}, NV_FUT('70'), () => PCB.black);
+gen('nvidia', ['HDMI', 'DP'], {
+  rtx8050: ['GeForce RTX 8050', 2033, 2036, 289, 1, 130, 'pcie8', 16384, {}],
+  rtx8060: ['GeForce RTX 8060', 2033, 2036, 369, 2, 150, 'pcie8', 16384, {}],
+  rtx8060ti: ['GeForce RTX 8060 Ti', 2033, 2036, 489, 3, 190, 'pcie8', 24576, {}],
+  rtx8070: ['GeForce RTX 8070', 2033, 2036, 659, 3, 250, '12vhpwr', 24576, {}],
+  rtx8070ti: ['GeForce RTX 8070 Ti', 2033, 2036, 899, 4, 300, '12vhpwr', 32768, { len: 3 }],
+  rtx8080: ['GeForce RTX 8080', 2033, 2036, 1249, 5, 380, '12vhpwr', 32768, { len: 3 }],
+  rtx8090: ['GeForce RTX 8090', 2033, 2036, 2399, 5, 600, '12vhpwr', 98304, { len: 3 }],
+}, NV_FUT('80'), () => PCB.black);
+
+const AMD_FUT = (g) => [
+  S('Sapphire', (c) => `Sapphire PULSE AMD ${c.L}`, 'dual', 2, '#2a2c30', '#c9323a', `rx${g}60 rx${g}60xt rx${g}70 rx${g}70xt`, { k: 1.02 }),   // i18n-ok
+  S('Sapphire', (c) => `Sapphire NITRO+ AMD ${c.L}`, 'triple', 3, '#1d1e21', '#3a8fd8', `rx${g}70 rx${g}70xt rx${g}90xt`, { k: 1.15, rgb: true, pw: '12vhpwr' }),   // i18n-ok
+  S('PowerColor', (c) => `PowerColor Red Devil ${c.L}`, 'triple', 3, '#1c1c1f', '#c9323a', `rx${g}70xt rx${g}90xt`, { k: 1.12, rgb: true }),   // i18n-ok
+  S('PowerColor', (c) => `PowerColor Hellhound ${c.L}`, 'triple', 3, '#232428', '#3a8fd8', `rx${g}60xt rx${g}70 rx${g}70xt`, { k: 1.04, rgb: true }),   // i18n-ok
+  S('PowerColor', (c) => `PowerColor Reaper ${c.L}`, 'dual', 2, '#2a2b2f', '#9aa4ae', `rx${g}50 rx${g}60 rx${g}60xt`, { k: 1.0 }),   // i18n-ok
+  S('XFX', (c) => `XFX Swift AMD ${c.L}`, 'triple', 3, '#2e3035', '#b8bcc2', `rx${g}50 rx${g}60xt rx${g}70 rx${g}70xt`, { k: 1.02 }),   // i18n-ok
+  S('ASRock', (c) => `ASRock ${c.L} Steel Legend`, 'triple', 3, '#e9e9e6', '#9aa4ae', `rx${g}60xt rx${g}70 rx${g}70xt`, { k: 1.04, rgb: true }),   // i18n-ok
+  S('ASRock', (c) => `ASRock ${c.L} Taichi OC`, 'triple', 3, '#26282c', '#d8b24a', `rx${g}70xt rx${g}90xt`, { k: 1.15, rgb: true, pw: '12vhpwr' }),   // i18n-ok
+];
+gen('amd', ['HDMI', 'DP'], {
+  rx10050: ['Radeon RX 10050', 2028, 2031, 229, 1, 130, 'pcie8', 8192, {}],
+  rx10060: ['Radeon RX 10060', 2028, 2031, 299, 2, 160, 'pcie8', 12288, {}],
+  rx10060xt: ['Radeon RX 10060 XT', 2028, 2031, 379, 3, 190, 'pcie8', 16384, {}],
+  rx10070: ['Radeon RX 10070', 2028, 2031, 549, 3, 240, '2xpcie8', 16384, { len: 3 }],
+  rx10070xt: ['Radeon RX 10070 XT', 2028, 2031, 649, 4, 310, '2xpcie8', 20480, { len: 3 }],
+  rx10090xt: ['Radeon RX 10090 XT', 2028, 2031, 999, 5, 400, '12vhpwr', 32768, { len: 3 }],
+}, AMD_FUT('100'), () => PCB.black);
+gen('amd', ['HDMI', 'DP'], {
+  rx11050: ['Radeon RX 11050', 2031, 2034, 239, 1, 130, 'pcie8', 12288, {}],
+  rx11060: ['Radeon RX 11060', 2031, 2034, 319, 2, 160, 'pcie8', 16384, {}],
+  rx11060xt: ['Radeon RX 11060 XT', 2031, 2034, 399, 3, 190, 'pcie8', 16384, {}],
+  rx11070: ['Radeon RX 11070', 2031, 2034, 569, 3, 240, '2xpcie8', 20480, { len: 3 }],
+  rx11070xt: ['Radeon RX 11070 XT', 2031, 2034, 679, 4, 310, '2xpcie8', 24576, { len: 3 }],
+  rx11090xt: ['Radeon RX 11090 XT', 2031, 2034, 1049, 5, 420, '12vhpwr', 32768, { len: 3 }],
+}, AMD_FUT('110'), () => PCB.black);
+gen('amd', ['HDMI', 'DP'], {
+  rx12050: ['Radeon RX 12050', 2034, 2036, 249, 1, 130, 'pcie8', 16384, {}],
+  rx12060: ['Radeon RX 12060', 2034, 2036, 329, 2, 160, 'pcie8', 16384, {}],
+  rx12060xt: ['Radeon RX 12060 XT', 2034, 2036, 419, 3, 190, 'pcie8', 24576, {}],
+  rx12070: ['Radeon RX 12070', 2034, 2036, 589, 3, 240, '2xpcie8', 24576, { len: 3 }],
+  rx12070xt: ['Radeon RX 12070 XT', 2034, 2036, 699, 4, 310, '2xpcie8', 32768, { len: 3 }],
+  rx12090xt: ['Radeon RX 12090 XT', 2034, 2036, 1099, 5, 420, '12vhpwr', 49152, { len: 3 }],
+}, AMD_FUT('120'), () => PCB.black);
+
+const ARC_FUT = (g) => [
+  S('Intel', (c) => `${c.L} Limited Edition`, 'dual', 2, '#1d1e21', '#c0c6cc', `${g}580 ${g}770`, { k: 1 }),   // i18n-ok
+  S('ASRock', (c) => `ASRock ${c.l} Challenger OC`, 'dual', 2, '#2a2b2f', '#9aa4ae', `${g}380 ${g}580 ${g}770`, { k: 1.0 }),   // i18n-ok
+  S('Sparkle', (c) => `Sparkle ${c.L} TITAN OC`, 'triple', 3, '#2a2b2f', '#3a8fd8', `${g}580 ${g}770`, { k: 1.05, rgb: true }),   // i18n-ok
+];
+gen('intel', ['HDMI', 'DP'], {
+  c380: ['Intel Arc C380', 2027, 2030, 149, 1, 90, 'pcie8', 8192, {}],
+  c580: ['Intel Arc C580', 2027, 2030, 259, 2, 180, 'pcie8', 12288, {}],
+  c770: ['Intel Arc C770', 2027, 2030, 379, 3, 225, '2xpcie8', 16384, {}],
+}, ARC_FUT('c'), () => PCB.black);
+gen('intel', ['HDMI', 'DP'], {
+  d380: ['Intel Arc D380', 2030, 2033, 159, 1, 90, 'pcie8', 12288, {}],
+  d580: ['Intel Arc D580', 2030, 2033, 269, 2, 180, 'pcie8', 16384, {}],
+  d770: ['Intel Arc D770', 2030, 2033, 399, 3, 225, '2xpcie8', 20480, {}],
+}, ARC_FUT('d'), () => PCB.black);
+gen('intel', ['HDMI', 'DP'], {
+  e380: ['Intel Arc E380', 2033, 2036, 169, 1, 90, 'pcie8', 16384, {}],
+  e580: ['Intel Arc E580', 2033, 2036, 279, 2, 180, 'pcie8', 16384, {}],
+  e770: ['Intel Arc E770', 2033, 2036, 419, 3, 225, '2xpcie8', 24576, {}],
+}, ARC_FUT('e'), () => PCB.black);
 
 for (const n of Object.keys(LEG)) if (!legacyUsed.has(n)) throw new Error('gpu.js: saknar befintligt kort ' + n);
 

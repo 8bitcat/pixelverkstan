@@ -1,4 +1,4 @@
-// Moderkort 1983–2026 – riktiga kort från IBM, DTK, AMI, Micronics, Mylex, ASUS, Abit, MSI,
+// Moderkort 1983–2036 – riktiga kort från IBM, DTK, AMI, Micronics, Mylex, ASUS, Abit, MSI,
 // Gigabyte, DFI, EPoX, Soyo, Tyan, Intel, Supermicro, ASRock, EVGA, Biostar, Foxconn m.fl.
 // Genereras ur tabeller per plattform (sockel + kretsuppsättning).
 //
@@ -14,7 +14,7 @@
 // video = grafik i kretsuppsättningen (i810, 865G, 780G …) – processorgrafik (APU/iGPU) räknas på CPU:n.
 // pcie = antal PCIe-platser (x1 + x16). EISA-platser räknas som isa16. i850-kort (RDRAM) har ram 'SDR'
 // eftersom kanon saknar RDRAM.
-import { SEK_PER_USD, SOCKETS } from './canon.js';
+import { SEK_PER_USD, SOCKETS, LAST_YEAR } from './canon.js';
 
 const P = [];
 const IDS = new Set();
@@ -82,7 +82,7 @@ function G(d, rows) {
     const st = new Set(d.st || []);
     for (const [flag, k] of [['ide', 'IDE'], ['sata', 'SATA'], ['n', 'NVMe']]) { if (has(flag)) st.add(k); if (has('-' + flag)) st.delete(k); }
     const u = F.find((t) => /^u\d{4}$/.test(t));
-    const until = Math.max(year, Math.min(2026, u ? +u.slice(1) : Math.min(end, year + (d.life ?? 3))));
+    const until = Math.max(year, Math.min(LAST_YEAR, u ? +u.slice(1) : Math.min(end, year + (d.life ?? 3))));
     let power = has('p20') ? 'ATX20' : has('p24') ? 'ATX24' : d.pw;
     if (AT_FORMS.includes(form)) power = 'AT'; else if (power === 'AT') power = 'ATX20';
     const cpuPower = has('cp0') ? null : has('cp4') ? 'ATX12V4' : has('cp8') ? 'EPS8' : AT_FORMS.includes(form) ? null : d.cp ?? null;
@@ -1950,6 +1950,120 @@ G({ s: 'LGA1851', c: 'Z890', ram: 'DDR5', rs: 4, max: 196608, sl: '0/0/0/0/0/4',
   ['ASRock B860 Steel Legend WiFi', 2025, 220, 3, 'r u2026', { c: 'B860' }],
   ['ASRock B860M Pro RS WiFi', 2025, 160, 2, 'M u2026', { c: 'B860' }],
   ['ASRock B860I Lightning WiFi', 2025, 200, 3, 'I r u2026', { c: 'B860' }],
+]);
+
+// ===========================================================================
+// Framtiden 2027–2036 – påhittade kort från de riktiga tillverkarna (docs/FRAMTIDEN.md).
+// AM5 får 900-serien (2027), LGA2000 Z990 (2028, DDR5) → Z1090 (2030, DDR6) → Z1190 (2033),
+// AM6 X1070 (2029, DDR6) → X1170 (2032) → X1270 (2035). Budgetkort med DDR5 säljs till 2031.
+// ===========================================================================
+const NY = { rs: 4, sl: '0/0/0/0/0/4', slM: '0/0/0/0/0/3', slI: '0/0/0/0/0/1', st: ['SATA', 'NVMe'], fd: false, pw: 'ATX24', cp: 'EPS8', aud: true, f: 'ATX', life: 3 };
+
+// ================= AM5 – 900-serien för Ryzen 10000 (2027) =================
+G({ ...NY, s: 'AM5', c: 'X970E', ram: 'DDR5', max: 262144 }, [
+  ['ASUS ROG CROSSHAIR X970E HERO', 2027, 699, 5, 'r u2029'],
+  ['ASUS ROG STRIX X970E-E GAMING WIFI', 2027, 499, 5, 'r u2029'],
+  ['Gigabyte X970E AORUS MASTER', 2027, 549, 5, 'r u2029'],
+  ['MSI MAG X970 TOMAHAWK WIFI', 2027, 299, 4, 'r u2029', { c: 'X970' }],
+  ['ASRock X970 Steel Legend WiFi', 2027, 269, 4, 'r u2029', { c: 'X970' }],
+  ['ASUS TUF GAMING B950-PLUS WIFI', 2027, 229, 3, 'r u2029', { c: 'B950' }],
+  ['MSI PRO B950-P WIFI', 2027, 189, 3, 'u2029', { c: 'B950' }],
+  ['Gigabyte B950M AORUS ELITE WIFI7', 2027, 199, 3, 'M r u2029', { c: 'B950' }],
+  ['ASRock B950I Lightning WiFi', 2027, 219, 3, 'I r u2029', { c: 'B950' }],
+  ['ASUS PRIME B950M-A WIFI', 2027, 159, 2, 'M u2029', { c: 'B950' }],
+  ['MSI PRO B940M-A WIFI', 2028, 129, 1, 'M u2029', { c: 'B940', rs: 2 }],
+  ['Gigabyte B940M DS3H', 2028, 119, 1, 'M u2029', { c: 'B940', rs: 2 }],
+]);
+
+// ================= LGA 2000 – Core Ultra 400 (Z990, DDR5) =================
+G({ ...NY, s: 'LGA2000', c: 'Z990', ram: 'DDR5', max: 262144 }, [
+  ['ASUS ROG MAXIMUS Z990 HERO', 2028, 729, 5, 'r u2031'],
+  ['ASUS ROG STRIX Z990-F GAMING WIFI', 2028, 469, 5, 'r u2031'],
+  ['ASUS TUF GAMING Z990-PLUS WIFI', 2028, 309, 4, 'r u2031'],
+  ['MSI MPG Z990 CARBON WIFI', 2028, 499, 5, 'r u2031'],
+  ['MSI MAG Z990 TOMAHAWK WIFI', 2028, 339, 4, 'r u2031'],
+  ['Gigabyte Z990 AORUS ELITE WIFI7', 2028, 329, 4, 'r u2031'],
+  ['ASRock Z990 Taichi', 2028, 519, 5, 'r u2031'],
+  ['ASRock Z990I Nova WiFi', 2028, 399, 4, 'I r u2031'],
+  ['ASUS PRIME B960-PLUS WIFI', 2028, 199, 3, 'u2031', { c: 'B960' }],
+  ['MSI PRO B960-P WIFI', 2028, 179, 2, 'u2031', { c: 'B960' }],
+  ['Gigabyte B960M GAMING X WIFI6E', 2028, 169, 2, 'M u2031', { c: 'B960' }],
+  ['MSI MPG B960I EDGE WIFI', 2028, 249, 3, 'I r u2031', { c: 'B960' }],
+  ['ASRock B960M Pro RS WiFi', 2028, 159, 2, 'M u2031', { c: 'B960' }],
+  ['ASUS PRIME H910M-E', 2028, 109, 1, 'M u2031', { c: 'H910', rs: 2 }],
+  ['Gigabyte H910M DS3H', 2028, 115, 1, 'M u2031', { c: 'H910', rs: 2 }],
+]);
+
+// ================= LGA 2000 – Core Ultra 500/600 (Z1090, DDR6) =================
+G({ ...NY, s: 'LGA2000', c: 'Z1090', ram: 'DDR6', max: 262144 }, [
+  ['ASUS ROG MAXIMUS Z1090 HERO', 2030, 749, 5, 'r u2033'],
+  ['ASUS ROG STRIX Z1090-E GAMING WIFI', 2030, 529, 5, 'r u2033'],
+  ['ASUS TUF GAMING Z1090-PLUS WIFI', 2030, 319, 4, 'r u2033'],
+  ['MSI MEG Z1090 ACE', 2030, 699, 5, 'r u2033'],
+  ['MSI MAG Z1090 TOMAHAWK WIFI', 2030, 349, 4, 'r u2033'],
+  ['Gigabyte Z1090 AORUS PRO', 2030, 389, 4, 'r u2033'],
+  ['Gigabyte Z1090I AORUS ULTRA', 2030, 419, 4, 'I r u2033'],
+  ['ASRock Z1090 Steel Legend WiFi', 2030, 299, 4, 'r u2033'],
+  ['ASUS ROG STRIX B1060-A GAMING WIFI', 2030, 259, 3, 'r u2033', { c: 'B1060' }],
+  ['MSI PRO B1060-P WIFI', 2030, 189, 2, 'u2033', { c: 'B1060' }],
+  ['ASUS PRIME B1060M-A WIFI', 2030, 169, 2, 'M u2033', { c: 'B1060' }],
+  ['ASRock B1060I Lightning WiFi', 2030, 219, 3, 'I r u2033', { c: 'B1060' }],
+  ['MSI PRO H1010M-E', 2030, 115, 1, 'M u2033', { c: 'H1010', rs: 2 }],
+  ['ASRock H1010M-HDV', 2030, 105, 1, 'M u2033', { c: 'H1010', rs: 2 }],
+  ['Gigabyte B1060M D5 DS3H', 2030, 129, 1, 'M u2031', { c: 'B1060', ram: 'DDR5', max: 196608, rs: 2 }],
+]);
+G({ ...NY, s: 'LGA2000', c: 'Z1190', ram: 'DDR6', max: 524288 }, [
+  ['ASUS ROG MAXIMUS Z1190 HERO', 2033, 769, 5, 'r u2036'],
+  ['ASUS TUF GAMING Z1190-PLUS WIFI', 2033, 329, 4, 'r u2036'],
+  ['MSI MPG Z1190 CARBON WIFI', 2033, 529, 5, 'r u2036'],
+  ['MSI MAG Z1190 TOMAHAWK WIFI', 2033, 359, 4, 'r u2036'],
+  ['Gigabyte Z1190 AORUS ELITE WIFI8', 2033, 339, 4, 'r u2036'],
+  ['ASRock Z1190 Taichi', 2033, 549, 5, 'r u2036'],
+  ['ASUS PRIME B1160-PLUS WIFI', 2033, 209, 3, 'u2036', { c: 'B1160' }],
+  ['MSI PRO B1160M-A WIFI', 2033, 179, 2, 'M u2036', { c: 'B1160' }],
+  ['Gigabyte B1160I AORUS PRO ICE', 2033, 259, 3, 'I r u2036', { c: 'B1160' }],
+  ['ASRock B1160M Pro RS WiFi', 2033, 169, 2, 'M u2036', { c: 'B1160' }],
+  ['ASUS PRIME H1110M-E', 2033, 119, 1, 'M u2036', { c: 'H1110', rs: 2 }],
+  ['MSI PRO H1110M-B', 2034, 115, 1, 'M u2036', { c: 'H1110', rs: 2 }],
+]);
+
+// ================= AM6 – Ryzen 11000/12000 (X1070, DDR6) =================
+G({ ...NY, s: 'AM6', c: 'X1070E', ram: 'DDR6', max: 262144 }, [
+  ['ASUS ROG CROSSHAIR X1070E HERO', 2029, 749, 5, 'r u2032'],
+  ['ASUS ROG STRIX X1070E-F GAMING WIFI', 2029, 499, 5, 'r u2032'],
+  ['Gigabyte X1070E AORUS MASTER', 2029, 569, 5, 'r u2032'],
+  ['MSI MAG X1070 TOMAHAWK WIFI', 2029, 319, 4, 'r u2032', { c: 'X1070' }],
+  ['ASRock X1070 Steel Legend WiFi', 2029, 289, 4, 'r u2032', { c: 'X1070' }],
+  ['ASUS TUF GAMING B1050-PLUS WIFI', 2029, 239, 3, 'r u2032', { c: 'B1050' }],
+  ['MSI PRO B1050-P WIFI', 2029, 189, 2, 'u2032', { c: 'B1050' }],
+  ['Gigabyte B1050M AORUS ELITE WIFI7', 2029, 209, 3, 'M r u2032', { c: 'B1050' }],
+  ['ASUS ROG STRIX B1050-I GAMING WIFI', 2029, 299, 4, 'I r u2032', { c: 'B1050' }],
+  ['ASRock B1050M Pro RS WiFi', 2029, 169, 2, 'M u2032', { c: 'B1050' }],
+  ['MSI PRO A1020M-A', 2029, 119, 1, 'M u2032', { c: 'A1020', rs: 2 }],
+  ['ASRock A1020M-HDV', 2029, 109, 1, 'M u2032', { c: 'A1020', rs: 2 }],
+  ['Gigabyte B1050M D5 DS3H', 2029, 139, 1, 'M u2031', { c: 'B1050', ram: 'DDR5', max: 196608, rs: 2 }],
+  ['ASUS PRIME B1050M-K D5', 2029, 129, 1, 'M u2031', { c: 'B1050', ram: 'DDR5', max: 196608, rs: 2 }],
+]);
+G({ ...NY, s: 'AM6', c: 'X1170E', ram: 'DDR6', max: 524288 }, [
+  ['ASUS ROG CROSSHAIR X1170E HERO', 2032, 769, 5, 'r u2035'],
+  ['MSI MEG X1170E ACE', 2032, 699, 5, 'r u2035'],
+  ['Gigabyte X1170 AORUS ELITE WIFI8', 2032, 339, 4, 'r u2035', { c: 'X1170' }],
+  ['ASRock X1170 Taichi', 2032, 549, 5, 'r u2035', { c: 'X1170' }],
+  ['MSI MAG B1150 TOMAHAWK WIFI', 2032, 269, 4, 'r u2035', { c: 'B1150' }],
+  ['ASUS TUF GAMING B1150M-PLUS WIFI', 2032, 219, 3, 'M r u2035', { c: 'B1150' }],
+  ['Gigabyte B1150I AORUS PRO ICE', 2032, 259, 3, 'I r u2035', { c: 'B1150' }],
+  ['ASUS PRIME B1150-PLUS WIFI', 2032, 199, 2, 'u2035', { c: 'B1150' }],
+  ['MSI PRO A1120M-A', 2032, 119, 1, 'M u2035', { c: 'A1120', rs: 2 }],
+  ['ASRock A1120M Pro', 2032, 115, 1, 'M u2035', { c: 'A1120', rs: 2 }],
+]);
+G({ ...NY, s: 'AM6', c: 'X1270E', ram: 'DDR6', max: 524288 }, [
+  ['ASUS ROG CROSSHAIR X1270E HERO', 2035, 789, 5, 'r u2036'],
+  ['Gigabyte X1270E AORUS MASTER', 2035, 589, 5, 'r u2036'],
+  ['MSI MAG X1270 TOMAHAWK WIFI', 2035, 339, 4, 'r u2036', { c: 'X1270' }],
+  ['ASUS TUF GAMING B1250-PLUS WIFI', 2035, 249, 3, 'r u2036', { c: 'B1250' }],
+  ['ASRock B1250M Pro RS WiFi', 2035, 179, 2, 'M u2036', { c: 'B1250' }],
+  ['MSI MPG B1250I EDGE WIFI', 2035, 269, 3, 'I r u2036', { c: 'B1250' }],
+  ['Gigabyte A1220M DS3H', 2035, 125, 1, 'M u2036', { c: 'A1220', rs: 2 }],
 ]);
 
 export default P;

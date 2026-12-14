@@ -345,13 +345,13 @@ function drawSocket(R, mb, o, G, zt, id) {
     for (const pv of [7.0, 12.1]) R.box(cu - 0.45, cu + 0.45, pv, pv + 0.3, zt, zt + 2.6, (f, x, y) => f === 'top' ? 0x2a2a2a : (y < 0.2 ? 0x3a3a3a : 0x1a1a1a), id);
     return;
   }
-  const lga = sk.startsWith('LGA') && sk !== 'LGA775' ? true : sk === 'LGA775' || sk === 'AM5';
+  const lga = sk.startsWith('LGA') && sk !== 'LGA775' ? true : sk === 'LGA775' || sk === 'AM5' || sk === 'AM6';
   if (lga) {
     R.box(s.u0, s.u1, s.v0, s.v1, zt, zt + 0.15, (f, x, y, W, H) => {
       if (f !== 'top') return 0x7d828a;
       const e = 0.3;
       if (x < e || y < e || x > W - e || y > H - e) return (((x + y) * 4 | 0) % 7 === 0 ? 0xdadde1 : C.steel);
-      if (sk === 'AM5' && (x < 0.55 || x > W - 0.55) && y > 1 && y < H - 1) return 0x5b6068;
+      if ((sk === 'AM5' || sk === 'AM6') && (x < 0.55 || x > W - 0.55) && y > 1 && y < H - 1) return 0x5b6068;
       return ((x * 6 | 0) + (y * 6 | 0)) % 2 ? 0xc79a3a : 0x2c2e33;
     }, id);
     return;

@@ -1,8 +1,8 @@
-// Processorer 1983–2026 – riktiga desktop-CPU:er från Intel, AMD, NEC, Harris,
+// Processorer 1983–2036 – riktiga desktop-CPU:er från Intel, AMD, NEC, Harris,
 // Siemens, Cyrix, IBM, TI, UMC, IDT, VIA och Rise. Genereras ur tabeller per sockel.
 // Rad: [namn, år, sista säljår, MHz, kärnor, TDP W, lanseringspris USD, segment, extra?]
 // Pris = USD × SEK_PER_USD[år] × 1,25 (avrundat). TDP för 1980-talskretsar är uppskattad.
-import { SEK_PER_USD } from './canon.js';
+import { SEK_PER_USD, LAST_YEAR } from './canon.js';
 
 const P = [];
 const slug = (s) => s.toLowerCase().replace(/µ/g, 'u').replace(/\+/g, 'plus').replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, '');
@@ -18,7 +18,7 @@ function G(d, rows) {
     const fits = x.fits ?? d.fits;
     const p = {
       id: x.id ?? 'cpu-' + slug(name),
-      cat: 'cpu', name, brand: x.brand ?? d.brand, year, until: Math.max(year, Math.min(2026, until)),
+      cat: 'cpu', name, brand: x.brand ?? d.brand, year, until: Math.max(year, Math.min(LAST_YEAR, until)),
       cost: x.cost ?? sek(usd, year), tier, rgb: false,
       socket: x.socket ?? d.socket, mhz, cores, watt, igpu, needs: x.needs ?? d.needs,
       look: { brand: x.lb ?? d.lb, pkg: x.pkg ?? d.pkg, ...(x.look || {}) },
@@ -1387,6 +1387,81 @@ G({ socket: 'LGA1851', pkg: 'lga', needs: 'fan', brand: 'Intel', lb: 'intel', pr
   ['Core Ultra 7 265', 2025, 2026, 2400, 20, 65, 384, 3, { look: { ultra: true } }],
   ['Core Ultra 7 265F', 2025, 2026, 2400, 20, 65, 369, 3, { look: { ultra: true } }],
   ['Core Ultra 9 285', 2025, 2026, 2500, 24, 65, 549, 4, { look: { ultra: true } }],
+]);
+
+// ===========================================================================
+// Framtiden 2027–2036 – påhittade efterföljare (docs/FRAMTIDEN.md). Riktiga tillverkare, påhittade modeller.
+// AM5 får en sista generation (Ryzen 10000), LGA1851 en uppfräschning, sedan LGA2000 (Intel 2028–) och AM6 (AMD 2029–).
+// ===========================================================================
+const U = { look: { ultra: true } };
+G({ socket: 'LGA1851', pkg: 'lga', needs: 'fan', brand: 'Intel', lb: 'intel', pre: 'Intel ', igpu: 'noF' }, [
+  ['Core Ultra 5 255K', 2027, 2028, 4300, 14, 125, 299, 3, U],
+  ['Core Ultra 7 275K', 2027, 2028, 4000, 20, 125, 389, 4, U],
+  ['Core Ultra 9 295K', 2027, 2028, 3800, 24, 250, 579, 5, U],
+  ['Core Ultra 5 230F', 2027, 2028, 3400, 10, 65, 189, 2, U],
+]);
+G({ socket: 'AM5', pkg: 'am-lga', needs: 'fan', brand: 'AMD', lb: 'amd', pre: 'AMD ', igpu: 'noF' }, [
+  ['Ryzen 5 10500F', 2027, 2029, 3900, 6, 65, 169, 2],
+  ['Ryzen 5 10600X', 2027, 2029, 4200, 8, 105, 279, 3],
+  ['Ryzen 7 10700X', 2027, 2029, 4100, 12, 120, 389, 4],
+  ['Ryzen 7 10800X3D', 2027, 2029, 4300, 12, 120, 499, 4],
+  ['Ryzen 9 10900X', 2027, 2029, 4400, 18, 170, 549, 5],
+  ['Ryzen 9 10950X3D', 2027, 2029, 4300, 24, 170, 729, 5],
+  ['Ryzen 5 10400F', 2028, 2029, 3800, 6, 65, 129, 1],
+]);
+// LGA2000 – Core Ultra 400 (2028), 500 (2030), 600 (2032) och 700 (2034)
+G({ socket: 'LGA2000', pkg: 'lga', needs: 'fan', brand: 'Intel', lb: 'intel', pre: 'Intel ', igpu: 'noF' }, [
+  ['Core Ultra 3 405', 2028, 2031, 3600, 8, 60, 139, 1, U],
+  ['Core Ultra 5 425F', 2028, 2031, 3500, 14, 65, 219, 2, U],
+  ['Core Ultra 5 445', 2028, 2031, 3700, 16, 65, 259, 2, U],
+  ['Core Ultra 5 445K', 2028, 2031, 4400, 18, 125, 319, 3, U],
+  ['Core Ultra 7 465', 2028, 2031, 3000, 24, 65, 379, 3, U],
+  ['Core Ultra 7 465K', 2028, 2031, 4200, 28, 125, 419, 4, U],
+  ['Core Ultra 9 485K', 2028, 2031, 4000, 40, 250, 629, 5, U],
+  ['Core Ultra 3 505', 2030, 2033, 3700, 8, 60, 139, 1, U],
+  ['Core Ultra 5 525F', 2030, 2033, 3600, 16, 65, 219, 2, U],
+  ['Core Ultra 5 545', 2030, 2033, 3800, 18, 65, 259, 2, U],
+  ['Core Ultra 5 545K', 2030, 2033, 4600, 20, 125, 329, 3, U],
+  ['Core Ultra 7 565', 2030, 2033, 3100, 28, 65, 389, 3, U],
+  ['Core Ultra 7 565K', 2030, 2033, 4400, 32, 125, 429, 4, U],
+  ['Core Ultra 9 585K', 2030, 2033, 4200, 44, 250, 649, 5, U],
+  ['Core Ultra 3 605', 2032, 2035, 3800, 10, 60, 149, 1, U],
+  ['Core Ultra 5 625F', 2032, 2035, 3700, 18, 65, 229, 2, U],
+  ['Core Ultra 5 645K', 2032, 2035, 4800, 22, 125, 339, 3, U],
+  ['Core Ultra 7 665', 2032, 2035, 3300, 30, 65, 399, 3, U],
+  ['Core Ultra 7 665K', 2032, 2035, 4600, 36, 125, 449, 4, U],
+  ['Core Ultra 9 685K', 2032, 2035, 4400, 48, 250, 669, 5, U],
+  ['Core Ultra 3 705', 2034, 2036, 4000, 12, 60, 149, 1, U],
+  ['Core Ultra 5 725F', 2034, 2036, 3800, 20, 65, 229, 2, U],
+  ['Core Ultra 5 745K', 2034, 2036, 5000, 24, 125, 349, 3, U],
+  ['Core Ultra 7 765', 2034, 2036, 3500, 32, 65, 409, 3, U],
+  ['Core Ultra 7 765K', 2034, 2036, 4800, 40, 125, 459, 4, U],
+  ['Core Ultra 9 785K', 2034, 2036, 4600, 52, 250, 689, 5, U],
+]);
+// AM6 – Ryzen 11000 (2029), 12000 (2031), 13000 (2033) och 14000 (2035)
+G({ socket: 'AM6', pkg: 'am-lga', needs: 'fan', brand: 'AMD', lb: 'amd', pre: 'AMD ', igpu: 'noF' }, [
+  ['Ryzen 3 11300G', 2029, 2032, 3800, 6, 65, 129, 1],
+  ['Ryzen 5 11500F', 2029, 2032, 4000, 8, 65, 179, 2],
+  ['Ryzen 5 11600G', 2029, 2032, 4100, 8, 65, 229, 2],
+  ['Ryzen 5 11600X', 2029, 2032, 4400, 10, 105, 289, 3],
+  ['Ryzen 7 11700X', 2029, 2032, 4300, 16, 120, 399, 4],
+  ['Ryzen 7 11800X3D', 2029, 2032, 4400, 16, 120, 509, 4],
+  ['Ryzen 9 11950X3D', 2029, 2032, 4500, 32, 170, 749, 5],
+  ['Ryzen 3 12300G', 2031, 2034, 3900, 6, 65, 129, 1],
+  ['Ryzen 5 12500F', 2031, 2034, 4100, 10, 65, 179, 2],
+  ['Ryzen 5 12600X', 2031, 2034, 4600, 12, 105, 299, 3],
+  ['Ryzen 7 12700X', 2031, 2034, 4500, 16, 120, 399, 4],
+  ['Ryzen 7 12800X3D', 2031, 2034, 4600, 16, 120, 519, 4],
+  ['Ryzen 9 12950X3D', 2031, 2034, 4700, 32, 170, 769, 5],
+  ['Ryzen 3 13300G', 2033, 2036, 4000, 8, 65, 139, 1],
+  ['Ryzen 5 13500F', 2033, 2036, 4200, 10, 65, 189, 2],
+  ['Ryzen 5 13600X', 2033, 2036, 4800, 12, 105, 309, 3],
+  ['Ryzen 7 13700X', 2033, 2036, 4700, 20, 120, 409, 4],
+  ['Ryzen 7 13800X3D', 2033, 2036, 4800, 20, 120, 529, 4],
+  ['Ryzen 9 13950X3D', 2033, 2036, 4900, 40, 170, 789, 5],
+  ['Ryzen 5 14600X', 2035, 2036, 5000, 14, 105, 319, 3],
+  ['Ryzen 7 14800X3D', 2035, 2036, 5000, 24, 120, 539, 4],
+  ['Ryzen 9 14950X3D', 2035, 2036, 5100, 48, 170, 799, 5],
 ]);
 
 export default P;

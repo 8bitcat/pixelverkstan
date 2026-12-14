@@ -1,4 +1,4 @@
-// Kompatibilitetsregler för alla epoker (1983–2026). Används både när kunder
+// Kompatibilitetsregler för alla epoker (1983–2036). Används både när kunder
 // beställer (generatorn) och när man bygger (layout.canPlace/bootCheck).
 import { BOARD_FORMS } from './parts/canon.js';
 import { $t } from '../../core/i18n.js';

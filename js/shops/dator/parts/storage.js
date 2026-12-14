@@ -1,6 +1,6 @@
-// Lagring: hårddiskar (MFM/RLL, IDE, SATA), SATA-SSD och M.2 NVMe, 1983–2026.
+// Lagring: hårddiskar (MFM/RLL, IDE, SATA), SATA-SSD och M.2 NVMe, 1983–2036 (2027–2036: påhittade efterföljare, sist i filen).
 // Priser anges i USD (lanseringspris/gatupris) och räknas om till kronor det året.
-import { SEK_PER_USD } from './canon.js';
+import { SEK_PER_USD, LAST_YEAR } from './canon.js';
 
 const kr = (usd, year) => Math.max(10, Math.round((usd * SEK_PER_USD[year] * 1.25) / 10) * 10);
 const slug = (s) => s.toLowerCase().replace(/\+/g, '-plus').replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, '');
@@ -35,7 +35,7 @@ function add(t, brand, name, year, until, mb, usd, tier, label, o = {}) {
   const L = LEGACY[name];
   P.push({
     id: L ? L.id : 'sto-' + slug(name), cat: 'storage', name, brand,
-    year, until: Math.max(year, Math.min(2026, until)), cost: kr(usd, year), tier: Math.max(1, Math.min(5, tier)),
+    year, until: Math.max(year, Math.min(LAST_YEAR, until)), cost: kr(usd, year), tier: Math.max(1, Math.min(5, tier)),
     iface, kind, mb, form: FORM[style], look: L ? { ...L.look, style } : { label, style },
   });
 }
@@ -1222,6 +1222,90 @@ S('nvme', 'TeamGroup', 'TeamGroup T-Force', 2021, 2025, 3, C.teamgroup, [
 S('nvme', 'Patriot', 'Patriot Viper', 2021, 2025, 4, C.patriot, [
   ['VP4300 1TB', 1 * T, 170, 4],
   ['VP4300 2TB', 2 * T, 330, 5],
+]);
+
+// ---------------------------------------------------------------------------
+// Framtiden 2027–2036 (docs/FRAMTIDEN.md): påhittade efterföljare – större och snabbare M.2-SSD:er (PCIe 6.0),
+// SATA-hårddiskar för stora lager och några sista SATA-SSD:er. Riktiga tillverkare och serier.
+// ---------------------------------------------------------------------------
+S('nvme', 'Samsung', 'Samsung', 2028, 2032, 4, C.samsungblack, [
+  ['9200 PRO 2TB', 2 * T, 199, 4],
+  ['9200 PRO 4TB', 4 * T, 349, 5],
+  ['9200 EVO 1TB', 1 * T, 89, 2, { label: C.samsungssd }],
+  ['9200 EVO 2TB', 2 * T, 139, 3, { label: C.samsungssd }],
+  ['10100 PRO 4TB', 4 * T, 329, 5, { y: 2031, u: 2036, hs: true }],
+  ['10100 PRO 8TB', 8 * T, 599, 5, { y: 2031, u: 2036, hs: true }],
+  ['10100 EVO 2TB', 2 * T, 129, 3, { y: 2031, u: 2036, label: C.samsungssd }],
+]);
+S('nvme', 'Western Digital', 'WD_BLACK', 2028, 2032, 4, C.wdblack, [
+  ['SN9100 2TB', 2 * T, 189, 4],
+  ['SN9100 4TB', 4 * T, 339, 5],
+  ['SN9500 4TB', 4 * T, 319, 4, { y: 2032, u: 2036 }],
+  ['SN9500 8TB', 8 * T, 579, 5, { y: 2032, u: 2036 }],
+]);
+S('nvme', 'Western Digital', 'WD Blue', 2028, 2033, 2, C.wdblue, [
+  ['SN6100 1TB', 1 * T, 69, 2],
+  ['SN6100 2TB', 2 * T, 109, 2],
+  ['SN7100 2TB', 2 * T, 99, 2, { y: 2033, u: 2036 }],
+  ['SN7100 4TB', 4 * T, 179, 3, { y: 2033, u: 2036 }],
+]);
+S('nvme', 'Kingston', 'Kingston', 2028, 2033, 1, C.kingston, [
+  ['NV4 1TB', 1 * T, 59, 1],
+  ['NV4 2TB', 2 * T, 99, 2],
+  ['NV5 1TB', 1 * T, 55, 1, { y: 2032, u: 2036 }],
+  ['NV5 2TB', 2 * T, 89, 1, { y: 2032, u: 2036 }],
+  ['NV5 4TB', 4 * T, 169, 2, { y: 2032, u: 2036 }],
+  ['FURY Renegade G6 4TB', 4 * T, 359, 5, { y: 2030, u: 2035, hs: true }],
+]);
+S('nvme', 'Crucial', 'Crucial', 2029, 2034, 3, C.crucial, [
+  ['T800 2TB', 2 * T, 229, 4, { hs: true }],
+  ['T800 4TB', 4 * T, 399, 5, { hs: true }],
+  ['P610 1TB', 1 * T, 65, 1],
+  ['P610 2TB', 2 * T, 109, 2],
+  ['P810 4TB', 4 * T, 199, 3, { y: 2033, u: 2036 }],
+]);
+S('nvme', 'Seagate', 'Seagate FireCuda', 2030, 2035, 4, C.firecuda, [
+  ['750 4TB', 4 * T, 349, 4, { hs: true }],
+  ['750 8TB', 8 * T, 629, 5, { hs: true }],
+]);
+S('nvme', 'Lexar', 'Lexar', 2029, 2034, 2, C.lexar, [
+  ['NM890 2TB', 2 * T, 119, 3],
+  ['NM890 4TB', 4 * T, 219, 3],
+  ['NQ900 1TB', 1 * T, 49, 1, { y: 2033, u: 2036 }],
+  ['NQ900 2TB', 2 * T, 79, 1, { y: 2033, u: 2036 }],
+]);
+S('nvme', 'Corsair', 'Corsair MP', 2034, 2036, 4, C.corsair, [
+  ['800 PRO 8TB', 8 * T, 549, 5, { hs: true }],
+  ['800 PRO 16TB', 16 * T, 999, 5, { hs: true }],
+  ['650 4TB', 4 * T, 199, 3],
+]);
+S('ssd', 'Samsung', 'Samsung', 2028, 2033, 2, C.samsungssd, [
+  ['880 EVO 1TB', 1 * T, 79, 2],
+  ['880 EVO 2TB', 2 * T, 129, 2],
+  ['880 EVO 4TB', 4 * T, 239, 3],
+]);
+S('ssd', 'Crucial', 'Crucial', 2029, 2036, 1, C.crucial, [
+  ['MX600 1TB', 1 * T, 65, 1],
+  ['MX600 2TB', 2 * T, 109, 2],
+  ['MX600 4TB', 4 * T, 199, 2],
+]);
+S('sata', 'Seagate', 'Seagate BarraCuda', 2028, 2033, 2, C.seagate, [
+  ['16TB', 16 * T, 249, 2],
+  ['24TB', 24 * T, 379, 3],
+  ['32TB', 32 * T, 449, 3, { y: 2032, u: 2036 }],
+]);
+S('sata', 'Seagate', 'Seagate IronWolf Pro', 2029, 2034, 4, C.ironwolf, [
+  ['32TB', 32 * T, 599, 4],
+  ['40TB', 40 * T, 749, 5],
+  ['50TB', 50 * T, 899, 5, { y: 2033, u: 2036 }],
+]);
+S('sata', 'Western Digital', 'WD Red Pro', 2030, 2036, 4, C.wdred, [
+  ['30TB', 30 * T, 549, 4],
+  ['44TB', 44 * T, 799, 5, { y: 2033 }],
+]);
+S('sata', 'Toshiba', 'Toshiba N300', 2028, 2034, 3, C.toshiba, [
+  ['20TB', 20 * T, 349, 3],
+  ['28TB', 28 * T, 449, 3, { y: 2031 }],
 ]);
 
 export default P;

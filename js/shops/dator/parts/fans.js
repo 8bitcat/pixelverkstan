@@ -1,4 +1,4 @@
-// Chassifläktar 1997–2026 (80/92/120/140 mm). Priser = ungefärligt svenskt
+// Chassifläktar 1997–2036 (80/92/120/140 mm; 2027–2036: påhittade efterföljare, sist i tabellen). Priser = ungefärligt svenskt
 // butikspris lanseringsåret (USD-gatupris × SEK_PER_USD × 1,25).
 import { SEK_PER_USD } from './canon.js';
 
@@ -264,6 +264,21 @@ const F = [
   ['NZXT', 'NZXT F120 RGB Duo', 120, 2022, 2026, 30, 4, { rgb: true, look: BLKW, packs: [1, '3'], colors: [['svart', BLKW], ['vit', WHT]] }],
   ['NZXT', 'NZXT F120 RGB Core', 120, 2022, 2026, 30, 4, { rgb: true, look: BLKW, packs: ['3'] }],
   ['NZXT', 'NZXT F140 RGB Core', 140, 2022, 2026, 33, 4, { rgb: true, look: BLKW, packs: ['2'] }],
+  // --- Framtiden 2027–2036 (docs/FRAMTIDEN.md): påhittade efterföljare från de riktiga tillverkarna ---
+  ['ARCTIC', 'ARCTIC P12 Pro 2', 120, 2028, 2034, 9, 1, { look: BLK, packs: [1, '5'] }],
+  ['ARCTIC', 'ARCTIC P14 Pro 2', 140, 2028, 2034, 11, 1, { look: BLK, packs: [1, '3'] }],
+  ['ARCTIC', 'ARCTIC P12 Max 2', 120, 2033, 2036, 10, 1, { look: BLK, packs: [1, '5'] }],
+  ['Noctua', 'Noctua NF-A12x25 G3', 120, 2029, 2036, 39, 4, { look: NOCTUA, colors: [['', NOCTUA], ['chromax.black', CHROMAX]] }],
+  ['Noctua', 'Noctua NF-A14x25 G3', 140, 2030, 2036, 42, 4, { look: NOCTUA }],
+  ['be quiet!', 'be quiet! Silent Wings 6 120mm', 120, 2028, 2034, 22, 3, { look: BLK, packs: [1, '3'] }],
+  ['be quiet!', 'be quiet! Light Wings 2 120mm', 120, 2031, 2036, 25, 3, { rgb: true, look: BLKW, packs: [1, '3'], colors: [['svart', BLKW], ['vit', WHT]] }],
+  ['Lian Li', 'Lian Li UNI FAN TL2 120', 120, 2028, 2033, 33, 4, { rgb: true, look: BLKW, packs: ['3'], colors: [['svart', BLKW], ['vit', WHT]] }],
+  ['Lian Li', 'Lian Li UNI FAN SL3 120', 120, 2032, 2036, 35, 4, { rgb: true, look: BLKW, packs: ['3'], colors: [['svart', BLKW], ['vit', WHT]] }],
+  ['Corsair', 'Corsair iCUE LINK RX120 RGB II', 120, 2029, 2034, 30, 3, { rgb: true, look: BLKW, packs: ['3'], colors: [['svart', BLKW], ['vit', WHT]] }],
+  ['Corsair', 'Corsair RS140 MAX', 140, 2032, 2036, 25, 3, { look: BLK, packs: [1, '2'] }],
+  ['Thermalright', 'Thermalright TL-C12 Pro', 120, 2029, 2036, 6, 1, { rgb: true, look: BLKW, packs: [1, '3'] }],
+  ['DeepCool', 'DeepCool FK140 II', 140, 2030, 2035, 14, 2, { look: BLK, packs: [1, '3'] }],
+  ['NZXT', 'NZXT F120 RGB Duo II', 120, 2030, 2036, 32, 4, { rgb: true, look: BLKW, packs: [1, '3'], colors: [['svart', BLKW], ['vit', WHT]] }],
 ];
 
 for (const [brand, base, size, year, until, usd, tier, o] of F) {

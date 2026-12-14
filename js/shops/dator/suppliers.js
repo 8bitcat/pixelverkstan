@@ -13,11 +13,11 @@ export const SUPPLIER = Object.fromEntries(SUPPLIERS.map((s) => [s.id, s]));
 export const suppliersFor = (year) => SUPPLIERS.filter((s) => s.year <= year);
 
 export const PARTNERS = [
-  { brand: 'intel', name: 'Intel Channel Partner', icon: '🔵', year: 1994, until: 2026, disc: 0.12, fee: 1200, drag: 1, desc: $t('Skylten "Intel Inside" i fönstret och rabatt på Intel-delar.') },
+  { brand: 'intel', name: 'Intel Channel Partner', icon: '🔵', year: 1994, until: 2036, disc: 0.12, fee: 1200, drag: 1, desc: $t('Skylten "Intel Inside" i fönstret och rabatt på Intel-delar.') },
   { brand: 'ati', name: 'ATI Certified Reseller', icon: '🟥', year: 1996, until: 2012, disc: 0.15, fee: 1000, drag: 1, desc: $t('Rabatt på ATI-kort och demoskivor till montern.') },
   { brand: '3dfx', name: '3dfx Voodoo Partner', icon: '🟧', year: 1998, until: 2001, disc: 0.2, fee: 900, drag: 1, desc: $t('Störst rabatt av alla – så länge 3dfx finns kvar.') },
-  { brand: 'nvidia', name: 'NVIDIA Partner Program', icon: '🟩', year: 1999, until: 2026, disc: 0.15, fee: 1200, drag: 1, desc: $t('Grön skylt, förtur på nya kort och rabatt på hela sortimentet.') },
-  { brand: 'amd', name: 'AMD Elite Partner', icon: '🔴', year: 2004, until: 2026, disc: 0.15, fee: 1000, drag: 1, desc: $t('Rabatt på både Ryzen/Athlon och Radeon.') },
+  { brand: 'nvidia', name: 'NVIDIA Partner Program', icon: '🟩', year: 1999, until: 2036, disc: 0.15, fee: 1200, drag: 1, desc: $t('Grön skylt, förtur på nya kort och rabatt på hela sortimentet.') },
+  { brand: 'amd', name: 'AMD Elite Partner', icon: '🔴', year: 2004, until: 2036, disc: 0.15, fee: 1000, drag: 1, desc: $t('Rabatt på både Ryzen/Athlon och Radeon.') },
 ];
 export const PARTNER = Object.fromEntries(PARTNERS.map((p) => [p.brand, p]));
 export const partnersFor = (year) => PARTNERS.filter((p) => p.year <= year && p.until >= year);

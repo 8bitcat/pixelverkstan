@@ -1,4 +1,4 @@
-// Ljudkort 1987–2026 – riktiga produkter, svenska butikspriser det året.
+// Ljudkort 1987–2036 – riktiga produkter (2027–2036: påhittade efterföljare, sist i filen), svenska butikspriser det året.
 import { SEK_PER_USD } from './canon.js';
 
 const kr = (usd, y) => Math.max(50, Math.round((usd * SEK_PER_USD[y] * 1.25) / 10) * 10);
@@ -139,5 +139,12 @@ s('ASUS Xonar SE', 'ASUS', 2019, 2026, 'PCIe', 49, 1, PCB.black, '#c0c6cc');
 s('EVGA NU Audio Card', 'EVGA', 2019, 2022, 'PCIe', 249, 5, PCB.black, '#9aa4ae', true);   // i18n-ok
 s('Creative Sound Blaster AE-5 Plus', 'Creative', 2020, 2026, 'PCIe', 159, 4, PCB.black, '#c9323a', true);
 s('Creative Sound Blaster Audigy Fx V2', 'Creative', 2022, 2026, 'PCIe', 69, 2, PCB.black, '#c0c6cc');
+
+// ---------- Framtiden 2027–2036 (docs/FRAMTIDEN.md): påhittade efterföljare ----------
+s('Creative Sound Blaster AE-10', 'Creative', 2028, 2034, 'PCIe', 219, 5, PCB.black, '#c0c6cc', true);
+s('Creative Sound Blaster Audigy Fx V3', 'Creative', 2029, 2036, 'PCIe', 69, 2, PCB.black, '#c0c6cc');
+s('ASUS Xonar SE II', 'ASUS', 2029, 2036, 'PCIe', 49, 1, PCB.black, '#c0c6cc');
+s('Creative Sound Blaster AE-11', 'Creative', 2033, 2036, 'PCIe', 249, 5, PCB.black, '#d8b24a', true);
+s('Creative Sound Blaster Z SE II', 'Creative', 2031, 2036, 'PCIe', 99, 3, PCB.black, '#c9323a');
 
 export default S;

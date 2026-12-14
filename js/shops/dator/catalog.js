@@ -1,5 +1,5 @@
 // Datorbutikens kategorier, epoker och beskrivningar.
-// Själva delarna (5000+, 1983–2026) ligger i parts/<kategori>.js och laddas av parts/index.js.
+// Själva delarna (5000+, 1983–2036) ligger i parts/<kategori>.js och laddas av parts/index.js.
 // PARTS nedan är de ursprungliga moderna delarna – används som reserv om en kategorifil saknas.
 import { $t } from '../../core/i18n.js';
 

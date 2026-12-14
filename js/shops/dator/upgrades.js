@@ -29,31 +29,31 @@ export const BRANDS = {
     { key: 'matrox', name: 'Matrox', color: '#1b4f9c', years: [1986, 2004] },   // i18n-ok
     { key: 's3', name: 'S3', color: '#6a3fb8', years: [1991, 2001] },
     { key: '3dfx', name: '3dfx', color: '#f58220', years: [1998, 2002] },
-    { key: 'nvidia', name: 'NVIDIA', color: '#76b900', years: [1997, 2026] },
-    { key: 'amd', name: 'AMD Radeon', color: '#ed1c24', years: [2010, 2026] },
-    { key: 'intel', name: 'Intel Arc', color: '#0071c5', years: [2022, 2026] },
+    { key: 'nvidia', name: 'NVIDIA', color: '#76b900', years: [1997, 2036] },
+    { key: 'amd', name: 'AMD Radeon', color: '#ed1c24', years: [2010, 2036] },
+    { key: 'intel', name: 'Intel Arc', color: '#0071c5', years: [2022, 2036] },
   ],
   cpu: [
-    { key: 'intel', name: 'Intel', color: '#0071c5', years: [1983, 2026] },   // i18n-ok
-    { key: 'amd', name: 'AMD', color: '#ed1c24', years: [1983, 2026] },
+    { key: 'intel', name: 'Intel', color: '#0071c5', years: [1983, 2036] },   // i18n-ok
+    { key: 'amd', name: 'AMD', color: '#ed1c24', years: [1983, 2036] },
     { key: 'cyrix', name: 'Cyrix', color: '#2a9d8f', years: [1992, 2001] },   // i18n-ok
   ],
   ram: [
-    { key: 'samsung', name: 'Samsung', color: '#1428a0', years: [1985, 2026] },   // i18n-ok
-    { key: 'kingston', name: 'Kingston', color: '#c8102e', years: [1988, 2026] },   // i18n-ok
-    { key: 'crucial', name: 'Crucial', color: '#0b57a4', years: [1997, 2026] },   // i18n-ok
-    { key: 'corsair', name: 'Corsair', color: '#e8c030', years: [2000, 2026] },   // i18n-ok
-    { key: 'gskill', name: 'G.Skill', color: '#d12f2f', years: [2004, 2026] },
+    { key: 'samsung', name: 'Samsung', color: '#1428a0', years: [1985, 2036] },   // i18n-ok
+    { key: 'kingston', name: 'Kingston', color: '#c8102e', years: [1988, 2036] },   // i18n-ok
+    { key: 'crucial', name: 'Crucial', color: '#0b57a4', years: [1997, 2036] },   // i18n-ok
+    { key: 'corsair', name: 'Corsair', color: '#e8c030', years: [2000, 2036] },   // i18n-ok
+    { key: 'gskill', name: 'G.Skill', color: '#d12f2f', years: [2004, 2036] },
   ],
   storage: [
-    { key: 'seagate', name: 'Seagate', color: '#6fb43f', years: [1983, 2026] },   // i18n-ok
+    { key: 'seagate', name: 'Seagate', color: '#6fb43f', years: [1983, 2036] },   // i18n-ok
     { key: 'maxtor', name: 'Maxtor', color: '#005baa', years: [1984, 2009] },   // i18n-ok
     { key: 'quantum', name: 'Quantum', color: '#7a3fb8', years: [1988, 2002] },   // i18n-ok
-    { key: 'wd', name: 'Western Digital', color: '#0b5fb0', years: [1990, 2026] },
-    { key: 'samsung', name: 'Samsung', color: '#1428a0', years: [1998, 2026] },   // i18n-ok
+    { key: 'wd', name: 'Western Digital', color: '#0b5fb0', years: [1990, 2036] },
+    { key: 'samsung', name: 'Samsung', color: '#1428a0', years: [1998, 2036] },   // i18n-ok
   ],
   sound: [
-    { key: 'creative', name: 'Creative', color: '#e06a1a', years: [1987, 2026] },   // i18n-ok
+    { key: 'creative', name: 'Creative', color: '#e06a1a', years: [1987, 2036] },   // i18n-ok
   ],
 };
 export const brandInfo = (cat, key) => (BRANDS[cat] || []).find((b) => b.key === key) || null;
@@ -74,7 +74,8 @@ export function brandKey(p) {
 // vägg på 00-talet. Lokaler, bås, löner, belöningar och avgifter följer kurvan, så ett jobb är värt ungefär lika mycket
 // av en lokal i alla epoker. (Delarnas och konsolernas priser är de riktiga och skalas inte.)
 export function priceIndex(year) {
-  const pts = [[1983, 2.0], [1985, 1.65], [1987, 1.35], [1990, 1], [1993, 1.1], [1996, 1], [2000, 0.72], [2004, 0.6], [2008, 0.62], [2012, 0.62], [2016, 0.68], [2020, 0.88], [2023, 1.05], [2026, 1.2]];
+  const pts = [[1983, 2.0], [1985, 1.65], [1987, 1.35], [1990, 1], [1993, 1.1], [1996, 1], [2000, 0.72], [2004, 0.6], [2008, 0.62], [2012, 0.62], [2016, 0.68], [2020, 0.88], [2023, 1.05], [2026, 1.2],
+    [2030, 1.29], [2033, 1.37], [2036, 1.45]];   // framtiden: en lugn fortsättning
   if (year <= pts[0][0]) return pts[0][1];
   for (let i = 1; i < pts.length; i++) if (year <= pts[i][0]) {
     const [y0, v0] = pts[i - 1], [y1, v1] = pts[i];

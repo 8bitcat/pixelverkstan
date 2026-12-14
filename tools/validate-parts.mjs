@@ -140,7 +140,7 @@ const SPECS = {
   },
 };
 
-const until = (p) => p.until ?? Math.min(K.LAST_YEAR, p.year + (K.DEFAULT_LIFESPAN[p.cat] ?? 5));
+const until = (p) => K.slutAr(p);   // samma regel som när databasen laddas (canon.js)
 for (const [cat, arr] of Object.entries(all)) {
   for (const p of arr) {
     if (!p || typeof p !== 'object') { errors.push(`${cat}: ogiltig post`); continue; }
@@ -178,23 +178,23 @@ for (const [s, v] of Object.entries(K.SOCKETS)) {
   if (v.years[0] >= 1989) gaps('cooler', `socket ${s}`, [Math.max(1993, v.years[0]), v.years[1]], (p) => p.sockets.includes(s), 1);
 }
 for (const [m, v] of Object.entries(K.MEMORY)) { gaps('ram', `typ ${m}`, v.years, (p) => p.type === m); gaps('mb', `minne ${m}`, v.years, (p) => p.ram === m, 1); }
-const GPU_BUS = { ISA8: [1983, 1992], ISA16: [1986, 1996], VLB: [1992, 1995], PCI: [1994, 2004], AGP: [1997, 2007], PCIe: [2004, 2026] };
+const GPU_BUS = { ISA8: [1983, 1992], ISA16: [1986, 1996], VLB: [1992, 1995], PCI: [1994, 2004], AGP: [1997, 2007], PCIe: [2004, K.LAST_YEAR] };
 for (const [b, r] of Object.entries(GPU_BUS)) gaps('gpu', `buss ${b}`, r, (p) => p.bus === b);
 gaps('sound', 'ISA', [1987, 1999], (p) => p.bus.startsWith('ISA'));
-gaps('sound', 'PCI/PCIe', [1998, 2026], (p) => p.bus === 'PCI' || p.bus === 'PCIe');
+gaps('sound', 'PCI/PCIe', [1998, K.LAST_YEAR], (p) => p.bus === 'PCI' || p.bus === 'PCIe');
 for (const [i, v] of Object.entries(K.STORAGE_IF)) gaps('storage', `iface ${i}`, v.years, (p) => p.iface === i);
 gaps('media', 'diskett', [1983, 2007], (p) => p.kind.startsWith('floppy'));
 gaps('media', 'optisk', [1992, 2020], (p) => !p.kind.startsWith('floppy'));
 gaps('psu', 'AT', [1983, 1999], (p) => p.form === 'AT');
 gaps('psu', 'ATX20', [1996, 2005], (p) => p.main === 'ATX20');
-gaps('psu', 'ATX24', [2004, 2026], (p) => p.main === 'ATX24');
+gaps('psu', 'ATX24', [2004, K.LAST_YEAR], (p) => p.main === 'ATX24');
 gaps('psu', 'ATX12V4', [2000, 2009], (p) => p.cpu === 'ATX12V4');
-gaps('psu', 'EPS8', [2007, 2026], (p) => p.cpu === 'EPS8');
-gaps('psu', 'PCIe-kontakter', [2004, 2026], (p) => p.pcie.length > 0);
-gaps('psu', '12V-2x6', [2022, 2026], (p) => p.v12vhpwr, 1);
+gaps('psu', 'EPS8', [2007, K.LAST_YEAR], (p) => p.cpu === 'EPS8');
+gaps('psu', 'PCIe-kontakter', [2004, K.LAST_YEAR], (p) => p.pcie.length > 0);
+gaps('psu', '12V-2x6', [2022, K.LAST_YEAR], (p) => p.v12vhpwr, 1);
 gaps('case', 'AT-format', [1983, 1999], (p) => p.forms.some((f) => K.BOARD_FORMS[f].profile === 'AT'));
-gaps('case', 'ATX-format', [1996, 2026], (p) => p.forms.some((f) => K.BOARD_FORMS[f].profile === 'ATX'));
-gaps('fans', 'alla', [1997, 2026], () => true);
+gaps('case', 'ATX-format', [1996, K.LAST_YEAR], (p) => p.forms.some((f) => K.BOARD_FORMS[f].profile === 'ATX'));
+gaps('fans', 'alla', [1997, K.LAST_YEAR], () => true);
 for (const [f, v] of Object.entries(K.BOARD_FORMS)) gaps('mb', `format ${f}`, v.years, (p) => p.form === f, 1);
 
 // ---------- korskontroller (när flera kategorier finns) ----------
@@ -215,6 +215,20 @@ if (all.cooler && all.cpu) {
 }
 if (all.psu && all.gpu) {
   for (const g of all.gpu) if (g.pwr === '12vhpwr' && !all.psu.some((p) => p.v12vhpwr && p.year <= until(g) && until(p) >= g.year)) err(g, 'inget nätagg med 12V-2x6 under kortets år');
+}
+
+// ---------- framtiden (IDAG+1 … LAST_YEAR): billigt och dyrt varje år, och ett nätagg som orkar toppbygget ----------
+for (let y = K.IDAG + 1; y <= K.LAST_YEAR; y++) {
+  for (const cat of ['cpu', 'mb', 'ram', 'gpu', 'cooler', 'case', 'psu', 'storage']) {
+    if (!all[cat]) continue;
+    const on = avail(all[cat], y);
+    if (!on.some((p) => p.tier <= 2)) errors.push(`framtiden ${cat} ${y}: inget i segment 1–2`);
+    if (!on.some((p) => p.tier >= 4)) errors.push(`framtiden ${cat} ${y}: inget i segment 4–5`);
+  }
+  if (all.cpu && all.gpu && all.psu) {
+    const need = Math.max(...avail(all.cpu, y).map((p) => p.watt)) + Math.max(...avail(all.gpu, y).map((p) => p.watt)) + 150;
+    if (!avail(all.psu, y).some((p) => p.v12vhpwr && p.main === 'ATX24' && p.cpu === 'EPS8' && p.watt >= need)) errors.push(`framtiden psu ${y}: inget nätagg med 12V-2x6 och ${need} W för årets starkaste CPU + grafikkort`);
+  }
 }
 
 // ---------- rapport ----------

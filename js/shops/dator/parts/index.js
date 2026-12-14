@@ -56,7 +56,7 @@ const LEGACY_FIX = {
 // Fält som äldre kod förväntar sig (size, fits, gb) räknas fram från det nya schemat
 function normalize(p) {
   const q = { rgb: false, ...p };
-  q.until = p.until ?? Math.min(K.LAST_YEAR, p.year + (K.DEFAULT_LIFESPAN[p.cat] ?? 5));
+  q.until = K.slutAr(p);   // riktiga delar som säljs 2026 fortsätter in i framtiden (canon.js)
   if (q.cat === 'mb') q.size = q.form;
   if (q.cat === 'case') { q.fits = q.forms; q.profile = K.BOARD_FORMS[q.forms[0]]?.profile || 'ATX'; }
   if (q.cat === 'mb') q.profile = K.BOARD_FORMS[q.form]?.profile || 'ATX';

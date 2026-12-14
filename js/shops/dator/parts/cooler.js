@@ -1,11 +1,11 @@
-// CPU-kylare 1993–2026 – boxade original­kylare från Intel/AMD och riktiga
+// CPU-kylare 1993–2036 (2027–2036: påhittade efterföljare, sist i filen) – boxade original­kylare från Intel/AMD och riktiga
 // eftermarknadskylare (Thermalloy, PC Power & Cooling, Globalwin, Alpha, Swiftech,
 // Thermaltake, Thermalright, Zalman, Arctic, Scythe, Cooler Master, Noctua,
 // be quiet!, DeepCool, Corsair, NZXT, Lian Li, EK, ASUS, MSI, Fractal m.fl.).
 // Rad: [namn, år, sista säljår, pris USD, segment, maxW, monteringsfamiljer, look.type, palett, extra?]
 // Socklar räknas fram ur monteringsfamiljerna och filtreras till socklar som
 // fanns under kylarens säljår.
-import { SOCKETS, SEK_PER_USD } from './canon.js';
+import { SOCKETS, SEK_PER_USD, LAST_YEAR, slutAr } from './canon.js';
 
 const P = [];
 const slug = (s) => s.toLowerCase().replace(/!/g, '').replace(/\+/g, 'plus').replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, '');
@@ -25,12 +25,12 @@ const FAM = {
   p423: ['Socket423'],
   p478: ['Socket478'],
   k8: ['Socket754', 'Socket939', 'AM2', 'AM3', 'AM3plus', 'FM1', 'FM2'],
-  am4: ['AM4', 'AM5'],
+  am4: ['AM4', 'AM5', 'AM6'],
   l775: ['LGA775'],
   l1366: ['LGA1366'],
   l115x: ['LGA1156', 'LGA1155', 'LGA1150', 'LGA1151', 'LGA1151v2', 'LGA1200'],
   l2011: ['LGA2011', 'LGA2011v3', 'LGA2066'],
-  l1700: ['LGA1700', 'LGA1851'],
+  l1700: ['LGA1700', 'LGA1851', 'LGA2000'],
   tr: ['TR4', 'sTRX4'],
 };
 // Moderna universalfästen
@@ -66,9 +66,10 @@ const PAL = {
 function K(brand, rows) {
   for (const r of rows) {
     const [name, year, until, usd, tier, maxW, fams, type, pal, x = {}] = r;
-    const u = Math.max(year, Math.min(2026, until));
+    const u = Math.max(year, Math.min(LAST_YEAR, until));
+    const ue = slutAr({ cat: 'cooler', year, until: u });   // en kylare som säljs 2026 säljs vidare (canon.js)
     const all = [...new Set(fams.split(' ').flatMap((f) => FAM[f] || []))];
-    const sockets = all.filter((s) => SOCKETS[s].years[0] <= u && year <= SOCKETS[s].years[1]);
+    const sockets = all.filter((s) => SOCKETS[s].years[0] <= ue && year <= SOCKETS[s].years[1]);
     const [fan, blade, fin] = x.colors ?? PAL[pal];
     const look = { type, fan, blade, fin };
     if (x.screen) look.screen = true;
@@ -501,6 +502,62 @@ K('ID-COOLING', [
   ['ID-COOLING SE-224-XT', 2020, 2025, 25, 2, 180, 'l115x am4 l1700', 'tower', 'allblk'],
   ['ID-COOLING SE-207-XT', 2020, 2024, 50, 4, 250, MODERN, 'tower', 'allblk'],
   ['ID-COOLING IS-55', 2021, 2026, 30, 2, 100, 'l115x am4 l1700', 'low', 'allblk'],
+]);
+
+// ---------------------------------------------------------------------------
+// Framtiden 2027–2036 (docs/FRAMTIDEN.md): påhittade efterföljare. AM6 sitter i samma fästfamilj som AM4/AM5
+// och LGA2000 i samma som LGA1700/LGA1851, så kylarna listar sina socklar som i dag.
+// ---------------------------------------------------------------------------
+const NU = 'am4 l1700';
+K('Intel', [
+  ['Intel Laminar RM2', 2028, 2033, 15, 1, 95, 'l1700', 'heatsink-fan', 'intel'],
+  ['Intel Laminar RH2', 2032, 2036, 20, 2, 125, 'l1700', 'heatsink-fan', 'intelcu'],
+]);
+K('AMD', [
+  ['AMD Wraith Prism 2', 2029, 2034, 25, 2, 125, 'am4', 'heatsink-fan', 'amd', { rgb: true }],
+  ['AMD Wraith Stealth 2', 2029, 2036, 12, 1, 95, 'am4', 'low', 'amd'],
+]);
+K('Noctua', [
+  ['Noctua NH-D15 G3', 2029, 2036, 159, 5, 280, NU, 'tower', 'noc'],
+  ['Noctua NH-U12A G2 chromax.black', 2030, 2036, 129, 4, 230, NU, 'tower', 'chromax'],
+  ['Noctua NH-L12S G2', 2031, 2036, 69, 3, 125, NU, 'low', 'noc'],
+]);
+K('be quiet!', [
+  ['be quiet! Dark Rock Pro 6', 2028, 2033, 99, 5, 270, NU, 'tower', 'bq'],
+  ['be quiet! Pure Rock 4', 2028, 2033, 45, 2, 160, NU, 'tower', 'bq'],
+  ['be quiet! Light Loop 360 II', 2031, 2036, 169, 5, 320, NU, 'aio', 'allblk', { rgb: true }],
+  ['be quiet! Pure Rock 5', 2033, 2036, 49, 2, 170, NU, 'tower', 'bq'],
+]);
+K('ARCTIC', [
+  ['ARCTIC Freezer 46', 2028, 2033, 29, 2, 180, NU, 'tower', 'arctic'],
+  ['ARCTIC Liquid Freezer IV 360', 2028, 2033, 119, 4, 320, NU, 'aio', 'arcticaio'],
+  ['ARCTIC Freezer 56', 2032, 2036, 32, 2, 190, NU, 'tower', 'arctic'],
+  ['ARCTIC Liquid Freezer V 360', 2032, 2036, 129, 4, 340, NU, 'aio', 'arcticaio'],
+]);
+K('Thermalright', [
+  ['Thermalright Peerless Assassin 140 SE', 2028, 2034, 45, 3, 260, NU, 'tower', 'allblk'],
+  ['Thermalright Assassin X 140', 2030, 2036, 25, 1, 160, NU, 'tower', 'blk'],
+  ['Thermalright Phantom Spirit 140 EVO', 2033, 2036, 59, 3, 270, NU, 'tower', 'allblk'],
+]);
+K('DeepCool', [
+  ['DeepCool AK700 Digital', 2029, 2034, 69, 4, 270, NU, 'tower', 'allblk', { screen: true }],
+  ['DeepCool AG500', 2030, 2035, 35, 2, 200, NU, 'tower', 'blk'],
+  ['DeepCool LT740', 2033, 2036, 139, 5, 330, NU, 'aio', 'allblk', { rgb: true, screen: true }],
+]);
+K('Corsair', [
+  ['Corsair iCUE LINK TITAN 360 RX II', 2029, 2034, 199, 5, 330, NU, 'aio', 'allblk', { rgb: true, screen: true }],
+  ['Corsair NAUTILUS 240 RS II', 2031, 2036, 99, 3, 260, NU, 'aio', 'allblk'],
+]);
+K('NZXT', [
+  ['NZXT Kraken Elite 360 II', 2030, 2035, 279, 5, 330, NU, 'aio', 'allblk', { rgb: true, screen: true }],
+]);
+K('Cooler Master', [
+  ['Cooler Master Hyper 312', 2028, 2033, 35, 2, 180, NU, 'tower', 'hyper'],
+  ['Cooler Master Hyper 412', 2033, 2036, 39, 2, 190, NU, 'tower', 'hyper'],
+]);
+K('ID-COOLING', [
+  ['ID-COOLING SE-226-XT', 2028, 2034, 29, 1, 190, NU, 'tower', 'allblk'],
+  ['ID-COOLING IS-67', 2031, 2036, 35, 2, 110, NU, 'low', 'allblk'],
 ]);
 
 export default P;

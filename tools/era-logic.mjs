@@ -5,7 +5,7 @@ import { loadParts, DB } from '../js/shops/dator/parts/index.js';
 import { composeBuild, templatesFor } from '../js/shops/dator/orders.js';
 import { buildPerfect, deskFor } from './era-sim.mjs';
 
-const [from = 1983, to = 2026, per = 6] = process.argv.slice(2).map(Number);
+const [from = 1983, to = 2036, per = 6] = process.argv.slice(2).map(Number);
 await loadParts();
 console.log(`Delar: ${DB.parts.length}`);
 

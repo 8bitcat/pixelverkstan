@@ -1,7 +1,7 @@
-// Nätaggregat 1983–2026. AT-agg (P8/P9) fram till 1999, ATX (20-pin) 1996–2005,
+// Nätaggregat 1983–2036 (2027–2036: påhittade efterföljare, sist i filen). AT-agg (P8/P9) fram till 1999, ATX (20-pin) 1996–2005,
 // ATX 24-pin från 2004. Kontakterna härleds ur år och effekt i conn() men kan
 // skrivas över per serie/modell. Priser: USD-lanseringspris × SEK_PER_USD × 1,25.
-import { SEK_PER_USD } from './canon.js';
+import { SEK_PER_USD, LAST_YEAR } from './canon.js';
 
 const P = [];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -103,7 +103,7 @@ function S(d, models) {
     let until = e.until ?? y + (e.life ?? 5);
     if (c.main === 'ATX20') until = Math.min(until, 2005);
     if (c.cpu === 'ATX12V4') until = Math.min(until, 2009);
-    until = Math.max(y, Math.min(2026, until));
+    until = Math.max(y, Math.min(LAST_YEAR, until));
     const style = e.style ?? (e.modular ? 'modular' : y < 2004 ? 'atx-silver' : 'atx-black');
     P.push({
       id: x.id || 'psu-' + slug(name), cat: 'psu', name, brand: d.brand, year: y, until,
@@ -491,5 +491,34 @@ S({ brand: 'XPG', tpl: 'XPG {m}', year: 2023, life: 4, tier: 3, ...A3, accent: '
 S({ brand: 'DeepCool', tpl: 'DeepCool {m}', year: 2022, life: 4, tier: 3, accent: '#3a8fd8', modular: true }, [[850, 120, { m: 'PQ850M', eff: 'gold' }], [1000, 150, { m: 'PQ1000M', eff: 'gold', tier: 4 }], [1000, 170, { m: 'PX1000G', year: 2023, eff: 'gold', v12: true, tier: 4 }], [1200, 210, { m: 'PX1200G', year: 2023, eff: 'gold', v12: true, tier: 4 }], [750, 90, { m: 'PN750M', year: 2024, eff: 'gold', v12: true }], [850, 100, { m: 'PN850M', year: 2024, eff: 'gold', v12: true }]]);
 S({ brand: 'Montech', tpl: 'Montech {m}', year: 2023, life: 4, tier: 3, ...A3, accent: '#e8c030', eff: 'gold' }, [[850, 120, { m: 'TITAN GOLD 850W' }], [1000, 150, { m: 'TITAN GOLD 1000W', tier: 4 }], [1200, 190, { m: 'TITAN GOLD 1200W', tier: 4 }], [850, 110, { m: 'CENTURY II 850W' }], [1050, 140, { m: 'CENTURY II 1050W' }], [1200, 170, { m: 'CENTURY II 1200W', tier: 4 }]]);
 S({ brand: 'Super Flower', tpl: 'Super Flower Leadex VII XG {w}W', year: 2023, life: 4, tier: 4, ...A3, accent: '#d8b24a', eff: 'gold' }, [[850, 150, { tier: 3 }], [1000, 180], [1300, 260, { tier: 5 }]]);
+
+// ---- Framtiden 2027–2036 (docs/FRAMTIDEN.md): påhittade efterföljare från de riktiga tillverkarna ----
+// Samma kontakter som i dag (24-pin, EPS 8-pin, 8-pin PCIe och 12V-2x6), «ATX 4.0» är spelets påhittade nästa standard.
+S({ brand: 'Corsair', tpl: 'Corsair RM{w}e ATX 4.0', year: 2028, until: 2033, tier: 2, ...A3, accent: '#e8c030', eff: 'gold' }, [[650, 89, { tier: 1 }], [750, 99], [850, 119, { tier: 3 }]]);
+S({ brand: 'Corsair', tpl: 'Corsair RM{w}x ATX 4.0', year: 2028, until: 2033, tier: 3, ...A3, accent: '#e8c030', eff: 'gold' }, [[850, 139], [1000, 169, { tier: 4 }], [1200, 219, { tier: 4 }]]);
+S({ brand: 'Corsair', tpl: 'Corsair HX{w}i ATX 4.0', year: 2031, until: 2036, tier: 4, ...A3, accent: '#c0c6cc', eff: 'platinum' }, [[1000, 229], [1200, 269, { tier: 5 }], [1500, 349, { tier: 5 }]]);
+S({ brand: 'Corsair', tpl: 'Corsair RM{w}e ATX 4.1', year: 2033, until: 2036, tier: 2, ...A3, accent: '#e8c030', eff: 'gold' }, [[650, 89, { tier: 1 }], [850, 119, { tier: 3 }]]);
+S({ brand: 'Seasonic', tpl: 'Seasonic FOCUS GX-{w} ATX 4.0', year: 2028, until: 2033, tier: 3, ...A3, accent: '#3a8fd8', eff: 'gold' }, [[750, 119], [850, 139], [1000, 179, { tier: 4 }]]);
+S({ brand: 'Seasonic', tpl: 'Seasonic VERTEX PX-{w} II', year: 2030, until: 2035, tier: 4, ...A3, accent: '#c0c6cc', eff: 'platinum' }, [[1000, 239], [1200, 289, { tier: 5 }], [1600, 449, { tier: 5 }]]);
+S({ brand: 'Seasonic', tpl: 'Seasonic FOCUS GX-{w} ATX 4.1', year: 2033, until: 2036, tier: 3, ...A3, accent: '#3a8fd8', eff: 'gold' }, [[750, 119], [1000, 179, { tier: 4 }], [1300, 249, { tier: 5 }]]);
+S({ brand: 'be quiet!', tpl: 'be quiet! Pure Power 14 {w}W', year: 2028, until: 2033, tier: 2, ...A3, accent: '#e07a2e', eff: 'gold' }, [[550, 79, { tier: 1, v12: false, modular: false, style: 'atx-black' }], [650, 89, { tier: 1 }], [850, 119]]);
+S({ brand: 'be quiet!', tpl: 'be quiet! Straight Power 14 {w}W', year: 2030, until: 2035, tier: 3, ...A3, accent: '#e07a2e', eff: 'platinum' }, [[850, 159], [1000, 189, { tier: 4 }], [1200, 229, { tier: 4 }]]);
+S({ brand: 'be quiet!', tpl: 'be quiet! Dark Power 15 {w}W', year: 2032, until: 2036, tier: 5, ...A3, accent: '#e07a2e', eff: 'titanium' }, [[1000, 299], [1300, 369], [1600, 459]]);
+S({ brand: 'be quiet!', tpl: 'be quiet! System Power 12 {w}W', year: 2031, until: 2036, tier: 1, accent: '#e07a2e', eff: 'bronze' }, [[550, 59], [650, 69]]);
+S({ brand: 'MSI', tpl: 'MSI MAG A{w}GL PCIE6', year: 2028, until: 2033, tier: 2, ...A3, accent: '#c9323a', eff: 'gold' }, [[650, 79, { tier: 1 }], [750, 89], [850, 109, { tier: 3 }], [1000, 149, { tier: 4 }]]);
+S({ brand: 'MSI', tpl: 'MSI MPG A{w}G ATX 4.0', year: 2031, until: 2036, tier: 3, ...A3, accent: '#c9323a', eff: 'gold' }, [[850, 129], [1000, 159, { tier: 4 }], [1250, 199, { tier: 4 }]]);
+S({ brand: 'MSI', tpl: 'MSI MAG A{w}BN 2', year: 2029, until: 2034, tier: 1, accent: '#c9323a', eff: 'bronze' }, [[550, 55], [650, 65]]);
+S({ brand: 'ASUS', tpl: 'ASUS TUF Gaming {w}G ATX 4.0', year: 2029, until: 2034, tier: 3, ...A3, accent: '#d8b24a', color: '#1d1e21', eff: 'gold' }, [[750, 115], [850, 135], [1000, 165, { tier: 4 }], [1200, 205, { tier: 4 }]]);
+S({ brand: 'ASUS', tpl: 'ASUS ROG Thor {w}W Platinum IV', year: 2031, until: 2036, tier: 5, ...A3, rgb: true, accent: '#c9323a', color: '#16171a', eff: 'platinum' }, [[1000, 289], [1200, 339], [1600, 449]]);
+S({ brand: 'ASUS', tpl: 'ASUS Prime {w}W Gold II', year: 2033, until: 2036, tier: 2, ...A3, accent: '#9aa4ae', color: '#1d1e21', eff: 'gold' }, [[750, 99], [850, 119, { tier: 3 }]]);
+S({ brand: 'Cooler Master', tpl: 'Cooler Master MWE Gold {w} V3 ATX 4.0', year: 2029, until: 2034, tier: 2, ...A3, accent: '#d8b24a', eff: 'gold' }, [[750, 99], [850, 115, { tier: 3 }], [1050, 145, { tier: 4 }]]);
+S({ brand: 'Cooler Master', tpl: 'Cooler Master Elite NEX {w}W', year: 2028, until: 2033, tier: 1, accent: '#9aa4ae' }, [[500, 45], [600, 52]]);
+S({ brand: 'Thermaltake', tpl: 'Thermaltake Toughpower GF4 {w}W', year: 2030, until: 2035, tier: 3, ...A3, accent: '#c9323a', eff: 'gold' }, [[850, 129], [1050, 159, { tier: 4 }], [1350, 219, { tier: 5 }]]);
+S({ brand: 'Thermaltake', tpl: 'Thermaltake Smart BX2 {w}W', year: 2033, until: 2036, tier: 1, accent: '#9aa4ae', eff: 'bronze' }, [[550, 55], [650, 65]]);
+S({ brand: 'NZXT', tpl: 'NZXT C{w} Gold ATX 4.0', year: 2030, until: 2035, tier: 3, ...A3, accent: '#7a5bc9', eff: 'gold' }, [[850, 135], [1000, 169, { tier: 4 }], [1200, 199, { tier: 4 }]]);
+S({ brand: 'Lian Li', tpl: 'Lian Li EDGE EG{w} Platinum II', year: 2032, until: 2036, tier: 5, ...A3, accent: '#9aa4ae', eff: 'platinum' }, [[1000, 259, { tier: 4 }], [1300, 339], [1600, 419]]);
+S({ brand: 'Lian Li', tpl: 'Lian Li SP{w} II', year: 2030, until: 2035, tier: 4, form: 'SFX', ...A3, accent: '#9aa4ae', eff: 'gold' }, [[850, 159], [1000, 189]]);
+S({ brand: 'DeepCool', tpl: 'DeepCool PN{w}M ATX 4.0', year: 2029, until: 2034, tier: 2, ...A3, accent: '#3a8fd8', eff: 'gold' }, [[650, 79, { tier: 1 }], [850, 109], [1000, 139, { tier: 4 }]]);
+S({ brand: 'FSP', tpl: 'FSP Hydro G PRO ATX 4.0 {w}W', year: 2034, until: 2036, tier: 3, ...A3, accent: '#3f9b3a', eff: 'gold' }, [[850, 139], [1000, 169, { tier: 4 }], [1200, 219, { tier: 4 }]]);
 
 export default P;

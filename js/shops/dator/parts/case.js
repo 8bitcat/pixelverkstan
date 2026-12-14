@@ -1,7 +1,7 @@
-// Datorchassin 1983–2026. AT-profil (XT/AT/Baby AT) fram till 1999, ATX-profil
+// Datorchassin 1983–2036 (2027–2036: påhittade efterföljare, sist i filen). AT-profil (XT/AT/Baby AT) fram till 1999, ATX-profil
 // (ATX/mATX/ITX) från 1996. Ett chassi blandar aldrig AT- och ATX-format.
 // Priser: USD-pris × SEK_PER_USD × 1,25. bays = [ext525, ext35, int35, int25].
-import { SEK_PER_USD } from './canon.js';
+import { SEK_PER_USD, LAST_YEAR } from './canon.js';
 
 const P = [];
 const slug = (s) => s.toLowerCase().replace(/!/g, '').replace(/\+/g, '-plus').replace(/[åä]/g, 'a').replace(/ö/g, 'o').replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, '');
@@ -34,7 +34,7 @@ function C(d, variants) {
     const e = { ...d, ...x };
     const name = x.name ?? d.name + suf;
     const col = COL[e.col] || {};
-    const until = Math.max(e.year, Math.min(2026, e.until ?? e.year + (e.life ?? 5)));
+    const until = Math.max(e.year, Math.min(LAST_YEAR, e.until ?? e.year + (e.life ?? 5)));
     const [ext525, ext35, int35, int25] = e.bays;
     P.push({
       id: x.id || 'case-' + slug(name), cat: 'case', name, brand: d.brand, year: e.year, until,
@@ -567,5 +567,40 @@ C(MO({ brand: 'MSI', name: 'MSI MPG VELOX 100R', year: 2022, until: 2026, tier: 
 C(MO({ brand: 'DeepCool', name: 'DeepCool CH510', year: 2022, until: 2026, tier: 2, front: 'mesh', bays: [0, 0, 2, 2], fans: ['rear'], usd: 70 }), [['', 70], [' WH', 70, WH]]);
 C(MO({ brand: 'DeepCool', name: 'DeepCool CH560', year: 2023, until: 2026, tier: 3, rgb: true, front: 'mesh', bays: [0, 0, 2, 2], fans: ['front1', 'front2', 'rear'], usd: 100 }), [['', 100], [' WH', 100, WH], [' Digital', 120, { tier: 3 }]]);
 C(MO({ brand: 'DeepCool', name: 'DeepCool CH780', year: 2024, until: 2026, tier: 4, rgb: true, front: 'glass', bays: [0, 0, 2, 4], fans: ['rear'], usd: 160 }), [['', 160], [' WH', 160, WH]]);
+
+// ---------------------------------------------------------------- Framtiden 2027–2036
+// Påhittade efterföljare från de riktiga chassitillverkarna (docs/FRAMTIDEN.md). Samma utseenden som i dag.
+C(MO({ brand: 'Fractal Design', name: 'Fractal Design Pop Air 2', year: 2028, until: 2033, tier: 2, front: 'honeycomb', bays: [0, 0, 2, 2], fans: ['front1', 'front2', 'rear'], usd: 85 }), [[' Black', 85], [' White', 85, WH]]);
+C(MO({ brand: 'Fractal Design', name: 'Fractal Design North 2', year: 2029, until: 2034, tier: 4, col: 'wood', front: 'mesh', bays: [0, 0, 2, 2], fans: ['front1', 'front2', 'rear'], usd: 159 }), [[' Charcoal', 159], [' Chalk', 159, { color: '#e3dfd6', inner: '#8a6a4a' }]]);
+C(MO({ brand: 'Fractal Design', name: 'Fractal Design Terra 2', year: 2030, until: 2035, tier: 4, forms: FI, style: 'sff', front: 'perforated', window: false, bays: [0, 0, 0, 2], fans: [], usd: 189 }), [[' Jade', 189, { col: 'green' }], [' Graphite', 189, { col: 'gun' }]]);
+C(MO({ brand: 'Fractal Design', name: 'Fractal Design Focus 3', year: 2032, until: 2036, tier: 1, front: 'mesh', bays: [0, 0, 2, 2], fans: ['front1', 'front2'], usd: 79 }), [[' Black', 79], [' White', 79, WH]]);
+C(MO({ brand: 'NZXT', name: 'NZXT H5 Flow 2028', year: 2028, until: 2032, tier: 3, front: 'perforated', bays: [0, 0, 1, 2], fans: ['front2', 'rear'], usd: 99 }), [[' Black', 99], [' White', 99, WH]]);
+C(MO({ brand: 'NZXT', name: 'NZXT H9 Elite 2030', year: 2030, until: 2035, tier: 5, rgb: true, front: 'glass', bays: [0, 0, 2, 4], fans: ['top1', 'top2', 'top3', 'rear'], usd: 249 }), [[' Black', 249], [' White', 249, WH]]);
+C(MO({ brand: 'NZXT', name: 'NZXT H3 Flow', year: 2033, until: 2036, tier: 2, forms: FM, style: 'minitower', front: 'perforated', bays: [0, 0, 1, 2], fans: ['front1', 'rear'], usd: 79 }), [[' Black', 79], [' White', 79, WH]]);
+C(MO({ brand: 'Lian Li', name: 'Lian Li LANCOOL 227', year: 2028, until: 2033, tier: 3, rgb: true, front: 'mesh', bays: [0, 0, 2, 4], fans: ['front1', 'front2', 'rear'], usd: 115 }), [[' Black', 115], [' White', 115, WH]]);
+C(MO({ brand: 'Lian Li', name: 'Lian Li O11 Dynamic EVO 2', year: 2029, until: 2034, tier: 5, front: 'glass', bays: [0, 0, 4, 4], fans: [], usd: 189 }), [[' Black', 189], [' White', 189, WH]]);
+C(MO({ brand: 'Lian Li', name: 'Lian Li A4-mATX', year: 2031, until: 2036, tier: 2, forms: FM, style: 'minitower', front: 'perforated', bays: [0, 0, 1, 2], fans: [], usd: 75 }), [[' Black', 75], [' White', 75, WH]]);
+C(MO({ brand: 'Lian Li', name: 'Lian Li O11 Vision 2', year: 2033, until: 2036, tier: 4, front: 'glass', bays: [0, 0, 2, 3], fans: [], usd: 149 }), [[' Black', 149], [' White', 149, WH], [' Chrome', 169, { col: 'silver', tier: 5 }]]);
+C(MO({ brand: 'Corsair', name: 'Corsair 4500D Airflow', year: 2028, until: 2033, tier: 2, front: 'triangles', bays: [0, 0, 2, 2], fans: ['front1', 'rear'], usd: 89 }), [[' Black', 89], [' White', 89, WH]]);
+C(MO({ brand: 'Corsair', name: 'Corsair 6600X RGB', year: 2030, until: 2035, tier: 5, rgb: true, front: 'glass', bays: [0, 0, 2, 4], fans: ['front1', 'front2', 'front3', 'rear'], usd: 229 }), [[' Black', 229], [' White', 229, WH]]);
+C(MO({ brand: 'Corsair', name: 'Corsair 3600D Airflow', year: 2033, until: 2036, tier: 3, front: 'triangles', bays: [0, 0, 2, 2], fans: ['front1', 'front2', 'rear'], usd: 109 }), [[' Black', 109], [' White', 109, WH]]);
+C(MO({ brand: 'be quiet!', name: 'be quiet! Pure Base 601', year: 2028, until: 2033, tier: 3, front: 'mesh', bays: [0, 0, 2, 2], fans: ['front1', 'rear'], usd: 109 }), [[' Black', 109], [' White', 109, WH]]);
+C(MO({ brand: 'be quiet!', name: 'be quiet! Dark Base 902', year: 2031, until: 2036, tier: 5, rgb: true, style: 'full', bays: [0, 0, 5, 5], fans: ['front1', 'front2', 'rear'], usd: 259 }), [[' Black', 259], [' White', 259, WH]]);
+C(MO({ brand: 'Phanteks', name: 'Phanteks XT Pro 2', year: 2029, until: 2034, tier: 1, front: 'mesh', bays: [0, 0, 2, 3], fans: ['rear'], usd: 69 }), [[' Black', 69], [' White', 69, WH]]);
+C(MO({ brand: 'Phanteks', name: 'Phanteks NV9', year: 2032, until: 2036, tier: 5, style: 'full', rgb: true, front: 'glass', bays: [0, 0, 4, 6], fans: [], usd: 239 }), [[' Black', 239], [' White', 239, WH]]);
+C(MO({ brand: 'Cooler Master', name: 'Cooler Master MasterBox 700', year: 2029, until: 2034, tier: 2, front: 'mesh', bays: [0, 0, 2, 2], fans: ['front1', 'front2', 'rear'], usd: 89 }));
+C(MO({ brand: 'Cooler Master', name: 'Cooler Master NR300', year: 2030, until: 2035, tier: 3, forms: FI, style: 'sff', front: 'perforated', bays: [0, 0, 1, 3], fans: ['top1', 'top2'], usd: 99 }), [[' Black', 99], [' White', 99, WH]]);
+C(MO({ brand: 'HYTE', name: 'HYTE Y80', year: 2029, until: 2034, tier: 5, front: 'glass', bays: [0, 0, 2, 3], fans: ['front1', 'front2', 'rear'], usd: 239 }), [[' Black', 239], [' Snow White', 239, WH], [' Touch Black', 379, { rgb: true }]]);
+C(MO({ brand: 'HYTE', name: 'HYTE Y50', year: 2033, until: 2036, tier: 4, front: 'glass', bays: [0, 0, 1, 2], fans: ['rear'], usd: 169 }), [[' Black', 169], [' Snow White', 169, WH]]);
+C(MO({ brand: 'Montech', name: 'Montech AIR 200', year: 2028, until: 2033, tier: 1, forms: FM, style: 'minitower', front: 'mesh', bays: [0, 0, 2, 2], fans: ['front1', 'front2', 'rear'], usd: 69 }), [[' ARGB Black', 69, { rgb: true }], [' ARGB White', 69, { ...WH, rgb: true }]]);
+C(MO({ brand: 'Montech', name: 'Montech SKY THREE', year: 2031, until: 2036, tier: 3, rgb: true, front: 'glass', bays: [0, 0, 2, 2], fans: ['front1', 'front2', 'front3', 'rear'], usd: 119 }), [[' Black', 119], [' White', 119, WH]]);
+C(MO({ brand: 'Jonsbo', name: 'Jonsbo D42 Mesh', year: 2028, until: 2033, tier: 2, front: 'mesh', bays: [0, 0, 2, 2], fans: ['front1', 'rear'], usd: 89 }), [[' Black', 89], [' White', 89, WH]]);
+C(MO({ brand: 'Jonsbo', name: 'Jonsbo C8', year: 2031, until: 2036, tier: 1, forms: FM, style: 'minitower', front: 'perforated', window: false, bays: [0, 0, 1, 2], fans: [], usd: 45 }), [[' Black', 45], [' White', 45, WH]]);
+C(MO({ brand: 'DeepCool', name: 'DeepCool CH590', year: 2029, until: 2034, tier: 3, rgb: true, front: 'mesh', bays: [0, 0, 2, 2], fans: ['front1', 'front2', 'rear'], usd: 105 }), [['', 105], [' WH', 105, WH]]);
+C(MO({ brand: 'ASUS', name: 'ASUS TUF Gaming GT702', year: 2030, until: 2035, tier: 4, front: 'glass', bays: [0, 0, 2, 4], fans: ['front1', 'front2', 'rear'], usd: 179 }), [[' Black', 179], [' White', 179, WH]]);
+C(MO({ brand: 'ASUS', name: 'ASUS A31', year: 2032, until: 2036, tier: 1, forms: FM, style: 'minitower', front: 'mesh', bays: [0, 0, 2, 2], fans: [], usd: 69 }), [[' Black', 69], [' White', 69, WH]]);
+C(MO({ brand: 'MSI', name: 'MSI MAG Forge 132R', year: 2031, until: 2036, tier: 2, rgb: true, front: 'mesh', bays: [0, 0, 2, 2], fans: ['front1', 'front2', 'front3', 'rear'], usd: 85 }));
+C(MO({ brand: 'Antec', name: 'Antec C9', year: 2033, until: 2036, tier: 4, front: 'glass', bays: [0, 0, 2, 4], fans: [], usd: 159 }), [['', 159], [' White', 159, WH]]);
+C(MO({ brand: 'Thermaltake', name: 'Thermaltake The Tower 300', year: 2030, until: 2035, tier: 3, forms: FM, style: 'minitower', front: 'glass', bays: [0, 0, 1, 3], fans: ['top1', 'top2'], usd: 119 }), [[' Black', 119], [' Snow', 119, WH]]);
 
 export default P;

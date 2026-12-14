@@ -1,4 +1,4 @@
-# Deldatabasen – schema (v2, 1983–2026)
+# Deldatabasen – schema (v2, 1983–2036)
 
 Varje kategori ligger i en egen fil `js/shops/dator/parts/<kategori>.js` som
 exporterar `export default [ ... ]` (en array med delar). Filen får innehålla
@@ -13,12 +13,20 @@ Skriptet måste gå igenom utan fel.
 
 ## Grundregler
 
-- **Riktiga produkter.** Använd riktiga tillverkare, produktserier och modellnamn
+- **Riktiga produkter 1983–2026.** Använd riktiga tillverkare, produktserier och modellnamn
   från sin tid (t.ex. "Seagate ST-225 20MB", "Diamond Viper V550", "ASUS P5K Deluxe",
   "Corsair Vengeance LPX 16GB DDR4-3200"). Varianter (kapacitet, färg, OC-version)
   ska följa hur serien faktiskt såldes. Hitta aldrig på märken eller serier.
+- **Framtiden 2027–2036** (`year` > `IDAG` i canon.js, docs/FRAMTIDEN.md) är påhittad: där hittar man på
+  troliga efterföljare (Ryzen 11000 på AM6, Core Ultra 400 på LGA2000, GeForce RTX 6070, DDR6-satser,
+  PCIe 6.0-SSD:er …) – men **bara från märken som redan finns i katalogen**, aldrig nya märken
+  (appens parodinamn i `../parodi.js` måste täcka varje märke, se `tools/parodi.mjs`). Framtidens delar
+  skrivs i en egen del sist i varje kategorifil, «Framtiden 2027–2036», med samma radformat som resten.
 - **Årtal** `year` = året delen kom ut. `until` = sista året den säljs ny
-  (valfritt, standard = year + typisk livslängd i `DEFAULT_LIFESPAN`). 1983 ≤ year ≤ until ≤ 2026.
+  (valfritt, standard = year + typisk livslängd i `DEFAULT_LIFESPAN`). 1983 ≤ year ≤ until ≤ 2036.
+  En riktig del (year ≤ 2026) som säljs 2026 säljs vidare till 2028 (processorer och grafikkort från
+  2025 och senare till 2029, aldrig efter sockelns eller minnestypens sista år). Det räknas fram på
+  ett ställe, `slutAr()` i canon.js, när databasen laddas och i validatorn – skriv inte om raderna.
 - **Pris** `cost` = ungefärligt svenskt butikspris i kronor *det året* (nominella kronor,
   inkl. moms). Tips: USD-lanseringspris × `SEK_PER_USD[year]` × 1,25. Heltal.
 - **Segment** `tier` 1–5 = marknadssegment *för sin tid* (1 = budget, 3 = mellan, 5 = toppmodell).
@@ -112,3 +120,6 @@ MFM-diskar säljs **med kontrollerkort** (skriv det i namnet, t.ex. "Seagate ST-
 Varje år i en sockels/minnestyps/buss livslängd ska ha minst några delar till salu,
 t.ex. minst 2 moderkort och 2 processorer per sockel och år, 2 RAM-satser per minnestyp
 och år, 2 grafikkort per buss och år osv. Kör validatorn för att se luckor.
+För framtiden (2027–2036) kräver validatorn dessutom varje år delar i både segment 1–2 och 4–5
+(cpu, mb, ram, gpu, kylare, chassi, nätagg, lagring) och ett nätagg med 12V-2x6 som orkar årets
+starkaste processor + grafikkort.

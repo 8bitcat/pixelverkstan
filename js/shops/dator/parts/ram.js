@@ -1,11 +1,11 @@
-// RAM-minne 1983–2026: lösa DRAM-kretsar, SIMM, SDRAM och DDR–DDR5.
+// RAM-minne 1983–2036: lösa DRAM-kretsar, SIMM, SDRAM och DDR–DDR5, plus framtidens DDR6 (påhittad, 2029–).
 // Genereras ur tabeller per tillverkare/serie. Priser = ungefärligt svenskt
 // butikspris lanseringsåret (USD-gatupris × SEK_PER_USD × 1,25).
 import { SEK_PER_USD } from './canon.js';
 
 const P = [];
 const IDS = new Set();
-const END = { DIP: 1991, SIMM30: 1996, SIMM72: 1999, SDR: 2003, DDR: 2007, DDR2: 2011, DDR3: 2017, DDR4: 2025, DDR5: 2026 };
+const END = { DIP: 1991, SIMM30: 1996, SIMM72: 1999, SDR: 2003, DDR: 2007, DDR2: 2011, DDR3: 2017, DDR4: 2026, DDR5: 2031, DDR6: 2036 };
 const slug = (s) => s.toLowerCase().replace(/µ/g, 'u').replace(/ö/g, 'o').replace(/ä/g, 'a').replace(/å/g, 'a')
   .replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, '');
 const rnd = (v) => (v < 100 ? Math.max(5, Math.round(v)) : v < 1000 ? Math.round(v / 5) * 5 : Math.round(v / 10) * 10);
@@ -19,6 +19,7 @@ const MAIN_MB = {
   2003: 512, 2004: 1024, 2005: 1024, 2006: 2048, 2007: 2048, 2008: 4096, 2009: 4096, 2010: 4096, 2011: 8192,
   2012: 8192, 2013: 8192, 2014: 8192, 2015: 16384, 2016: 16384, 2017: 16384, 2018: 16384, 2019: 16384,
   2020: 16384, 2021: 16384, 2022: 32768, 2023: 32768, 2024: 32768, 2025: 32768, 2026: 32768,
+  2027: 32768, 2028: 32768, 2029: 49152, 2030: 65536, 2031: 65536, 2032: 65536, 2033: 65536, 2034: 98304, 2035: 131072, 2036: 131072,
 };
 const tierFor = (mb, y, adj = 0) => clamp(Math.round(2.5 + 0.8 * Math.log2(mb / MAIN_MB[y]) + adj), 1, 5);
 
@@ -174,11 +175,14 @@ const SPEEDS = {
     'DDR3-1866': [2010, 2017, 1.15], 'DDR3-2000': [2008, 2013, 1.4], 'DDR3-2133': [2010, 2017, 1.3], 'DDR3-2400': [2011, 2016, 1.45],
     'DDR3-2666': [2012, 2015, 1.7], 'DDR3-2800': [2013, 2015, 2] },
   DDR4: { 'DDR4-2133': [2014, 2020, 1], 'DDR4-2400': [2014, 2022, 1], 'DDR4-2666': [2014, 2025, 1.02], 'DDR4-2800': [2014, 2019, 1.08],
-    'DDR4-3000': [2014, 2025, 1.08], 'DDR4-3200': [2015, 2025, 1.1], 'DDR4-3600': [2016, 2025, 1.25], 'DDR4-4000': [2016, 2025, 1.5],
+    'DDR4-3000': [2014, 2025, 1.08], 'DDR4-3200': [2015, 2026, 1.1], 'DDR4-3600': [2016, 2025, 1.25], 'DDR4-4000': [2016, 2025, 1.5],
     'DDR4-4400': [2018, 2022, 1.9], 'DDR4-4600': [2019, 2022, 2.1], 'DDR4-5000': [2020, 2022, 2.4] },
   DDR5: { 'DDR5-4800': [2021, 2026, 1], 'DDR5-5200': [2021, 2026, 1.03], 'DDR5-5600': [2022, 2026, 1.06], 'DDR5-6000': [2021, 2026, 1.12],
-    'DDR5-6400': [2022, 2026, 1.25], 'DDR5-6800': [2022, 2026, 1.35], 'DDR5-7200': [2022, 2026, 1.5], 'DDR5-7600': [2023, 2026, 1.7],
-    'DDR5-8000': [2023, 2026, 1.9], 'DDR5-8200': [2024, 2026, 2.1] },
+    'DDR5-6400': [2022, 2031, 1.25], 'DDR5-6800': [2022, 2026, 1.35], 'DDR5-7200': [2022, 2031, 1.5], 'DDR5-7600': [2023, 2026, 1.7],
+    'DDR5-8000': [2023, 2031, 1.9], 'DDR5-8200': [2024, 2026, 2.1], 'DDR5-8800': [2027, 2031, 2.1], 'DDR5-9600': [2028, 2031, 2.4] },
+  // framtiden (påhittad)
+  DDR6: { 'DDR6-8800': [2029, 2033, 1], 'DDR6-9600': [2029, 2035, 1.05], 'DDR6-10400': [2030, 2036, 1.1], 'DDR6-11200': [2031, 2036, 1.2],
+    'DDR6-12800': [2032, 2036, 1.35], 'DDR6-14400': [2034, 2036, 1.6] },
 };
 // sats "NxM" (N moduler × M GB, "m" = MB): [första år, sista år]
 const KITS = {
@@ -189,10 +193,12 @@ const KITS = {
     '4x2': [2008, 2011] },
   DDR3: { '2x1': [2007, 2010], '1x2': [2008, 2014], '2x2': [2008, 2014], '3x1': [2008, 2009], '3x2': [2008, 2012], '3x4': [2010, 2012],
     '1x4': [2009, 2017], '2x4': [2009, 2017], '4x4': [2010, 2016], '1x8': [2011, 2017], '2x8': [2011, 2017], '4x8': [2012, 2017], '8x8': [2013, 2016] },
-  DDR4: { '2x4': [2014, 2021], '4x4': [2014, 2018], '1x8': [2014, 2025], '2x8': [2014, 2025], '4x8': [2014, 2022], '1x16': [2016, 2025],
-    '2x16': [2015, 2025], '4x16': [2016, 2024], '1x32': [2019, 2025], '2x32': [2018, 2025], '4x32': [2019, 2024] },
-  DDR5: { '1x8': [2021, 2024], '2x8': [2021, 2024], '1x16': [2021, 2026], '2x16': [2021, 2026], '2x24': [2023, 2026], '2x32': [2021, 2026],
-    '2x48': [2023, 2026], '4x16': [2022, 2025], '1x32': [2022, 2026], '1x48': [2023, 2026] },
+  DDR4: { '2x4': [2014, 2021], '4x4': [2014, 2018], '1x8': [2014, 2026], '2x8': [2014, 2026], '4x8': [2014, 2022], '1x16': [2016, 2026],
+    '2x16': [2015, 2026], '4x16': [2016, 2024], '1x32': [2019, 2026], '2x32': [2018, 2026], '4x32': [2019, 2024] },
+  DDR5: { '1x8': [2021, 2024], '2x8': [2021, 2024], '1x16': [2021, 2031], '2x16': [2021, 2031], '2x24': [2023, 2031], '2x32': [2021, 2031],
+    '2x48': [2023, 2031], '4x16': [2022, 2025], '1x32': [2022, 2031], '1x48': [2023, 2026], '2x64': [2027, 2031] },
+  DDR6: { '1x16': [2029, 2034], '1x32': [2029, 2036], '1x64': [2031, 2036], '2x16': [2029, 2034], '2x32': [2029, 2036], '2x48': [2030, 2036],
+    '2x64': [2031, 2036], '2x96': [2033, 2036] },
 };
 // gatupris USD per MB för vanligt minne av typen, per år
 const USD_MB = {
@@ -203,7 +209,8 @@ const USD_MB = {
     2016: 0.0042, 2017: 0.0085 },
   DDR4: { 2014: 0.015, 2015: 0.0068, 2016: 0.0045, 2017: 0.0092, 2018: 0.009, 2019: 0.0042, 2020: 0.0036, 2021: 0.0041, 2022: 0.0029,
     2023: 0.0019, 2024: 0.0017, 2025: 0.0025 },
-  DDR5: { 2021: 0.0099, 2022: 0.0043, 2023: 0.0027, 2024: 0.0023, 2025: 0.0032, 2026: 0.0087 },
+  DDR5: { 2021: 0.0099, 2022: 0.0043, 2023: 0.0027, 2024: 0.0023, 2025: 0.0032, 2026: 0.0087, 2027: 0.0065, 2028: 0.0045, 2029: 0.0036, 2030: 0.0032, 2031: 0.003 },
+  DDR6: { 2029: 0.008, 2030: 0.0062, 2031: 0.005, 2032: 0.0042, 2033: 0.0036, 2034: 0.0031, 2035: 0.0028, 2036: 0.0025 },
 };
 // typiska latenser (CL) per hastighet
 const CL = {
@@ -213,10 +220,12 @@ const CL = {
   'DDR4-2133': 'CL15', 'DDR4-2400': 'CL16', 'DDR4-2666': 'CL16', 'DDR4-2800': 'CL16', 'DDR4-3000': 'CL15', 'DDR4-3200': 'CL16',
   'DDR4-3600': 'CL18', 'DDR4-4000': 'CL19', 'DDR4-4400': 'CL19', 'DDR4-4600': 'CL19', 'DDR4-5000': 'CL19',
   'DDR5-4800': 'CL40', 'DDR5-5200': 'CL40', 'DDR5-5600': 'CL36', 'DDR5-6000': 'CL36', 'DDR5-6400': 'CL32', 'DDR5-6800': 'CL34',
-  'DDR5-7200': 'CL34', 'DDR5-7600': 'CL36', 'DDR5-8000': 'CL38', 'DDR5-8200': 'CL40',
+  'DDR5-7200': 'CL34', 'DDR5-7600': 'CL36', 'DDR5-8000': 'CL38', 'DDR5-8200': 'CL40', 'DDR5-8800': 'CL42', 'DDR5-9600': 'CL46',
+  'DDR6-8800': 'CL44', 'DDR6-9600': 'CL46', 'DDR6-10400': 'CL48', 'DDR6-11200': 'CL50', 'DDR6-12800': 'CL56', 'DDR6-14400': 'CL62',
 };
 // när vanliga JEDEC-moduler (utan överklockningsprofil) fanns i den hastigheten
-const JEDEC = { 'DDR3-1333': 2009, 'DDR3-1600': 2011, 'DDR4-2400': 2016, 'DDR4-2666': 2017, 'DDR4-3200': 2019, 'DDR5-5600': 2023 };
+const JEDEC = { 'DDR3-1333': 2009, 'DDR3-1600': 2011, 'DDR4-2400': 2016, 'DDR4-2666': 2017, 'DDR4-3200': 2019, 'DDR5-5600': 2023, 'DDR5-6400': 2027,
+  'DDR6-8800': 2029, 'DDR6-9600': 2030, 'DDR6-10400': 2032 };
 const gbStr = (v) => (v >= 1024 ? `${v / 1024}GB` : `${v}MB`);
 
 // En produktserie → alla satser × hastigheter × färger som serien fanns i.
@@ -480,7 +489,7 @@ const LPX_CL = { 'DDR4-2133': 'CL13', 'DDR4-2400': 'CL14', 'DDR4-2666': 'CL16', 
   { brand: 'Crucial', line: 'Ballistix MAX', years: [2020, 2022], speeds: ['DDR4-4000', 'DDR4-4400', 'DDR4-5000'], kits: ['2x8', '2x16'], look: BALL('#3a3d40', '#d8dce0'), prem: 1.5, adj: 1, cl: { 'DDR4-4000': 'CL18', 'DDR4-4400': 'CL19', 'DDR4-5000': 'CL19' } },
   { brand: 'Crucial', line: 'Ballistix RGB', years: [2020, 2022], speeds: ['DDR4-3200', 'DDR4-3600'], kits: ['2x8', '2x16'], look: { style: 'ballistix' }, rgb: true, prem: 1.15, adj: 0.3, cl: { 'DDR4-3600': 'CL16' },
     colors: [['svart', BLK, '#9aa0a6'], ['vit', WHT, '#6a6f76']] },
-  { brand: 'Crucial', line: 'Pro', years: [2023, 2025], speeds: ['DDR4-3200'], kits: ['1x8', '2x8', '1x16', '2x16', '1x32', '2x32'], look: SPREAD('#2a2c30', GRY), prem: 1.05, cl: 'CL22' },
+  { brand: 'Crucial', line: 'Pro', years: [2023, 2026], speeds: ['DDR4-3200'], kits: ['1x8', '2x8', '1x16', '2x16', '1x32', '2x32'], look: SPREAD('#2a2c30', GRY), prem: 1.05, cl: 'CL22' },
   { brand: 'TeamGroup', line: 'Elite', years: [2015, 2025], speeds: ['DDR4-2133', 'DDR4-2400', 'DDR4-2666', 'DDR4-3200'], kits: ['1x8', '1x16'], look: BARE('#2a6438'), prem: 0.9, adj: -0.5, cl: false },
   { brand: 'TeamGroup', line: 'T-Force Vulcan', years: [2017, 2020], speeds: ['DDR4-2400', 'DDR4-3000'], kits: ['2x8'], look: { style: 'spreader' }, prem: 1.02,
     colors: [['röd', RED, BLK], ['guld', '#c9a13a', BLK]] },   // i18n-ok
@@ -604,5 +613,34 @@ const legacyCost = (type, speed, mb, sticks, y, prem, rgb) =>
 ].forEach(([id, name, brand, type, speed, mb, sticks, year, until, tier, lvl, rgb, look, prem]) => {
   add({ id, name, brand, type, speed, mb, sticks, year, until, tier, lvl, rgb, look, cost: legacyCost(type, speed, mb, sticks, year, prem, rgb) });
 });
+
+// ===========================================================================
+// Framtiden 2027–2036 (docs/FRAMTIDEN.md): DDR5 får snabbare satser och säljs till 2031, DDR6 (påhittad) kommer 2029.
+// Riktiga minnestillverkare och deras serier, påhittade hastigheter och satser.
+// ===========================================================================
+[
+  { brand: 'Kingston', line: 'FURY Beast', speeds: ['DDR5-6400'], kits: ['2x16', '2x32', '2x64'], look: FURY(), prem: 1.05, cl: 'CL32' },
+  { brand: 'Corsair', line: 'Vengeance', speeds: ['DDR5-6400'], kits: ['2x16', '2x32', '2x64'], look: { color: '#26282c', accent: '#e8c030', style: 'lpx' }, prem: 1.05, cl: 'CL32' },
+  { brand: 'Crucial', line: '', speeds: ['DDR5-6400'], kits: ['1x16', '1x32', '2x16'], look: BARE('#2e6b3c'), cl: false },
+  { brand: 'G.Skill', line: 'Trident Z5 RGB', speeds: ['DDR5-8800', 'DDR5-9600'], kits: ['2x24', '2x32', '2x48'], look: TRI('#bfc4c9', '#222222'), rgb: true, prem: 1.35, adj: 0.6 },
+  { brand: 'TeamGroup', line: 'T-Force Xtreem', speeds: ['DDR5-8800', 'DDR5-9600'], kits: ['2x24', '2x32'], look: SPREAD('#b8bcc0', BLK), prem: 1.4, adj: 0.8 },
+  { brand: 'Patriot', line: 'Viper Venom', speeds: ['DDR5-8000'], kits: ['2x48', '2x64'], look: SPREAD(BLK, RED), prem: 1.05 },
+].forEach((s) => series({ type: 'DDR5', life: 4, years: [2027, 2031], ...s }));
+
+[
+  { brand: 'Crucial', line: '', years: [2029, 2036], speeds: ['DDR6-8800', 'DDR6-9600', 'DDR6-10400'], kits: ['1x16', '1x32', '2x16', '2x32'], look: BARE('#2e6b3c'), cl: false },
+  { brand: 'Samsung', line: '', years: [2029, 2036], speeds: ['DDR6-8800', 'DDR6-10400'], kits: ['1x16', '1x32', '1x64'], look: BARE('#2a6438'), prem: 0.9, adj: -0.5, cl: false },
+  { brand: 'Kingston', line: 'Server Premier ECC', years: [2029, 2036], speeds: ['DDR6-8800', 'DDR6-10400'], kits: ['1x32', '1x64'], look: ECC, prem: 1.3, adj: 0.3, cl: false },
+  { brand: 'Kingston', line: 'FURY Beast', years: [2029, 2036], speeds: ['DDR6-9600', 'DDR6-11200', 'DDR6-12800'], kits: ['2x16', '2x32', '2x48', '2x64'], look: FURY(), prem: 1.05 },
+  { brand: 'Kingston', line: 'FURY Renegade', years: [2031, 2036], speeds: ['DDR6-11200', 'DDR6-12800', 'DDR6-14400'], kits: ['2x32', '2x48', '2x64'], look: FURY('#8a9199', BLK), prem: 1.3, adj: 0.6 },
+  { brand: 'Corsair', line: 'Vengeance', years: [2029, 2036], speeds: ['DDR6-9600', 'DDR6-11200', 'DDR6-12800'], kits: ['2x16', '2x32', '2x64'], look: { color: '#26282c', accent: '#e8c030', style: 'lpx' }, prem: 1.05 },
+  { brand: 'Corsair', line: 'Vengeance RGB', years: [2030, 2036], speeds: ['DDR6-11200', 'DDR6-12800'], kits: ['2x32', '2x48'], look: RGBBAR('#e9e9e6', '#9aa0a6'), rgb: true, prem: 1.15, adj: 0.2 },
+  { brand: 'Corsair', line: 'Dominator Titanium RGB', years: [2031, 2036], speeds: ['DDR6-12800', 'DDR6-14400'], kits: ['2x48', '2x64', '2x96'], look: DOM('#c9ccd0', '#2a2a2c'), rgb: true, prem: 1.8, adj: 1.2 },
+  { brand: 'G.Skill', line: 'Trident Z6 RGB', years: [2030, 2036], speeds: ['DDR6-11200', 'DDR6-12800', 'DDR6-14400'], kits: ['2x32', '2x48', '2x64'], look: TRI('#bfc4c9', '#222222'), rgb: true, prem: 1.35, adj: 0.6 },
+  { brand: 'G.Skill', line: 'Ripjaws S6', years: [2029, 2036], speeds: ['DDR6-9600', 'DDR6-11200'], kits: ['2x16', '2x32'], look: { color: BLK, accent: '#6a6f76', style: 'ripjaws' }, prem: 1.08 },
+  { brand: 'TeamGroup', line: 'T-Force Delta RGB', years: [2030, 2036], speeds: ['DDR6-10400', 'DDR6-12800'], kits: ['2x32', '2x48'], look: RGBBAR(BLK, '#6a6f76'), rgb: true, prem: 1.1, adj: 0.2 },
+  { brand: 'Patriot', line: 'Viper Venom', years: [2029, 2036], speeds: ['DDR6-9600', 'DDR6-11200'], kits: ['2x16', '2x32'], look: SPREAD(BLK, RED), prem: 1.05 },
+  { brand: 'ADATA', line: 'XPG Lancer', years: [2030, 2036], speeds: ['DDR6-10400', 'DDR6-12800'], kits: ['2x32', '2x64'], look: SPREAD(BLK, '#6a6f76'), prem: 1.02 },
+].forEach((s) => series({ type: 'DDR6', life: 5, ...s }));
 
 export default P;
