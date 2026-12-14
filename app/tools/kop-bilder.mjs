@@ -36,7 +36,7 @@ function lasLage() {
   window.__test = {
     las: true,
     plugg: {
-      getProducts: async ({ productIdentifiers }) => ({ products: productIdentifiers.map((id) => ({ identifier: id, priceString: /\.stor$/.test(id) ? '99,00 kr' : /\.liten$/.test(id) ? '29,00 kr' : /\.supporter$/.test(id) ? '49,00 kr' : '39,00 kr' })) }),
+      getProducts: async ({ productIdentifiers }) => ({ products: productIdentifiers.map((id) => ({ identifier: id, priceString: /\.stor$/.test(id) ? '99,00 kr' : /\.(liten|startpaket)$/.test(id) ? '29,00 kr' : /\.supporter$/.test(id) ? '49,00 kr' : '39,00 kr' })) }),
       purchaseProduct: async () => { throw new Error('inga köp i bildskriptet'); },
       restorePurchases: async () => ({}),
       getPurchases: async () => ({ purchases: [] }),
@@ -55,7 +55,7 @@ await page.goto(`${BAS}/index.html?applage=app`);
 await page.waitForFunction(() => window.PV?.game && document.body.dataset.screen === 'shop', null, { timeout: 60000 });
 await page.waitForTimeout(1500);
 const ids = await page.evaluate(() => import('./js/core/kop.js').then((m) => m.PRODUKTER.map((p) => p.id)));
-ok(ids.length === 5, `fem köp i kop.js: ${ids.join(', ')}`);
+ok(ids.length === 8, `åtta köp i kop.js: ${ids.join(', ')}`);
 for (const id of ids) {
   await page.evaluate((id) => Promise.all([import('./js/core/ui.js'), import('./js/core/ui-app.js')]).then(([U, A]) => { U.closeModal(); return A.openExtra(id); }), id);
   await page.waitForFunction((id) => /kr/.test(document.querySelector(`[data-kop="${id}"]`)?.textContent || ''), id, { timeout: 8000 }).catch(() => {});

@@ -35,7 +35,7 @@ async function call(method, path, body) {
 async function alla(path) { const out = []; let next = path; while (next) { const j = await call('GET', next); out.push(...(j.data || [])); next = j.links?.next || null; } return out; }
 const tyst404 = (p) => p.catch((e) => { if (e.status === 404) return null; throw e; });
 
-const REVIEW = 'Open "Extra" (the diamond tile on the start screen, or the diamond button in the top bar of the store). The list shows every product with its StoreKit price. Startkapital and Stort startkapital (Starting Capital / Big Starting Capital) are consumables that add in-game money to the store that is open; the amount is shown in green before purchase and follows the in-game year. Proffsverkstaden (Pro Workshop, non-consumable) unlocks the workshop tools (screwdriver, test bench, console bench, hot air) and twice as fast deliveries. Alla startår (All Starting Years, non-consumable) unlocks the starting years 1991, 1999, 2008 and 2021 (1983 is always free). Supporter (non-consumable) adds a gold store sign and gold avatar clothes. "Återställ köp" (Restore Purchases) in Extra and in Settings restores the non-consumables. Nothing is random, and everything in the game can be reached without buying. Purchases only exist in the iOS app, never in the web version.';
+const REVIEW = 'Open "Extra" (the diamond tile on the start screen, or the diamond button in the top bar of the store). The list shows every product with its StoreKit price. Startkapital and Stort startkapital (Starting Capital / Big Starting Capital) are consumables that add in-game money to the store that is open; the amount is shown in green before purchase and follows the in-game year. Proffsverkstaden (Pro Workshop, non-consumable) unlocks the workshop tools (screwdriver, test bench, console bench, hot air) and twice as fast deliveries. Alla startår (All Starting Years, non-consumable) unlocks the starting years 1991, 1999, 2008 and 2021 (1983 is always free). Supporter (non-consumable) adds a gold store sign and gold avatar clothes. Framtidspaketet (Future Pack, non-consumable) unlocks the starting year 2027 (the Future), puts the Holo Sign in the shop window and gives three prototypes for the collection in every game. Robotpaketet (Robot Pack, non-consumable) lets you hire the build robot Skruvis T-1 from the first year (normally from 2028) and lowers the wages of all robot colleagues by 30%. Startpaketet (Starter Pack, non-consumable) adds starting cash once at the start of every game. "Återställ köp" (Restore Purchases) in Extra and in Settings restores the non-consumables. Nothing is random, and everything in the game can be reached without buying. Purchases only exist in the iOS app, never in the web version.';
 const SKU = 'io.eightbitcat.computerstoretycoon.';
 const LOC = { sv: 'sv', en: 'en-US' };
 // namn ≤ 30, beskrivning ≤ 45 tecken. Priser i SEK (Sverige är basland), Apple väljer närmaste prispunkt.
@@ -51,6 +51,13 @@ const PRODUKTER = [
     sv: ['Alla startår', 'Börja 1991, 1999, 2008 eller 2021.'], en: ['All Starting Years', 'Start in 1991, 1999, 2008 or 2021.'] } },
   { namn: 'Supporter', sku: SKU + 'supporter', typ: 'NON_CONSUMABLE', pris: 49, bild: 'supporter', loc: {
     sv: ['Supporter', 'Guldskylt, guldkläder och ett stort tack.'], en: ['Supporter', 'Gold store sign, gold outfit and our thanks.'] } },
+  // 1.1 Framtiden (docs/FRAMTIDEN.md, E4): priser som spelets butik, de gamla köpen ändras inte
+  { namn: 'Framtidspaketet', sku: SKU + 'framtidspaket', typ: 'NON_CONSUMABLE', pris: 39, bild: 'framtidspaket', loc: {
+    sv: ['Framtidspaketet', 'Starta 2027, Holoskylten och tre prototyper.'], en: ['Future Pack', 'Start in 2027, Holo Sign, three prototypes.'] } },
+  { namn: 'Robotpaketet', sku: SKU + 'robotpaket', typ: 'NON_CONSUMABLE', pris: 39, bild: 'robotpaket', loc: {
+    sv: ['Robotpaketet', 'Byggroboten direkt och billigare robotar.'], en: ['Robot Pack', 'Build robot from day one, cheaper robots.'] } },
+  { namn: 'Startpaketet', sku: SKU + 'startpaket', typ: 'NON_CONSUMABLE', pris: 29, bild: 'startpaket', loc: {
+    sv: ['Startpaketet', 'Startkapital i början av varje nytt spel.'], en: ['Starter Pack', 'Starting cash at the start of every game.'] } },
 ];
 // fler språk senare: app/iap/sprak.json = { "<App Store-locale>": { "<sku-slut>": [namn, beskrivning] } }
 const IAP_SPRAK = path.join(IAPMAPP, 'sprak.json');
