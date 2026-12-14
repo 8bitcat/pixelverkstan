@@ -39,17 +39,17 @@ for (const locale of valda) {
   const page = await ctx.newPage();
   const fel = [];
   page.on('pageerror', (e) => fel.push(e.message));
-  await page.goto(`${BAS}/index.html?applage=app&lang=${lang}&year=2033&startar=alla`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BAS}/index.html?applage=app&lang=${lang}`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(1500);
-  await page.click('[data-shop="dator"]');
-  await page.waitForFunction(() => window.PV?.game, null, { timeout: 60000 });
+  await page.click('#a-spela');   // appens startskärm: Spela (1983), året sätts nedan
+  await page.waitForFunction(() => window.PV?.game && document.querySelector('#hud .btn'), null, { timeout: 60000 });
   await page.waitForTimeout(1000);
   await page.addStyleTag({ content: '#toasts,#appmsg,.lara-bubbla,.lara{display:none!important}' });
   const tyst = async () => { for (let i = 0; i < 8; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(80); } };
   await tyst();
   await page.evaluate(async () => {
     const g = PV.game, FR = await import('./js/core/framtid.js'), S = await import('./js/core/staff.js');
-    g.tutorialStep = 99; g.stats.served = 240; g.money = 480000;
+    g.tutorialStep = 99; g.stats.served = 240; g.money = 480000; g.xp = (2033 - g.startYear) * 30;
     for (const e of g.shop.events.EVENTS) if (!g.events.seen.includes(e.id)) g.events.seen.push(e.id);
     for (const n of [2, 3, 4]) g.fit.items['lokal' + n] = 1;
     g.fit.items.holoskylt = 1;
