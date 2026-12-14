@@ -36,7 +36,7 @@ import * as LS from './core/ljudspel.js';
 import * as FR from './core/snabbfraser.js';
 import * as BL from './core/blockera.js';
 import * as Lara from './core/lara.js';
-import { $t, $kr, LANG, setLang, translateDom } from './core/i18n.js';   // i18n-ok: Pixel | verkstan | English | Svenska
+import { $t, $kr, LANG, VALBARA, setLang, translateDom } from './core/i18n.js';   // i18n-ok: Pixel | verkstan | English | Svenska
 // språket (js/core/i18n.js, docs/SPRAK.md): den statiska texten i index.html översätts en gång här
 translateDom(document.body);
 // appen visar parodinamn på märken och spel (Intol, NVIDEA …) – i pixeltexten, på canvas och i dialogerna
@@ -206,7 +206,7 @@ async function renderMenu() {
       <button class="btn menu-avatar" id="m-avatar"><span data-face></span><span>${$t`<b>${AV?.loadAvatar?.().name ? esc(av.name) : $t('Skapa din avatar!')}</b><small>👤 Min avatar</small>`}</span></button>
       <button class="btn btn-go" id="m-coop">${$t`👥 Spela tillsammans`}</button>
     </div>
-    <div class="menu-foot">${hasAnySave() ? `<span>${$t`💾 Varje startår sparas för sig – välj år när du öppnar butiken.`}</span><button class="btn btn-small" id="reset">${$t`Radera alla sparningar`}</button>` : `<span>${$t`Tips: Börja med datorbutiken – första kunderna visar hur man gör.`}</span>`}<button class="btn btn-small" id="m-lang">🌐 ${LANG === 'sv' ? 'English' : 'Svenska'}</button></div>
+    <div class="menu-foot">${hasAnySave() ? `<span>${$t`💾 Varje startår sparas för sig – välj år när du öppnar butiken.`}</span><button class="btn btn-small" id="reset">${$t`Radera alla sparningar`}</button>` : `<span>${$t`Tips: Börja med datorbutiken – första kunderna visar hur man gör.`}</span>`}${VALBARA.length > 2 ? `<select class="btn btn-small" id="m-lang-val" aria-label="🌐">${VALBARA.map((l) => `<option value="${l.id}" lang="${l.id}"${l.id === LANG ? ' selected' : ''}>🌐 ${l.name}</option>`).join('')}</select>` : `<button class="btn btn-small" id="m-lang">🌐 ${VALBARA.find((l) => l.id !== LANG)?.name || 'English'}</button>`}</div>
   </div>`;
   $('#menu [data-face]').replaceWith(portrait(av.look));
   $('#menu').querySelectorAll('[data-shop]').forEach((b) => (b.onclick = () => {
@@ -233,7 +233,9 @@ async function renderMenu() {
     start(mod, sv ? { slot: y, startYear: y, gava: true } : { fresh: true, startYear: y, slot: y, gava: true });
   };
   const lb = $('#m-lang');
-  if (lb) lb.onclick = () => setLang(LANG === 'sv' ? 'en' : 'sv');
+  if (lb) lb.onclick = () => setLang(VALBARA.find((l) => l.id !== LANG)?.id || (LANG === 'sv' ? 'en' : 'sv'));
+  const lv = $('#m-lang-val');
+  if (lv) lv.onchange = () => setLang(lv.value);
   const r = $('#reset');
   if (r) r.onclick = () => {
     UI.openModal($t('Radera alla sparningar?'), `<p style="font-size:18px">${$t`Alla butiker och alla startår nollställs – pengar, lager och årtal. Säker?`}</p>`, [

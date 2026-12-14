@@ -5,9 +5,9 @@ Inskick med AFTER_APPROVAL när 1.1 är godkänd.
 
 ## Språken
 
-Vi använder samma 15 språk som Imperium (det vi brukar göra):
+Vi använder Imperiums 15 språk med ett byte, **japanska i stället för arabiska** (beslut 2026-12-14, se BESLUT.md):
 
-sv, en, es (es-ES + es-MX), de, fr, it, pt (pt-BR), pl, nl, nb (no), da, tr, id, vi, ar.
+sv, en, es (es-ES + es-MX), de, fr, it, pt (pt-BR), pl, nl, nb (no), da, tr, id, vi, ja.
 
 ## Hur mycket det är
 
@@ -20,24 +20,38 @@ sv, en, es (es-ES + es-MX), de, fr, it, pt (pt-BR), pl, nl, nb (no), da, tr, id,
    - `LANGS` får alla 15 språk med locale, tusentals- och decimaltecken. Valutan är fortfarande kronor, se beslutet i i18n.js.
    - Enhetens språk väljer rätt språk.
    - Saknas en översättning i ett nytt språk visas engelskan, inte svenskan.
-   - Arabiska: `dir="rtl"` på dokumentet, och det som är byggt för vänster–höger provas.
+   - Ett språk är `klar` först när det är översatt. Innan dess syns det inte i språkvalet och nås bara med `?lang=xx`.
+   - Stödet för höger–vänster (`rtl`) finns kvar i i18n.js, men inget av de 15 språken använder det.
+   - **Klart 2026-12-14:**
+     - `LANGS` har de 15 språken.
+     - Engelskan är reserv.
+     - Enhetens språk väljs, och no/nn ger norska.
+     - Språkvalet listar de klara språken.
+     - Alla 13 nya språk har tomma ordböcker (`js/i18n/<språk>/`).
+     - `tools/sprak-prov.mjs` provar språken med skärmbilder.
 2. **Typsnitten**
    - HTML:
-     - VT323 och Jersey 10 täcker latin men inte vietnamesiska tonmärken, kyrilliska eller arabiska.
+     - VT323 och Jersey 10 täcker latin men inte alla vietnamesiska tonmärken, och inte japanska.
+     - Japanska: DotGothic16 (OFL, pixelstil), som ligger lokalt.
      - Lägg en pixelnära reserv i `--font` och `--head`, och sist systemets typsnitt.
      - Inga nätanrop: typsnittet ligger lokalt i appen.
    - Canvas:
      - Pixeltypsnittet `SMALL` (`js/core/floor-pix.js`) har bara A–Z och ÅÄÖ.
      - Rita glyfer för de latinska tecken som behövs, till exempel É È Ê Ü Ñ Ç Ł Ś Ż Ş Ğ İ Ø Æ Ã Õ.
-     - Arabiska och vietnamesiska tonmärken på skyltarna ritas med en reserv: liten systemtext på skylten.
+     - Japanska och vietnamesiska tonmärken på skyltarna ritas med en reserv: liten text i DotGothic16 eller systemets typsnitt.
 3. **Översättningen** sker i paket, som i Imperium (`imperium/app/tools/i18n-paket.mjs`, ordlista per språk först).
    - Paket 00 (kärnan) översätts först och ger språkets ordlista. Sedan karna, butik, delar och framtid-*.
-   - Agenter eller ett workflow, ett språk eller paket per agent. Kör efter 18 dec kl. 22, när kontots veckogräns är nollställd.
+   - Agenter eller ett workflow, ett språk eller paket per agent.
+   - Körs efter 18 dec kl. 22. Varför väntan:
+     - Kontots veckogräns för användning är nådd. Agenterna i 1.1 stoppades av den.
+     - 13 språk × cirka 3 560 nycklar (`i18n-lista --lang de` säger «saknas» 1 100 + 2 074 + 388) får inte plats före dess.
+     - Arbetet har alltså inte fastnat.
+     - Fram till dess görs det som inte kräver översättning: typsnitt, pixelglyfer och märkesnamnen.
    - Kontroll per språk:
      - `node tools/i18n-lista.mjs --lang <id>` ska ge «saknas 0».
      - Platshållarna `{0}` ska vara kvar.
      - Inga riktiga märken i texterna.
-4. **Speltest** på två språk med skärmbilder (de och ar), plus `tools/framtid.mjs` och `tools/app-test.mjs` per språk.
+4. **Speltest** på två språk med skärmbilder (de och ja), plus `tools/framtid.mjs` och `tools/app-test.mjs` per språk.
 5. **App Store**
    - Namn, undertitel, beskrivning, nyckelord, kampanjtext och What's New på alla 15 språk (asc-app.mjs: LOC och textfilerna).
    - Köpen (`app/iap/sprak.json`), Game Center (asc-gamecenter.mjs LOC) och eventet.

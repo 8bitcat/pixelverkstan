@@ -26,3 +26,11 @@
   - Spelets logik läser de riktiga namnen (`p.ekta`, kompatibilitet).
   - Det som visas i appen är redan parodierat (parodi.mjs: 27 614 texter utan riktiga märken).
   - I 1.2 läser logiken id:n i stället, och appbygget skriver en parodierad katalog utan original.
+- 2026-12-14 23:40 · **Japanska i stället för arabiska** bland de 15 språken (tornet: «annars bättre att byta ar mot ja eller ko»).
+  - Skälet: provet med `?lang=ar` (dir=rtl) visade att HUD-knapparnas ikoner hamnade över texten och att skiljetecken hamnade på fel sida.
+  - Dessutom ritas en stor del av texten på canvas med ett pixeltypsnitt som inte kan binda ihop arabiska bokstäver. Det hade blivit ett halvfärdigt språk.
+  - Japanska skrivs vänster–höger och har ett pixeltypsnitt (DotGothic16, OFL). Japan är också en stor marknad för pixel-tycoon-spel.
+  - Stödet för rtl finns kvar i `js/core/i18n.js`.
+- 2026-12-14 23:40 · **Varför översättningen väntar till 18 dec kl. 22:** kontots veckogräns för användning är nådd (agenterna i 1.1 stoppades av den).
+  - 13 språk × cirka 3 560 nycklar går inte att köra före dess. Arbetet har inte fastnat.
+  - Fram till dess: språkstödet (klart 12-14), typsnitten, pixelglyferna och märkesnamnen (id i stället för namn).

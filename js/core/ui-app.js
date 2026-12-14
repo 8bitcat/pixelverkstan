@@ -21,7 +21,7 @@ import * as Ljud from './ljud.js';
 import { openFlerspel } from './flerspel.js';
 import { ikonHtml, delaIkon } from './pixikon.js';
 import { djuplankInit } from './djuplank.js';
-import { $t, $n, LANG, LANGS, setLang } from './i18n.js';
+import { $t, $n, LANG, VALBARA, setLang } from './i18n.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = UI.esc;
@@ -148,7 +148,7 @@ export async function openInstallningar({ onBack = null } = {}) {
       ${vippa('musik', T.musik, li.musik)}
       ${vippa('ljud', T.ljud, li.ljud)}
       ${NOT.notiserFinns() ? vippa('notiser', T.notiser, notisPa) : ''}
-      <div class="inst-rad"><span>${$t('🌐 Språk')}</span><span class="inst-sprak">${LANGS.map((l) => `<button class="btn btn-small inst-vippa ${l.id === LANG ? 'pa' : ''}" data-sprak="${l.id}" aria-pressed="${l.id === LANG}">${esc(l.name)}</button>`).join(' ')}</span></div>
+      <div class="inst-rad"><span>${$t('🌐 Språk')}</span><span class="inst-sprak">${VALBARA.map((l) => `<button class="btn btn-small inst-vippa ${l.id === LANG ? 'pa' : ''}" data-sprak="${l.id}" lang="${l.id}" dir="${l.rtl ? 'rtl' : 'ltr'}" aria-pressed="${l.id === LANG}">${esc(l.name)}</button>`).join(' ')}</span></div>
     </div>
     <div class="inst-knappar">
       ${KOP.medLas() ? `<button class="btn" data-i="aterstall">${T.aterstall}</button>` : ''}

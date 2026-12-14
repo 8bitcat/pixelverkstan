@@ -2,7 +2,7 @@
 //
 // Svenskan är källan. Varje text som spelaren ser skrivs på svenska i koden och slås upp i det valda språkets
 // ordböcker: js/i18n/<språk>/<grupp>.js, en tabell { 'svensk text': 'översättning' }. Nyckeln ÄR den svenska texten.
-// Saknas en översättning visas svenskan, så inget går sönder medan översättningen pågår.
+// Saknas en översättning visas engelskan (för engelskan: svenskan), så inget går sönder medan översättningen pågår.
 //
 //   $t('Grossist')                       vanlig text
 //   $t`Lönen dras: ${$kr(lon)}`          mall: nyckeln blir "Lönen dras: {0}" (uttrycken numreras från 0)
@@ -12,46 +12,76 @@
 //   $n(1234.5, 1)  → "1 234,5" / "1,234.5"      tal efter språk (heltal om inget antal decimaler anges)
 //   $kr(26730)     → "26 730 kr" / "26,730 kr"  pengar efter språk
 //   $ord(3)        → "3:e" / "3rd"                ordningstal
-//   LANG, LANGS, setLang(id), translateDom(rot)
+//   LANG, LANGS, VALBARA, RTL, setLang(id), translateDom(rot)
 //
 // Valutan (beslut 2026-12-13): engelska visar samma KRONOR med «kr». Butiken ligger i Sverige 1983–2026, och priserna,
 // prisindexet, målen i karriären («tjäna 100 000 kr»), lönerna och det man själv skriver in är kronor. Om dollar
 // (kr / 10) ska in senare räcker det att ändra `v` för språket nedan, men först när alla belopp går genom $kr.
 //
 // Språket väljs: ?lang=xx → sparat val (pixelverkstan_lang) → testrobotar (navigator.webdriver) spelar på svenska →
-// enhetens språk: sv → svenska, allt annat → engelska. I Node (simuleringen, verktygen) alltid svenska.
+// enhetens språk, om det språket är klart (LANGS[].klar) → annars engelska. I Node (simuleringen, verktygen) alltid svenska.
 // Ordböckerna laddas med top-level await, så varje modul som importerar $t har dem redan när den körs.
 
 // sym = valutatecken, fore = före beloppet, f = kronor → valutan, tus/dec = tusentals- och decimaltecken
 const V = (sym, fore, f, tus, dec) => ({ sym, fore, f, tus, dec });
+// klar = språket är översatt och visas i språkvalet och väljs efter enhetens språk. Ett språk som inte är klart nås
+// bara med ?lang=xx (för översättare och speltest) och visar engelskan där översättningen saknas.
+// rtl = skrivs från höger till vänster (dir="rtl" på dokumentet). Inget av de 15 språken just nu: arabiska byttes mot
+// japanska 2026-12-14, se BESLUT.md, men stödet finns kvar om ett sådant språk kommer till.
+// alias = enhetens språkkoder som också ger språket (no/nn → norska bokmål)
 export const LANGS = [
-  { id: 'sv', name: 'Svenska', locale: 'sv-SE', v: V('kr', false, 1, ' ', ',') },
-  { id: 'en', name: 'English', locale: 'en-US', v: V('kr', false, 1, ',', '.') },
+  { id: 'sv', name: 'Svenska', locale: 'sv-SE', v: V('kr', false, 1, ' ', ','), klar: true },
+  { id: 'en', name: 'English', locale: 'en-US', v: V('kr', false, 1, ',', '.'), klar: true },
+  { id: 'es', name: 'Español', locale: 'es-ES', v: V('kr', false, 1, '.', ',') },
+  { id: 'de', name: 'Deutsch', locale: 'de-DE', v: V('kr', false, 1, '.', ',') },
+  { id: 'fr', name: 'Français', locale: 'fr-FR', v: V('kr', false, 1, '\u202f', ',') },
+  { id: 'it', name: 'Italiano', locale: 'it-IT', v: V('kr', false, 1, '.', ',') },
+  { id: 'pt', name: 'Português', locale: 'pt-BR', v: V('kr', false, 1, '.', ',') },
+  { id: 'pl', name: 'Polski', locale: 'pl-PL', v: V('kr', false, 1, ' ', ',') },
+  { id: 'nl', name: 'Nederlands', locale: 'nl-NL', v: V('kr', false, 1, '.', ',') },
+  { id: 'nb', name: 'Norsk', locale: 'nb-NO', v: V('kr', false, 1, ' ', ','), alias: ['no', 'nn'] },
+  { id: 'da', name: 'Dansk', locale: 'da-DK', v: V('kr', false, 1, '.', ',') },
+  { id: 'tr', name: 'Türkçe', locale: 'tr-TR', v: V('kr', false, 1, '.', ',') },
+  { id: 'id', name: 'Bahasa Indonesia', locale: 'id-ID', v: V('kr', false, 1, '.', ',') },
+  { id: 'vi', name: 'Tiếng Việt', locale: 'vi-VN', v: V('kr', false, 1, '.', ',') },
+  { id: 'ja', name: '日本語', locale: 'ja-JP', v: V('kr', false, 1, ',', '.') },
 ];
 // ordböckernas grupper (en fil per grupp i js/i18n/<språk>/, så att flera översättare kan arbeta samtidigt)
 // framtid-*: utbyggnaden Framtiden 2027–2036 (docs/FRAMTIDEN.md), egna ordböcker så att flera kan översätta samtidigt
 export const GRUPPER = ['karna', 'butik', 'delar', 'framtid-delar', 'framtid-innehall', 'framtid-mal'];
 const KEY = 'pixelverkstan_lang';
 const known = (id) => LANGS.some((l) => l.id === id);
+const klart = (id) => LANGS.some((l) => l.id === id && l.klar);
+// enhetens språkkod (sv-SE, pt-BR, nn …) → vårt id, eller null
+export function franEnhet(kod) {
+  const k = String(kod || '').toLowerCase().split(/[-_]/)[0];
+  const l = LANGS.find((x) => x.id === k || x.alias?.includes(k));
+  return l ? l.id : null;
+}
 const WEB = typeof window !== 'undefined' && typeof document !== 'undefined';
 function pick() {
   if (!WEB) return 'sv';
   try { const q = new URLSearchParams(location.search).get('lang'); if (known(q)) return q; } catch { /* ok */ }
-  try { const s = localStorage.getItem(KEY); if (known(s)) return s; } catch { /* privat läge */ }
+  try { const s = localStorage.getItem(KEY); if (klart(s)) return s; } catch { /* privat läge */ }
   if (typeof navigator !== 'undefined' && navigator.webdriver) return 'sv';
   const lista = (typeof navigator !== 'undefined' && (navigator.languages?.length ? navigator.languages : [navigator.language])) || [];
-  for (const l of lista) if (String(l || '').slice(0, 2).toLowerCase() === 'sv') return 'sv';
+  for (const l of lista) { const id = franEnhet(l); if (id && klart(id)) return id; }
   return lista.length ? 'en' : 'sv';
 }
 export const LANG = pick();
 export const LANG_INFO = LANGS.find((l) => l.id === LANG);
 export const SV = LANG === 'sv';
-if (WEB) document.documentElement.lang = LANG;
+export const RTL = !!LANG_INFO.rtl;
+// språken som visas i språkvalet: de klara, och det valda även om det inte är klart (?lang=xx)
+export const VALBARA = LANGS.filter((l) => l.klar || l.id === LANG);
+if (WEB) { document.documentElement.lang = LANG; document.documentElement.dir = RTL ? 'rtl' : 'ltr'; }
 
 let DICT = {};
+// ett språk utom svenska och engelska lägger sin ordbok ovanpå engelskans: saknas en översättning visas engelskan
+const laddaSprak = (id) => Promise.all(GRUPPER.map((g) => import(`../i18n/${id}/${g}.js`).then((m) => m.default || {}, (e) => { if (id === LANG) console.warn(`språket ${id}/${g} kunde inte laddas:`, e); return {}; })));
 if (!SV) {
-  const delar = await Promise.all(GRUPPER.map((g) => import(`../i18n/${LANG}/${g}.js`).then((m) => m.default || {}, (e) => { console.warn(`språket ${LANG}/${g} kunde inte laddas:`, e); return {}; })));
-  DICT = Object.assign({}, ...delar);
+  const [bas, egna] = await Promise.all([LANG === 'en' ? [] : laddaSprak('en'), laddaSprak(LANG)]);
+  DICT = Object.assign({}, ...bas, ...egna);
 }
 // texter som saknar översättning (tools/i18n-test.mjs läser window.__i18nMiss)
 const MISS = new Set();
@@ -115,12 +145,22 @@ export function $kr(x, dec = 0) {
   return V0.fore ? `${V0.sym}${n}` : `${n} ${V0.sym}`;
 }
 
-// ordningstal: 1:a 2:a 3:e … 21:a / 1st 2nd 3rd 4th … 11th 21st
+// ordningstal: 1:a 2:a 3:e … 21:a / 1st 2nd 3rd 4th … 11th 21st / 1. (de da nb pl tr) / 1º (es it pt) / 1er 2e (fr) / 1e (nl) / 1位 (ja)
 export function $ord(n) {
   n = Math.round(Number(n));
   const t = n % 10, h = n % 100;
-  if (SV) return `${n}:${(t === 1 || t === 2) && h !== 11 && h !== 12 ? 'a' : 'e'}`;
-  return `${n}${t === 1 && h !== 11 ? 'st' : t === 2 && h !== 12 ? 'nd' : t === 3 && h !== 13 ? 'rd' : 'th'}`;
+  switch (LANG) {
+    case 'sv': return `${n}:${(t === 1 || t === 2) && h !== 11 && h !== 12 ? 'a' : 'e'}`;
+    case 'en': return `${n}${t === 1 && h !== 11 ? 'st' : t === 2 && h !== 12 ? 'nd' : t === 3 && h !== 13 ? 'rd' : 'th'}`;
+    case 'de': case 'da': case 'nb': case 'pl': case 'tr': return `${n}.`;
+    case 'es': case 'it': case 'pt': return `${n}º`;
+    case 'fr': return n === 1 ? '1er' : `${n}e`;
+    case 'nl': return `${n}e`;
+    case 'id': return `ke-${n}`;
+    case 'vi': return `thứ ${n}`;
+    case 'ja': return `${n}位`;
+    default: return `${n}`;
+  }
 }
 
 // ---------- byta språk ----------

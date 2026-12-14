@@ -126,6 +126,8 @@
 /* Inställningar */
 .inst { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 .inst-rad { display: flex; align-items: center; justify-content: space-between; background: #fff; border: 3px solid var(--ink); padding: 4px 6px 4px 12px; font: 22px var(--head); }
+/* 15 språk: knapparna radbryts */
+.inst-sprak { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; max-width: 70%; }
 .inst-vippa { min-width: 70px; min-height: 40px; font-size: 19px; background: var(--paper2); }
 .inst-vippa.pa { background: var(--green2); color: #fff; text-shadow: 1px 1px 0 #1d5a2c; }
 .inst-knappar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
