@@ -87,6 +87,7 @@ function lokal(g, n) {
   return g.lokal >= n;
 }
 function filialer(g, n) { if (!lokal(g, 8)) return false; if (n > 3 && !lokal(g, 9)) return false; while (KE.filialer(g).length < n) { anstall(g, g.staff.length + 1, 2); if (!KE.openFilial(g, KE.chefKandidater(g)[0]?.id)) return false; } return true; }
+function robot(g) { if (!lokal(g, 2)) return false; if ((g.staff || []).some((s) => s.robot)) return true; if (g.staff.length >= S.maxStaff(g)) g.staff.splice(g.staff.findIndex((s) => !s.robot && !s.job), 1); const c = S.candidatesFor(g).find((x) => x.robot); return !!c && !!S.hire(g, c.id) && g.staff.some((s) => s.robot); }
 function storst(g) { filialer(g, 6); lokal(g, 9); g.stats.stars = 6 * 20; anstall(g, 12); for (let i = 0; i < 400 && cityBoard(g)?.me.rank !== 1; i++) tickCity(g, 30); return cityBoard(g)?.me.rank === 1; }
 
 // ---------- 1. hela karriären från 1983 ----------
@@ -104,10 +105,10 @@ function storst(g) { filialer(g, 6); lokal(g, 9); g.stats.stars = 6 * 20; anstal
         const n = m.n || 1;
         let k = 0;
         for (let i = 0; i < n * 3 && k < n; i++) {
-          const r = m.typ === 'bygg' ? bygg(g, m) : m.typ === 'salj' ? salj(g, m) : m.typ === 'laga' ? laga(g, m) : m.typ === 'lokal' ? lokal(g, m.n) : m.typ === 'forbi' ? forbi(g, m.rival) : m.typ === 'filialer' ? filialer(g, m.n) : m.typ === 'storst' ? storst(g) : false;
+          const r = m.typ === 'bygg' ? bygg(g, m) : m.typ === 'salj' ? salj(g, m) : m.typ === 'laga' ? laga(g, m) : m.typ === 'lokal' ? lokal(g, m.n) : m.typ === 'forbi' ? forbi(g, m.rival) : m.typ === 'filialer' ? filialer(g, m.n) : m.typ === 'storst' ? storst(g) : m.typ === 'robot' ? robot(g) : false;
           if (!r) break;
           k++;
-          if (['lokal', 'forbi', 'filialer', 'storst'].includes(m.typ)) break;
+          if (['lokal', 'forbi', 'filialer', 'storst', 'robot'].includes(m.typ)) break;
         }
         KA.kollaGlad(g); ART.artKolla(g);
         done = !!g.career.art.done[m.id]; yr = y;
@@ -121,12 +122,12 @@ function storst(g) { filialer(g, 6); lokal(g, 9); g.stats.stars = 6 * 20; anstal
     ok(ev.some(([t, d]) => t === 'karriar' && d.typ === 'kapitel' && d.kap === K.id), 'karriar-händelsen för kapitelrutan');
     setYear(g, mid);
   }
-  ok(ART.trophiesFor(g).length === 5, `fem pokaler i skyltfönstret (${ART.trophiesFor(g).map((t) => t.id).join(', ')})`);
+  ok(ART.trophiesFor(g).length === 6, `sex pokaler i skyltfönstret (${ART.trophiesFor(g).map((t) => t.id).join(', ')})`);
   ok(ART.artLista(g).every((K) => K.status === 'klar'), 'alla kapitel klara');
   // sparning
   g.save();
   const g2 = new Game(shop, { startYear: 1983, slot: 1983 });
-  ok(Object.keys(g2.career.art.kap).length === 5 && Object.keys(g2.career.art.done).length === 30, 'kapitel och mål sparas och laddas');
+  ok(Object.keys(g2.career.art.kap).length === 6 && Object.keys(g2.career.art.done).length === 36, 'kapitel och mål sparas och laddas');
 }
 
 // ---------- 2. belöningar och regler ----------
@@ -157,7 +158,7 @@ for (const [y, fore, aktiv] of [[1991, ['80'], '90'], [1999, ['80'], '90'], [200
   ok(L.filter((K) => K.status === 'fore').every((K) => K.mal.every((m) => m.har === 0)), `start ${y}: tidigare kapitel räknas som före din tid`);
 }
 // äldre sparning utan art
-{ const g = fresh(1995); delete g.career.art; g.save(); const g2 = new Game(shop, { startYear: 1995, slot: 1995 }); ok(ART.artLista(g2).length === 5 && g2.career.art, 'äldre sparning utan kapitel laddas'); }
+{ const g = fresh(1995); delete g.career.art; g.save(); const g2 = new Game(shop, { startYear: 1995, slot: 1995 }); ok(ART.artLista(g2).length === 6 && g2.career.art, 'äldre sparning utan kapitel laddas'); }
 console.log(`\nNode: ${oks} OK, ${fails} FEL`);
 
 // ---------- 4. webbläsaren ----------
@@ -193,7 +194,7 @@ if (URL !== '-') {
   await page.waitForTimeout(800); await quiet();
   await page.evaluate(() => PV.KUI.openKarriar(PV.game, 'kapitel')); await page.waitForTimeout(500);
   const t = await page.evaluate(() => ({ text: document.querySelector('#modal')?.innerText || '', pokaler: document.querySelectorAll('#modal canvas.kar-pokal').length }));
-  ok(/Årtionden/.test(t.text) && /80-talet/.test(t.text) && /Pågår nu/.test(t.text) && t.pokaler === 5, `fliken Årtionden: 5 pokaler, 80-talet klart, 90-talet pågår`);
+  ok(/Årtionden/.test(t.text) && /80-talet/.test(t.text) && /Pågår nu/.test(t.text) && t.pokaler === 6, `fliken Årtionden: 6 pokaler, 80-talet klart, 90-talet pågår`);
   await page.screenshot({ path: OUT + 'artionden-flik.png' });
   await page.evaluate(() => document.querySelector('.kar-upplasningar')?.scrollIntoView());
   await page.screenshot({ path: OUT + 'artionden-upplas.png' });

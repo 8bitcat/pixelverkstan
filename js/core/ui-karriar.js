@@ -11,7 +11,8 @@ import * as Ljud from './ljud.js';
 import * as ART from './artionden.js';
 import * as KE from './kedja.js';
 import * as US from './ui-slutspel.js';   // 👑 Imperiet: slutspelet
-import { $t, $n, $kr } from './i18n.js';
+import * as FR from './framtid.js';       // 🧪 Framtidens prototyper (1.1)
+import { $t, $tc, $n, $kr } from './i18n.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (n) => $n(Math.round(n));
@@ -36,6 +37,7 @@ const SPR = {
   krona: ['............', '.k...kk...k.', 'kwk.kyyk.kwk', 'kyykkyykkyyk', 'kyyyyyyyyyyk', 'kyyryyyyryyk', 'kyyyyccyyyyk', 'kyyyyyyyyyYk', 'kYYYYYYYYYYk', 'kkkkkkkkkkkk', '............', '............'],
   stjarna: ['.....kk.....', '.....yk.....', '....kyyk....', 'kkkkyyyykkkk', 'kyyyywwyyyYk', '.kyyywyyyYk.', '..kyyyyyYk..', '..kyyYYyyk..', '.kyyk..kyYk.', '.kyk....kYk.', '.kk......kk.', '............'],
 };
+for (const p of FR.PROTOTYPER) SPR['prot_' + p.id] = p.spr;   // prototyperna ritas med samma palett
 const spriteCache = new Map();
 export function sprite(name, scale = 3) {
   const key = name + ':' + scale;
@@ -163,6 +165,8 @@ export function koppla(game, { hud = () => {} } = {}) {
       } else if (data.typ === 'fardighet') koa({ kind: 'box', title: data.title, text: data.text, spr: data.skill });
       else if (data.typ === 'lokal') koa({ kind: 'box', title: data.title, text: data.text, spr: 'pokal' });
       else if (data.typ === 'kapitel') koa({ kind: 'box', title: data.title, text: data.text, spr: 'pokal' });
+      else if (data.typ === 'prototyp') koa({ kind: 'box', title: data.title, text: data.text, spr: 'prot_' + data.id });
+      else if (data.typ === 'samling') koa({ kind: 'box', title: data.title, text: data.text, spr: 'pokal' });
       // slutspelet (core/slutspel.js): pokal på galan, e-sportens vinnare och titeln Legend
       else if (data.typ === 'gala') { if (data.medalj) koa({ kind: 'box', title: data.title, text: data.text, spr: 'pokal' }); else toast(`🏆 ${data.title}`, ''); }
       else if (data.typ === 'esport') koa({ kind: 'box', title: data.title, text: data.text, spr: 'pokal' });
@@ -300,15 +304,20 @@ export function openKarriar(game, tab = null) {
   if (tab) ST.tab = tab;
   const T = TX(game), board = game.city ? cityBoard(game) : null;
   const goals = KA.nastaMal(game, { board });
-  const tabs = Object.entries(T.tabs).filter(([id]) => (id !== 'stad' || board) && (id !== 'kapitel' || game.shop.artionden) && (id !== 'imperiet' || US.imperietSyns(game))).map(([id, label]) => {
+  if (ST.tab === 'samling') FR.settNytt('samling');
+  if (ST.tab === 'kapitel' && game.year >= FR.FRAMTID_FRAN) FR.settNytt('kapitel30');
+  // 🧪 Samlingen (1.1) läggs in efter Årtionden
+  const flikar = Object.entries(T.tabs).flatMap((e) => (e[0] === 'kapitel' ? [e, ['samling', SAM.tab]] : [e]));
+  const nytt = (id) => (id === 'samling' && FR.arNytt('samling')) || (id === 'kapitel' && game.year >= FR.FRAMTID_FRAN && FR.arNytt('kapitel30'));
+  const tabs = flikar.filter(([id]) => (id !== 'stad' || board) && (id !== 'kapitel' || game.shop.artionden) && (id !== 'imperiet' || US.imperietSyns(game)) && (id !== 'samling' || FR.samlingSyns(game))).map(([id, label]) => {
     const dot = (id === 'uppdrag' && !game.mirror && KA.uppdragVantar(game)) || (id === 'gava' && !game.mirror && KA.gavaKlar());
     // «📅 Tidslinjen» → ikonen och texten var för sig; på telefon visas ikonen över den korta texten (T.tabsKort)
-    const [ikon, ...rest] = String(label).split(' '), kort = T.tabsKort?.[id] || rest.join(' ');
-    return `<button class="tab ${ST.tab === id ? 'on' : ''}" data-tab="${id}" title="${esc(rest.join(' '))}"><span class="tab-ikon">${ikon}</span> <span class="tab-lang">${esc(rest.join(' '))}</span><span class="tab-kort">${esc(kort)}</span>${dot ? '<i class="kar-prick"></i>' : ''}</button>`;
+    const [ikon, ...rest] = String(label).split(' '), kort = (id === 'samling' ? SAM.kort : T.tabsKort?.[id]) || rest.join(' ');
+    return `<button class="tab ${ST.tab === id ? 'on' : ''}" data-tab="${id}" title="${esc(rest.join(' '))}"><span class="tab-ikon">${ikon}</span> <span class="tab-lang">${esc(rest.join(' '))}</span><span class="tab-kort">${esc(kort)}</span>${nytt(id) ? `<i class="nytt-marke">${esc(SAM.nytt)}</i>` : dot ? '<i class="kar-prick"></i>' : ''}</button>`;
   }).join('');
   const top = goals[0] ? `<div class="kar-nasta" data-goto="${goals[0].tab}">${sprHtml('mal', 3)}<div><small>${T.nextGoal}</small><b>${esc(goals[0].text)}</b><div class="xpbar kar-bar"><i style="width:${Math.round(Math.min(1, goals[0].frac) * 100)}%"></i></div></div></div>
     ${goals.length > 1 ? `<div class="kar-sedan"><small>${T.alsoGoals}</small>${goals.slice(1, 3).map((g) => `<button class="kar-sedan-mal" data-goto="${g.tab}">${g.ikon} ${esc(g.text)}</button>`).join('')}</div>` : ''}` : '';
-  const pane = { tid: tidHtml, brev: brevHtml, lokal: lokalHtml, stad: stadHtml, uppdrag: uppdragHtml, kapitel: kapitelHtml, imperiet: US.imperietHtml, gava: (g) => gavaHtml(g, KA.gavaLage(g)) }[ST.tab] || tidHtml;
+  const pane = { tid: tidHtml, brev: brevHtml, lokal: lokalHtml, stad: stadHtml, uppdrag: uppdragHtml, kapitel: kapitelHtml, samling: samlingHtml, imperiet: US.imperietHtml, gava: (g) => gavaHtml(g, KA.gavaLage(g)) }[ST.tab] || tidHtml;
   const body = `${game.mirror ? `<p class="kar-how">${T.coopNote}</p>` : ''}${top}<div class="tabs kar-tabs">${tabs}</div><div class="kar-pane kar-pane-${ST.tab}">${pane(game, board)}</div>`;
   const btns = [{ label: T.close, onClick: closeModal }];
   if (ST.tab === 'gava' && KA.gavaKlar() && !game.mirror) btns.push({ label: T.gavaOpen, cls: 'btn-go', onClick: () => taGava(game) });
@@ -341,6 +350,28 @@ export function openKarriar(game, tab = null) {
   return dlg;
 }
 export const hooks = { openFittings: null, hud: null, act: null };
+
+// 🧪 Samlingen: Framtidens prototyper (core/framtid.js)
+const SAM = {
+  tab: $t('🧪 Samlingen'), kort: $tc('flik', 'Samling'), nytt: $t('NYTT'),
+  rubrik: (n, max) => $t`Framtidens prototyper: ${n} av ${max}`,
+  how: $t('Från 2027 hittar du en prototyp för varje bygge du levererar. Den första robotkollegan och 30-talets mål ger två till. Hela samlingen tänder Holoskylten i skyltfönstret.'),
+  klar: (ar) => $t`Komplett ${ar}! Holoskylten lyser i skyltfönstret.`,
+  belonar: (kr) => $t`Hela samlingen: Holoskylten (+${FR.HOLO_DRAG} dragningskraft), ${$kr(kr)} och ${FR.SAMLING_STJARNOR} stjärnor.`,
+  kosm: $t('Avataren får nya kläder på vägen: VR-visir vid 4, neonjacka vid 8 och antenn vid 12 prototyper.'),
+  hittad: (ar) => $t`Hittad ${ar}`,
+};
+function samlingHtml(game) {
+  const L = FR.samlingLista(game), n = L.filter((p) => p.har).length, f = FR.ensureFram(game);
+  const kr = game.shop.fit?.priceFor ? Math.round(game.shop.fit.priceFor(FR.SAMLING_BAS, game.year) / 50) * 50 : FR.SAMLING_BAS;
+  const kort = L.map((p) => `<div class="fram-kort${p.har ? ' har' : ''}">${sprHtml(p.har ? 'prot_' + p.id : 'las', 3)}<b>${esc(p.har ? p.namn : '???')}</b><small>${esc(p.har ? p.text : p.hur)}</small>${p.har ? `<em>${esc(SAM.hittad(p.har))}</em>` : ''}</div>`).join('');
+  return `<p class="kar-sum"><b>${esc(SAM.rubrik(n, L.length))}</b></p>
+    <div class="xpbar kar-bar wide"><i style="width:${Math.round((n / L.length) * 100)}%"></i></div>
+    <p class="kar-how">${esc(f.klar ? SAM.klar(f.klar) : SAM.how)}</p>
+    ${f.klar ? '' : `<p class="kar-how">${esc(SAM.belonar(kr))}</p>`}
+    <div class="fram-grid">${kort}</div>
+    <p class="kar-how">${esc(SAM.kosm)}</p>`;
+}
 
 // a) tidslinjen
 function tidHtml(game) {

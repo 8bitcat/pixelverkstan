@@ -1,12 +1,12 @@
 // Årtiondenas kapitel (Carl 2026-12-13: «tydliga progressioner så man arbetar sig igenom flera årtionden»).
-// Fem kapitel, ett per årtionde, med sex tidstypiska mål vardera. Varje mål ger en belöning, och ett helt
+// Sex kapitel, ett per årtionde (30-talet kom med Framtiden i 1.1), med sex tidstypiska mål vardera. Varje mål ger en belöning, och ett helt
 // kapitel ger en stor belöning och en pokal som ställs på fönsterbrädan i skyltfönstret (floor-scene.js).
 // Logiken ligger i core/artionden.js. Målen är data som både spelet och tools/artionden.mjs förstår:
 //   typ 'bygg'      n färdiga kundbyggen (tpl = ordermall, del = en del i bygget som ska matcha alla nycklar)
 //   typ 'salj'      n sålda produkter över disk (product = id, cat, computer)
 //   typ 'laga'      n lagade datorer (dator: true) eller konsoler (console = konsolform, fault = felets id)
 //   typ 'lokal'     lokalen minst n · typ 'forbi' gå om konkurrenten rival i staden
-//   typ 'storst'    störst i staden · typ 'filialer' minst n filialer
+//   typ 'storst'    störst i staden · typ 'filialer' minst n filialer · typ 'robot' en robotkollega anställd
 // Bara det som händer medan kapitlet pågår räknas (från–till). Lägen (lokal, konkurrent, filialer) räknas när
 // kapitlet pågår, även om man nådde dem tidigare.
 import { $t } from '../../core/i18n.js';
@@ -60,7 +60,7 @@ export const KAPITEL = [
     ],
   },
   {
-    id: '20', name: $t('20-talet'), title: $t('AI och ray tracing'), from: 2020, to: 2026, color: 0x3fd0e0, ikon: '🤖',
+    id: '20', name: $t('20-talet'), title: $t('AI och ray tracing'), from: 2020, to: 2029, color: 0x3fd0e0, ikon: '🤖',
     intro: $t('RTX, AI-arbetsstationer och ett imperium. Bli störst i staden.'),
     mal: [
       { id: '20-12v', ikon: '🔌', text: $t('Bygg med ett grafikkort med 12V-2x6-kontakt'), typ: 'bygg', n: 1, del: { cat: 'gpu', pwr: '12vhpwr' } },
@@ -69,6 +69,19 @@ export const KAPITEL = [
       { id: '20-varuhus', ikon: '🏢', text: $t('Flytta till Varuhuset'), typ: 'lokal', n: 7 },
       { id: '20-filialer', ikon: '🏙️', text: $t('Ha tre filialer'), typ: 'filialer', n: 3 },
       { id: '20-storst', ikon: '👑', text: $t('Bli störst i staden'), typ: 'storst' },
+    ],
+  },
+  // Framtiden (1.1, docs/FRAMTIDEN.md): påhittade år med AI-assistenter, holoriggar, DDR6 och robotkollegor
+  {
+    id: '30', name: $t('30-talet'), title: $t('Framtiden'), from: 2030, to: 2036, color: 0xb58cff, ikon: '🛸',
+    intro: $t('Delar som inte finns än, kunder med VR-visir och robotar bakom disken. Hur långt når butiken?'),
+    mal: [
+      { id: '30-ai', ikon: '🧠', text: $t('Bygg 3 AI-assistenter åt kunder'), typ: 'bygg', n: 3, tpl: 'aiassistent' },
+      { id: '30-holo', ikon: '🥽', text: $t('Bygg en VR-/holorigg'), typ: 'bygg', n: 1, tpl: 'holorigg' },
+      { id: '30-ddr6', ikon: '⚡', text: $t('Bygg en dator med DDR6-minne'), typ: 'bygg', n: 1, del: { cat: 'ram', type: 'DDR6' } },
+      { id: '30-robot', ikon: '🦾', text: $t('Anställ en robotkollega'), typ: 'robot' },
+      { id: '30-dronar', ikon: '🏁', text: $t('Gå om Drönarlagret'), typ: 'forbi', rival: 'dronarlagret' },
+      { id: '30-imperiet', ikon: '👑', text: $t('Bygg upp Imperiet'), typ: 'lokal', n: 9 },
     ],
   },
 ];

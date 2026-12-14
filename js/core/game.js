@@ -12,6 +12,7 @@ import { kedjaTick, cleanFilialer } from './kedja.js';
 import { ensureSlut, slutUpdate, slutTick } from './slutspel.js';
 // Årtiondenas kapitel: mål per årtionde och pokaler (core/artionden.js)
 import { artEvent } from './artionden.js';
+import { HOLO_DRAG } from './framtid.js';
 import { $t, $n, $kr } from './i18n.js';
 
 const QUEUE_PATIENCE = 75;   // sekunder i kön
@@ -206,7 +207,7 @@ export class Game {
     this.emit('fit'); this.save(); this.emit('change');
     return true;
   }
-  get fitStats() { const st = this.shop.fit ? this.shop.fit.statsFor(this.fit) : { drag: 0, trivsel: 0, rykte: 0, queue: 0 }; const S = this.shop.suppliers; if (S && this.partners?.length) st.drag += this.partners.reduce((n, b) => n + (S.PARTNER[b]?.drag || 0), 0); return st; }
+  get fitStats() { const st = this.shop.fit ? this.shop.fit.statsFor(this.fit) : { drag: 0, trivsel: 0, rykte: 0, queue: 0 }; const S = this.shop.suppliers; if (S && this.partners?.length) st.drag += this.partners.reduce((n, b) => n + (S.PARTNER[b]?.drag || 0), 0); if (this.fit?.items?.holoskylt) st.drag += HOLO_DRAG; return st; }
   // ryktet växer med stjärnorna kunderna gett
   get rykte() { return Math.min(20, Math.floor((this.stats?.stars || 0) / 6) + this.fitStats.rykte); }
   capFor(p) { return this.shop.fit ? this.shop.fit.capFor(this.fit, p) : 9; }
@@ -1011,7 +1012,7 @@ export class Game {
     const bonus = (result.help === false ? Math.round(price * 0.15 / 10) * 10 : 0) + (this.eventVal('bonus') || 0);
     if (o.consoleRepair) this.stats.konsolRep = (this.stats.konsolRep || 0) + 1;
     if (o.model) { const m = this.modelOf(o.model); if (m) { m.sold++; m.earned += price; m.hype = Math.min(2, m.hype + 0.03); this.stats.modelSold = (this.stats.modelSold || 0) + 1; } }
-    o.payout = { price, tip, bonus, total: price + tip + bonus, xp: this.xpOf(this.shop.xpFor(o) + result.stars * 2 + (bonus ? 5 : 0), o, result), stars: result.stars, kind: careerKind(o), pro: result.help === false };
+    o.payout = { price, tip, bonus, total: price + tip + bonus, xp: this.xpOf(this.shop.xpFor(o) + result.stars * 2 + (bonus ? 5 : 0), o, result), stars: result.stars, kind: careerKind(o), pro: result.help === false, ...(result.staff ? { staff: result.staff } : {}) };
     this.orders = this.orders.filter((x) => x !== o);
     if (!o.service) artEvent(this, { typ: o.repair || o.consoleRepair ? 'laga' : 'bygg', order: o, parts: this.heldParts(o) });
     if (c) {

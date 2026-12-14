@@ -16,6 +16,7 @@
 import { MAX_STAFF } from './staff.js';
 import { APPLAGE } from './applage.js';
 import { artKolla, artNasta, kapitelText } from './artionden.js';
+import * as FR from './framtid.js';
 import { filialNetto } from './kedja.js';
 import { slutText, slutNasta } from './slutspel.js';
 import { $t, $n, $kr } from './i18n.js';
@@ -165,13 +166,15 @@ export function firaStreak(game, dagar, idag = datumAv()) {
 }
 
 // ---------- dagliga uppdrag och veckans uppdrag ----------
+// butikens uppdrag + framtidens (core/framtid.js, kan() avgör när de är med i dragningen)
+const alltUppdrag = (D) => (D.UPPDRAG ? [...D.UPPDRAG, ...FR.UPPDRAG] : FR.UPPDRAG);
 export function dagensUppdrag(game, idag = datumAv()) {
   const D = K(game);
   if (!D) return { list: [], vecka: null };
   const p = lasSpelare(), idx = prisIdx(game);
   let changed = false;
   if (p.uppdrag?.datum !== idag) {
-    const rnd = seeded(hashStr('dag:' + idag)), pool = D.UPPDRAG.filter((u) => !u.kan || u.kan(game));
+    const rnd = seeded(hashStr('dag:' + idag)), pool = alltUppdrag(D).filter((u) => !u.kan || u.kan(game));
     const valda = [];
     while (valda.length < 3 && pool.length) valda.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
     p.uppdrag = { datum: idag, rad: 0, list: valda.map((u) => ({ id: u.id, n: u.n(game, idx), har: 0, tagen: false })) };
@@ -184,7 +187,7 @@ export function dagensUppdrag(game, idag = datumAv()) {
     changed = true;
   }
   if (changed) skrivSpelare(p);
-  const def = (id) => D.UPPDRAG.find((u) => u.id === id) || D.VECKOUPPDRAG.find((u) => u.id === id);
+  const def = (id) => alltUppdrag(D).find((u) => u.id === id) || D.VECKOUPPDRAG.find((u) => u.id === id);
   const view = (x, vecka = false) => { const d = def(x.id); return d ? { ...x, vecka, ikon: d.ikon, text: d.text(x.n, fmt), klar: x.har >= x.n, bel: vecka ? skala(game, d.bel) : skala(game, d.bel), stars: d.stars || 0 } : null; };
   return { list: p.uppdrag.list.map((x) => view(x)).filter(Boolean), vecka: p.vecka ? view(p.vecka, true) : null, rad: p.uppdrag.rad || 0 };
 }
@@ -208,6 +211,9 @@ export function uppdragFramsteg(game, ev, idag = datumAv()) {
     if (x.id === 'nojd' && U.rad > x.har) steg(x, U.rad - x.har);
     if (x.id === 'stjarnor' && !ev.product) steg(x, ev.stars || 0);
     if (x.id === 'produkt' && ev.product) steg(x, 1);
+    if (x.id === 'f_ai' && ev.kind === 'bygg' && ev.tpl === 'aiassistent') steg(x, 1);
+    if (x.id === 'f_robot' && ev.robot) steg(x, 1);
+    if (x.id === 'f_ny' && ev.product && ev.prodYear >= FR.FRAMTID_FRAN) steg(x, 1);
   }
   const V = p.vecka;
   if (V && ev.typ === 'betalt') {
@@ -300,7 +306,10 @@ export function careerPaid(game, p, order = null) {
       game.emit('glad', { orsak: 'fardighet', skill: kind, niva: n });
     }
   }
-  const done = uppdragFramsteg(game, { typ: 'betalt', kind, stars: p.stars || 0, pro: !!p.pro, total: p.total || 0, product: !!p.product });
+  if (kind === 'bygg') FR.vidBygge(game);   // Framtidens prototyper: en per levererat bygge från 2027
+  const robot = !!p.staff && (game.staff || []).some((s) => s.robot && s.name === p.staff);
+  const prodYear = order?.product ? game.shop.part?.[order.product]?.year || 0 : 0;
+  const done = uppdragFramsteg(game, { typ: 'betalt', kind, stars: p.stars || 0, pro: !!p.pro, total: p.total || 0, product: !!p.product, tpl: order?.template || null, robot, prodYear });
   for (const id of done) game.emit('karriar', { typ: 'uppdrag', id });
 }
 // glada ögonblick som syns i spelets läge: ny lokal, ny butiksnivå, omsprungen konkurrent. Körs efter varje ändring.
@@ -329,6 +338,7 @@ export function kollaGlad(game) {
   }
   c.mark = { lokal: Math.max(c.mark.lokal, now.lokal), niva: Math.max(c.mark.niva, now.niva), passed: Math.max(c.mark.passed, now.passed) };
   artKolla(game);   // årtiondenas lägesmål (lokal, konkurrent, filialer, störst i staden)
+  FR.kollaLagen(game);   // prototyperna för första roboten och 30-talet
   for (const x of out) game.emit('karriar', x);
   return out;
 }
@@ -476,10 +486,13 @@ let allaStartar = (() => {
   try { return localStorage.getItem('pixelverkstan_alla_startar') === '1'; } catch { return false; }
 })();
 export function laasUppAllaStartar(pa = true) { allaStartar = !!pa; try { localStorage.setItem('pixelverkstan_alla_startar', pa ? '1' : '0'); } catch { /* privat läge */ } }
+// Framtidspaketet (core/kop.js) öppnar startåret Framtiden (2027) även utan Alla startår
+let framtidStart = false;
+export function laasUppFramtiden(pa = true) { framtidStart = !!pa; }
 // startYears: [{ year, … }] → åren som går att välja
 export function startarUpplasta(startYears = []) {
   const ys = startYears.map((y) => (typeof y === 'object' ? y.year : y));
-  return allaStartar ? ys : ys.slice(0, 1);
+  return allaStartar ? ys : [...ys.slice(0, 1), ...(framtidStart ? ys.filter((y) => y >= FR.FRAMTID_FRAN) : [])];
 }
 export const startarAllaOppna = () => allaStartar;
 // klick på ett låst startår: köpet (nästa etapp) sätter en hanterare som öppnar butiken och svarar true

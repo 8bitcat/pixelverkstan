@@ -10,6 +10,8 @@ import { T } from './apptext.js';
 import { APPLAGE, APP } from './applage.js';
 import { VERSION } from '../version.js';
 import * as KOP from './kop.js';
+import * as FR from './framtid.js';
+import * as GCM from './gamecenter.js';   // 🏆 Game Center (1.1)
 import * as BET from './betyg.js';
 import * as NOT from './notiser.js';
 import * as K from './kompis.js';
@@ -39,6 +41,7 @@ export function init(a) {
     ? `<button class="btn btn-small btn-gold" data-appkop="proffsverkstad">${esc(T.lastVerktyg(it.year))}</button>` : '');
   UI.appKrok.oppnaKop = (id) => { const g = api.game?.(); openExtra(id, { onBack: g ? () => UI.openFittings(g, 'verkstad') : null }); };
   NOT.notisInit((l) => oppnaDjup(typeof l === 'string' ? { mal: l.split('/')[0], kod: l.split('/')[1] } : l));
+  GCM.gcInit(() => api.game?.());
   djuplankInit(oppnaDjup);
   // kompisstatusen: var 20:e sekund (kompis.js skickar högst en gång i minuten, direkt när rum/spelar ändras)
   setInterval(() => rapportera(), 20000);
@@ -65,11 +68,12 @@ export function renderStart() {
       <img class="app-logga" src="assets/app/logga.png" alt="${esc(APP.namn)}" width="585" height="292">
       <button class="app-spela" id="a-spela"><span class="spela-ikon">${ikonHtml('play')}</span><span class="spela-txt"><b>${spelaTxt}</b><small>${rad}</small></span></button>
       <button class="btn app-ar" id="a-ar">${T.bytAr}</button>
+      ${GCM.gcFinns() ? `<button class="btn app-ar" id="a-gc">${$t('🏆 Game Center')}</button>` : ''}
     </div>
     <div class="app-grid">
       ${btn('a-gava', T.gava, streak ? `🔥${streak} · ${gava ? T.gavaKlar : T.gavaTagen}` : gava ? T.gavaKlar : T.gavaTagen, gava ? prick : '')}
-      ${btn('a-karriar', T.karriar, T.karriarSub)}
-      ${btn('a-extra', T.extra, T.extraSub)}
+      ${btn('a-karriar', T.karriar, T.karriarSub, FR.arNytt('samling') ? `<i class="nytt-marke">${T.nytt}</i>` : '')}
+      ${btn('a-extra', T.extra, T.extraSub, FR.arNytt('kop-framtid') ? `<i class="nytt-marke">${T.nytt}</i>` : '')}
       ${btn('a-kompisar', T.kompisar, spelarNu ? T.kompisarSpelar(spelarNu) : T.kompisarSub, spelarNu ? '<i class="tile-prick gron">●</i>' : '')}
       ${btn('a-inst', T.installningar, T.installningarSub)}
       ${btn('a-fler', T.flerspel, T.flerspelSub)}
@@ -77,6 +81,7 @@ export function renderStart() {
   </div>`;
   $('#a-spela').onclick = () => api.fortsatt();
   $('#a-ar').onclick = () => api.valjAr();
+  const gc = $('#a-gc'); if (gc) gc.onclick = () => GCM.visa(() => UI.toast($t('Logga in i Game Center under Inställningar på din iPhone.'), ''));
   $('#a-gava').onclick = () => api.oppnaGava();
   $('#a-karriar').onclick = () => api.oppnaKarriar();
   $('#a-extra').onclick = () => openExtra();
@@ -91,18 +96,20 @@ let kompisCache = [], kompisT = 0;
 // HUD-knapparna i appen (core/ui.js renderHud anropar h.appBtns)
 export function hudBtns() {
   if (!KOP.medLas()) return '';
-  return `<button class="btn" data-h="extra" title="${esc(T.extraSub)}">💎</button>`;
+  return `<button class="btn" data-h="extra" title="${esc(T.extraSub)}">💎${FR.arNytt('kop-framtid') ? '<i class="kar-prick"></i>' : ''}</button>`;
 }
 
 // ---------- 💎 Extra ----------
 export async function openExtra(markera = null, { onBack = null } = {}) {
   const g = api?.game?.(), mirror = !!g?.mirror;
+  const nyttKop = FR.arNytt('kop-framtid');   // NYTT-märket på 1.1:s köp, tills Extra öppnats en gång
+  FR.settNytt('kop-framtid');
   const rad = (p) => {
     const ager = !KOP.forbruk(p) && KOP.kopt(p.id) && KOP.medLas(), pris = KOP.prisFor(p);
     const belopp = KOP.forbruk(p) ? `<i class="extra-belopp">${g && !mirror ? esc(T.beloppNu(fmt(KOP.belopp(g, p.id)), g.year)) : esc(T.beloppSenare)}</i>` : '';
     return `<div class="extra-rad ${markera === p.id ? 'markerad' : ''} ${ager ? 'agd' : ''}" data-rad="${p.id}">
       <span class="extra-ikon">${p.ikon}</span>
-      <div><b>${esc(p.namn)}</b><small>${esc(p.text)}</small>${belopp}</div>
+      <div><b>${esc(p.namn)}${p.ny && nyttKop ? ` <i class="nytt-marke">${T.nytt}</i>` : ''}</b><small>${esc(p.text)}</small>${belopp}</div>
       ${ager ? `<span class="extra-ok">${T.upplast}</span>` : `<button class="btn btn-gold extra-kop" data-kop="${p.id}">${pris ? esc(pris) : KOP.medLas() ? T.hamtarPris : T.ingetPris}</button>`}
     </div>`;
   };

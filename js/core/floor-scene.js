@@ -113,6 +113,24 @@ function paintGuldskylt(P) {
   for (const sx of [x0 + 4, x0 + w - 5]) { P.px(sx, y0 + 5, 0xffffff); P.px(sx - 1, y0 + 5, 0xfff2a0); P.px(sx + 1, y0 + 5, 0xfff2a0); P.px(sx, y0 + 4, 0xfff2a0); P.px(sx, y0 + 6, 0xfff2a0); }
 }
 
+// Holoskylten i högra skyltfönstret (1.1: hela samlingen Framtidens prototyper eller köpet Framtidspaketet,
+// core/framtid.js → fit.items.holoskylt): en svävande cyan skylt med svepande linjer och en projektor under
+function paintHoloskylt(P) {
+  const [x0w, y0w, x1w] = WIN[1], w = 58, h = 13, x0 = Math.round((x0w + x1w) / 2 - w / 2), y0 = y0w + 5;
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
+    const kant = x === x0 || x === x0 + w - 1 || y === y0 || y === y0 + h - 1;
+    if (kant) P.px(x, y, 0x7ee8fa, 0.95);
+    else P.px(x, y, (y - y0) % 2 ? 0x1e6a82 : 0x2a8fae, 0.55 + 0.25 * (bayer(x, y) - 0.5));
+  }
+  const t = 'FRAMTID', tw = textW(SMALL, t);
+  text(P, SMALL, t, Math.round(x0 + (w - tw) / 2), y0 + 4, 0xe8fcff);
+  for (const sx of [x0 + 3, x0 + w - 4]) { P.px(sx, y0 + 6, 0xffffff); P.px(sx, y0 + 5, 0x7ee8fa); P.px(sx, y0 + 7, 0x7ee8fa); }
+  // ljuskäglan från projektorn på fönsterbrädan
+  const cx = Math.round((x0w + x1w) / 2), by = y0 + h;
+  for (let y = by; y < by + 9; y++) { const s = Math.round((by + 9 - y) * 0.5); for (let x = cx - s; x <= cx + s; x++) if ((x + y) % 2 === 0) P.px(x, y, 0x7ee8fa, 0.35); }
+  P.rect(cx - 3, by + 9, 7, 2, 0x3a4450); P.hl(cx - 2, by + 9, 5, 0x7ee8fa);
+}
+
 // ---------- Rummet ----------
 // opts: { lokal: 1|2|3, items: { … }, sign, openSlots }  – lokalen styr hur slitet eller fint rummet är
 export function paintRoom(theme, opts = {}) {
@@ -140,6 +158,7 @@ export function paintRoom(theme, opts = {}) {
   if (lokal >= 6) paintLuxury(P);
   if (lokal >= 7) paintVaruhus(P, lokal);
   if (items.guldskylt) paintGuldskylt(P);
+  if (items.holoskylt) paintHoloskylt(P);
   if (opts.trophies?.length) paintTrophies(P, opts.trophies);
   return P;
 }

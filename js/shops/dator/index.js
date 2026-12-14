@@ -107,6 +107,8 @@ export default {
     { year: 2008, title: $t('Flera kärnor'), desc: $t('Core 2, DDR2 och Crysis') },
     { year: 2016, title: $t('GTX 1000 och VR'), desc: $t('GeForce GTX 1060/1070/1080, Skylake, DDR4 och VR-glasögon') },
     { year: 2021, title: $t('AI och ray tracing'), desc: $t('Ryzen, RTX och RGB') },
+    // Framtiden (1.1, docs/FRAMTIDEN.md): öppnas av Alla startår eller Framtidspaketet
+    { year: 2027, title: $t('Framtiden'), desc: $t('AI-assistenter, robotkollegor och delar som inte finns än'), ny: true },
   ],
   levels: catalog.LEVELS,
   specLine: catalog.specLine,

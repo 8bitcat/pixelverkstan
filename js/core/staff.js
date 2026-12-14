@@ -3,6 +3,7 @@
 // humör, lön varje månad (60 s), kurser och nivåer – à la Game Dev Story.
 // Körs bara hos värden (game.update); allt som ändrar spelet går via game-metoderna.
 import { FIRST_NAMES, makeLook } from './people.js';
+import { robotKandidater, robotTick } from './framtid.js';
 import { $t, $n, $kr } from './i18n.js';
 
 export const ROLES = {
@@ -33,7 +34,13 @@ export function makeCandidate(game, role) {
 // sökande: två tekniker och två säljare, nya varje år
 export function candidatesFor(game) {
   const st = (game.staffing ||= { cands: [], candYear: null, payT: 0 });
-  if (st.candYear !== game.year || !st.cands.length) { st.cands = [makeCandidate(game, 'tekniker'), makeCandidate(game, 'tekniker'), makeCandidate(game, 'saljare'), makeCandidate(game, 'saljare')]; st.candYear = game.year; }
+  if (st.candYear !== game.year || !st.cands.length) { st.cands = [makeCandidate(game, 'tekniker'), makeCandidate(game, 'tekniker'), makeCandidate(game, 'saljare'), makeCandidate(game, 'saljare')]; st.candYear = game.year; st.robotPaket = null; }
+  // robotkollegorna (core/framtid.js): från sitt år, Skruvis direkt med Robotpaketet (game.robotPaket sätts av kop.js)
+  const rp = !!game.robotPaket;
+  if (st.robotPaket !== rp || !st.cands.some((c) => c.robot) ) {
+    st.cands = st.cands.filter((c) => !c.robot).concat(robotKandidater(game, { robotPaket: rp, salaryFor, priceIdx, LON: game.shop.staff?.LON }));
+    st.robotPaket = rp;
+  }
   return st.cands;
 }
 export function hire(game, candId) {
@@ -193,6 +200,7 @@ export function tickStaff(game, dt) {
     else if (tickSaljare(game, s, dt)) changed = true;
     if (!s.job) s.energy = Math.min(100, s.energy + dt * rest);
     if (s.energy < 10) s.mood = Math.max(0, s.mood - dt * 0.4);
+    robotTick(s);
   }
   if (changed) { game.save(); game.emit('change'); }
 }

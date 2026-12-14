@@ -5,6 +5,7 @@ import { portrait } from './people.js';
 import { ROLES, STATS, candidatesFor, coursesFor, maxStaff, statusOf, MONTH } from './staff.js';
 import { fmt } from './game.js';
 import { $t, $kr } from './i18n.js';
+import * as FR from './framtid.js';   // robotkollegorna (1.1)
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ST = { tab: 'anstallda' };
@@ -14,9 +15,9 @@ const statRow = (stats) => Object.entries(STATS).map(([k, s]) => `<span class="s
 function card(game, s, hired) {
   const role = ROLES[s.role];
   return `<div class="scard" data-s="${s.id}"><span data-face="${s.id}"></span><div>
-      <div class="nm">${esc(s.name)} <small>${role.icon} ${esc(role.name)}${hired ? $t` · nivå ${s.level}` : ''}</small></div>
+      <div class="nm">${esc(s.name)} <small>${s.robot ? $t('🤖 Robot · ') : ''}${role.icon} ${esc(role.name)}${hired ? $t` · nivå ${s.level}` : ''}</small></div>
       <div class="sp">${statRow(s.stats)}</div>
-      ${hired ? `<div class="sp">${$t`⚡ energi ${bar(s.energy)} 😊 humör`} ${bar(s.mood, 100, s.mood < 30 ? 'low' : '')}</div><div class="sp">${esc(statusOf(game, s))}${s.jobs ? $t` · ${s.jobs} jobb` : ''}${s.sales ? $t` · ${s.sales} kunder` : ''}${s.upsells ? $t` · ${s.upsells} påslag` : ''}${s.skills?.konsol ? $t(' · 🎮 lagar konsoler') : ''}</div>` : `<div class="sp">${esc(role.desc)}</div>`}
+      ${hired ? `<div class="sp">${$t`⚡ energi ${bar(s.energy)} 😊 humör`} ${bar(s.mood, 100, s.mood < 30 ? 'low' : '')}</div><div class="sp">${esc(statusOf(game, s))}${s.jobs ? $t` · ${s.jobs} jobb` : ''}${s.sales ? $t` · ${s.sales} kunder` : ''}${s.upsells ? $t` · ${s.upsells} påslag` : ''}${s.skills?.konsol ? $t(' · 🎮 lagar konsoler') : ''}</div>` : `<div class="sp">${esc(s.robot ? FR.robotDef(s.robot)?.text || role.desc : role.desc)}${s.robot ? $t(' Blir aldrig trött eller sur.') : ''}</div>`}
       <div class="sp">${$t`💸 <b>${$kr(s.lon)}</b> i månaden`}</div>
     </div><div class="mbtns">
       ${hired ? `<button class="btn btn-small btn-gold" data-course="${s.id}" ${s.course ? 'disabled' : ''}>${$t`🎓 Kurs`}</button><button class="btn btn-small btn-red" data-fire="${s.id}">${$t`Sparka`}</button>`
@@ -30,7 +31,9 @@ export function openStaff(game, tab = null) {
     const max = maxStaff(game), staff = game.staff || [], lokalName = game.shop.fit?.LOKAL_NAME?.[game.lokal] || '';
     const total = staff.reduce((s, x) => s + x.lon, 0);
     const head = `<div class="fit-head"><div>${$t`<b>👥 ${staff.length} av ${max} anställda</b><small>${esc(lokalName)}`}${max ? $t` · löner ${$kr(total)} var ${MONTH}:e sekund` : $t(' · bygg ut till Gatuplan för att anställa')}</small></div></div>`;
-    const tabs = [['anstallda', $t('👥 Anställda')], ['sokande', $t('📋 Sökande')]].map(([id, l]) => `<button class="tab ${ST.tab === id ? 'on' : ''}" data-tab="${id}">${l}</button>`).join('');
+    const robotNytt = FR.arNytt('robotar') && candidatesFor(game).some((c) => c.robot);
+    if (robotNytt && ST.tab === 'sokande') FR.settNytt('robotar');
+    const tabs = [['anstallda', $t('👥 Anställda')], ['sokande', $t('📋 Sökande')]].map(([id, l]) => `<button class="tab ${ST.tab === id ? 'on' : ''}" data-tab="${id}" style="position:relative">${l}${id === 'sokande' && robotNytt && ST.tab !== 'sokande' ? `<i class="nytt-marke">${$t('NYTT')}</i>` : ''}</button>`).join('');
     let body;
     if (ST.tab === 'anstallda') {
       body = staff.length ? `<div class="slist">${staff.map((s) => card(game, s, true)).join('')}</div>`

@@ -53,6 +53,7 @@ export function lageOk(game, m) {
   if (m.typ === 'lokal') return (game.lokal || 1) >= m.n;
   if (m.typ === 'forbi') return !!game.city?.r?.[m.rival]?.passed;
   if (m.typ === 'filialer') return (game.filialer || []).length >= m.n;
+  if (m.typ === 'robot') return (game.staff || []).some((s) => s.robot);   // 30-talet (core/framtid.js)
   if (m.typ === 'storst') { try { const b = cityBoard(game); return !!b && b.me.rank === 1 && b.of > 1; } catch { return false; } }
   return false;
 }

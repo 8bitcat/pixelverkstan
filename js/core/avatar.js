@@ -8,6 +8,7 @@ import {
 } from './people.js';
 import { openModal, closeModal, toast, esc } from './ui.js';
 import { har as kopHar } from './kop.js';
+import { kosmetikOppen } from './framtid.js';
 import { $t } from './i18n.js';
 import { rensaNamn, fultNamn } from './namnfilter.js';
 
@@ -217,10 +218,10 @@ const TABS = [
 
 const LBL = {
   style: { short: $t('Kort'), side: 'Sidbena', long: $t('Långt'), ponytail: $t('Häst\u00adsvans'), bun: 'Knut', curly: 'Lockigt', afro: 'Afro', spiky: 'Taggigt', bald: 'Flint', mohawk: 'Tuppkam', bob: 'Page', buzz: 'Snaggat', braids: $t('Flätor'), pigtails: 'Tofsar', wavy: $t('Vågigt') },
-  top: { tee: 'T-shirt', stripes: 'Randig', hoodie: $t('Huv\u00adtröja'), jacket: 'Jacka', sweater: $t('Tröja'), shirt: 'Skjorta' },
+  top: { tee: 'T-shirt', stripes: 'Randig', hoodie: $t('Huv\u00adtröja'), jacket: 'Jacka', sweater: $t('Tröja'), shirt: 'Skjorta', neon: $t('Neon\u00adjacka') },
   bottom: { jeans: 'Jeans', pants: 'Byxor', shorts: 'Shorts', skirt: 'Kjol', dress: $t('Klän\u00adning') },
-  hat: { null: $t('Ingen'), cap: 'Keps', beanie: $t('Mössa'), headband: $t('Hårband'), bow: 'Rosett', crown: 'Krona' },
-  glasses: { false: $t('Inga'), square: 'Fyr\u00adkantiga', round: 'Runda', sun: $t('Sol\u00adglasögon') },
+  hat: { null: $t('Ingen'), cap: 'Keps', beanie: $t('Mössa'), headband: $t('Hårband'), bow: 'Rosett', crown: 'Krona', antenn: 'Antenn' },
+  glasses: { false: $t('Inga'), square: 'Fyr\u00adkantiga', round: 'Runda', sun: $t('Sol\u00adglasögon'), visir: 'VR-visir' },
   beard: { false: $t('Inget'), full: $t('Hel\u00adskägg'), mustache: 'Mus\u00adtasch', stubble: 'Stubb', goatee: $t('Pip\u00adskägg') },
   blush: { false: 'Utan', true: 'Rosiga' },
   bag: { null: $t('Ingen'), backpack: $t('Rygg\u00adsäck'), shoulder: $t('Axel\u00adväska') },
@@ -426,13 +427,13 @@ export function openAvatarEditor({ onDone, onCancel, fresh = false } = {}) {
       case 'skin': html = sec('Hudton', tiles('skin', PAL.skin, VIEWS.head, { labels: null })) + sec($t('Egen färg'), swatches('skin', { ownOnly: true }), $t('Grön rymdvarelse? Välj vilken färg du vill.')); break;
       case 'hair': html = sec('Frisyr', tiles('style', HAIR_STYLES, VIEWS.head, { patch: () => ({ hat: null, phones: false }) }), L.hat || L.phones ? $t('Bilderna visas utan huvudbonad och hörlurar.') : '') + sec($t('Hårfärg'), swatches('hair'), $t('Gäller även skägg och ögonbryn.')); break;
       case 'face':
-        html = sec($t('Glasögon'), tiles('glasses', GLASSES_TYPES, VIEWS.face))
+        html = sec($t('Glasögon'), tiles('glasses', GLASSES_TYPES.filter(kosmetikOppen), VIEWS.face))
           + sec($t('Skägg & mustasch'), tiles('beard', BEARD_TYPES, VIEWS.face, { disabled: L.kid }), L.kid ? $t('Barn har inget skägg – byt till vuxen under 📏 Storlek.') : '')
           + sec('Kinder', tiles('blush', [false, true], VIEWS.face));
         break;
-      case 'hat': html = sec('Huvudbonad', tiles('hat', HAT_TYPES, VIEWS.head)) + sec($t('Färg'), swatches('cap', { dim: !L.hat })); break;
+      case 'hat': html = sec('Huvudbonad', tiles('hat', HAT_TYPES.filter(kosmetikOppen), VIEWS.head)) + sec($t('Färg'), swatches('cap', { dim: !L.hat })); break;
       case 'top':
-        html = sec('Modell', tiles('top', TOP_TYPES, VIEWS.torso, { patch: () => ({ apron: false, bag: null }) }), L.apron ? $t('Bilderna visas utan förkläde.') : '')
+        html = sec('Modell', tiles('top', TOP_TYPES.filter(kosmetikOppen), VIEWS.torso, { patch: () => ({ apron: false, bag: null }) }), L.apron ? $t('Bilderna visas utan förkläde.') : '')
           + sec($t('Färg'), swatches('shirt'))
           + sec($t('Detaljfärg'), swatches('accent'), $t('Ränder, dragkedja, krage, knappar och tryck.'));
         break;
@@ -490,9 +491,9 @@ export function openAvatarEditor({ onDone, onCancel, fresh = false } = {}) {
     const r = Math.random();
     Object.assign(L, {
       kid, apron: cur.look.apron,
-      style: rnd(HAIR_STYLES), top: rnd(TOP_TYPES),
+      style: rnd(HAIR_STYLES), top: rnd(TOP_TYPES.filter(kosmetikOppen)),
       bottom: Math.random() < 0.12 ? 'dress' : rnd(BOTTOM_TYPES.filter((b) => b !== 'dress')),
-      hat: r < 0.55 ? null : rnd(HAT_TYPES.filter(Boolean)),
+      hat: r < 0.55 ? null : rnd(HAT_TYPES.filter((h) => h && kosmetikOppen(h))),
       beard: kid || Math.random() > 0.3 ? false : rnd(BEARD_TYPES.filter(Boolean)),
       build: kid ? 4 : rnd(BUILDS),
     });

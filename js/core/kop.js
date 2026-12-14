@@ -17,12 +17,17 @@ import { APP } from './applage.js';
 import * as KA from './karriar.js';
 import * as Matt from './matt.js';
 import { $n } from './i18n.js';
+import * as FR from './framtid.js';
 
 const SKU = APP.bundle + '.';
 export const PRODUKTER = [
   { id: 'proffsverkstad', sku: SKU + 'proffsverkstad', ikon: '🛠️', typ: 'las' },
   { id: 'allastartar', sku: SKU + 'allastartar', ikon: '📅', typ: 'las' },
   { id: 'supporter', sku: SKU + 'supporter', ikon: '🏅', typ: 'las' },
+  // 1.1 Framtiden (docs/FRAMTIDEN.md, E4): priserna som spelets butik (39/39/29 kr), de gamla köpen är orörda
+  { id: 'framtidspaket', sku: SKU + 'framtidspaket', ikon: '🛸', typ: 'las', ny: true },
+  { id: 'robotpaket', sku: SKU + 'robotpaket', ikon: '🤖', typ: 'las', ny: true },
+  { id: 'startpaket', sku: SKU + 'startpaket', ikon: '🎒', typ: 'las', ny: true, bas: 8000 },
   { id: 'startkapital-liten', sku: SKU + 'startkapital.liten', ikon: '💰', typ: 'pengar', bas: 8000 },
   { id: 'startkapital-stor', sku: SKU + 'startkapital.stor', ikon: '🏦', typ: 'pengar', bas: 40000 },
 ].map((p) => ({ ...p, get namn() { return T.produkter[p.id].namn; }, get text() { return T.produkter[p.id].text; } }));
@@ -69,6 +74,15 @@ export const har = (id) => medLas() && las().kopt.includes(id);
 // ---------- det köpta i spelet ----------
 // startkapitalet följer prisnivån (året) och lokalen, så att köpet känns lika mycket 1983 som 2026
 export const belopp = (game, id) => (game ? KA.skala(game, produkt(id)?.bas || 0) : 0);
+// Startpaketet: startkapitalet ges en gång per spel (game.career.startpaket = året det gavs)
+function geStartpaket(game) {
+  if (!har('startpaket') || !game?.career || game.career.startpaket) return false;
+  const kr = belopp(game, 'startpaket');
+  game.career.startpaket = game.year || 1;
+  game.money += kr; game.stats.kopt = (game.stats.kopt || 0) + kr;
+  game.emit?.('toast', { text: `🎒 ${T.produkter.startpaket.namn}: +${fmt(kr)} kr`, kind: 'good' });
+  return true;
+}
 let aktuelltSpel = null;
 // main.js anropar när ett spel öppnas (inte för en gäst i samarbetsläget: det är värdens butik)
 export function vidSpel(game) {
@@ -81,6 +95,13 @@ export function vidSpel(game) {
     if (!har('supporter') && game.fit.items.guldskylt) { delete game.fit.items.guldskylt; andrat = true; }
   }
   game.budbilMul = har('proffsverkstad') ? PROFFS_BUDBIL : 1;
+  // 1.1: Robotpaketet (core/staff.js robotkandidaterna), Framtidspaketet (prototyper + Holoskylten), Startpaketet
+  game.robotPaket = har('robotpaket');
+  if (har('framtidspaket')) {
+    for (const id of FR.FRAMTIDSPAKET_PROT) if (FR.gePrototyp(game, id, { tyst: true })) andrat = true;
+    if (game.fit?.items && !game.fit.items.holoskylt) { game.fit.items.holoskylt = 1; andrat = true; }
+  } else if (medLas() && game.fit?.items?.holoskylt && !FR.samlingKlar(game)) { delete game.fit.items.holoskylt; andrat = true; }   // återbetalt
+  if (geStartpaket(game)) andrat = true;
   const st = las();
   if (st.vantar.length) { for (const id of st.vantar.splice(0)) ge(game, produkt(id)); spara(null); andrat = true; }
   if (andrat) { try { game.emit('fit'); game.save?.(); game.emit('change'); } catch { /* spelet stängdes */ } }
@@ -93,7 +114,7 @@ function ge(game, p) {
   return kr;
 }
 // Alla startår (core/karriar.js): låset följer köpet
-function synkaStartar() { if (medLas()) KA.laasUppAllaStartar(ager('allastartar')); }
+function synkaStartar() { if (medLas()) { KA.laasUppAllaStartar(ager('allastartar')); KA.laasUppFramtiden(ager('framtidspaket')); } }
 
 // ---------- Apple ----------
 let prisMap = null;

@@ -779,3 +779,16 @@ kbd {
 .slut-senaste small { color: var(--muted); }
 .slut-krona { width: 84px; height: 60px; image-rendering: pixelated; border: 2px solid var(--ink); object-fit: contain; background: #2b2738; }
 @media (max-width: 900px) { .slut-salar { grid-template-columns: 1fr; } .slut-gala { grid-template-columns: 1fr; } }
+
+/* ---------- 1.1 Framtiden (docs/FRAMTIDEN.md): NYTT-märket och samlingen Framtidens prototyper ---------- */
+.nytt-marke { position: absolute; top: -9px; right: -8px; font: 11px var(--head); font-style: normal; letter-spacing: 1px; line-height: 1; color: #17151a; background: #7ee8fa; border: 2px solid var(--ink); box-shadow: 1px 1px 0 var(--ink); padding: 2px 3px 1px; animation: kar-puls 1s steps(2) infinite; pointer-events: none; z-index: 2; }
+.extra-rad b .nytt-marke, .personal-ny .nytt-marke { position: static; display: inline-block; vertical-align: 2px; margin-left: 4px; }
+.fram-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin: 10px 0; }
+.fram-kort { position: relative; background: #2a2433; color: #b9b2a6; border: 3px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 4px; min-height: 128px; }
+.fram-kort b { font: 15px var(--head); line-height: 1.05; margin-top: 4px; color: #e3dac9; }
+.fram-kort small { font-size: 13px; line-height: 1.05; margin-top: 3px; }
+.fram-kort em { font-style: normal; font-size: 12px; color: #7ee8fa; margin-top: auto; padding-top: 3px; }
+.fram-kort.har { background: #13202c; border-color: #3aa7c2; box-shadow: 2px 2px 0 var(--ink), inset 0 0 0 2px #1e3a4c; }
+.fram-kort.har b { color: #7ee8fa; }
+.fram-kort:not(.har) canvas { opacity: .45; }
+.kar-tabs .tab, .tabs .tab { position: relative; }
