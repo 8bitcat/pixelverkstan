@@ -51,6 +51,9 @@ sv, en, es (es-ES + es-MX), de, fr, it, pt (pt-BR), pl, nl, nb (no), da, tr, id,
      - 13 språk × cirka 3 560 nycklar (`i18n-lista --lang de` säger «saknas» 1 100 + 2 074 + 388) får inte plats före dess.
      - Arbetet har alltså inte fastnat.
      - Fram till dess görs det som inte kräver översättning: typsnitt, pixelglyfer och märkesnamnen.
+   - **Verktyget är klart (2026-12-14):** `tools/i18n-paket.mjs ut|in|kolla <språk>`. Översättarnas uppdrag och regler står i
+     `tools/i18n/UPPDRAG.md`. Det blir 10 paket per språk, cirka 10–12 000 tecken svenska vardera. `in` stoppar rader där
+     platshållare, taggar eller emoji skiljer sig, rader som är tomma och rader med riktiga varumärken.
    - Kontroll per språk:
      - `node tools/i18n-lista.mjs --lang <id>` ska ge «saknas 0».
      - Platshållarna `{0}` ska vara kvar.

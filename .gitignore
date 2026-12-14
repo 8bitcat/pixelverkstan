@@ -4,3 +4,7 @@ assets/3d/mixamo/
 assets/3d/mixamo-tex/
 
 .vscode/
+
+# översättningens arbetsfiler (tools/i18n-paket.mjs ut/in) – resultatet ligger i js/i18n/<språk>/
+tools/i18n/del/
+tools/i18n/ut/
