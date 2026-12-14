@@ -16,3 +16,5 @@
   - Retrovågen nämnde «NES:en». Den heter nu «8-bitarskonsolen» (APPLE-FEL 2.3.10).
   - Rättat under speltestet: samlingen sparades inte (`ensureCareer` tappade `career.fram`).
   - Bevis: `node tools/framtid.mjs` 48 OK (sv + en, skärmbilder `tools/out/framtid-*.png`); validate-parts, era-logic 2024–2036, konsolspel, handelser, spelvarianter, fardiga, konsolrep, repair, karriar, rival, staden, parodi, artionden (77), slutspel (48), karriar-flow, kop-test, kompis-flow (live server), app-test är gröna. Köpbilderna finns i `app/iap/`.
+  - Skärmbilder från speltestet: ![startår](docs/bilder/framtid/framtid-startar-sv.jpg) ![samlingen](docs/bilder/framtid/framtid-samling-sv.jpg) ![sista prototypen (en)](docs/bilder/framtid/framtid-samling-klar-en.jpg) ![butiken med Holoskylten](docs/bilder/framtid/framtid-butik-sv.jpg)
+  - Bygge 5 (1.1) är VALID, IN_BETA_TESTING och Carl INSTALLED. inskickskoll gav 0 fel och 2 varningar («Mario/Nintendo» i spelkoden, samma som i 1.0 som godkändes). Game Center är kopplat till 1.1.
