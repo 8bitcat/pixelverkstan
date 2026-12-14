@@ -98,6 +98,9 @@
   .tile-ikon { width: 46px; height: 46px; }
   .tile-txt b { font-size: 22px; }
   .tile-txt small { font-size: 15px; }
+  /* iPhone mini: märket sitter på hörnet, inte på rubriken («Dagens belöning» nuddade det) */
+  .tile-prick { top: -15px; right: -13px; width: 24px; height: 24px; font-size: 20px; }
+  .app-tile:has(.tile-prick) .tile-txt b { letter-spacing: 0; padding-right: 4px; }
   .app-grid { gap: 9px; }
 }
 
