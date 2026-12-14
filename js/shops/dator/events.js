@@ -187,7 +187,7 @@ export const EVENTS = [
       { id: 'nej', label: $t('Platta skärmar duger'), text: $t('Kunderna får föreställa sig resten.') }] },
   { id: 'retro35', year: 2035, dur: 2, icon: '📼', title: $t('Retrovågen'), text: $t('Alla tröttnar på hologram. Plötsligt vill tonåringarna ha klickiga tangentbord, beiga lådor och spel på kassett.'),
     effect: { sales: { gamer: 1.3, budget: 1.3 }, lo: 1.3, products: 1.4 }, choices: [
-      { id: 'hylla', label: $t('Retrohylla med gamla konsoler (4 000 kr)'), cost: 4000, effect: { spawn: 1.25, stars: 3 }, text: $t('Den gamla NES:en i fönstret drar fler än hologrammen.') },
+      { id: 'hylla', label: $t('Retrohylla med gamla konsoler (4 000 kr)'), cost: 4000, effect: { spawn: 1.25, stars: 3 }, text: $t('Den gamla 8-bitarskonsolen i fönstret drar fler än hologrammen.') },
       { id: 'nej', label: $t('Bara sälja'), text: $t('Retron går över. Igen.') }] },
 ];
 export const EVENT = Object.fromEntries(EVENTS.map((e) => [e.id, e]));

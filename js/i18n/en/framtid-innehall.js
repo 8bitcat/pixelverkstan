@@ -59,7 +59,7 @@ export default {
   "Retrovågen": "The retro wave",
   "Alla tröttnar på hologram. Plötsligt vill tonåringarna ha klickiga tangentbord, beiga lådor och spel på kassett.": "Everyone gets tired of holograms. Suddenly teenagers want clicky keyboards, beige boxes and games on tape.",
   "Retrohylla med gamla konsoler (4 000 kr)": "Retro shelf with old consoles (4,000 kr)",
-  "Den gamla NES:en i fönstret drar fler än hologrammen.": "The old NES in the window draws more people than the holograms.",
+  "Den gamla 8-bitarskonsolen i fönstret drar fler än hologrammen.": "The old 8-bit console in the window draws more people than the holograms.",
   "Retron går över. Igen.": "Retro passes. Again.",
   // konsolreparation
   "Gångjärnskabel till Kometa Flip": "Hinge cable for Kometa Flip",
