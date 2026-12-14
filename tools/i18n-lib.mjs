@@ -32,7 +32,7 @@ export const GROUPS = {
   },
 };
 export const GROUP_IDS = Object.keys(GROUPS);
-export const EXTRA_DICTS = ['framtid-delar', 'framtid-mal'];
+export const EXTRA_DICTS = ['framtid-delar', 'framtid-innehall', 'framtid-mal'];
 // vilken grupp en träff hör till (kompis.js delas mellan kärnan och delar-och-data)
 export function groupOf(file, pos, special) {
   if (file === 'js/core/kompis.js') return special?.some(([a, b]) => pos >= a && pos < b) ? 'delar' : 'karna';
