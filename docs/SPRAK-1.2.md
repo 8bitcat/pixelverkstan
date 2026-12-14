@@ -1,0 +1,55 @@
+# 1.2: Computer Store Tycoon på 15 språk, och inga riktiga märkesnamn i appens filer
+
+Beslut 2026-12-14: Kontrolltornet (grundregel 0, Carl 7 dec: «Gör spelet på alla 15 språk som vi brukar göra»).
+Inskick med AFTER_APPROVAL när 1.1 är godkänd.
+
+## Språken
+
+Vi använder samma 15 språk som Imperium (det vi brukar göra):
+
+sv, en, es (es-ES + es-MX), de, fr, it, pt (pt-BR), pl, nl, nb (no), da, tr, id, vi, ar.
+
+## Hur mycket det är
+
+- 3 507 nycklar och cirka 110 000 tecken svensk källtext per språk.
+- 13 nya språk ger cirka 1,4 miljoner tecken översättning.
+
+## Steg
+
+1. **Språkstödet** (`js/core/i18n.js`)
+   - `LANGS` får alla 15 språk med locale, tusentals- och decimaltecken. Valutan är fortfarande kronor, se beslutet i i18n.js.
+   - Enhetens språk väljer rätt språk.
+   - Saknas en översättning i ett nytt språk visas engelskan, inte svenskan.
+   - Arabiska: `dir="rtl"` på dokumentet, och det som är byggt för vänster–höger provas.
+2. **Typsnitten**
+   - HTML:
+     - VT323 och Jersey 10 täcker latin men inte vietnamesiska tonmärken, kyrilliska eller arabiska.
+     - Lägg en pixelnära reserv i `--font` och `--head`, och sist systemets typsnitt.
+     - Inga nätanrop: typsnittet ligger lokalt i appen.
+   - Canvas:
+     - Pixeltypsnittet `SMALL` (`js/core/floor-pix.js`) har bara A–Z och ÅÄÖ.
+     - Rita glyfer för de latinska tecken som behövs, till exempel É È Ê Ü Ñ Ç Ł Ś Ż Ş Ğ İ Ø Æ Ã Õ.
+     - Arabiska och vietnamesiska tonmärken på skyltarna ritas med en reserv: liten systemtext på skylten.
+3. **Översättningen** sker i paket, som i Imperium (`imperium/app/tools/i18n-paket.mjs`, ordlista per språk först).
+   - Paket 00 (kärnan) översätts först och ger språkets ordlista. Sedan karna, butik, delar och framtid-*.
+   - Agenter eller ett workflow, ett språk eller paket per agent. Kör efter 18 dec kl. 22, när kontots veckogräns är nollställd.
+   - Kontroll per språk:
+     - `node tools/i18n-lista.mjs --lang <id>` ska ge «saknas 0».
+     - Platshållarna `{0}` ska vara kvar.
+     - Inga riktiga märken i texterna.
+4. **Speltest** på två språk med skärmbilder (de och ar), plus `tools/framtid.mjs` och `tools/app-test.mjs` per språk.
+5. **App Store**
+   - Namn, undertitel, beskrivning, nyckelord, kampanjtext och What's New på alla 15 språk (asc-app.mjs: LOC och textfilerna).
+   - Köpen (`app/iap/sprak.json`), Game Center (asc-gamecenter.mjs LOC) och eventet.
+   - Skärmbilder per språk.
+
+## Märkesnamnen (APPLE-FEL 2.3.10, tornet 12-14)
+
+- **Varför ett sök-och-ersätt i `app/www` inte räcker:**
+  - Spelet parodierar redan allt som visas, när det kör (`js/shops/dator/parodi.js`). `tools/parodi.mjs` hittar inga riktiga märken bland 27 614 texter i appläget.
+  - Logiken läser de riktiga namnen (`p.ekta`, kompatibilitet och id:n). Byter man ut dem i filerna går spelet sönder.
+- **Hur det görs i 1.2:**
+  - Logiken ska läsa id:n och inte namn.
+  - Därefter skriver `app/build.mjs` katalogen parodierad (namn och beskrivningar) och tar bort originalen ur appens paket.
+  - Webben behåller de riktiga namnen.
+  - Kontroll: `inskickskoll.py` ska inte varna för 2.3.10 längre.

@@ -18,3 +18,11 @@
   - Bevis: `node tools/framtid.mjs` 48 OK (sv + en, skärmbilder `tools/out/framtid-*.png`); validate-parts, era-logic 2024–2036, konsolspel, handelser, spelvarianter, fardiga, konsolrep, repair, karriar, rival, staden, parodi, artionden (77), slutspel (48), karriar-flow, kop-test, kompis-flow (live server), app-test är gröna. Köpbilderna finns i `app/iap/`.
   - Skärmbilder från speltestet: ![startår](docs/bilder/framtid/framtid-startar-sv.jpg) ![samlingen](docs/bilder/framtid/framtid-samling-sv.jpg) ![sista prototypen (en)](docs/bilder/framtid/framtid-samling-klar-en.jpg) ![butiken med Holoskylten](docs/bilder/framtid/framtid-butik-sv.jpg)
   - Bygge 5 (1.1) är VALID, IN_BETA_TESTING och Carl INSTALLED. inskickskoll gav 0 fel och 2 varningar («Mario/Nintendo» i spelkoden, samma som i 1.0 som godkändes). Game Center är kopplat till 1.1.
+- 2026-12-14 23:05 · **1.2 = 15 språk** (Kontrolltornet, grundregel 0: Carl 7 dec «Gör spelet på alla 15 språk som vi brukar göra»). Rekommenderat val, Carl tillfrågas inte. Det blir samma 15 som Imperium: sv en es de fr it pt pl nl nb da tr id vi ar. Plan i `docs/SPRAK-1.2.md`.
+  - Omfattning: 3 507 nycklar och cirka 110 000 tecken per språk.
+  - Översättningen görs i paket med agenter efter 18 dec kl. 22, när kontots veckogräns är nollställd.
+  - Inskick med AFTER_APPROVAL när 1.1 är godkänd.
+- 2026-12-14 23:05 · **Märkesnamnen i appens filer** (inskickskoll 2.3.10, tornet): ett sök-och-ersätt i app/www går inte.
+  - Spelets logik läser de riktiga namnen (`p.ekta`, kompatibilitet).
+  - Det som visas i appen är redan parodierat (parodi.mjs: 27 614 texter utan riktiga märken).
+  - I 1.2 läser logiken id:n i stället, och appbygget skriver en parodierad katalog utan original.
