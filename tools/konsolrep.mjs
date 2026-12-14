@@ -1,12 +1,13 @@
 // Konsolreparation i Node: varje fel går att laga, reservdelarna finns att köpa de år felet
 // förekommer, varje konsol har fel (och ett lätt fel varje år den kommer in), beställningar
-// 1983–2026 och att byggoperationerna tål att köras två gånger (co-op).
+// 1983–LAST_YEAR (2036) och att byggoperationerna tål att köras två gånger (co-op).
 // node tools/konsolrep.mjs
 globalThis.localStorage = { _: {}, getItem(k) { return this._[k] ?? null; }, setItem(k, v) { this._[k] = String(v); }, removeItem(k) { delete this._[k]; } };
 const shop = (await import('../js/shops/dator/index.js')).default;
 const K = await import('../js/shops/dator/konsolrep.js');
 const { applyBuildOp, serializeBuild, deserializeBuild, starsFor } = await import('../js/core/build-ops.js');
 const { ITEMS } = await import('../js/shops/dator/upgrades.js');
+const { LAST_YEAR } = await import('../js/shops/dator/parts/canon.js');
 await shop.init();
 
 let bad = 0, checks = 0;
@@ -111,7 +112,7 @@ for (const f of K.KFAULTS) for (const shape of f.cons) for (const [oi, opt] of f
 
 // ---- beställningar år för år ----
 const perYear = [];
-for (let y = 1983; y <= 2026; y++) {
+for (let y = 1983; y <= LAST_YEAR; y++) {
   const g = mkGame(y, { konsolbank: 1 });
   let n = 0;
   for (let i = 0; i < 30; i++) {

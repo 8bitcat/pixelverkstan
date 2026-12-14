@@ -34,6 +34,10 @@ export const REQ = {
   's-overwatch': { min: { cpu: 3000, ram: 4096, gfx: '3D', vram: 1024 }, rec: { cpu: 6000, ram: 6144, gfx: '3D', vram: 2048, fps: 60 }, year: 2016 },
   's-valheim':   { min: { cpu: 3500, ram: 4096, gfx: '3D', vram: 1024 }, rec: { cpu: 6000, ram: 8192, gfx: '3D', vram: 3072, fps: 60 }, year: 2021 },
   's-bg3':       { min: { cpu: 5000, ram: 8192, gfx: '3D', vram: 4096 }, rec: { cpu: 9000, ram: 16384, gfx: '3D', vram: 8192, fps: 60 }, year: 2023 },
+  // Framtiden (påhittade titlar)
+  's-robotfoundry': { min: { cpu: 6000, ram: 8192, gfx: '3D', vram: 4096 }, rec: { cpu: 12000, ram: 16384, gfx: '3D', vram: 8192, fps: 60 }, year: 2027 },
+  's-deepmars':     { min: { cpu: 8000, ram: 16384, gfx: '3D', vram: 6144 }, rec: { cpu: 16000, ram: 32768, gfx: '3D', vram: 12288, fps: 60 }, year: 2029 },
+  's-quantumarena': { min: { cpu: 10000, ram: 16384, gfx: '3D', vram: 8192 }, rec: { cpu: 24000, ram: 32768, gfx: '3D', vram: 16384, fps: 60 }, year: 2033 },
 };
 
 // datorn på spelbordet → mått. parts = { cat: part }

@@ -7,6 +7,7 @@
 // { t: 'kon', a, … } (applyKonOp) som tål att köras flera gånger – så kan två spelare laga ihop.
 import { KFAULTS, KFAULT, CONSOLE, SPOTS, SCREW_TOOLS, FIX_TOOLS, RESERVDEL, RESERVDELAR, REPAIR_YEARS, KTEXT } from './konsol-fel.js';
 import { KONSOLER } from './products.js';
+import { LAST_YEAR } from './parts/canon.js';
 import { newBuild } from '../../core/build-ops.js';
 import { priceFor as indexPrice, itemInfo } from './upgrades.js';
 import { $t } from '../../core/i18n.js';
@@ -26,7 +27,7 @@ export function consoleRepairLevel(game) {
 }
 
 // ---------- Vilka konsoler och fel ett visst år ----------
-export const repairWindow = (k) => [k.year, Math.min(2026, k.year + REPAIR_YEARS)];
+export const repairWindow = (k) => [k.year, Math.min(LAST_YEAR, k.year + REPAIR_YEARS)];
 export function consolesFor(year) { return KONSOLER.filter((k) => { const [a, b] = repairWindow(k); return year >= a && year <= b; }); }
 export function faultsFor(shape, year, level = 5) { return KFAULTS.filter((f) => f.cons.includes(shape) && year >= f.from && f.diff <= level); }
 export const screwToolOf = (shape) => SCREW_TOOLS[CONSOLE[shape]?.screw || 'phillips'];

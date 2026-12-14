@@ -17,4 +17,8 @@ export const COURSES = [
   { id: 'cisco', name: 'Cisco CCNA', stat: 'service', cost: 9000, time: 60, year: 2000, desc: $t('Routrar, switchar och kabelskåp.') },
   { id: 'vatten', name: $t('Vattenkylning och kabeldragning'), stat: 'bygg', cost: 5000, time: 50, year: 2008, desc: $t('Snyggt, tyst och läckagefritt.') },
   { id: 'salj3', name: $t('Sociala medier för butiker'), stat: 'salj', cost: 3000, time: 40, year: 2010, desc: $t('Bilder på byggen som folk delar.') },
+  // Framtiden 2027–2036
+  { id: 'aifel', name: $t('AI-assisterad felsökning'), stat: 'service', cost: 7000, time: 50, year: 2027, desc: $t('Teknikern frågar AI:n – och vet när den har fel.') },
+  { id: 'robot', name: $t('Robotunderhåll'), stat: 'bygg', cost: 9000, time: 60, year: 2030, desc: $t('Smörja leder, byta batterier och lugna en orolig dammsugare.') },
+  { id: 'kvantnat', name: $t('Kvantsäker nätverksteknik'), stat: 'service', cost: 11000, time: 60, year: 2033, desc: $t('Kryptering som inte ens framtidens datorer knäcker.') },
 ];

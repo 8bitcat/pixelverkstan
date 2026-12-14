@@ -19,7 +19,8 @@
 // ---------- Reservdelar (kategori 'reservdel' hos grossisten) ----------
 // year = när delen går att köpa, cost = inköpspris i kr det året, label = vad den passar till
 import { $t } from '../../core/i18n.js';
-const rd = (id, name, year, cost, label, icon) => ({ cat: 'reservdel', id: 'rd-' + id, name, brand: 'Reservdel', maker: 'reservdel', year, until: 2026, cost, tier: 1, label, icon, desc: label });
+import { LAST_YEAR } from './parts/canon.js';
+const rd = (id, name, year, cost, label, icon) => ({ cat: 'reservdel', id: 'rd-' + id, name, brand: 'Reservdel', maker: 'reservdel', year, until: LAST_YEAR, cost, tier: 1, label, icon, desc: label });
 export const RESERVDELAR = [
   rd('nes72', $t('72-pinskontakt'), 1986, 70, $t('NES: kassettkontakten'), 'kontakt'),
   rd('kond', $t('Kondensatorkit'), 1983, 90, $t('Nya elektrolytkondensatorer'), 'kond'),
@@ -46,6 +47,10 @@ export const RESERVDELAR = [
   rd('sxpsu', $t('Nätdel till Series X'), 2020, 720, 'Microsoft Xbox Series X', 'psu'),
   rd('pspbatt', $t('Batteri till PSP'), 2005, 160, 'Sony PSP', 'batt'),
   rd('flat', $t('Flatkabel till skärmen'), 1990, 70, $t('DS och 3DS: gångjärnskabeln'), 'flat'),
+  // Framtiden 2027–2036 (påhittade konsoler)
+  rd('flipgang', $t('Gångjärnskabel till Kometa Flip'), 2027, 140, $t('Kometa Flip: kabeln i vikningen'), 'flat'),
+  rd('holoprisma', $t('Holoprisma'), 2031, 900, $t('Lumora Sfär: prismat som kastar ut bilden'), 'laser'),
+  rd('antenn', $t('Antennmodul'), 2034, 160, $t('Strömma Molnstav: wifi-antennen'), 'chip'),
 ];
 export const RESERVDEL = Object.fromEntries(RESERVDELAR.map((p) => [p.id, p]));
 
@@ -117,6 +122,11 @@ export const CONSOLE = {
   seriesx: C('torx', 'modern', 8, ['laser', 'flak']),
   steamdeck: C('phillips', 'hand', 8, ['flak', 'batt']),
   switch2: C('triwing', 'hand', 6, ['flak', 'batt']),
+  // Framtiden (påhittade)
+  kometaflip: C('torx', 'hand', 6, ['flak', 'batt']),
+  orbit: C('torx', 'modern', 8, ['psu', 'flak']),
+  holosfar: C('phillips', 'vr', 6, ['batt', 'kamera']),
+  molnstav: C('phillips', 'modern', 4, ['chip', 'port']),
 };
 
 // ---------- Fixverktygen ----------
@@ -133,7 +143,7 @@ export const LOOK_TOOLS = {
 
 // ---------- Felen ----------
 const CART = ['atari2600', 'nes', 'sms', 'megadrive', 'neogeo', 'snes', 'n64'];
-const PADS = ['atari2600', 'nes', 'sms', 'megadrive', 'neogeo', 'snes', 'playstation', 'saturn', 'n64', 'dreamcast', 'ps2', 'gamecube', 'xbox', 'xbox360', 'wii', 'ps3', 'wiiu', 'ps4', 'xboxone', 'ps5', 'seriesx'];
+const PADS = ['atari2600', 'nes', 'sms', 'megadrive', 'neogeo', 'snes', 'playstation', 'saturn', 'n64', 'dreamcast', 'ps2', 'gamecube', 'xbox', 'xbox360', 'wii', 'ps3', 'wiiu', 'ps4', 'xboxone', 'ps5', 'seriesx', 'orbit', 'molnstav'];
 const S = (a, spot, part) => (part ? { a, spot, part: 'rd-' + part } : { a, spot });
 
 export const KFAULTS = [
@@ -146,7 +156,7 @@ export const KFAULTS = [
     say: [$t('Hoppknappen funkar inte längre – jag måste trycka jättehårt.'), $t('Kontrollen svarar inte när man trycker.')],
     clue: $t('Kolpluttarna i knappmembranet är slitna och kladdiga.'), cause: $t('Smuts och slitage på kolkontakterna under knapparna.'),
     fix: [[S('clean', 'knapp')], [S('replace', 'knapp', 'membran')]], todo: $t('Rengör kontaktytorna under knapparna – eller byt membranet.') },
-  { id: 'handknapp', name: $t('Knappar som inte tar'), cons: ['gameboy', 'gamegear', 'gbc', 'gba', 'ds', 'psp', '3ds'], from: 1990, diff: 1, tv: 'knapp', spot: 'knapp', tool: 'lupp',
+  { id: 'handknapp', name: $t('Knappar som inte tar'), cons: ['gameboy', 'gamegear', 'gbc', 'gba', 'ds', 'psp', '3ds', 'kometaflip'], from: 1990, diff: 1, tv: 'knapp', spot: 'knapp', tool: 'lupp',
     say: [$t('A-knappen har slutat fungera.'), $t('Man måste trycka flera gånger på knapparna.')],
     clue: $t('Membranet under knapparna är nött och smutsigt.'), cause: $t('Utslitet knappmembran.'),
     fix: [[S('replace', 'knapp', 'membran')], [S('clean', 'knapp')]], todo: $t('Byt knappmembranet (eller tvätta kontaktytorna).') },
@@ -230,15 +240,15 @@ export const KFAULTS = [
     say: [$t('Lampan blinkar gult, sen rött och så stänger den av sig.'), $t('Den piper tre gånger och dör.')],
     clue: $t('Det är avbrott under grafikkretsen RSX – lödkulorna har spruckit.'), cause: $t('Värmen hade spräckt lödkulorna under grafikkretsen.'),
     fix: [[S('reflow', 'cpu'), S('replace', 'cpu', 'pasta')]], todo: $t('Värm upp lödningarna med varmluftsstationen och lägg ny kylpasta.') },
-  { id: 'pasta', name: $t('Torr kylpasta'), cons: ['ps3', 'ps4', 'ps5', 'xboxone'], from: 2010, diff: 2, tv: 'varm', spot: 'cpu', tool: 'lupp',
+  { id: 'pasta', name: $t('Torr kylpasta'), cons: ['ps3', 'ps4', 'ps5', 'xboxone', 'orbit'], from: 2010, diff: 2, tv: 'varm', spot: 'cpu', tool: 'lupp',
     say: [$t('Den låter som ett jetplan och blir jättevarm.'), $t('Fläkten tjuter även i menyerna.')],
     clue: $t('Kylpastan mellan processorn och kylaren är torr och sprucken.'), cause: $t('Uttorkad kylpasta.'),
     fix: [[S('clean', 'cpu'), S('replace', 'cpu', 'pasta')]], todo: $t('Tvätta bort den gamla pastan och lägg ny kylpasta.') },
-  { id: 'damm', name: $t('Damm i fläkten'), cons: ['xbox360', 'ps3', 'wiiu', 'ps4', 'xboxone', 'ps5', 'seriesx', 'steamdeck', 'switch', 'switch2'], from: 2007, diff: 1, tv: 'varm', spot: 'flak', tool: 'lupp',
+  { id: 'damm', name: $t('Damm i fläkten'), cons: ['xbox360', 'ps3', 'wiiu', 'ps4', 'xboxone', 'ps5', 'seriesx', 'steamdeck', 'switch', 'switch2', 'kometaflip', 'orbit'], from: 2007, diff: 1, tv: 'varm', spot: 'flak', tool: 'lupp',
     say: [$t('Den stänger av sig mitt i spelet.'), $t('Den låter mer och mer.')],
     clue: $t('Fläkten och kylflänsen är igensatta av damm och kattsand.'), cause: $t('Dammet i fläkten gjorde att konsolen blev överhettad.'),
     fix: [[S('clean', 'flak')]], todo: $t('Rengör fläkten och kylflänsen.') },
-  { id: 'hdmi', name: $t('Böjt HDMI-uttag'), cons: ['xbox360', 'ps3', 'wiiu', 'ps4', 'xboxone', 'ps5', 'seriesx'], from: 2007, diff: 2, tv: 'svart', spot: 'port', tool: 'lupp',
+  { id: 'hdmi', name: $t('Böjt HDMI-uttag'), cons: ['xbox360', 'ps3', 'wiiu', 'ps4', 'xboxone', 'ps5', 'seriesx', 'orbit', 'molnstav'], from: 2007, diff: 2, tv: 'svart', spot: 'port', tool: 'lupp',
     say: [$t('Konsolen startar men TV:n säger Ingen signal.'), $t('Kabeln åkte ur när hunden sprang förbi.')],
     clue: $t('Stiften i HDMI-uttaget är böjda och ett har lossnat.'), cause: $t('Trasigt HDMI-uttag.'),
     fix: [[S('replace', 'port', 'hdmi')]], todo: $t('Byt HDMI-uttaget (reservdel).') },
@@ -279,7 +289,7 @@ export const KFAULTS = [
     say: [$t('Siktet glider uppåt hela tiden.'), $t('Vänster spak rör sig fast jag inte nuddar den.')],
     clue: $t('Spakens potentiometrar är slitna.'), cause: $t('Utslitna potentiometrar i styrspaken.'),
     fix: [[S('replace', 'spak', 'deckstick')]], todo: $t('Byt styrspaken (reservdel).') },
-  { id: 'usbc', name: $t('Glappande laddningsuttag'), cons: ['switch', 'steamdeck', 'quest2', 'switch2'], from: 2018, diff: 3, tv: 'ladd', spot: 'port', tool: 'lupp',
+  { id: 'usbc', name: $t('Glappande laddningsuttag'), cons: ['switch', 'steamdeck', 'quest2', 'switch2', 'kometaflip', 'holosfar'], from: 2018, diff: 3, tv: 'ladd', spot: 'port', tool: 'lupp',
     say: [$t('Den laddar inte, eller bara om man håller sladden snett.'), $t('Laddsymbolen blinkar och försvinner.')],
     clue: $t('Ett stift i USB-C-uttaget har lossnat från kortet.'), cause: $t('Trasigt USB-C-uttag.'),
     fix: [[S('replace', 'port', 'usbc')]], todo: $t('Byt USB-C-uttaget (reservdel).') },
@@ -306,10 +316,23 @@ export const KFAULTS = [
     clue: $t('12 V-spänningen sjunker när den blir varm.'), cause: $t('Trasig nätdel.'),
     fix: [[S('replace', 'psu', 'sxpsu')]], todo: $t('Byt nätdelen (reservdel).') },
   // --- Meta ---
-  { id: 'questkamera', name: $t('Smutsiga kameror'), cons: ['quest2'], from: 2020, diff: 1, tv: 'spar', spot: 'kamera', tool: 'lupp',
+  { id: 'questkamera', name: $t('Smutsiga kameror'), cons: ['quest2', 'holosfar'], from: 2020, diff: 1, tv: 'spar', spot: 'kamera', tool: 'lupp',
     say: [$t('Den tappar spårningen hela tiden.'), $t('Händerna flyger iväg i spelet.')],
     clue: $t('Kameraglasen är täckta av fingeravtryck.'), cause: $t('Smutsiga spårningskameror.'),
     fix: [[S('clean', 'kamera')]], todo: $t('Rengör kameraglasen.') },
+  // --- Framtiden 2027–2036 (påhittade konsoler) ---
+  { id: 'flipgang', name: $t('Sliten gångjärnskabel'), cons: ['kometaflip'], from: 2028, diff: 2, tv: 'halv', spot: 'flat', tool: 'lupp',
+    say: [$t('Ena halvan av skärmen blir svart när jag fäller ut den.'), $t('Den har vikts tiotusen gånger – nu flimrar den i mitten.')],
+    clue: $t('Flatkabeln i vikningen är nött rakt igenom på ett ställe.'), cause: $t('Gångjärnskabeln hade nötts sönder av alla vikningar.'),
+    fix: [[S('replace', 'flat', 'flipgang')]], todo: $t('Byt gångjärnskabeln (reservdel).') },
+  { id: 'holoprisma', name: $t('Sprucket holoprisma'), cons: ['holosfar'], from: 2032, diff: 3, tv: 'brus', spot: 'laser', tool: 'lupp',
+    say: [$t('Hologrammen ser ut som de står i snöstorm.'), $t('Klotet trillade ner från bordet, och nu är bilden full av regnbågar.')],
+    clue: $t('En hårfin spricka går tvärs över prismat som kastar ut bilden.'), cause: $t('Holoprismat hade spruckit.'),
+    fix: [[S('replace', 'laser', 'holoprisma')]], todo: $t('Byt holoprismat (reservdel) – försiktigt, det är glas.') },
+  { id: 'molnantenn', name: $t('Lös antennmodul'), cons: ['molnstav'], from: 2034, diff: 2, tv: 'grafik', spot: 'chip', tool: 'multi',
+    say: [$t('Spelen hackar och blir fyrkantiga, fast wifi:t är jättebra.'), $t('Bilden fryser varje gång någon går förbi tv:n.')],
+    clue: $t('Signalen från antennmodulen är svag och hoppar – modulen sitter snett i sitt fäste.'), cause: $t('Antennmodulen hade lossnat från sitt fäste.'),
+    fix: [[S('reseat', 'chip')], [S('replace', 'chip', 'antenn')]], todo: $t('Tryck tillbaka antennmodulen med pincetten (eller byt den).') },
 ];
 export const KFAULT = Object.fromEntries(KFAULTS.map((f) => [f.id, f]));
 

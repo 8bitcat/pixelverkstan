@@ -11,6 +11,7 @@ const KA = await import('../js/core/karriar.js');
 const { TEMPLATE } = await import('../js/shops/dator/orders.js');
 const { consoleRepairLevel, consoleRepairOrder, consolesFor } = await import('../js/shops/dator/konsolrep.js');
 const { repairOrder, FAULT } = await import('../js/shops/dator/faults.js');
+const { LAST_YEAR } = await import('../js/shops/dator/parts/canon.js');
 await shop.init();
 
 let fails = 0, oks = 0;
@@ -51,8 +52,8 @@ const payBuild = (g, stars = 3, pro = false, kind = 'bygg') => g.pay({ price: 50
   // varje år har byggen på nivå 1
   const fake = (y) => ({ year: y, progress: 0.5, careerTierCap: 2, stockFree: () => 0, shownFree: () => 0, eventMul: () => 1, eventVal: () => null, canSell: () => true, shop: {}, models: [] });
   const tom = [];
-  for (let y = 1983; y <= 2026; y++) { let n = 0; for (let i = 0; i < 20; i++) { const o = shop.generateOrder(fake(y), names); if (o && TEMPLATE[o.template] && TEMPLATE[o.template].tier[0] <= 2) n++; } if (n < 15) tom.push(y); }
-  ok(!tom.length, `alla år 1983–2026 har byggen för nivå 1 ${tom.length ? '(saknas: ' + tom.join(', ') + ')' : ''}`);
+  for (let y = 1983; y <= LAST_YEAR; y++) { let n = 0; for (let i = 0; i < 20; i++) { const o = shop.generateOrder(fake(y), names); if (o && TEMPLATE[o.template] && TEMPLATE[o.template].tier[0] <= 2) n++; } if (n < 15) tom.push(y); }
+  ok(!tom.length, `alla år 1983–${LAST_YEAR} har byggen för nivå 1 ${tom.length ? '(saknas: ' + tom.join(', ') + ')' : ''}`);
 }
 // felsökning och konsolreparation
 {
@@ -71,7 +72,7 @@ const payBuild = (g, stars = 3, pro = false, kind = 'bygg') => g.pay({ price: 50
   // konsoler: nivå 1 → bara svårighet 1, alla år med konsoler går
   g.fit.items.konsolbank = 1;
   const saknas = [];
-  for (let y = 1983; y <= 2026; y++) {
+  for (let y = 1983; y <= LAST_YEAR; y++) {
     if (!consolesFor(y).length) continue;
     g.startYear = y; g.xp = 0;
     let n = 0, maxD = 0;

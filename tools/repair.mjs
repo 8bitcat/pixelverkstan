@@ -1,16 +1,17 @@
-// Reparationsuppdrag i Node: skapa hundratals inlämnade datorer 1983–2026, kontrollera att felet
+// Reparationsuppdrag i Node: skapa hundratals inlämnade datorer 1983–LAST_YEAR (2036), kontrollera att felet
 // ligger inne (det som saknas syns i bygget), att den hela datorn är komplett, och att ett
 // lagat fel gör bygget helt igen. node tools/repair.mjs [antal per år]
 globalThis.localStorage = { _: {}, getItem(k) { return this._[k] ?? null; }, setItem(k, v) { this._[k] = String(v); }, removeItem(k) { delete this._[k]; } };
 const shop = (await import('../js/shops/dator/index.js')).default;
 const F = await import('../js/shops/dator/faults.js');
 const { rigFor } = await import('../js/shops/dator/rig.js');
+const { LAST_YEAR } = await import('../js/shops/dator/parts/canon.js');
 await shop.init();
 const N = +(process.argv[2] || 3);
 const names = ['Test'];
 let n = 0, bad = 0;
 const byFault = {};
-for (let y = 1983; y <= 2026; y++) {
+for (let y = 1983; y <= LAST_YEAR; y++) {
   for (let i = 0; i < N; i++) {
     const g = { year: y, shop, shownFree: () => 0, stockFree: () => 0 };
     const o = F.repairOrder(g, names);

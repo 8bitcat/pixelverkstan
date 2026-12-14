@@ -1,4 +1,4 @@
-// Kundbeställningar för alla epoker (1983–2026). Kunderna beställer datorer som
+// Kundbeställningar för alla epoker (1983–2036, Framtiden 2027– enligt docs/FRAMTIDEN.md). Kunderna beställer datorer som
 // passar sin tid, helst av delar man har hemma – men ibland något man saknar.
 import { retail, CAT_ORDER } from './catalog.js';
 import { DB, onSale } from './parts/index.js';
@@ -45,22 +45,32 @@ const TEMPLATES = [
   { id: 'crysis', name: $t('Crysis-dator'), years: [2007, 2012], tier: [4, 5], gpu: 'need', fans: 0.6, fee: 1400, xp: 32,
     msgs: [$t('"Can it run Crysis?" Den här måste kunna!')] },
   // ---- 2010-talet och framåt ----
-  { id: 'kontor', name: $t('Kontorsdator'), years: [2013, 2026], tier: [1, 1], gpu: 'auto', fee: 700, xp: 12,
+  { id: 'kontor', name: $t('Kontorsdator'), years: [2013, 2036], tier: [1, 1], gpu: 'auto', fee: 700, xp: 12,
     msgs: [$t('Jag behöver en enkel dator till jobbet – mejl och kalkylark.'), $t('Något stabilt för att betala räkningar och ringa videosamtal.')] },
-  { id: 'skola', name: $t('Skoldator'), years: [2010, 2026], tier: [1, 2], gpu: 'auto', fee: 700, xp: 14,
+  { id: 'skola', name: $t('Skoldator'), years: [2010, 2036], tier: [1, 2], gpu: 'auto', fee: 700, xp: 14,
     msgs: [$t('Jag börjar gymnasiet och behöver en dator att plugga på.'), $t('Jag ska lära mig programmera!')] },
-  { id: 'minecraft', name: $t('Minecraft-dator'), years: [2011, 2026], tier: [1, 2], gpu: 'need', fee: 800, xp: 18,
+  { id: 'minecraft', name: $t('Minecraft-dator'), years: [2011, 2032], tier: [1, 2], gpu: 'need', fee: 800, xp: 18,
     msgs: [$t('Jag vill spela Minecraft med shaders!'), $t('Kan du bygga en dator till Roblox och Minecraft?')] },
-  { id: 'gaming', name: $t('Gamingdator'), years: [2010, 2026], tier: [2, 3], gpu: 'need', fans: 0.4, rgb: true, fee: 950, xp: 22,
+  { id: 'gaming', name: $t('Gamingdator'), years: [2010, 2036], tier: [2, 3], gpu: 'need', fans: 0.4, rgb: true, fee: 950, xp: 22,
     msgs: [$t('Fortnite i hög fps, tack!'), $t('Jag vill spela nya spel med kompisarna.')] },
-  { id: 'stream', name: $t('Streamingdator'), years: [2014, 2026], tier: [3, 4], gpu: 'need', fans: 0.7, rgb: true, fee: 1100, xp: 28,
+  { id: 'stream', name: $t('Streamingdator'), years: [2014, 2036], tier: [3, 4], gpu: 'need', fans: 0.7, rgb: true, fee: 1100, xp: 28,
     msgs: [$t('Jag ska börja streama! Den måste klara spel och sändning samtidigt.')] },
-  { id: 'vr', name: $t('VR-dator'), years: [2016, 2026], tier: [4, 5], gpu: 'need', fans: 0.6, fee: 1300, xp: 30,
+  { id: 'vr', name: $t('VR-dator'), years: [2016, 2030], tier: [4, 5], gpu: 'need', fans: 0.6, fee: 1300, xp: 30,
     msgs: [$t('Vi har köpt VR-glasögon – nu behövs en dator som orkar!')] },
-  { id: 'ai', name: $t('3D- & AI-arbetsstation'), years: [2020, 2026], tier: [4, 5], gpu: 'need', fans: 0.6, fee: 1500, xp: 34,
+  { id: 'ai', name: $t('3D- & AI-arbetsstation'), years: [2020, 2036], tier: [4, 5], gpu: 'need', fans: 0.6, fee: 1500, xp: 34,
     msgs: [$t('Jag renderar 3D-filmer och tränar AI-modeller.'), $t('Min forskargrupp behöver en riktig räknemaskin.')] },
-  { id: 'drom', name: $t('Drömdatorn'), years: [2008, 2026], tier: [5, 5], gpu: 'need', fans: 0.9, rgb: true, fee: 1800, xp: 40,
+  { id: 'drom', name: $t('Drömdatorn'), years: [2008, 2036], tier: [5, 5], gpu: 'need', fans: 0.9, rgb: true, fee: 1800, xp: 40,
     msgs: [$t('Pengar spelar ingen roll. Jag vill ha det bästa som finns!')] },
+  // ---- Framtiden 2027–2036 (docs/FRAMTIDEN.md; artionden.js använder id:na) ----
+  { id: 'aiassistent', name: $t('Lokal AI-assistent'), years: [2027, 2036], tier: [3, 4], gpu: 'need', fans: 0.5, fee: 1300, xp: 30,
+    msgs: [$t('Jag vill ha en egen AI-assistent hemma – utan att skicka allt till molnet.'), $t('Min AI ska läsa alla mina recept och planera veckans middagar. Den behöver ett rejält grafikkort.'),
+      $t('Farmor vill prata med en AI som kommer ihåg vad hon sagt. Den ska stå i hennes eget vardagsrum.'), $t('Jag och min AI skriver en bok ihop. Nu behöver den en egen dator.')] },
+  { id: 'holorigg', name: $t('VR-/holorigg'), years: [2029, 2036], tier: [4, 5], gpu: 'need', fans: 0.7, rgb: true, fee: 1600, xp: 36,
+    msgs: [$t('Hologlasögonen kom i dag – nu behövs en dator som orkar rita hela vardagsrummet i 3D.'), $t('Jag vill spela fotboll mot holografiska motståndare i hallen!'),
+      $t('Vi ska ha holomöten på jobbet. Chefen vill synas i naturlig storlek.')] },
+  { id: 'robotserver', name: $t('Hemmaserver för robothushållet'), years: [2032, 2036], tier: [3, 5], gpu: 'need', fans: 0.6, fee: 1700, xp: 38,
+    msgs: [$t('Dammsugaren, gräsklipparen och diskroboten bråkar om vem som får räkna. De behöver en egen server.'), $t('Vår hushållsrobot tänker för långsamt – den stod och funderade på en strumpa i tjugo minuter.'),
+      $t('Robotarna hemma ska prata med varandra utan att gå via molnet.'), $t('Robotkatten har lärt sig öppna kylskåpet. Nu behövs en server som håller koll på honom.')] },
 ];
 export const TEMPLATE = Object.fromEntries(TEMPLATES.map((t) => [t.id, t]));
 export const templatesFor = (year) => TEMPLATES.filter((t) => year >= t.years[0] && year <= t.years[1]);

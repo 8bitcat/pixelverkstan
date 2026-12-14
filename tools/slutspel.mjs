@@ -101,11 +101,12 @@ ok(nastaL && nastaL.tab === 'imperiet', `Nästa mål visar Legend: «${nastaL?.t
   ok(events.some((e) => e.typ === 'legend'), 'Legend firas'); }
 ok(!KA.nastaMal(g).some((x) => x.bana === 'legend'), 'Nästa mål: inget Legend-mål när titeln är nådd');
 
-// ---------- 6. galan efter 2026 ----------
+// ---------- 6. galan efter sista året ----------
 { const g2 = fresh(1983, 'sent'); g2.money = 9e7; for (let n = 2; n <= 6; n++) g2.buyItem('lokal' + n);
-  g2.xp = (2026 - 1983) * 30 + 29; g2.update(0.1, { shopVisible: true }); const n0 = g2.slut.galor.length;
+  const LY = shop.lastYear || 2036;   // sista året (2036 sedan utbyggnaden Framtiden 1.1)
+  g2.xp = (LY - 1983) * 30 + 29; g2.update(0.1, { shopVisible: true }); const n0 = g2.slut.galor.length;
   g2.xp += 1; g2.update(0.1, { shopVisible: true }); g2.xp += 30; g2.update(0.1, { shopVisible: true });
-  ok(g2.year === 2026 && g2.slut.galor.length === n0 + 2 && g2.slut.galor.at(-2).ar === 2026 && g2.slut.galor.at(-1).ar === 2027, `efter 2026 fortsätter galan: ${g2.slut.galor.slice(-2).map((x) => x.ar).join(', ')}`); }
+  ok(g2.year === LY && g2.slut.galor.length === n0 + 2 && g2.slut.galor.at(-2).ar === LY && g2.slut.galor.at(-1).ar === LY + 1, `efter ${LY} fortsätter galan: ${g2.slut.galor.slice(-2).map((x) => x.ar).join(', ')}`); }
 
 // ---------- 7. sparning, äldre sparning, co-op ----------
 g.save();

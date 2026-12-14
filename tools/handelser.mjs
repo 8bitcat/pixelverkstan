@@ -4,6 +4,7 @@
 const S = (await import('../js/shops/dator/index.js')).default;
 const E = await import('../js/shops/dator/events.js');
 const M = await import('../js/shops/dator/models.js');
+const { LAST_YEAR } = await import('../js/shops/dator/parts/canon.js');
 await S.init();
 let bad = 0;
 const ok = (c, msg) => { if (!c) bad++; console.log((c ? 'OK   ' : 'FEL  ') + msg); };
@@ -11,7 +12,7 @@ const ok = (c, msg) => { if (!c) bad++; console.log((c ? 'OK   ' : 'FEL  ') + ms
 // ---- händelser ----
 const ids = E.EVENTS.map((e) => e.id);
 ok(new Set(ids).size === ids.length, `${ids.length} händelser med unika id`);
-ok(E.EVENTS.every((e) => e.year >= 1983 && e.year <= 2026 && e.title && e.text && e.icon), 'alla har år 1983–2026, titel, text och ikon');
+ok(E.EVENTS.every((e) => e.year >= 1983 && e.year <= LAST_YEAR && e.title && e.text && e.icon), `alla har år 1983–${LAST_YEAR}, titel, text och ikon`);
 const badKeys = [];
 for (const e of E.EVENTS) {
   for (const k of Object.keys(e.effect || {})) if (!E.EFFECT_KEYS.includes(k)) badKeys.push(`${e.id}.${k}`);
@@ -24,12 +25,12 @@ for (const e of E.EVENTS) {
 ok(!badKeys.length, badKeys.length ? `okända effekter: ${badKeys.join(', ')}` : 'alla effekter använder kända nycklar');
 const years = {}; for (const e of E.EVENTS) years[e.year] = (years[e.year] || 0) + 1;
 ok(E.nextEvent(1983, []).id === 'hemdator83' && E.nextEvent(1990, ['hemdator83', 'compis85', 'dmz86', 'amiga87', 'nes88', 'sb89']).id === 'win30', 'nextEvent tar den äldsta osedda');
-const gaps = []; for (let y = 1983; y <= 2026; y += 5) if (!E.EVENTS.some((e) => e.year >= y && e.year < y + 5)) gaps.push(y);
+const gaps = []; for (let y = 1983; y <= LAST_YEAR; y += 5) if (!E.EVENTS.some((e) => e.year >= y && e.year < y + 5)) gaps.push(y);
 ok(!gaps.length, gaps.length ? `femårsperioder utan händelse: ${gaps.join(', ')}` : 'minst en händelse per femårsperiod');
 
 // ---- modeller ----
 let fails = [], n = 0, sumTotal = 0, hof = 0, low = 0;
-for (let y = 1983; y <= 2026; y += 2) {
+for (let y = 1983; y <= LAST_YEAR; y += 2) {
   for (const u of M.USES) {
     const parts = M.suggestParts(u.id, y);
     if (!parts) { fails.push(`${y} ${u.id}: inget förslag`); continue; }
@@ -45,7 +46,7 @@ for (let y = 1983; y <= 2026; y += 2) {
       if (!(M.salesRate(m, y, { lokal: 3 }) > 0)) fails.push(`${y} ${u.id}/${a.id}: säljer inget`);
     }
     // uppföljaren två år senare ska gå att bygga
-    if (y + 2 <= 2026) { const seq = M.sequelOf({ parts, use: u.id }, y + 2); const p2 = M.problems(seq, y + 2); if (p2.length) fails.push(`${y + 2} uppföljare ${u.id}: ${p2[0]}`); }
+    if (y + 2 <= LAST_YEAR) { const seq = M.sequelOf({ parts, use: u.id }, y + 2); const p2 = M.problems(seq, y + 2); if (p2.length) fails.push(`${y + 2} uppföljare ${u.id}: ${p2[0]}`); }
   }
 }
 ok(!fails.length, fails.length ? `${fails.length} fel, t.ex. ${fails.slice(0, 4).join(' | ')}` : `${n} modeller föreslagna, recenserade och sålda utan fel`);

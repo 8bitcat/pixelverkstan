@@ -12,6 +12,7 @@ export const STAGES = [
   { from: 1992, name: $t('ElektroCity'), kind: $k('varuhuskedja'), base: 0.45, color: '#e23b5a', desc: $t('Kedjan öppnar ett varuhus vid infarten. Lågpris, långa köer och ingen som kan något.') },
   { from: 2001, name: 'Kompletta.se', kind: $k('nätbutik'), base: 0.55, color: '#3a78d8', desc: $t('Beställ på nätet, leverans i morgon. Ingen att prata med – men billigt.') },
   { from: 2013, name: $t('Amazonas'), kind: $k('jättesajt'), base: 0.65, color: '#f0b429', desc: $t('Allt finns, alltid. Butiken vinner bara på service, rykte och sådant man inte kan beställa hem.') },
+  { from: 2030, name: $t('Drönarlagret'), kind: $k('drönarlager'), base: 0.7, color: '#7ad0ff', desc: $t('Ett lager vid motorvägen och hundra drönare. Beställ före lunch – delen landar på balkongen innan kaffet kallnat.') },
 ];
 export const stageFor = (year) => [...STAGES].reverse().find((s) => year >= s.from) || STAGES[0];
 const fmt = (n) => $n(Math.round(n));

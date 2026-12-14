@@ -154,6 +154,41 @@ export const EVENTS = [
     effect: { products: 2 }, choices: [
       { id: 'midnatt', label: $t('Midnattsöppet med förköp (2 000 kr)'), cost: 2000, effect: { spawn: 1.3, stars: 3 }, text: $t('Kön, kaffet, jublet. Sista gången?') },
       { id: 'nej', label: $t('Öppna som vanligt'), text: $t('De som vill ha en hittar hit ändå.') }] },
+  // ---- Framtiden 2027–2036 (påhittat, docs/FRAMTIDEN.md) ----
+  { id: 'aihem27', year: 2027, dur: 2, icon: '🧠', title: $t('AI:n flyttar hem'), text: $t('Alla vill ha en egen AI-assistent hemma i stället för i molnet. Grafikkort med mycket minne tar slut på en vecka.'),
+    effect: { cats: { gpu: 1.8 }, hi: 1.3, price: { gpu: 1.3 } }, choices: [
+      { id: 'kurs', label: $t('Kvällskurs i butiken: «Din egen AI» (3 000 kr)'), cost: 3000, effect: { spawn: 1.25, stars: 3, hype: { media: 0.3 } }, text: $t('Fullsatt varje tisdag. Alla går hem med en inköpslista.') },
+      { id: 'nej', label: $t('Bara sälja'), text: $t('Korten går ändå – till den som kommer först.') }] },
+  { id: 'fartyg28', year: 2028, dur: 1, icon: '🚢', title: $t('Minnesfartyget på grund'), text: $t('Ett jättefartyg med en halv årsproduktion minne har gått på grund. RAM och SSD:er blir dyra hela året.'),
+    effect: { price: { ram: 1.7, storage: 1.4 } }, choices: [
+      { id: 'kop', label: $t('Köp in minne innan priset sticker (6 st)'), need: 'money:8000', effect: { stockCat: { ram: 6 } }, text: $t('Sex minneskit i lagret till gamla priset.') },
+      { id: 'beg', label: $t('Sälj begagnat minne ur gamla datorer'), effect: { lo: 1.3, stars: 2 }, text: $t('Billiga byggen med begagnat minne. Kunderna tycker att det är smart.') },
+      { id: 'nej', label: $t('Avvakta'), text: $t('Kunderna får betala – eller vänta på nästa båt.') }] },
+  { id: 'ratt29', year: 2029, dur: 3, icon: '🔧', title: $t('Rätt att reparera'), text: $t('Den nya lagen säger att allt ska gå att laga och att reservdelar ska finnas i tio år. Folk slutar slänga – de lämnar in.'),
+    effect: { repair: 0.35, diag: 1.2 }, choices: [
+      { id: 'verkstad', label: $t('Bygg ut verkstaden (6 000 kr)'), cost: 6000, effect: { patience: 1.3, stars: 4, bonus: 200 }, text: $t('Två bänkar till och en skylt: «Vi lagar allt.» Kön går fort.') },
+      { id: 'nej', label: $t('Fortsätt som vanligt'), text: $t('Reparationerna kommer ändå. Det blir trångt på bänken.') }] },
+  { id: 'dronare30', year: 2030, dur: 2, icon: '🚁', title: $t('Drönarleveranserna'), text: $t('Paketen landar på balkongerna inom en timme. Folk beställer delar hem – men vem ska skruva ihop dem?'),
+    effect: { spawn: 0.85, lo: 0.8 }, choices: [
+      { id: 'bygg', label: $t('Erbjud «Vi bygger det du beställt» (2 000 kr)'), cost: 2000, effect: { spawn: 1.3, stars: 3, bonus: 150 }, text: $t('Kunderna kommer in med sina drönarpaket och går ut med en färdig dator.') },
+      { id: 'egen', label: $t('Egen drönarleverans (12 000 kr)'), cost: 12000, effect: { spawn: 1.4, hype: { kontor: 0.2, gamer: 0.2 } }, text: $t('Butikens drönare surrar över taken med logga på magen.') },
+      { id: 'nej', label: $t('Låt dem flyga'), text: $t('Några kunder försvinner upp i luften.') }] },
+  { id: 'kvant31', year: 2031, dur: 2, icon: '⚛️', title: $t('Kvantdatorn i fickan?'), text: $t('En kvällstidning skriver att kvantdatorer snart finns i mobilen. Ingen vet vad det betyder, men alla vill uppgradera.'),
+    effect: { hi: 1.4, spawn: 1.15 }, choices: [
+      { id: 'forklara', label: $t('Skylt i fönstret: «Vi förklarar kvant – gratis»'), effect: { stars: 5, patience: 1.2 }, text: $t('Folk kommer in för att fråga och går ut med ett nytt grafikkort.') },
+      { id: 'hype', label: $t('Sälj allt som «kvantredo» (+6 000 kr)'), effect: { money: 6000, stars: -5 }, text: $t('Kassan klingar. Några kommer tillbaka och undrar vad «kvantredo» betydde.') }] },
+  { id: 'robot32', year: 2032, dur: 3, icon: '🤖', title: $t('Robotåret'), text: $t('Hushållsrobotarna blir billiga nog för vanligt folk. Varje robot vill ha en server hemma – och varje server vill ha service.'),
+    effect: { cats: { gpu: 1.4 }, repair: 0.3, sales: { kontor: 1.3 } }, choices: [
+      { id: 'avtal', label: $t('Teckna avtal med bostadsrättsföreningen: 8 servrar'), need: 'model:kontor', effect: { bulk: { n: 8, use: 'kontor', name: $t('BRF Robotgården'), mul: 0.9 } }, text: $t('Åtta servrar till robotarna i föreningen. Fyll lagret!') },
+      { id: 'nej', label: $t('Låt robotarna sköta sig själva'), text: $t('Det gör de. Nästan.') }] },
+  { id: 'holo33', year: 2033, dur: 2, icon: '🌐', title: $t('Hologrammen kommer'), text: $t('Holoskärmar på varje köksbord. Kunderna vill se datorn i 3D innan de köper den.'),
+    effect: { products: 1.8, hi: 1.3 }, choices: [
+      { id: 'disk', label: $t('Holodisk i skyltfönstret (10 000 kr)'), cost: 10000, effect: { spawn: 1.35, stars: 4, hype: { gamer: 0.3 } }, text: $t('En snurrande dator i naturlig storlek svävar i fönstret. Folk stannar på trottoaren.') },
+      { id: 'nej', label: $t('Platta skärmar duger'), text: $t('Kunderna får föreställa sig resten.') }] },
+  { id: 'retro35', year: 2035, dur: 2, icon: '📼', title: $t('Retrovågen'), text: $t('Alla tröttnar på hologram. Plötsligt vill tonåringarna ha klickiga tangentbord, beiga lådor och spel på kassett.'),
+    effect: { sales: { gamer: 1.3, budget: 1.3 }, lo: 1.3, products: 1.4 }, choices: [
+      { id: 'hylla', label: $t('Retrohylla med gamla konsoler (4 000 kr)'), cost: 4000, effect: { spawn: 1.25, stars: 3 }, text: $t('Den gamla NES:en i fönstret drar fler än hologrammen.') },
+      { id: 'nej', label: $t('Bara sälja'), text: $t('Retron går över. Igen.') }] },
 ];
 export const EVENT = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
 export const MUL_KEYS = ['spawn', 'patience', 'products', 'hi', 'lo', 'diag'];

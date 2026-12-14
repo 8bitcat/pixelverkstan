@@ -1,6 +1,6 @@
 // Färdigbyggda datorer (shops/dator/fardiga.js): logiken i Node och sedan i webbläsaren med skärmdumpar.
 //   node tools/fardiga.mjs [url]      (url = http://localhost:8793/index.html som standard; "-" hoppar över webbläsaren)
-// Prövar: modeller finns varje år 1983–2026 och följer tiden (delarna säljs det året, nyare år = nyare processor),
+// Prövar: modeller finns varje år 1983–LAST_YEAR (2036) och följer tiden (delarna säljs det året, nyare år = nyare processor),
 // märkena är påhittade, marginalen är 16–30 % (pal × PAL_SKALA) och alltid lägre än ett eget bygge, kunderna vill ha dem (allt oftare
 // med åren), grossistavtalet låses upp av Kvartersbutiken eller Datorbygge 3, montern, försäljningen över disk med
 // jämförelsen, säljaren som säljer dem och den egna märkesserien. I webbläsaren: grossistens flik, montern på
@@ -11,6 +11,7 @@ const { Game } = await import('../js/core/game.js');
 const FA = await import('../js/shops/dator/fardiga.js');
 const F = await import('../js/shops/dator/upgrades.js');
 const { onSale } = await import('../js/shops/dator/parts/index.js');
+const { LAST_YEAR } = await import('../js/shops/dator/parts/canon.js');
 await shop.init();
 
 let fails = 0, oks = 0;
@@ -21,7 +22,7 @@ const all = shop.parts.filter((p) => p.cat === 'fardig');
 // ---------- 1. modellerna ----------
 ok(all.length >= 60, `${all.length} färdigbyggda modeller`);
 const perYear = [];
-for (let y = 1983; y <= 2026; y++) { const n = all.filter((p) => p.year <= y && p.until >= y).length; perYear.push(n); ok(n >= 1, `${y}: ${n} modeller till salu`); }
+for (let y = 1983; y <= LAST_YEAR; y++) { const n = all.filter((p) => p.year <= y && p.until >= y).length; perYear.push(n); ok(n >= 1, `${y}: ${n} modeller till salu`); }
 console.log(`modeller per år: ${perYear.join(' ')}`);
 // specen är riktiga delar som säljs det året
 let bad = 0;

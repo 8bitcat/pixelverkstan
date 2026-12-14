@@ -14,6 +14,7 @@
 import { composeBuild, TEMPLATE, byggAvgift } from './orders.js';
 import { retail, sizeText } from './catalog.js';
 import { $t } from '../../core/i18n.js';
+import { LAST_YEAR } from './parts/canon.js';
 
 // form = utseendet (art-fardig.js), tpl = vad datorn är till för (en ordermall för spec och monteringsavgift),
 // q = var i prisspannet delarna väljs (0 = billigast), pal = butikens påslag, years = när serien finns
@@ -29,18 +30,18 @@ export const LINES = [
   { id: 'hemma', brand: 'HemmaPC', serie: 'Multimedia', form: 'varuhus', years: [1993, 2003], tier: [2, 3], gpu: 'need', sound: 1, optical: 1, q: 0.35, pal: 0.08, tpl: 'multimedia',
     color: '#e2dac6', accent: '#e8b230', desc: $t('Varuhus-PC:n med CD-ROM, högtalare och en klistermärkesfront. Familjens första.') },
   // ---- 00-talet ----
-  { id: 'kontorsbas', brand: 'Kontorsbas', serie: 'Office', form: 'kontor', years: [1998, 2026], tier: [1, 2], gpu: 'auto', q: 0.15, pal: 0.09, tpl: 'kontor2000',
+  { id: 'kontorsbas', brand: 'Kontorsbas', serie: 'Office', form: 'kontor', years: [1998, 2036], tier: [1, 2], gpu: 'auto', q: 0.15, pal: 0.09, tpl: 'kontor2000',
     color: '#2a2c32', accent: '#3a9ad8', desc: $t('Liten svart låda till kontoret. Ingen märker den – precis som det ska vara.') },
   { id: 'polaris', brand: 'Polaris', serie: $t('Familj'), form: 'familj', years: [2000, 2014], tier: [2, 3], gpu: 'need', optical: 1, q: 0.35, pal: 0.10, tpl: 'internet',
     color: '#b9bdc4', accent: '#e23b5a', desc: $t('Silverfärgad familjedator med brännare och tio program man aldrig använder.') },
   { id: 'lyra', brand: 'Lyra', serie: 'Mediacenter', form: 'media', years: [2005, 2016], tier: [2, 3], gpu: 'auto', optical: 1, q: 0.3, pal: 0.11, tpl: 'htpc',
     color: '#1c1d22', accent: '#3fd0e0', desc: $t('Mediacentret under tv:n, med fjärrkontroll och blå display.') },
   // ---- 10-talet och framåt ----
-  { id: 'fjader', brand: 'Fjäder', serie: 'Laptop', form: 'laptop', years: [2008, 2026], tier: [1, 2], gpu: 'auto', q: 0.3, pal: 0.10, tpl: 'skola',
+  { id: 'fjader', brand: 'Fjäder', serie: 'Laptop', form: 'laptop', years: [2008, 2036], tier: [1, 2], gpu: 'auto', q: 0.3, pal: 0.10, tpl: 'skola',
     color: '#c8ccd2', accent: '#3a78d8', desc: $t('Tunn bärbar till skolan och soffan.') },
-  { id: 'askvigg', brand: 'Åskvigg', serie: 'Gaming', form: 'gaming', years: [2009, 2026], tier: [2, 3], gpu: 'need', q: 0.55, pal: 0.15, tpl: 'gaming',
+  { id: 'askvigg', brand: 'Åskvigg', serie: 'Gaming', form: 'gaming', years: [2009, 2036], tier: [2, 3], gpu: 'need', q: 0.55, pal: 0.15, tpl: 'gaming',
     color: '#15161a', accent: '#e23b9a', desc: $t('Svart torn med glassida och RGB. «Gaming-ready» står det på kartongen.') },
-  { id: 'kubik', brand: 'Kubik', serie: 'Mini', form: 'mini', years: [2012, 2026], tier: [1, 1], gpu: 'auto', q: 0.2, pal: 0.09, tpl: 'kontor',
+  { id: 'kubik', brand: 'Kubik', serie: 'Mini', form: 'mini', years: [2012, 2036], tier: [1, 1], gpu: 'auto', q: 0.2, pal: 0.09, tpl: 'kontor',
     color: '#3a3d44', accent: '#45e06a', desc: $t('En liten kub som får plats bakom skärmen.') },
 ];
 export const LINE = Object.fromEntries(LINES.map((l) => [l.id, l]));
@@ -88,7 +89,7 @@ export function makeFardiga() {
       const spec = [cpuKort(cpu), ram && `${sizeText(ram.mb)} RAM`, disk && sizeText(disk.mb, true), opt && ({ cdrom: 'CD-ROM', cdrw: $t('CD-brännare'), dvd: 'DVD', dvdrw: $t('DVD-brännare'), bd: 'Blu-ray' }[opt.kind] || ''), gk && L.gpu === 'need' && gpuKort(gk)].filter(Boolean).join(' · ');
       out.push({
         cat: 'fardig', id: `f-${L.id}-${y}`, name, brand: L.brand, maker: L.brand, line: L.id, form: L.form, tpl: L.tpl,
-        year: y, until: Math.min(2026, y + GEN), hype: [y, y + 1, y + GEN + 1], cost, pris, pal: L.pal, delar,
+        year: y, until: Math.min(LAST_YEAR, y + GEN), hype: [y, y + 1, y + GEN + 1], cost, pris, pal: L.pal, delar,
         spec, parts: build.map((p) => p.id), tier: Math.max(...build.map((p) => p.tier || 1)),
         look: { form: L.form, color: L.color, accent: L.accent, year: y }, desc: L.desc,
       });
@@ -116,7 +117,7 @@ export function jamforelse(p, year, fit = null, part = null) {
 }
 
 // ---------- kunderna ----------
-// hur stor andel av kunderna som vill ha en färdig dator: 3 % 1983 → 33 % 2026
+// hur stor andel av kunderna som vill ha en färdig dator: 3 % 1983 → 33 % 2026 och framåt
 export const andel = (year) => 0.03 + 0.30 * Math.max(0, Math.min(1, (year - 1983) / 43));
 export const upplast = (fit) => !!fit?.items?.oemavtal;
 

@@ -1,12 +1,13 @@
 // Staden: konkurrerande datorbutiker (core/rival.js + shops/dator/konkurrenter.js).
 //   node tools/staden.mjs [url] [--bara-sim]
-// Del 1 (Node, sekunder): simulerar 1983→2026 kvartal för kvartal med en låtsasbutik – konkurrenter uppstår och
+// Del 1 (Node, sekunder): simulerar 1983→LAST_YEAR (2036) kvartal för kvartal med en låtsasbutik – konkurrenter uppstår och
 //   försvinner, andelarna summerar till 100 %, en bra spelare går om alla (och slår ut några), en svag spelare får
 //   fortfarande kunder, dragen går alltid att välja och kommer inte för tätt, gamla sparningar får en stad.
 // Del 2 (webbläsare, url standard http://localhost:8784/index.html): Staden-rutan (knappen i HUD:en, S, snabbmenyn),
 //   bokslutet vid nyår och nyheterna – med skärmdumpar i tools/out/staden-*.png.
 import * as R from '../js/core/rival.js';
 import * as C from '../js/shops/dator/konkurrenter.js';
+import { LAST_YEAR } from '../js/shops/dator/parts/canon.js';
 
 const args = process.argv.slice(2);
 const URL = args.find((a) => a.startsWith('http')) || 'http://localhost:8784/index.html';
@@ -26,7 +27,7 @@ function makeGame(startYear, seed = 1) {
     staff: [], models: [], rykte: 0, lokal: 1, fitStats: { drag: 0 },
     events: { seen: [], active: [], pending: null, dyn: {} }, rival: null, city: null, ledger: null,
     toasts: [], evLog: [], random: rng(seed * 7 + 3),
-    get year() { return Math.min(2026, this.startYear + Math.floor(this.xp / 30)); },
+    get year() { return Math.min(LAST_YEAR, this.startYear + Math.floor(this.xp / 30)); },
     emit(t, d) { if (t === 'toast') this.toasts.push(d.text); if (t === 'event') this.evLog.push({ y: this.year, id: d.id, ev: d }); },
     save() {},
     eventMul(key, sub = null) { let f = 1; for (const a of this.events.active) { const e = a.effect || {}, v = sub === null ? e[key] : e[key] && (e[key][sub] ?? e[key].all); if (typeof v === 'number') f *= v; } return f; },
@@ -65,13 +66,13 @@ function simulate(startYear, kind, policy = 'forsta', seed = 1) {
   const out = { g, years: [], maxOpen: 0, minOpen: 99, sumErr: 0, pctErr: 0, maxStrength: 0, minShare: 1, evPerYear: {}, bankrupt: [], everOpen: new Set(), passedAt: {} };
   const realRandom = Math.random; Math.random = g.random;   // tickCity/quarter slumpar via Math.random
   try {
-    for (let y = startYear; y <= 2026; y++) {
+    for (let y = startYear; y <= LAST_YEAR; y++) {
       for (let q = 0; q < 4; q++) {
         const P = play(g, kind);
         // ett kvartal: kunder, stjärnor och tappade
         g.stats.served += 3; g.stats.stars += Math.round(3 * P.avg); g.stats.lost += P.lost * 3 >= 1 || g.random() < P.lost * 3 ? 1 : 0;
         g.xp += 7.5;
-        if (g.year !== y && y < 2026) { /* nytt år nästa varv */ }
+        if (g.year !== y && y < LAST_YEAR) { /* nytt år nästa varv */ }
         for (let t = 0; t < 6; t++) {
           R.tickCity(g, 30, g.random);
           if (g.events.pending) choose(g, policy);
@@ -90,7 +91,7 @@ function simulate(startYear, kind, policy = 'forsta', seed = 1) {
       const b = R.cityBoard(g);
       out.years.push({ y, rank: b.me.rank, of: b.of, pct: b.me.pct, open: b.rivalsOpen, next: b.next?.name || '–' });
       g.ledger = { served: g.stats.served, lost: g.stats.lost, stars: g.stats.stars, sold: 0 };
-      if (g.year >= 2026 && y >= 2026) break;
+      if (g.year >= LAST_YEAR && y >= LAST_YEAR) break;
     }
   } finally { Math.random = realRandom; }
   for (const e of g.evLog) out.evPerYear[e.y] = (out.evPerYear[e.y] || 0) + 1;
@@ -108,7 +109,7 @@ function simulate(startYear, kind, policy = 'forsta', seed = 1) {
     ok(d.base > 0 && d.peak >= d.base && /^#[0-9a-f]{6}$/i.test(d.color) && d.short && d.short.length <= 14, `${d.name}: styrka, färg och skylt`);
     ok(!/[&]/.test(d.short), `${d.name}: skylten går att skriva med pixeltypsnittet`);
   }
-  for (let y = 1983; y <= 2026; y++) {
+  for (let y = 1983; y <= LAST_YEAR; y++) {
     const n = C.RIVALS.filter((d) => !d.reserv && d.from <= y && (!d.until || y < d.until)).length;   // reserverna öppnar bara vid behov
     ok(n >= 3 && n <= 6, `${y}: ${n} butiker i staden (3–6)`);
   }
@@ -118,19 +119,19 @@ function simulate(startYear, kind, policy = 'forsta', seed = 1) {
   }
 }
 
-// ---------- 2) Hela karriären 1983 → 2026 ----------
+// ---------- 2) Hela karriären 1983 → LAST_YEAR ----------
 const bra = simulate(1983, 'bra', 'forsta', 1);
 {
   const g = bra.g, b = R.cityBoard(g);
   console.log('Bra spelare från 1983:');
-  for (const y of bra.years.filter((x) => x.y % 4 === 3 || x.y === 2026)) console.log(`  ${y.y}: plats ${y.rank} av ${y.of}, ${y.pct} %, ${y.open} konkurrenter, nästa: ${y.next}`);
+  for (const y of bra.years.filter((x) => x.y % 4 === 3 || x.y === LAST_YEAR)) console.log(`  ${y.y}: plats ${y.rank} av ${y.of}, ${y.pct} %, ${y.open} konkurrenter, nästa: ${y.next}`);
   console.log(`  gått om: ${Object.entries(bra.passedAt).map(([id, y]) => `${C.RIVAL[id].name} ${y}`).join(', ')}`);
   console.log(`  konkurs: ${bra.bankrupt.join(', ') || '–'}`);
   ok(bra.everOpen.size >= 10, `konkurrenter uppstår över epokerna (${bra.everOpen.size} st)`);
   ok(bra.sumErr < 1e-9, `andelarna summerar till 100 % (största fel ${bra.sumErr})`);
   ok(bra.pctErr === 0, 'heltalsprocenten summerar exakt till 100');
-  ok(b.me.rank === 1 && !b.next, `bra spel: störst i staden 2026 (plats ${b.me.rank}, ${b.me.pct} %)`);
-  const all = C.RIVALS.filter((d) => g.city.r[d.id] && (d.until ? d.until : 2027) - d.from >= 3);
+  ok(b.me.rank === 1 && !b.next, `bra spel: störst i staden ${LAST_YEAR} (plats ${b.me.rank}, ${b.me.pct} %)`);
+  const all = C.RIVALS.filter((d) => g.city.r[d.id] && (d.until ? d.until : LAST_YEAR + 1) - d.from >= 3);
   ok(all.every((d) => g.city.r[d.id].passed), `bra spel: gått om alla (${all.filter((d) => !g.city.r[d.id].passed).map((d) => d.name).join(', ') || 'alla'})`);
   ok(bra.bankrupt.length >= 2, `bra spel slår ut konkurrenter (${bra.bankrupt.length})`);
   const firstPass = Math.min(...Object.values(bra.passedAt));
@@ -141,7 +142,7 @@ const bra = simulate(1983, 'bra', 'forsta', 1);
   // trend och nästa-målet längs vägen
   const mid = simulate(1983, 'medel', 'sista', 2);
   const mb = R.cityBoard(mid.g);
-  console.log(`Medelspelare 1983→2026: plats ${mb.me.rank} av ${mb.of}, ${mb.me.pct} %, gått om ${mb.passedCount}, nästa ${mb.next?.name || '–'}`);
+  console.log(`Medelspelare 1983→${LAST_YEAR}: plats ${mb.me.rank} av ${mb.of}, ${mb.me.pct} %, gått om ${mb.passedCount}, nästa ${mb.next?.name || '–'}`);
   ok(mb.passedCount >= 2, `medelspel: går om några (${mb.passedCount})`);
   ok(mb.next ? mb.next.needs.length >= 2 && mb.next.needs.every((n) => n.icon && n.text) : true, `nästa att gå om har råd (${mb.next?.needs.map((n) => n.text).join(' | ')})`);
 }
@@ -149,7 +150,7 @@ const bra = simulate(1983, 'bra', 'forsta', 1);
 {
   const sv = simulate(1983, 'svag', 'sista', 3);
   const b = R.cityBoard(sv.g);
-  console.log(`Svag spelare 1983→2026: plats ${b.me.rank} av ${b.of}, ${b.me.pct} %, minsta andel ${(sv.minShare * 100).toFixed(1)} %, största styrka ${sv.maxStrength}`);
+  console.log(`Svag spelare 1983→${LAST_YEAR}: plats ${b.me.rank} av ${b.of}, ${b.me.pct} %, minsta andel ${(sv.minShare * 100).toFixed(1)} %, största styrka ${sv.maxStrength}`);
   ok(sv.bankrupt.length === 0, 'svagt spel slår inte ut någon');
   ok(sv.maxStrength <= 0.9, `kundflödet stryps aldrig helt (styrka ≤ 0,9: ${sv.maxStrength})`);
   ok(sv.minShare >= 0.02, `svagt spel behåller en andel (${(sv.minShare * 100).toFixed(1)} %)`);
@@ -157,10 +158,10 @@ const bra = simulate(1983, 'bra', 'forsta', 1);
   ok(b.next && b.next.needs.length >= 2, 'svagt spel: nästa mål med råd');
 }
 // ---------- 4) Andra startår ----------
-for (const y0 of [1991, 1999, 2008, 2016, 2021]) {
+for (const y0 of [1991, 1999, 2008, 2016, 2021, 2027]) {
   const s = simulate(y0, 'bra', 'forsta', y0);
   const b = R.cityBoard(s.g), first = s.years[0];
-  console.log(`Bra spelare från ${y0}: start plats ${first.rank} av ${first.of} → 2026 plats ${b.me.rank} av ${b.of} (${b.me.pct} %), gått om ${b.passedCount}`);
+  console.log(`Bra spelare från ${y0}: start plats ${first.rank} av ${first.of} → ${LAST_YEAR} plats ${b.me.rank} av ${b.of} (${b.me.pct} %), gått om ${b.passedCount}`);
   ok(s.sumErr < 1e-9 && s.pctErr === 0, `${y0}: andelarna summerar`);
   ok(b.passedCount >= 1 && b.me.rank <= first.rank, `${y0}: bra spel klättrar (plats ${first.rank} → ${b.me.rank})`);
   ok(s.minOpen >= 1, `${y0}: staden är aldrig tom`);

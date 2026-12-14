@@ -2,7 +2,7 @@
 // plus era-utseendet efter konsolen. Titlar utan egen rad får en variant ur genre och omslag.
 // Ingen DOM här (tools/spelvarianter.mjs kör alla titlar i Node).
 
-export const PLATFORM_ERA = { atari2600: 'atari', c64: 'c64', amiga500: '16bit', nes: '8bit', sms: '8bit', gameboy: 'gb', megadrive: '16bit', gamegear: '8bit', neogeo: '16bit', snes: '16bit', playstation: '32bit', saturn: '32bit', n64: '32bit', gbc: '8bit', dreamcast: '32bit', ps2: '32bit', gba: '16bit', gamecube: '32bit', xbox: '32bit', ds: '16bit', psp: '32bit', xbox360: 'hd', wii: '32bit', ps3: 'hd', '3ds': '32bit', wiiu: 'hd', ps4: 'hd', xboxone: 'hd', switch: 'hd', quest2: 'hd', ps5: 'hd', seriesx: 'hd', steamdeck: 'hd', switch2: 'hd' };
+export const PLATFORM_ERA = { atari2600: 'atari', c64: 'c64', amiga500: '16bit', nes: '8bit', sms: '8bit', gameboy: 'gb', megadrive: '16bit', gamegear: '8bit', neogeo: '16bit', snes: '16bit', playstation: '32bit', saturn: '32bit', n64: '32bit', gbc: '8bit', dreamcast: '32bit', ps2: '32bit', gba: '16bit', gamecube: '32bit', xbox: '32bit', ds: '16bit', psp: '32bit', xbox360: 'hd', wii: '32bit', ps3: 'hd', '3ds': '32bit', wiiu: 'hd', ps4: 'hd', xboxone: 'hd', switch: 'hd', quest2: 'hd', ps5: 'hd', seriesx: 'hd', steamdeck: 'hd', switch2: 'hd', kometaflip: 'hd', orbit: 'hd', holosfar: 'hd', molnstav: 'hd' };
 const GFX_ERA = { MDA: 'cga', HGC: 'cga', CGA: 'cga', EGA: 'ega', VGA: '16bit', SVGA: '32bit' };
 export function eraFor(product, machine = null) {
   if (!product) return 'hd';
@@ -190,6 +190,25 @@ export const V = {
   's-simcity2000': P('sim', { mode: 'city' }), 's-thesims': P('sim', { mode: 'pet', pet: 'person' }), 's-nintendogs': P('sim', { mode: 'pet', pet: 'dog' }), 's-acnh': P('sim', { mode: 'farm' }),
   's-ghostbusters': P('city', { mode: 'taxi', carCol: '#f4f2ec', night: true }),
   's-intsoccer': P('sport', { mode: 'soccer' }),
+  // ---- Framtiden 2027–2036 (påhittade titlar) ----
+  's-cometjump': plat('astro', 'bat', 'star', 'space', { sky: '#1a1a44', ground: '#5a5a66', speed: 95, jump: 240, gravity: 340, heroCol: '#e07a2e' }),
+  's-pocketorchard': P('sim', { mode: 'farm', bg: '#7de83a' }),
+  's-foldracer': P('racer', { mode: 'kart', car: '#e07a2e', sky: '#b58cff' }),
+  's-prismdrop': P('block', { mode: 'columns', bg: '#1a1a44' }),
+  's-ardel': adv('knight', 'ghost', 'snow', { heroCol: '#3fd0e0', weapon: 'bigsword' }),
+  's-neoncircuit': P('racer', { mode: 'road', car: '#e83fb8', night: true, sky: '#1a1a44', grass: '#2a1a4a', hill: '#3a2a5a' }),
+  's-mechbrawlers': P('fight', { mode: 'smash', p1: '#8a8f9c', p2: '#e07a2e', p1name: 'BOLT', p2name: 'RUST', sky: '#3a3a44' }),
+  's-starfall': ray('#3a3a5a', '#2a2a44', '#05060a', '#3a3a44', '#3fd0e0', 'robot', { outdoor: true }),
+  's-hustle': P('dance', { mode: 'ddr', bg: '#2a1a4a' }),
+  's-roomraiders': P('gun', { mode: 'city', foe: '#b58cff' }),
+  's-tablepets': P('sim', { mode: 'pet', pet: 'dog' }),
+  's-cloudcity': P('city', { mode: 'taxi', night: true, neon: true, carCol: '#3fd0e0' }),
+  's-stormkickers': P('sport', { mode: 'soccer', pitch: '#2f6f3a' }),
+  's-robotfoundry': P('sim', { mode: 'city', bg: '#5a5a66' }),
+  's-deepmars': P('dig', { mode: 'mine', hero: 'kid', heroCol: '#e8e6e0', dirt: '#a0402a', rock: '#5a2a1a', gem: '#3fd0e0', foeKind: 'snail' }),
+  's-quantumarena': ray('#2a2a44', '#1a1a2a', '#05060a', '#2a2a3a', '#e83fb8', 'drone', { outdoor: false, cartoon: true }),
+  'a-dronerace': P('racer', { mode: 'gt', car: '#3fd0e0', night: true, sky: '#1a1a44' }),
+  'a-holoboxing': P('fight', { mode: '3d', p1: '#3fd0e0', p2: '#e83fb8', p1name: 'NOVA', p2name: 'VOLT' }),
 };
 
 // motivet på omslaget säger vilken hjälte man får när titeln saknar egen rad

@@ -59,7 +59,7 @@ export function benchLayout(shape) {
 function screenRect(shape, b) {
   if (PORTRAIT[shape] && (shape === 'ds' || shape === '3ds')) return { x: b.x + 14, y: b.y + 8, w: b.w - 28, h: 44 };
   if (PORTRAIT[shape]) return { x: b.x + 14, y: b.y + 12, w: b.w - 28, h: 44 };
-  const wide = ['switch', 'switch2', 'steamdeck'].includes(shape);
+  const wide = ['switch', 'switch2', 'steamdeck', 'kometaflip'].includes(shape);
   return wide ? { x: b.x + 30, y: b.y + 10, w: b.w - 60, h: b.h - 24 } : { x: b.x + 34, y: b.y + 10, w: b.w - 68, h: b.h - 28 };
 }
 

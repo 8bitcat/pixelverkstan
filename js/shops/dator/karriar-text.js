@@ -4,6 +4,7 @@
 // Verkstadsbrevet: tre färdigheter, nivå 1–5. Poäng per jobb = 2 + stjärnor (+1 utan hjälp), så ett felfritt
 // jobb med hjälp ger 5 poäng. STEG är poängen som krävs för nivå 1, 2, 3, 4 och 5.
 import { $t, $tc, $kr } from '../../core/i18n.js';
+import { LAST_YEAR } from './parts/canon.js';
 
 export const SKILLS = [
   {
@@ -101,7 +102,7 @@ export const T = {
   youAre: (y, era) => $t`Du är i <b>${y}</b> – ${era}.`,
   xpTo: (rem, y) => $t`${rem} XP till ${y}`,
   xpHow: $t('Varje jobb ger erfarenhet. Ett år = 30 XP.'),
-  lastYear: $t('Du har nått nutiden! Alla delar fram till i dag finns hos grossisten.'),
+  lastYear: $t`Du har nått år ${LAST_YEAR} – längre än så går inte tidsmaskinen! Alla delar fram till dess finns hos grossisten.`,
   releasesNext: (y) => $t`Släpps ${y}`,
   releasesLater: (y) => `${y}`,
   nothingNew: $t('Inga stora nyheter.'),

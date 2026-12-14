@@ -3,6 +3,7 @@
 // hype = [lansering, topp, utfasning]: försäljningen följer kurvan, sedan tappar lagret värde.
 // Ingen DOM här – filen körs även i Node.
 import { $t } from '../../core/i18n.js';
+import { LAST_YEAR } from './parts/canon.js';
 
 const K = [];   // konsoler och hemdatorer
 const S = [];   // spel
@@ -10,7 +11,7 @@ const A = [];   // arkadmaskiner
 
 // id, namn, tillverkare, [lansering, topp, utfasning], inköpspris i kr det året, utseende
 const konsol = (id, name, maker, hype, cost, look, opts = {}) => K.push({
-  cat: 'konsol', id: 'k-' + id, name, brand: maker, maker, year: hype[0], until: Math.min(2026, hype[2] + 2), hype, cost, tier: opts.tier || 3,
+  cat: 'konsol', id: 'k-' + id, name, brand: maker, maker, year: hype[0], until: Math.min(LAST_YEAR, hype[2] + 2), hype, cost, tier: opts.tier || 3, pahittad: !!opts.pahittad,
   handheld: !!opts.handheld, computer: !!opts.computer, vr: !!opts.vr, look: { shape: id, ...look }, desc: opts.desc || '',
 });
 
@@ -53,11 +54,16 @@ konsol('ps5', 'Sony PlayStation 5', 'sony', [2020, 2022, 2026], 4400, { body: '#
 konsol('seriesx', 'Xbox Series X', 'microsoft', [2020, 2022, 2026], 4200, { body: '#1c1c20', top: '#3fb04a', vent: '#2c2c30' }, { tier: 5, desc: $t('Ett svart torn.') });
 konsol('steamdeck', 'Valve Steam Deck', 'valve', [2022, 2023, 2026], 4000, { body: '#1c1c22', screen: '#2a4a8a', btn: '#2c2c30' }, { handheld: true, tier: 4, desc: $t('Hela Steam-biblioteket i handen.') });
 konsol('switch2', 'Nintendo Switch 2', 'nintendo', [2025, 2026, 2026], 5000, { body: '#1c1c22', red: '#e23b5a', blue: '#3a78d8', dock: '#2c2c30' }, { tier: 5, desc: $t('Större skärm, magnetfästen. 6 795 kr.') });
+// ---- Framtiden 2027–2036 (docs/FRAMTIDEN.md): påhittade konsoler från påhittade tillverkare (pahittad = ingen parodi behövs) ----
+konsol('kometaflip', 'Kometa Flip', 'kometa', [2027, 2029, 2033], 4200, { body: '#e8e6e0', screen: '#2a4a8a', btn: '#e07a2e', hinge: '#8a8f9c' }, { handheld: true, tier: 4, pahittad: true, desc: $t('Hopfällbar handhållen: två skärmar som viks ut till en stor. Fickorna har aldrig varit så fulla.') });
+konsol('orbit', 'Polarion Orbit', 'polarion', [2028, 2030, 2034], 6200, { body: '#1c2a3a', ring: '#3fd0e0', light: '#e8e6e0', vent: '#2c3a4a' }, { tier: 5, pahittad: true, desc: $t('En rund konsol som ser ut som en liten planet. Spelen laddas innan man ens hunnit sätta sig.') });
+konsol('holosfar', 'Lumora Sfär', 'lumora', [2031, 2033, 2036], 7900, { body: '#f4f2ec', lens: '#3a1a5a', strap: '#b58cff', glow: '#3fd0e0' }, { vr: true, tier: 5, pahittad: true, desc: $t('Ett glasklot på bordet som projicerar spelet ut i rummet. Glasögonen är frivilliga.') });
+konsol('molnstav', 'Strömma Molnstav', 'strömma', [2034, 2035, 2036], 1500, { body: '#2a2c34', light: '#3a9ad8', stick: '#e8e6e0' }, { tier: 3, pahittad: true, desc: $t('En sticka i tv:n – spelen strömmas från molnet. Ingen skiva och ingen installation, bara wifi som räcker.') });
 
 // ---------- Spel ----------
 // id, titel, plattform (konsol-id eller 'pc'), [lansering, topp, utfasning], inköp, omslag { bg, fg, motif }, motor
 const spel = (id, name, platform, hype, cost, cover, engine, opts = {}) => S.push({
-  cat: 'spel', id: 's-' + id, name, brand: opts.maker || '', platform, year: hype[0], until: Math.min(2026, hype[2] + 1), hype, cost, tier: opts.tier || 2,
+  cat: 'spel', id: 's-' + id, name, brand: opts.maker || '', platform, year: hype[0], until: Math.min(LAST_YEAR, hype[2] + 1), hype, cost, tier: opts.tier || 2, pahittad: !!opts.pahittad,
   engine, look: { cover }, desc: opts.desc || '',
 });
 // 80-tal hemdatorer och NES
@@ -225,11 +231,30 @@ spel('halflifealyx', 'Half-Life: Alyx', 'quest2', [2020, 2021, 2023], 500, { bg:
 spel('eldenring', 'Elden Ring', 'ps5', [2022, 2022, 2025], 620, { bg: '#e8c26a', fg: '#1a1a24', motif: 'bigsword' }, 'rpg', { maker: 'FromSoftware', tier: 3 });
 spel('cp2077', 'Cyberpunk 2077', 'pc', [2020, 2023, 2026], 560, { bg: '#f0e030', fg: '#1a1a24', motif: 'city' }, 'city', { maker: 'CD Projekt', tier: 3 });
 spel('mkworld', 'Mario Kart World', 'switch2', [2025, 2026, 2026], 700, { bg: '#3a78d8', fg: '#e23b5a', motif: 'kart' }, 'racer', { maker: 'Nintendo', tier: 3 });
+// Framtiden 2027–2036: påhittade titlar från påhittade studior. Varje framtidskonsol har spel varje år den är het
+// (tools/konsolspel.mjs), PC-spelen har systemkrav i js/games/specs.js och varianter i js/games/variants.js.
+const F = { pahittad: true };
+spel('cometjump', 'Comet Jumper', 'kometaflip', [2027, 2028, 2030], 520, { bg: '#1a1a44', fg: '#e07a2e', motif: 'prince' }, 'plattform', { ...F, tier: 3, desc: $t('Hoppa mellan kometer – och fäll ihop konsolen när läraren tittar.') });
+spel('pocketorchard', 'Pocket Orchard', 'kometaflip', [2028, 2029, 2031], 450, { bg: '#7de83a', fg: '#e23b5a', motif: 'island' }, 'sim', { ...F });
+spel('foldracer', 'Fold Racer', 'kometaflip', [2030, 2031, 2033], 520, { bg: '#b58cff', fg: '#e07a2e', motif: 'kart' }, 'racer', { ...F, tier: 3 });
+spel('prismdrop', 'Prism Drop', 'kometaflip', [2031, 2032, 2034], 380, { bg: '#1a1a44', fg: '#3fd0e0', motif: 'gem' }, 'block', { ...F });
+spel('ardel', 'Legends of Ardel', 'orbit', [2028, 2029, 2031], 780, { bg: '#2a4a5a', fg: '#3fd0e0', motif: 'bigsword' }, 'rpg', { ...F, tier: 3 });
+spel('neoncircuit', 'Neon Circuit', 'orbit', [2029, 2030, 2032], 760, { bg: '#2a1a4a', fg: '#e83fb8', motif: 'car' }, 'racer', { ...F, tier: 3 });
+spel('mechbrawlers', 'Mech Brawlers', 'orbit', [2030, 2031, 2033], 760, { bg: '#3a3a44', fg: '#e07a2e', motif: 'fighter' }, 'fight', { ...F, tier: 3 });
+spel('starfall', 'Starfall Siege', 'orbit', [2032, 2033, 2035], 800, { bg: '#05060a', fg: '#3fd0e0', motif: 'marine' }, 'raycast', { ...F, tier: 3 });
+spel('hustle', 'Hologram Hustle', 'holosfar', [2031, 2032, 2034], 600, { bg: '#2a1a4a', fg: '#3fd0e0', motif: 'fighter' }, 'dance', { ...F, desc: $t('Dansa med en hologramlärare mitt i vardagsrummet.') });
+spel('roomraiders', 'Room Raiders', 'holosfar', [2032, 2033, 2035], 700, { bg: '#f4f2ec', fg: '#b58cff', motif: 'gun' }, 'gun', { ...F, tier: 3, desc: $t('Små rymdvarelser kryper ut ur soffan. Skjut dem innan de hittar godisskålen.') });
+spel('tablepets', 'Tiny Table Pets', 'holosfar', [2034, 2035, 2036], 550, { bg: '#ffd0e0', fg: '#c98a4a', motif: 'dog' }, 'sim', { ...F });
+spel('cloudcity', 'Cloud City Run', 'molnstav', [2034, 2035, 2036], 0, { bg: '#1a1a44', fg: '#3fd0e0', motif: 'city' }, 'city', { ...F, tier: 1, desc: $t('Gratis i molnet – de köper presentkort till nya stadsdelar.') });
+spel('stormkickers', 'Storm Kickers', 'molnstav', [2034, 2035, 2036], 300, { bg: '#2f6f3a', fg: '#f0e030', motif: 'ball' }, 'sport', { ...F });
+spel('robotfoundry', 'Robot Foundry', 'pc', [2027, 2028, 2031], 450, { bg: '#5a5a66', fg: '#e07a2e', motif: 'city' }, 'sim', { ...F, tier: 3, desc: $t('Bygg en robotfabrik – robotarna bygger sedan nästa fabrik.') });
+spel('deepmars', 'Deep Mars Colony', 'pc', [2029, 2031, 2034], 500, { bg: '#a0402a', fg: '#3fd0e0', motif: 'gem' }, 'labyrint2d', { ...F, tier: 3 });
+spel('quantumarena', 'Quantum Arena', 'pc', [2033, 2034, 2036], 0, { bg: '#1a1a24', fg: '#e83fb8', motif: 'soldier' }, 'raycast', { ...F, tier: 3, desc: $t('Gratis e-sport där motståndarna finns i flera dimensioner samtidigt.') });
 
 // ---------- Arkadmaskiner ----------
 // id, namn, [lansering, topp, utfasning], inköp (kabinett), kr per spel, drag, kabinett, utseende, attract-läge
 const arkad = (id, name, hype, cost, coin, drag, cab, look, attract, opts = {}) => A.push({
-  cat: 'arkad', id: 'a-' + id, name, brand: opts.maker || '', year: hype[0], until: Math.min(2026, hype[2] + 3), hype, cost, coin, drag, cab, tier: opts.tier || 3,
+  cat: 'arkad', id: 'a-' + id, name, brand: opts.maker || '', year: hype[0], until: Math.min(LAST_YEAR, hype[2] + 3), hype, cost, coin, drag, cab, tier: opts.tier || 3, pahittad: !!opts.pahittad,
   look, attract, desc: opts.desc || '',
 });
 arkad('invaders', 'Space Invaders', [1983, 1983, 1985], 9000, 1, 2, 'upright', { marquee: '#1a1a24', text: '#3fb04a', side: '#2a2a40' }, 'invaders', { maker: 'Taito', tier: 2, desc: $t('Spelet som startade high score-jakten.') });
@@ -253,6 +278,9 @@ arkad('ddr', 'Dancing Stage', [1999, 2001, 2006], 45000, 10, 5, 'dance', { marqu
 arkad('initiald', 'Initial D Arcade Stage', [2002, 2004, 2007], 60000, 10, 4, 'sitdown', { marquee: '#1a1a24', text: '#f0e030', side: '#e8e6e0' }, 'road', { maker: 'Sega', tier: 5, desc: $t('Kort som sparar din bil.') });
 arkad('retro', $t('Arcade1Up retrokabinett'), [2018, 2020, 2026], 5000, 0, 3, 'upright', { marquee: '#f0e030', text: '#1a1a24', side: '#3a78d8' }, 'maze', { maker: 'Arcade1Up', tier: 2, desc: $t('Nostalgi till möbelpris. Ingen myntinkast – men folk står ändå och spelar.') });
 arkad('neogeomini', 'Neo Geo MVS', [1991, 1994, 1999], 30000, 3, 4, 'upright', { marquee: '#1a1a24', text: '#d8b24a', side: '#c9323a' }, 'fight', { maker: 'SNK', tier: 4, desc: $t('Fyra spel i samma skåp.') });
+// Framtiden: påhittade maskiner
+arkad('dronerace', 'Drone Racer X', [2030, 2032, 2035], 95000, 20, 5, 'sitdown', { marquee: '#1a1a44', text: '#3fd0e0', side: '#2a2a60' }, 'road', { pahittad: true, tier: 5, desc: $t('Styr en riktig drönare genom en bana i taket – från en sittkabin.') });
+arkad('holoboxing', 'Holo Boxing', [2033, 2034, 2036], 80000, 15, 4, 'dance', { marquee: '#2a1a4a', text: '#e83fb8', side: '#3fd0e0' }, 'fight', { pahittad: true, tier: 4, desc: $t('Boxas mot ett hologram. Publiken ser vem som svettas mest.') });
 
 export const KONSOLER = K, SPEL = S, ARKAD = A;
 export const PRODUCTS = [...K, ...S, ...A];

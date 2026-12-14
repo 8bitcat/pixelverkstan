@@ -74,6 +74,9 @@ const SHAPES = {
   switch2(p, L) { p.box(8, 6, 14, 8, L.dock); p.r(8.5, 6.5, 13, 0.7, '#0a0a0e'); p.r(9.5, 2.5, 11, 5, L.body); p.r(10, 3, 10, 4, '#3a6a9a'); p.r(10.2, 3.3, 9.6, 0.8, '#7ab0e0'); p.rbox(7, 2.5, 2.5, 8.5, L.blue, 0.5); p.rbox(20.5, 2.5, 2.5, 8.5, L.red, 0.5); p.dot(7.8, 5, '#2a2a30', 0.8); p.dot(21.3, 5, '#2a2a30', 0.8); p.dot(21.3, 7, '#2a2a30', 0.8); p.dot(10, 12, '#3fb04a', 0.6); },
   ps5(p, L) { p.rbox(11, 1, 8, 13, L.core, 1); p.r(7, 1, 4, 13, L.body); p.r(19, 1, 4, 13, L.body); p.r(7.5, 1.5, 3, 12, shade(L.body, 0.97)); p.r(19.5, 1.5, 3, 12, shade(L.body, 0.97)); p.r(11, 1, 8, 0.6, L.light); p.dot(15, 12, L.light, 0.7); p.r(6, 13.5, 18, 0.8, '#c8c6c0'); },
   seriesx(p, L) { p.box(9, 0.5, 11, 13.5, L.body); p.r(9.5, 1, 10, 1.5, L.vent); for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++) p.dot(10 + j * 1.2, 1.2 + i * 0.4, L.top, 0.35); p.dot(11, 9, '#e8e6e0', 0.7); p.r(10, 4, 9, 0.5, '#0a0a0e'); },
+  // Framtiden (påhittade): en rund «planet» med ring, och en streamingsticka med sin lilla handkontroll
+  orbit(p, L) { p.ell(15, 8, 6.5, 6, L.body); p.ell(15, 8, 5, 4.6, shade(L.body, 1.15)); p.ell(15, 8.6, 11, 1.6, L.ring); p.ell(15, 8.6, 9.5, 0.9, L.body); p.ell(15, 7, 2, 1.2, L.vent); p.dot(15, 5, L.light, 0.7); p.r(9, 13.5, 12, 0.8, '#0a0a0e'); },
+  molnstav(p, L) { p.rbox(6, 9, 12, 3, L.body, 1); p.r(18, 9.6, 3, 1.8, L.stick); p.r(7, 9.6, 8, 0.5, shade(L.body, 1.3)); p.dot(16, 10.5, L.light, 0.6); p.rbox(10, 2, 9, 5, L.body, 1); p.dot(12, 4.5, L.stick, 0.9); p.dot(17, 4.5, L.light, 0.9); p.r(13.5, 3.5, 2, 0.6, '#0a0a0e'); },
   // handhållna: stående (16×20)
   gameboy(p, L) { p.rbox(4, 0, 12, 20, L.body, 1); p.r(5.5, 1.5, 9, 7.5, '#4a4a54'); p.r(6.5, 2.5, 7, 5.5, L.screen); p.r(6.7, 2.8, 6.6, 0.6, shade(L.screen, 1.25)); p.r(6, 11, 3.6, 1.2, '#2a2a30'); p.r(7.2, 9.8, 1.2, 3.6, '#2a2a30'); p.dot(11.5, 12.2, L.btn, 1.4); p.dot(13.5, 11.2, L.btn, 1.4); p.r(7.5, 15.5, 2, 0.8, '#5a5a60'); p.r(10.5, 15.5, 2, 0.8, '#5a5a60'); for (let i = 0; i < 4; i++) p.r(12.5, 17 + i * 0.6, 3, 0.3, '#5a5a60'); },
   gamegear(p, L) { p.rbox(0, 4, 20, 12, L.body, 1); p.r(5, 5.5, 10, 8, '#0a0a0e'); p.r(5.8, 6.3, 8.4, 6.4, L.screen); p.r(6, 6.6, 8, 0.6, shade(L.screen, 1.4)); p.r(1.5, 8, 2.8, 1, '#3a3a40'); p.r(2.4, 7.1, 1, 2.8, '#3a3a40'); p.dot(16, 9.5, L.btn, 1.3); p.dot(17.8, 8.3, L.btn, 1.3); p.dot(2.5, 12.5, '#e23b5a', 0.6); },
@@ -84,6 +87,8 @@ const SHAPES = {
   '3ds'(p, L) { p.rbox(2, 2, 16, 8, L.body, 1); p.r(3, 2.6, 14, 6.6, '#2a2a34'); p.r(3.6, 3.2, 12.8, 5.4, L.screen); p.r(3.8, 3.5, 12.4, 0.6, shade(L.screen, 1.3)); p.rbox(2, 10.5, 16, 7, shade(L.body, 1.05), 1); p.r(6, 11.2, 8, 5.4, '#2a2a34'); p.r(6.6, 11.8, 6.8, 4.2, shade(L.screen, 0.9)); p.dot(3.6, 12.6, '#8a8f9c', 1.4); p.dot(15, 13.5, L.btn, 1); p.dot(16.5, 12.5, L.btn, 1); },
   steamdeck(p, L) { p.rbox(0, 4, 20, 11, L.body, 1); p.r(5, 5, 10, 9, '#0a0a0e'); p.r(5.5, 5.5, 9, 8, L.screen); p.r(5.7, 5.8, 8.6, 0.8, shade(L.screen, 1.4)); p.dot(2.2, 7, '#3a3a44', 1.6); p.dot(16.8, 7, '#3a3a44', 1.6); p.r(1.5, 10.5, 2.6, 0.9, L.btn); p.r(2.35, 9.65, 0.9, 2.6, L.btn); p.dot(16.5, 11, L.btn, 1); p.dot(18, 10, L.btn, 1); p.r(1, 4, 4, 0.8, shade(L.body, 0.8)); p.r(15, 4, 4, 0.8, shade(L.body, 0.8)); },
   quest2(p, L) { p.rbox(2, 6, 20, 9, L.body, 2); p.r(3, 7, 18, 7, shade(L.body, 0.97)); p.r(4, 8, 16, 4.5, L.lens); p.dot(7, 10.2, '#3a3a44', 1.5); p.dot(15.5, 10.2, '#3a3a44', 1.5); p.r(0.5, 8, 2, 5, L.strap); p.r(21.5, 8, 2, 5, L.strap); p.r(4, 3, 16, 2, L.strap); p.r(4, 3, 1.5, 4, L.strap); p.r(18.5, 3, 1.5, 4, L.strap); },
+  kometaflip(p, L) { p.rbox(0, 5, 20, 10, L.body, 1); p.r(9.6, 5, 0.8, 10, L.hinge); p.r(2.5, 6, 7, 6.5, '#0a0a0e'); p.r(10.5, 6, 7, 6.5, '#0a0a0e'); p.r(3, 6.5, 6.5, 5.5, L.screen); p.r(10.5, 6.5, 6.5, 5.5, L.screen); p.r(3.2, 6.8, 13.6, 0.6, shade(L.screen, 1.4)); p.dot(2, 13.5, L.btn, 0.8); p.dot(18, 13.5, L.btn, 0.8); p.r(1, 5, 3, 0.7, shade(L.body, 0.8)); p.r(16, 5, 3, 0.7, shade(L.body, 0.8)); },
+  holosfar(p, L) { p.rbox(5, 13, 14, 3, L.strap, 1); p.r(6, 13.5, 12, 0.6, shade(L.strap, 1.3)); p.ell(12, 8, 6, 5.5, L.lens); p.ell(12, 8, 4.5, 4, shade(L.lens, 1.4)); p.ell(11, 6.5, 1.6, 1.2, L.glow); p.dot(13.5, 9, L.glow, 0.7); p.dot(9.5, 9.5, '#f4f2ec', 0.4); p.r(4, 15.6, 16, 0.6, L.body); },
 };
 
 const SPRITES = new Map();
@@ -138,11 +143,11 @@ export function coverKind(p) {
   if (pl === 'pc') return y < 1996 ? 'bigbox' : y < 2006 ? 'jewel' : y < 2014 ? 'dvd' : 'code';
   if (['nes', 'snes', 'megadrive', 'sms', 'atari2600', 'c64', 'amiga500', 'n64', 'gameboy', 'gamegear', 'gbc', 'gba', 'neogeo'].includes(pl)) return 'cart';
   if (['playstation', 'saturn', 'dreamcast'].includes(pl)) return 'jewel';
-  if (['ds', 'psp', '3ds', 'switch', 'switch2'].includes(pl)) return 'small';
-  if (['quest2', 'steamdeck'].includes(pl)) return 'code';
+  if (['ds', 'psp', '3ds', 'switch', 'switch2', 'kometaflip'].includes(pl)) return 'small';
+  if (['quest2', 'steamdeck', 'holosfar', 'molnstav'].includes(pl)) return 'code';
   return 'dvd';
 }
-const CASE_COLOR = { ps2: '#2a3a6a', ps3: '#1a1a24', ps4: '#2a3a6a', ps5: '#e8e6e0', xbox: '#2f6f3a', xbox360: '#2f6f3a', xboxone: '#2f6f3a', seriesx: '#2f6f3a', wii: '#f4f2ec', wiiu: '#3a78d8', gamecube: '#1a1a24', switch: '#e23b5a', switch2: '#e23b5a', ds: '#f4f2ec', '3ds': '#e23b5a', psp: '#1a1a24' };
+const CASE_COLOR = { ps2: '#2a3a6a', ps3: '#1a1a24', ps4: '#2a3a6a', ps5: '#e8e6e0', xbox: '#2f6f3a', xbox360: '#2f6f3a', xboxone: '#2f6f3a', seriesx: '#2f6f3a', wii: '#f4f2ec', wiiu: '#3a78d8', gamecube: '#1a1a24', switch: '#e23b5a', switch2: '#e23b5a', ds: '#f4f2ec', '3ds': '#e23b5a', psp: '#1a1a24', kometaflip: '#e07a2e', orbit: '#1c2a3a' };
 export function coverSprite(p, S = 3) {
   const key = p.id + '|c|' + S;
   if (SPRITES.has(key)) return SPRITES.get(key);
@@ -184,7 +189,7 @@ export function spineSprite(p, S = 3) {
 
 // ---------- Arkadkabinett (40×90 logiska pixlar) ----------
 export const CAB_BOX = { w: 40, h: 90 };
-const SHORT = { 'Space Invaders': 'INVADER', 'Street Fighter II': 'SF II', 'Mortal Kombat': 'MK', 'Donkey Kong': 'D.KONG', 'Double Dragon': 'DBL DRGN', 'Operation Wolf': 'OP.WOLF', 'Golden Axe': 'GLD AXE', 'Final Fight': 'F.FIGHT', 'Daytona USA': 'DAYTONA', 'Sega Rally': 'RALLY', 'Time Crisis': 'T.CRISIS', 'House of the Dead': 'H.O.T.D.', 'Dancing Stage': 'DANCING', 'Initial D Arcade Stage': 'INITIAL D', 'Arcade1Up retrokabinett': 'ARCADE', 'Neo Geo MVS': 'NEO GEO', 'Mario Bros.': 'MARIO', 'Space': 'SPACE' };
+const SHORT = { 'Space Invaders': 'INVADER', 'Street Fighter II': 'SF II', 'Mortal Kombat': 'MK', 'Donkey Kong': 'D.KONG', 'Double Dragon': 'DBL DRGN', 'Operation Wolf': 'OP.WOLF', 'Golden Axe': 'GLD AXE', 'Final Fight': 'F.FIGHT', 'Daytona USA': 'DAYTONA', 'Sega Rally': 'RALLY', 'Time Crisis': 'T.CRISIS', 'House of the Dead': 'H.O.T.D.', 'Dancing Stage': 'DANCING', 'Initial D Arcade Stage': 'INITIAL D', 'Arcade1Up retrokabinett': 'ARCADE', 'Neo Geo MVS': 'NEO GEO', 'Mario Bros.': 'MARIO', 'Space': 'SPACE', 'Drone Racer X': 'DRONE X', 'Holo Boxing': 'HOLOBOX' };
 export const marqueeText = (p) => (SHORT[p.name] || p.name).toUpperCase();
 // skärmens plats i kabinettet (logiska px) – attract-läget ritas dynamiskt där
 export function cabinetScreen(p) {
