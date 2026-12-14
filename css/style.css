@@ -1,3 +1,7 @@
+/* Japanskan (1.2, docs/SPRAK-1.2.md): DotGothic16 i pixelstil, OFL 1.1 (assets/fonts/OFL-DotGothic16.txt). Ligger lokalt
+   för både webben och appen och laddas bara när japanska tecken visas (unicode-range). VT323 och Jersey 10 är små för
+   sin storlek, så japanskan krymps (size-adjust) för att få samma höjd som den latinska texten bredvid. */
+@font-face { font-family: 'DotGothic16'; font-style: normal; font-weight: 400; font-display: swap; src: url(../assets/fonts/dotgothic16-ja.woff2) format('woff2'); unicode-range: U+3000-30FF, U+31F0-31FF, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF; size-adjust: 66%; }
 :root {
   --ink: #17151a;
   --paper: #f1ebe0;
@@ -10,8 +14,8 @@
   --blue: #2c6fb7;
   --muted: #6d6660;
   --shadow: 4px 4px 0 var(--ink);
-  --font: "VT323", ui-monospace, monospace;
-  --head: "Jersey 10", "VT323", sans-serif;
+  --font: "VT323", "DotGothic16", ui-monospace, monospace;
+  --head: "Jersey 10", "VT323", "DotGothic16", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -792,3 +796,6 @@ kbd {
 .fram-kort.har b { color: #7ee8fa; }
 .fram-kort:not(.har) canvas { opacity: .45; }
 .kar-tabs .tab, .tabs .tab { position: relative; }
+
+/* japanskan: etiketterna i HUD:en får gå på två rader i stället för att klippas */
+:lang(ja) #hud .hud-r .hl, :lang(ja) #hud .hud-r .hl-kort { white-space: normal; line-break: strict; line-height: 1.05; overflow: visible; text-overflow: clip; }

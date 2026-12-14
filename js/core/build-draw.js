@@ -2,8 +2,8 @@
 // och etikettrutor (röda rutor som i referensbilden).
 
 const RED = '#9e1b22', INK = '#17151a', PAPER = '#f1ebe0';
-export const FONT = '"VT323", ui-monospace, monospace';
-export const HEAD = '"Jersey 10", "VT323", sans-serif';
+export const FONT = '"VT323", "DotGothic16", ui-monospace, monospace';   // DotGothic16: japanskan (docs/SPRAK-1.2.md)
+export const HEAD = '"Jersey 10", "VT323", "DotGothic16", sans-serif';
 
 // värld → skärm (css-px) via byggvyns kamera
 export function proj(view, u, v, z) {

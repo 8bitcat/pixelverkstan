@@ -711,7 +711,7 @@ export class Floor {
       const px = pl.away ? 470 : pl.x, py = pl.away ? 84 : pl.y - (pl.look?.kid ? 44 : 54);
       const sx = this.offX + px * this.scale, sy = this.offY + py * this.scale;
       const fs = Math.max(15, Math.min(22, Math.round(8 * this.scale)));
-      out.font = `${fs}px "VT323", monospace`;
+      out.font = `${fs}px "VT323", "DotGothic16", monospace`;
       const em = pl.say.emoji ? emojiRit(pl.say.emoji, 3) : null;   // snabbfrasens pixelemoji (core/snabbfraser.js)
       const words = em ? [] : String(pl.say.text).split(/\s+/), lines = [];
       let line = '';

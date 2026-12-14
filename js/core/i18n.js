@@ -75,13 +75,32 @@ export const RTL = !!LANG_INFO.rtl;
 // språken som visas i språkvalet: de klara, och det valda även om det inte är klart (?lang=xx)
 export const VALBARA = LANGS.filter((l) => l.klar || l.id === LANG);
 if (WEB) { document.documentElement.lang = LANG; document.documentElement.dir = RTL ? 'rtl' : 'ltr'; }
+// japanskan: DotGothic16 laddas bara när sådana tecken visas (unicode-range), men canvas ritar med reservtypsnittet tills
+// det finns – hämta det direkt
+if (WEB && LANG === 'ja') document.fonts?.load?.('16px "DotGothic16"', 'あア漢').catch(() => {});
 
 let DICT = {};
 // ett språk utom svenska och engelska lägger sin ordbok ovanpå engelskans: saknas en översättning visas engelskan
 const laddaSprak = (id) => Promise.all(GRUPPER.map((g) => import(`../i18n/${id}/${g}.js`).then((m) => m.default || {}, (e) => { if (id === LANG) console.warn(`språket ${id}/${g} kunde inte laddas:`, e); return {}; })));
+let EN = null, EGNA = null;
 if (!SV) {
   const [bas, egna] = await Promise.all([LANG === 'en' ? [] : laddaSprak('en'), laddaSprak(LANG)]);
   DICT = Object.assign({}, ...bas, ...egna);
+  if (LANG !== 'en') { EN = Object.assign({}, ...bas); EGNA = Object.assign({}, ...egna); }
+}
+// Pixelskyltarna (core/floor-pix.js, core/pixfont.js) har bara latinska bokstäver. En skylttext med japanska tecken
+// visas därför på engelska, som skyltar i japanska butiker ofta är (docs/SPRAK-1.2.md). Det som inte hittas här ritas
+// tecken för tecken med DotGothic16 (floor-pix.js).
+const EJ_LATIN = /[\u3000-\u9fff\uff00-\uffef]/;
+let OMVAND = null;
+export function skylt(s) {
+  s = String(s ?? '');
+  if (!EGNA || !EJ_LATIN.test(s)) return s;
+  if (!OMVAND) {
+    OMVAND = new Map();
+    for (const [k, v] of Object.entries(EGNA)) if (typeof v === 'string' && v && typeof EN[k] === 'string' && EN[k]) { OMVAND.set(v, EN[k]); OMVAND.set(v.toUpperCase(), EN[k]); }
+  }
+  return OMVAND.get(s) ?? s;
 }
 // texter som saknar översättning (tools/i18n-test.mjs läser window.__i18nMiss)
 const MISS = new Set();

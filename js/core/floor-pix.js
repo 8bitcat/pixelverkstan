@@ -135,6 +135,9 @@ export const SMALL = {
   '!': g(['#', '#', '#', '.', '#']), '.': g(['.', '.', '.', '.', '#']), ':': g(['.', '#', '.', '#', '.']), ',': g(['..', '..', '..', '.#', '#.']),
   '?': g(['##.', '..#', '.#.', '...', '.#.']), '/': g(['..#', '..#', '.#.', '#..', '#..']), '×': g(['...', '#.#', '.#.', '#.#', '...']),
   '%': g(['#.#', '..#', '.#.', '#..', '#.#']), "'": g(['#', '#', '.', '.', '.']), '=': g(['...', '###', '...', '###', '...']),
+  // 1.2, fler språk: Ø (danska, norska), parenteser och de spanska upp-och-nedvända tecknen
+  'Ø': g(['.##', '#.#', '#.#', '#.#', '##.']), '(': g(['.#', '#.', '#.', '#.', '.#']), ')': g(['#.', '.#', '.#', '.#', '#.']),
+  '¿': g(['.#.', '...', '.#.', '#..', '.##']), '¡': g(['#', '.', '#', '#', '#']),
 };
 
 export const BIG = {
@@ -165,9 +168,77 @@ export const BIG = {
   '?': g(['.###.', '#...#', '....#', '...#.', '..#..', '.....', '..#..']), '+': g(['.....', '..#..', '..#..', '#####', '..#..', '..#..', '.....']),
   '/': g(['....#', '...#.', '...#.', '..#..', '.#...', '.#...', '#....']), '%': g(['##..#', '##.#.', '...#.', '..#..', '.#...', '.#.##', '#..##']),
   "'": g(['#', '#', '.', '.', '.', '.', '.']), ',': g(['..', '..', '..', '..', '..', '.#', '#.']), '=': g(['.....', '.....', '#####', '.....', '#####', '.....', '.....']),
+  'Ø': g(['.####', '#..##', '#.#.#', '#.#.#', '#.#.#', '##..#', '####.']),
+  '(': g(['.#', '#.', '#.', '#.', '#.', '#.', '.#']), ')': g(['#.', '.#', '.#', '.#', '.#', '.#', '#.']),
+  '¿': g(['..#..', '.....', '..#..', '.#...', '#....', '#...#', '.###.']), '¡': g(['#', '.', '#', '#', '#', '#', '#']),
 };
 
-const glyph = (F, ch) => F[ch] || F[ch.toUpperCase()] || F['?'];
+// Bokstäver med accent (É È Ê Ü Ñ Ş Ő Ấ …) byggs av grundbokstaven och accenten ovanför, ur Unicodes uppdelning (NFD).
+// Accenter under bokstaven (Ç Ş Ą Ạ) och vietnamesiskans horn ritas inte: skyltarna är för små.
+const rad = (w, ...xs) => { const a = Array(w).fill('.'); for (const x of xs) if (x >= 0 && x < w) a[x] = '#'; return a.join(''); };
+const ACCENT = {
+  '\u0300': (w, c) => [rad(w, c - 1)],                       // grav
+  '\u0301': (w, c) => [rad(w, c + 1)],                       // akut
+  '\u0302': (w, c) => [rad(w, c), rad(w, c - 1, c + 1)],     // cirkumflex
+  '\u0303': (w, c) => [rad(w, c - 1, c, c + 1)],             // tilde
+  '\u0304': (w, c) => [rad(w, c - 1, c, c + 1)],             // makron
+  '\u0306': (w, c) => [rad(w, c - 1, c + 1), rad(w, c)],     // breve
+  '\u0307': (w, c) => [rad(w, c)],                           // punkt (İ Ż)
+  '\u0308': (w, c) => [rad(w, c - 1, c + 1)],                // trema
+  '\u030A': (w, c) => [rad(w, c)],                           // ring
+  '\u030B': (w, c) => [rad(w, c, c + 1)],                    // dubbel akut
+  '\u030C': (w, c) => [rad(w, c - 1, c + 1), rad(w, c)],     // hake (Č Š Ž Ğ)
+  '\u0309': (w, c) => [rad(w, c)],                           // krok (vietnamesiska)
+};
+const EXTRA = new WeakMap();   // typsnitt → Map(tecken → glyf), byggs första gången tecknet ritas
+const JAPANSKA = /[\u3000-\u9fff\uff00-\uffef]/;
+function byggGlyf(F, ch) {
+  const nfd = ch.normalize('NFD'), bas = F[nfd[0]];
+  if (bas && nfd.length > 1) {
+    const c = bas.w >> 1;
+    let up = [...bas.up];
+    if (F.h >= 7 && !up.length) up = [rad(bas.w)];   // BIG: en tom rad mellan bokstaven och accenten, som Ä
+    for (const m of nfd.slice(1)) if (ACCENT[m]) up = [...ACCENT[m](bas.w, c), ...up];
+    return g(bas.rows, up);
+  }
+  if (JAPANSKA.test(ch)) return rastrera(F, ch);
+  return null;
+}
+// Japanska tecken som inte fick en engelsk skylt (core/i18n.js skylt): ritas med DotGothic16 i cirka 12 punkter (18 px
+// gånger size-adjust 66 % i css/style.css), mitt på raden
+let RCV = null;
+function rastrera(F, ch) {
+  if (typeof document === 'undefined') return null;
+  const S = 18;
+  RCV ||= document.createElement('canvas');
+  RCV.width = S + 4; RCV.height = S + 6;
+  const x = RCV.getContext('2d', { willReadFrequently: true });
+  x.clearRect(0, 0, RCV.width, RCV.height);
+  x.font = `${S}px "DotGothic16", sans-serif`; x.textBaseline = 'top'; x.fillStyle = '#000';
+  x.fillText(ch, 2, 2);
+  const d = x.getImageData(0, 0, RCV.width, RCV.height).data;
+  let rows = [];
+  for (let y = 0; y < RCV.height; y++) { let r = ''; for (let i = 0; i < RCV.width; i++) r += d[(y * RCV.width + i) * 4 + 3] >= 110 ? '#' : '.'; rows.push(r); }
+  while (rows.length && !rows[0].includes('#')) rows.shift();
+  while (rows.length && !rows[rows.length - 1].includes('#')) rows.pop();
+  if (!rows.length) return null;
+  let a = Math.min(...rows.map((r) => (r.indexOf('#') < 0 ? 99 : r.indexOf('#')))), b = Math.max(...rows.map((r) => r.lastIndexOf('#')));
+  rows = rows.map((r) => r.slice(a, b + 1));
+  const k = Math.max(0, Math.ceil((rows.length - F.h) / 2));
+  return { ...g(rows.slice(k), rows.slice(0, k)), tillfallig: !document.fonts?.check?.(`${S}px "DotGothic16"`, ch) };
+}
+function glyph(F, ch) {
+  const f = F[ch] || F[ch.toUpperCase()];
+  if (f) return f;
+  let m = EXTRA.get(F);
+  if (!m) EXTRA.set(F, (m = new Map()));
+  let G = m.get(ch);
+  if (G === undefined) {
+    G = byggGlyf(F, ch);
+    if (!G?.tillfallig) m.set(ch, G);   // innan DotGothic16 har laddats byggs tecknet igen nästa gång
+  }
+  return G || F['?'];
+}
 export function textW(F, s, scale = 1) {
   let w = 0;
   for (const ch of textFilter(s).toUpperCase()) w += glyph(F, ch).w + 1;

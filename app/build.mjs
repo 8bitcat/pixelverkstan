@@ -38,7 +38,8 @@ for (const b of BARA_WEBB) if (fs.existsSync(path.join(WWW, b))) throw new Error
 fs.cpSync(FONTS, path.join(WWW, 'fonts'), { recursive: true });
 // appens bilder: loggan på startskärmen och ikonerna i 🎮 Fler spel (core/ui-app.js, core/flerspel.js)
 // och ljuden (core/ljud.js läser assets/audio/manifest.json – utan mappen blir det en 404 i konsolen)
-for (const rel of ['assets/app', 'assets/flerspel', 'assets/audio']) {
+// assets/fonts: DotGothic16 för japanskan (css/style.css)
+for (const rel of ['assets/app', 'assets/flerspel', 'assets/audio', 'assets/fonts']) {
   if (!fs.existsSync(path.join(ROOT, rel))) throw new Error(`saknas i spelet: ${rel}`);
   fs.cpSync(path.join(ROOT, rel), path.join(WWW, rel), { recursive: true });
 }

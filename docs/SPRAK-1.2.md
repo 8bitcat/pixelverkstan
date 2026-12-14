@@ -29,16 +29,20 @@ sv, en, es (es-ES + es-MX), de, fr, it, pt (pt-BR), pl, nl, nb (no), da, tr, id,
      - Språkvalet listar de klara språken.
      - Alla 13 nya språk har tomma ordböcker (`js/i18n/<språk>/`).
      - `tools/sprak-prov.mjs` provar språken med skärmbilder.
-2. **Typsnitten**
-   - HTML:
-     - VT323 och Jersey 10 täcker latin men inte alla vietnamesiska tonmärken, och inte japanska.
-     - Japanska: DotGothic16 (OFL, pixelstil), som ligger lokalt.
-     - Lägg en pixelnära reserv i `--font` och `--head`, och sist systemets typsnitt.
-     - Inga nätanrop: typsnittet ligger lokalt i appen.
-   - Canvas:
-     - Pixeltypsnittet `SMALL` (`js/core/floor-pix.js`) har bara A–Z och ÅÄÖ.
-     - Rita glyfer för de latinska tecken som behövs, till exempel É È Ê Ü Ñ Ç Ł Ś Ż Ş Ğ İ Ø Æ Ã Õ.
-     - Japanska och vietnamesiska tonmärken på skyltarna ritas med en reserv: liten text i DotGothic16 eller systemets typsnitt.
+2. **Typsnitten** (klart 2026-12-14)
+   - **HTML:**
+     - VT323 täcker redan latin-ext och vietnamesiska, och Jersey 10 faller tillbaka på VT323.
+     - Japanskan får DotGothic16 (pixelstil, OFL), som ligger lokalt i `assets/fonts/` för både webben och appen.
+     - Typsnittet är nedbantat till kana, CJK och helbredd, 419 kB, och laddas bara när japanska tecken visas.
+     - `size-adjust: 66%` ger samma höjd som den latinska texten.
+     - Etiketterna i HUD:en får radbrytas på japanska.
+   - **Canvas:** `FONT`/`HEAD` och alla typsnittsrader har DotGothic16 som reserv. Typsnittet laddas direkt på japanska.
+   - **Pixelskyltarna** (`floor-pix.js`, `pixfont.js`):
+     - Accenterna byggs ur Unicodes uppdelning, alltså grundbokstaven med accenten ovanför (É Ü Ñ Ş Ő Ấ). Accenter under bokstaven ritas inte.
+     - Æ blir AE, Œ blir OE, Ł blir L och ß blir SS. Ø, parenteser, ¿ och ¡ har egna glyfer.
+     - På japanska visar skyltarna engelska: `skylt()` i i18n.js slår upp den engelska texten baklänges. Det som ändå är japanska ritas med DotGothic16.
+   - **Skrivregel för den japanska översättningen:** HUD-knapparna får ha högst 4 tecken i helbredd (キャリア, スタッフ).
+   - Bevis: `node tools/sprak-prov.mjs <url> ja de en sv` är grön. Skärmbilden finns i `tools/out/sprak-ja-start.png`.
 3. **Översättningen** sker i paket, som i Imperium (`imperium/app/tools/i18n-paket.mjs`, ordlista per språk först).
    - Paket 00 (kärnan) översätts först och ger språkets ordlista. Sedan karna, butik, delar och framtid-*.
    - Agenter eller ett workflow, ett språk eller paket per agent.

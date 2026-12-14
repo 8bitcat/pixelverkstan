@@ -671,13 +671,13 @@ export class BuildView {
       // pixelpil med spelarens färg
       const A = ['X.........', 'XX........', 'XoX.......', 'XooX......', 'XoooX.....', 'XooooX....', 'XoooooX...', 'XooooooX..', 'XoooooooX.', 'XooooXXXXX', 'XoXooX....', 'XX.XooX...', 'X...XoX...', '.....XX...'];
       A.forEach((row, j) => { for (let i = 0; i < row.length; i++) { if (row[i] === '.') continue; ctx.fillStyle = row[i] === 'X' ? '#17151a' : c.color; ctx.fillRect(x + i * 2, y + j * 2, 2, 2); } });
-      ctx.font = '16px "VT323", monospace';
+      ctx.font = '16px "VT323", "DotGothic16", monospace';
       const w = Math.ceil(ctx.measureText(c.name).width) + 10;
       ctx.fillStyle = '#17151a'; ctx.fillRect(x + 14, y + 22, w + 2, 18);
       ctx.fillStyle = c.color; ctx.fillRect(x + 15, y + 23, w, 16);
       ctx.fillStyle = '#17151a'; ctx.textBaseline = 'middle'; ctx.fillText(c.name, x + 20, y + 31);
       if (c.say && now < c.sayUntil) {
-        ctx.font = '18px "VT323", monospace';
+        ctx.font = '18px "VT323", "DotGothic16", monospace';
         const tw = Math.min(260, Math.ceil(ctx.measureText(c.say).width)) + 14, bx = x + 14, by = y - 30;
         ctx.fillStyle = '#17151a'; ctx.fillRect(bx - 2, by - 2, tw + 4, 26);
         ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, by, tw, 22);

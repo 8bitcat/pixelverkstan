@@ -193,10 +193,10 @@ if (URL !== '-') {
     ok(lok.krona === 1 && lok.upp >= 6, `${lang}: Lokalen har Legend-steget och filialernas utbyggnad (${lok.upp})`);
     await page.evaluate(() => document.querySelector('#modal canvas.slut-krona')?.scrollIntoView({ block: 'center' }));
     await snap('lokal');
-    // Årtionden: slutspelets kapitel efter 20-talet
+    // Årtionden: slutspelets kapitel sist (sju kapitel sedan 1.1 Framtiden lade till 30-talet)
     await page.evaluate(() => PV.KUI.openKarriar(PV.game, 'kapitel')); await page.waitForTimeout(400);
     const kap = await page.evaluate(() => { const k = [...document.querySelectorAll('#modal .kar-kapitel')].at(-1); k?.scrollIntoView({ block: 'center' }); return { n: document.querySelectorAll('#modal .kar-kapitel').length, last: k?.innerText || '' }; });
-    ok(kap.n === 6 && /👑/.test(kap.last), `${lang}: Årtionden har slutspelets kapitel sist (${kap.n} kapitel)`);
+    ok(kap.n === 7 && /👑/.test(kap.last), `${lang}: Årtionden har slutspelets kapitel sist (${kap.n} kapitel)`);
     await snap('kapitel');
     // galans firanderuta
     await quiet();

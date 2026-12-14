@@ -36,6 +36,14 @@ for (const lang of SPRAK) {
   ok(doc.lang === lang, `${lang}: <html lang="${doc.lang}">`);
   ok(doc.dir === (RTL.has(lang) ? 'rtl' : 'ltr'), `${lang}: dir="${doc.dir}"`);
   await page.screenshot({ path: path.join(OUT, `sprak-${lang}-start.png`) });
+  // pixelskyltarna: accenter byggs ur grundbokstaven, japanska tecken utan engelsk skylt ritas med DotGothic16
+  const pix = await page.evaluate(async () => {
+    const m = await import('/js/core/floor-pix.js');
+    await document.fonts.load('16px "DotGothic16"', '漢字');
+    return { fragor: m.textW(m.SMALL, '??'), accent: m.textW(m.SMALL, 'ÉÑ'), bas: m.textW(m.SMALL, 'EN'), kanji: m.textW(m.SMALL, '漢字') };
+  });
+  ok(pix.accent === pix.bas, `${lang}: pixeltypsnittet ritar É Ñ som E N med accent (bredd ${pix.accent} = ${pix.bas})`);
+  ok(pix.kanji > pix.fragor * 2, `${lang}: pixeltypsnittet ritar 漢字 med DotGothic16 (bredd ${pix.kanji}, frågetecken ${pix.fragor})`);
   const sv = svenska(await page.evaluate(() => document.body.innerText));
   console.log(`     ${lang}: ord med åäö på startsidan: ${sv.length ? [...new Set(sv)].slice(0, 12).join(', ') : 'inga'}`);
   // in i spelet

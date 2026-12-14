@@ -422,14 +422,14 @@ export class Desk {
       ctx.fillStyle = '#17151a'; ctx.fillRect(tx + 3, ty + 3, tw, th);
       ctx.fillStyle = '#f5c542'; ctx.fillRect(tx, ty, tw, th);
       ctx.strokeStyle = '#17151a'; ctx.lineWidth = 3; ctx.strokeRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
-      ctx.font = '20px "Jersey 10", monospace'; ctx.fillStyle = '#17151a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '20px "Jersey 10", "DotGothic16", monospace'; ctx.fillStyle = '#17151a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(this.showRear ? $t('🖥️ Skrivbordet') : $t('🔌 Baksidan'), tx + tw / 2, ty + th / 2 + 1);
       ctx.restore();
       // hint: nästa steg är bakom datorn men vi tittar på skrivbordet (eller tvärtom)
       const nx = this.nextStep(), wantRear = nx && (nx.kind === 'switch' || (nx.kind === 'plug' && this.PLUGS[nx.id]?.target === 'rear')), wantDesk = nx && (nx.kind === 'power' || (nx.kind === 'plug' && this.PLUGS[nx.id]?.target === 'strip'));
       if (v.help && this.gl && ((wantRear && !this.showRear) || (wantDesk && this.showRear))) {
         ctx.save(); ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]); ctx.lineDashOffset = -this.t * 30; ctx.strokeRect(tx - 5 - Math.sin(this.t * 5) * 2, ty - 5 - Math.sin(this.t * 5) * 2, tw + 10 + Math.sin(this.t * 5) * 4, th + 10 + Math.sin(this.t * 5) * 4); ctx.restore();
-        ctx.save(); ctx.font = '18px "Jersey 10", monospace'; ctx.fillStyle = '#17151a'; ctx.textBaseline = 'middle'; ctx.fillText(wantRear ? $t('← börja här: kablarna sitter bakom datorn') : $t('← tillbaka till skrivbordet'), tx + tw + 12, ty + th / 2 + 1); ctx.restore();
+        ctx.save(); ctx.font = '18px "Jersey 10", "DotGothic16", monospace'; ctx.fillStyle = '#17151a'; ctx.textBaseline = 'middle'; ctx.fillText(wantRear ? $t('← börja här: kablarna sitter bakom datorn') : $t('← tillbaka till skrivbordet'), tx + tw + 12, ty + th / 2 + 1); ctx.restore();
       }
     }
   }
@@ -630,7 +630,7 @@ export class Desk {
     drawRear(rc, this.b, { ...this.state, psuOn: d.psuOn }, this.t, Object.fromEntries(Object.entries(d.plugs).filter(([, k]) => k !== 'STRIP')), { ports: this.ports(), plugs: this.PLUGS, era: this.era, rig: this.L });
     ctx.save();
     ctx.fillStyle = '#17151a'; ctx.fillRect(x0 - 4, y0 - 26, 90 * si + 8, 160 * si + 30);
-    ctx.font = '18px "Jersey 10", monospace'; ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
+    ctx.font = '18px "Jersey 10", "DotGothic16", monospace'; ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
     ctx.fillText($t('DATORNS BAKSIDA'), x0 + 2, y0 - 13);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.rear, x0, y0, 90 * si, 160 * si);
@@ -656,7 +656,7 @@ export class Desk {
     if (!sel && s?.kind === 'power' && deskVisible && !(this.run && !this.run.done)) {
       const [x, y] = this.powerButton();
       ctx.save(); ctx.fillStyle = 'rgba(245,197,66,.45)'; ctx.beginPath(); ctx.arc(x, y, 14 + Math.sin(t * 6) * 3, 0, Math.PI * 2); ctx.fill();
-      ctx.font = '20px "VT323", monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#17151a'; ctx.fillText('⏻', x, y + 6); ctx.restore();
+      ctx.font = '20px "VT323", "DotGothic16", monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#17151a'; ctx.fillText('⏻', x, y + 6); ctx.restore();
     }
   }
 }

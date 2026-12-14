@@ -1,4 +1,6 @@
-// Liten 3×5-pixelfont för skyltar i butiken (versaler, ÅÄÖ, siffror).
+// Liten 3×5-pixelfont för skyltar i butiken (versaler, ÅÄÖ, siffror). Andra bokstäver med accent ritas som
+// grundbokstaven (É → E), och skyltar med japanska visas på engelska (core/i18n.js skylt).
+import { skylt } from './i18n.js';
 const G = {
   A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111',
   F: '111100110100100', G: '011100101101011', H: '101101111101101', I: '111010010010111', J: '001001001101010',
@@ -18,14 +20,23 @@ let filter = null;
 export function setTextFilter(fn) { filter = typeof fn === 'function' ? fn : null; }
 // tools/i18n-test.mjs fångar all pixeltext (globalThis.__i18nPix) för att hitta oöversatt svenska på canvas
 const FANGA = typeof globalThis !== 'undefined' && globalThis.__i18nPix instanceof Set ? globalThis.__i18nPix : null;
-export const textFilter = (s) => { if (FANGA && FANGA.size < 5000) FANGA.add(String(s)); return filter ? filter(String(s)) : String(s); };
-export function textWidth(s, scale = 1) { let w = 0; for (const ch of textFilter(s).toUpperCase()) w += wOf(G[ch] || G['?']) + 1; return (w - 1) * scale; }
+// bokstäver och tecken som inte finns i något av pixeltypsnitten
+const ERSATT = { 'Æ': 'AE', 'æ': 'ae', 'Œ': 'OE', 'œ': 'oe', 'Đ': 'D', 'đ': 'd', 'Ł': 'L', 'ł': 'l', 'ß': 'ss', '’': "'", '‘': "'", '–': '-', '—': '-', '«': '', '»': '', '„': '', '“': '', '”': '', '\u00a0': ' ', '\u202f': ' ' };
+const ERSATT_RE = /[ÆæŒœĐđŁłß’‘–—«»„“”\u00a0\u202f]/g;
+export const textFilter = (s) => {
+  if (FANGA && FANGA.size < 5000) FANGA.add(String(s));
+  const t = skylt(String(s));
+  return (filter ? filter(t) : t).replace(ERSATT_RE, (c) => ERSATT[c]);
+};
+// glyfen för ett tecken: É Ü Ş … ritas som grundbokstaven, Ø som O
+const gOf = (ch) => G[ch] || G[ch.normalize('NFD')[0]] || (ch === 'Ø' ? G.O : null) || G['?'];
+export function textWidth(s, scale = 1) { let w = 0; for (const ch of textFilter(s).toUpperCase()) w += wOf(gOf(ch)) + 1; return (w - 1) * scale; }
 
 export function drawText(ctx, s, x, y, color, scale = 1) {
   ctx.fillStyle = color;
   let cx = Math.round(x);
   for (const ch of textFilter(s).toUpperCase()) {
-    const g = G[ch] || G['?'];
+    const g = gOf(ch);
     const w = wOf(g);
     for (let i = 0; i < g.length; i++) if (g[i] === '1') ctx.fillRect(cx + (i % w) * scale, Math.round(y) + ((i / w) | 0) * scale, scale, scale);
     cx += (w + 1) * scale;
@@ -41,7 +52,7 @@ export function textBitmap(s) {
   const w = Math.max(1, textWidth(s)), h = 5, data = new Uint8Array(w * h);
   let cx = 0;
   for (const ch of s.toUpperCase()) {
-    const g = G[ch] || G['?'], gw = wOf(g);
+    const g = gOf(ch), gw = wOf(g);
     for (let i = 0; i < g.length; i++) if (g[i] === '1') data[((i / gw) | 0) * w + cx + (i % gw)] = 1;
     cx += gw + 1;
   }
