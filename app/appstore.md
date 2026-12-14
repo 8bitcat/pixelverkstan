@@ -16,15 +16,15 @@ Bygg datorer från 1983 till nu
 
 **Promotional Text** (högst 170)
 ```
-Öppna en liten datorbutik i en källare 1983. Bygg datorer del för del, laga trasiga konsoler, slå konkurrenterna – och väx till en kedja av megabutiker till 2026.
+Nytt: Framtiden 2027–2036! Robotkollegor, prototyper att samla, AI-assistenter och holoriggar. Bygg datorer från 1983 och väx från källaren till ett imperium.
 ```
 
 **Description** (högst 4 000)
 ```
-Det är 1983. Du har en fuktig källare, en arbetsbänk och några tusenlappar på banken. Kunderna kliver in och vill ha en dator. Bygg den, testa den, sälj den – och fortsätt tills din lilla butik är stadens största datorkedja 2026.
+Det är 1983. Du har en fuktig källare, en arbetsbänk och några tusenlappar på banken. Kunderna kliver in och vill ha en dator. Bygg den, testa den, sälj den – och fortsätt tills din lilla butik är stadens största datorkedja – och vidare in i framtiden.
 
 BYGG VARJE DATOR FÖR HAND
-Välj bland över 12 000 delar från fyra årtionden: processorer, moderkort, minnen, grafikkort, diskettstationer och hårddiskar, ljudkort, nätaggregat, lådor och fläktar. Sätt i processorn, tryck i minnet, koppla varje kabel, dra åt skruvarna, bär datorn till skrivbordet och tryck på strömknappen. Glömde du strömkabeln? Då händer ingenting – ta reda på varför.
+Välj bland över 12 000 delar från fem årtionden: processorer, moderkort, minnen, grafikkort, diskettstationer och hårddiskar, ljudkort, nätaggregat, lådor och fläktar. Sätt i processorn, tryck i minnet, koppla varje kabel, dra åt skruvarna, bär datorn till skrivbordet och tryck på strömknappen. Glömde du strömkabeln? Då händer ingenting – ta reda på varför.
 
 FELSÖK SOM ETT PROFFS
 Pip, svart skärm, rök och överhettning. Läs symtomen, öppna lådan och hitta felet. Kunder lämnar in trasiga datorer på reparation, och en bra diagnos ger stjärnor och dricks.
@@ -44,13 +44,29 @@ Längre fram behöver du inte skruva ihop varje dator själv: köp färdigbyggda
 SLÅ KONKURRENTERNA
 Andra datorbutiker i stan slåss om kunderna med priskrig, nya filialer och stora kampanjer. Öka din marknadsandel och gå om dem en efter en.
 
-EN KARRIÄR GENOM FYRA ÅRTIONDEN
-Tydliga mål för varje årtionde, ett verkstadsbrev med nivåer i datorbygge, felsökning och konsolreparation, personal att anställa och utbilda, egna datormodeller som recenseras av datortidningarna, en årlig gala, dagens belöning och tre dagliga uppdrag. Personalen jobbar vidare medan du är borta.
+EN KARRIÄR GENOM SEX ÅRTIONDEN
+Tydliga mål för varje årtionde från 80-talet till 30-talet, prestationer och topplistor i Game Center, ett verkstadsbrev med nivåer i datorbygge, felsökning och konsolreparation, personal att anställa och utbilda, egna datormodeller som recenseras av datortidningarna, en årlig gala, dagens belöning och tre dagliga uppdrag. Personalen jobbar vidare medan du är borta.
+
+NYTT: FRAMTIDEN 2027–2036
+Tidsmaskinen går tio år längre. Delar som inte finns än, kunder som vill ha egna AI-assistenter, holoriggar och servrar till robothushållet, fyra nya konsoler att laga och nya konkurrenter som Drönarlagret. Anställ robotkollegor som aldrig blir trötta, samla tolv prototyper och tänd Holoskylten i skyltfönstret.
 
 SPELA MED EN KOMPIS
 Bjud in en kompis med din kod och driv samma butik tillsammans: ta emot beställningar, bygg datorer sida vid sida och se varandras muspekare direkt. Kompislistan visar vem som spelar just nu.
 
-Handritad pixelgrafik, ingen reklam och inget konto. Köp i appen om du vill: startkapital, Proffsverkstaden, alla startår och Supporter.
+Handritad pixelgrafik, ingen reklam och inget konto. Köp i appen om du vill: startkapital, Proffsverkstaden, alla startår, Supporter, Framtidspaketet, Robotpaketet och Välkomstpaketet.
+```
+
+**What's New** (högst 4 000)
+```
+FRAMTIDEN ÄR HÄR – 2027 till 2036
+• En ny värld: tio år till med delar som inte finns än, nya kundbeställningar (AI-assistent, holorigg, robotserver) och fyra nya konsoler.
+• Robotkollegor: Skruvis T-1, Kassa-K2 och Allt-i-Allo X3 blir aldrig trötta eller sura.
+• Samlingen: hitta tolv prototyper. Hela samlingen tänder Holoskylten i skyltfönstret.
+• Nytt årtionde: 30-talet med sex nya mål och Framtidspokalen.
+• Nya kläder till avataren: VR-visir, neonjacka och antenn.
+• Game Center: 16 prestationer och tre topplistor.
+• Åtta nya händelser, nya konkurrenter och nya dagliga uppdrag.
+• Nya köp om du vill: Framtidspaketet, Robotpaketet och Välkomstpaketet.
 ```
 
 **Keywords** (högst 100, kommatecken utan mellanslag – orden i namn och undertitel söks ändå)

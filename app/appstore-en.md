@@ -18,15 +18,15 @@ Build PCs from 1983 to today
 
 **Promotional Text** (max 170)
 ```
-Open a tiny computer shop in a basement in 1983. Build PCs part by part, fix broken consoles, beat the rival stores – and grow it into a megastore chain by 2026.
+New: The Future 2027–2036! Robot colleagues, prototypes to collect, AI assistants and holo rigs. Build PCs from 1983 and grow from the basement to an empire.
 ```
 
 **Description** (max 4,000)
 ```
-It is 1983. You have a damp basement, a workbench and a few thousand in the bank. Customers walk in and ask for a computer. Build it, test it, sell it – and keep going until your little shop is the biggest computer store chain in town in 2026.
+It is 1983. You have a damp basement, a workbench and a few thousand in the bank. Customers walk in and ask for a computer. Build it, test it, sell it – and keep going until your little shop is the biggest computer store chain in town – and on into the future.
 
 BUILD EVERY COMPUTER BY HAND
-Choose from more than 12,000 parts across four decades: processors, motherboards, memory, graphics cards, floppy and hard drives, sound cards, power supplies, cases and fans. Seat the CPU, add memory, plug in every cable, tighten the screws, carry the PC to the desk and press the power button. Forgot the power cable? Nothing happens – find out why.
+Choose from more than 12,000 parts across five decades: processors, motherboards, memory, graphics cards, floppy and hard drives, sound cards, power supplies, cases and fans. Seat the CPU, add memory, plug in every cable, tighten the screws, carry the PC to the desk and press the power button. Forgot the power cable? Nothing happens – find out why.
 
 TROUBLESHOOT LIKE A PRO
 Beeps, black screens, smoke and overheating. Read the symptoms, open the case and find the fault. Customers bring in broken machines for repair, and a good diagnosis earns stars and tips.
@@ -46,13 +46,29 @@ Later on you don't have to assemble every computer yourself: buy ready-made PCs 
 BEAT THE RIVALS
 Other computer stores in town fight you for customers with price wars, new branches and big campaigns. Grow your market share and overtake them one by one.
 
-A CAREER THROUGH FOUR DECADES
-Clear goals for every decade, a workshop diploma with skill levels for building, troubleshooting and console repair, staff to hire and train, your own PC models reviewed by the computer magazines, an annual award gala, daily rewards and three daily missions. Your staff keep working while you are away.
+A CAREER THROUGH SIX DECADES
+Clear goals for every decade from the 1980s to the 2030s, Game Center achievements and leaderboards, a workshop diploma with skill levels for building, troubleshooting and console repair, staff to hire and train, your own PC models reviewed by the computer magazines, an annual award gala, daily rewards and three daily missions. Your staff keep working while you are away.
+
+NEW: THE FUTURE 2027–2036
+The time machine goes ten years further. Parts that don't exist yet, customers who want their own AI assistants, holo rigs and servers for the robot household, four new consoles to repair and new rivals like DroneDepot. Hire robot colleagues who never get tired, collect twelve prototypes and light up the Holo Sign in your shop window.
 
 PLAY WITH A FRIEND
 Invite a friend with your code and run the same store together: take orders, build computers side by side and see each other's cursor in real time. Your friends list shows who is playing right now.
 
-Hand-drawn pixel art, no ads and no account needed. Optional purchases: starting capital, the Pro Workshop, all starting years and Supporter.
+Hand-drawn pixel art, no ads and no account needed. Optional purchases: starting capital, the Pro Workshop, all starting years, Supporter, the Future Pack, the Robot Pack and the Welcome Pack.
+```
+
+**What's New** (max 4,000)
+```
+THE FUTURE IS HERE – 2027 to 2036
+• A new world: ten more years with parts that don't exist yet, new customer orders (AI assistant, holo rig, robot server) and four new consoles.
+• Robot colleagues: Skruvis T-1, Kassa-K2 and Allt-i-Allo X3 never get tired or grumpy.
+• The collection: find twelve prototypes. The full set lights up the Holo Sign in your shop window.
+• A new decade: the 2030s with six new goals and the Future Trophy.
+• New avatar gear: VR visor, neon jacket and antenna.
+• Game Center: 16 achievements and three leaderboards.
+• Eight new events, new rivals and new daily missions.
+• New optional purchases: the Future Pack, the Robot Pack and the Welcome Pack.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
@@ -81,15 +97,16 @@ https://8bitcat.github.io/pixelverkstan/
 Attached: a physical iPhone on the latest iOS, starting with launching the app (first customer, building and testing a PC, Extra with the purchases, Friends).
 
 2. PURPOSE AND AUDIENCE
-A pixel-art business simulation (single player, optional co-op) for all ages. You run a computer store from 1983 to 2026: build PCs part by part, troubleshoot faults, repair consoles, buy stock and grow from a basement to a megastore while rival stores compete. App version of our web game Pixelverkstan.
+A pixel-art business simulation (single player, optional co-op) for all ages. You run a computer store from 1983 to 2036 (version 1.1 adds "The Future" 2027–2036 with fictional future parts, robot colleagues and a prototype collection): build PCs part by part, troubleshoot faults, repair consoles, buy stock and grow from a basement to a megastore while rival stores compete. App version of our web game Pixelverkstan.
 
 3. HOW TO USE IT
 No login, account or setup. The interface is English (Swedish on a Swedish device).
 - "Play" opens the store in 1983; a short guide walks you through the first customers: tap a customer, accept, build the PC by dragging parts and cables, test it at the desk.
-- In-app purchases: the "Extras" tile on the start screen, or the diamond button in the in-game top bar. Starting capital / Big starting capital (consumables) add in-game money; Pro Workshop unlocks workshop tools and faster deliveries; All start years unlocks 1991/1999/2008/2021; Supporter adds gold sign and clothes. "Restore purchases" is in Extras and Settings. Nothing is random; everything can be reached without paying.
+- In-app purchases: the "Extras" tile on the start screen, or the diamond button in the in-game top bar. Starting capital / Big starting capital (consumables) add in-game money; Pro Workshop unlocks workshop tools and faster deliveries; All start years unlocks 1991/1999/2008/2021/2027; Supporter adds gold sign and clothes. New in 1.1 (non-consumables): Future Pack unlocks the start year 2027, the Holo Sign and three prototypes; Robot Pack lets you hire the first robot colleague from the first year and lowers robot wages by 30%; Welcome Pack adds starting cash once at the start of every new game. "Restore purchases" is in Extras and Settings. Nothing is random; everything can be reached without paying.
 - Friends: "Friends" shows a six-character friend code; "Invite" shares https://pixelverkstan.8bitcat.io/k/CODE. Typing another device's code adds a friend. Each friend has "Remove and block" (removed on both sides, can never add you again). "Start a room" opens the store for co-op with a four-letter room code; another device joins with that code.
 - Co-op communication is only a fixed list of predefined quick phrases ("Hi!", "Can you unpack the box?", "Good job!" …) and eight pixel emoji. There is NO free-text chat: no text field; only a phrase key is sent and each device shows the phrase in its own language. Player names: max 12 letters/digits/spaces, filtered for offensive words. Every player in the room list has "Block": their name and phrases are hidden; blocked by the host = removed and cannot rejoin.
 - Notifications are optional: the game asks in its own dialog after the first successful build (or when a friend is added), and only a "yes" shows the iOS prompt. Local reminders (daily reward, 3 and 7 days). Push is only used for "your friend is playing now", never for ads.
+- Game Center (new in 1.1): the player is signed in silently at launch; achievements and three leaderboards (money earned, customers, furthest year) are reported in the background. The "Game Center" button on the start screen opens Apple's Game Center view. Nothing in the game requires Game Center.
 - The rating prompt uses SKStoreReviewController after a happy moment (new year, new premises), never for a new player and at most once every 120 days.
 
 4. EXTERNAL SERVICES
