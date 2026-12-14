@@ -12,6 +12,8 @@ export const TEXTER = {
     sidaOppna: 'Öppna spelet', sidaHamta: 'Hämta i App Store',   // i18n-ok
     sidaHjalp: 'Har du spelet? Tryck «Öppna spelet». Annars: hämta det och skriv koden under Kompisar.',   // i18n-ok
     sidaOkand: 'Den här kompiskoden finns inte (längre).',   // i18n-ok
+    nyVarldRubrik: '🛸 Ny värld öppen!',   // i18n-ok
+    nyVarld: 'Framtiden 2027–2036 har kommit till Computer Store Tycoon: robotkollegor, prototyper och delar som inte finns än.',   // i18n-ok
   },
   en: {
     spelar: '{namn} is playing Computer Store Tycoon now – help out in the store',
@@ -20,6 +22,8 @@ export const TEXTER = {
     sidaOppna: 'Open the game', sidaHamta: 'Get it on the App Store',   // i18n-ok
     sidaHjalp: 'Have the game? Tap «Open the game». Otherwise: get it and enter the code under Friends.',
     sidaOkand: 'This friend code does not exist (anymore).',
+    nyVarldRubrik: '🛸 A new world is open!',
+    nyVarld: 'The Future 2027–2036 has arrived in Computer Store Tycoon: robot coworkers, prototypes and parts that don\'t exist yet.',
   },
 };
 export const SPRAKEN = ['sv', 'en', 'da', 'nb', 'de', 'nl', 'fr', 'es', 'it', 'pt', 'pl', 'tr', 'id', 'vi', 'ar'];

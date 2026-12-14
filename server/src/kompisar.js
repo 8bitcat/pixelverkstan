@@ -38,6 +38,13 @@ export const NOTIS_MS = 2 * 3600 * 1000;         // högst en notis per kompis o
 const SPARA_SEDD_MS = 2 * 60 * 1000;             // «senast sedd» skrivs till lagringen högst så här ofta (annars i minnet)
 const MAXKROPP = 4000;
 const MIN = 60 * 1000, TIMME = 60 * MIN;
+// «Ny värld öppen!» (nyhet ovan)
+export const NYHET_VERSION = '1.1', NYHET_VANTA_MS = 48 * TIMME, NYHET_MAX = 400;
+export const jamforVersion = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+export async function appVersionIStore() {
+  const r = await fetch(`https://itunes.apple.com/lookup?id=6846566603&country=se&_=${Date.now()}`);
+  return (await r.json())?.results?.[0]?.version || null;
+}
 export const GRANS = { ip: [1200, TIMME], ny: [10, TIMME], bjud: [20, TIMME] };
 
 const STYRTECKEN = /[\u0000-\u001f\u007f-\u009f\u200b\u2028\u2029\u202a-\u202e\u2066-\u2069\ufeff<>]/g;
@@ -284,6 +291,30 @@ export class KompisLogik {
     return s;
   }
 
+  // «Ny värld öppen!» (1.1, docs/FRAMTIDEN.md E6): en gång till spelare med push som inte har spelat sedan 1.1 kom ut.
+  // Körs av cron (index.js scheduled). Första gången App Store visar 1.1 sparas tiden (nyhet:fran); efter två dagar
+  // (så att telefonerna hunnit uppdatera) får de som inte setts sedan dess en notis, högst NYHET_MAX per körning.
+  async nyhet({ version = NYHET_VERSION, lookup = appVersionIStore } = {}) {
+    const nu = this.nu();
+    let fran = await this.lager.get('nyhet:fran');
+    if (!fran) {
+      const v = await lookup().catch(() => null);
+      if (!v || jamforVersion(v, version) < 0) return { ok: true, vantar: v || 'okänd' };
+      fran = nu; await this.lager.put('nyhet:fran', fran);
+    }
+    if (nu - fran < NYHET_VANTA_MS || typeof this.lager.list !== 'function') return { ok: true, fran, vantar: 'tid' };
+    let forsok = 0, skickade = 0;
+    for (const [k, r] of await this.lager.list({ prefix: 'p:' })) {
+      if (forsok >= NYHET_MAX) break;
+      if (!r || !r.tok || r.ny11 || Math.max(this.sedd.get(k.slice(2)) || 0, r.sedd || 0) >= fran) continue;
+      forsok++;
+      const s = await skickaPush(this.env, r.tok, { title: text(r.sp, 'nyVarldRubrik'), body: text(r.sp, 'nyVarld'), data: { lank: 'spela' }, grupp: 'nyhet-11', giltig: 24 * 3600 });
+      if (s.status === 200) { r.ny11 = nu; skickade++; await this.lager.put(k, r); }
+      else if (s.glom) { await this.lager.delete('t:' + r.tok); r.tok = null; await this.lager.put(k, r); }
+    }
+    return { ok: true, fran, forsok, skickade };
+  }
+
   // GET /k/<kod>: inbjudningssidan i spelets pixelstil. Har man appen öppnar djuplänken den, annars App Store.
   async sida(kod, req) {
     const pid = KOD_RE.test(kod) ? await this.lager.get('k:' + kod) : null, r = pid ? await this.lager.get('p:' + pid) : null;
@@ -320,5 +351,9 @@ ${r ? `<script>if(/iPhone|iPad|iPod/.test(navigator.userAgent))setTimeout(functi
 
 export class Kompisar {
   constructor(state, env) { this.logik = new KompisLogik(state.storage, env); }
-  fetch(req) { return this.logik.svara(req); }
+  // /intern/nyhet når bara cron (index.js routar aldrig dit utifrån)
+  async fetch(req) {
+    if (new URL(req.url).pathname === '/intern/nyhet') return svar(await this.logik.nyhet());
+    return this.logik.svara(req);
+  }
 }

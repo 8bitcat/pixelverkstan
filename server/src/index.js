@@ -41,6 +41,10 @@ export default {
     if (vag === '/' || vag === '') return json({ ok: true, app: 'pixelverkstan', namn: 'Computer Store Tycoon', tjanster: ['rum', 'kompisar'], v: 1 });
     return json({ ok: false, fel: 'adress' }, 404);
   },
+  // cron (wrangler.toml [triggers]): «Ny värld öppen!» till spelare som slutat (kompisar.js nyhet)
+  async scheduled(ev, env, ctx) {
+    ctx.waitUntil(env.KOMPISAR.get(env.KOMPISAR.idFromName('alla')).fetch('https://intern/intern/nyhet').then((r) => r.text()).then((t) => console.log('nyhet', t)));
+  },
 };
 
 export class Rum {

@@ -7,6 +7,10 @@ compatibility_date = "2026-09-01"
 workers_dev = true
 routes = [{ pattern = "pixelverkstan.8bitcat.io", custom_domain = true }]
 
+# «Ny värld öppen!» (1.1): en gång om dagen, kl 17 UTC (18 svensk tid) – kompisar.js nyhet
+[triggers]
+crons = ["0 17 * * *"]
+
 [vars]
 TEAM_ID = "GYTVJ3CTBJ"                              # Apple Developer Team ID (8bitcat)
 TOPIC = "io.eightbitcat.computerstoretycoon"        # appens bundle-id
