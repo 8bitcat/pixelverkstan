@@ -131,7 +131,7 @@ export const TITLAR = [
   ['God of War', 'God of Warr'], ['Gears of War', 'Gears of Warr'], ['Pokémon', 'Pokémån'], ['Pokemon', 'Pokemån'], ['Halo', 'Hallå'],
   ['Forza', 'Forsa'], ['Kawashima', 'Kawahima'], ['Lumines', 'Luminez'], ['Project Gotham', 'Projekt Gotham'],
   ['MotorStorm', 'MotorStorrm'], ['LittleBigPlanet', 'LillaStoraPlaneten'], ['Splatoon', 'Splatun'], ['Killzone', 'Killzon'],
-  ['Uncharted', 'Uncharterad'], ["Marvel's", 'Marvells'], ['Marvel', 'Marvell'], ['Spider-Man', 'Spindel-Man'],
+  ['Uncharted', 'Uncharterad'], ["Marvel's", "Marwel's"], ['Marvel', 'Marwel'], ['Spider-Man', 'Spindel-Man'],
   ['Smash Bros', 'Smasj Bros'], ['Animal Crossing', 'Animal Korsning'], ['Beat Saber', 'Beat Sabel'], ['Astro Bot', 'Astro Bott'],
   ["Assassin's Creed", "Assassin's Kreed"], ['Vampire Survivors', 'Vampyr Survivors'], ['SimCity', 'SimStad'], ['The Sims', 'The Simsar'],
   ['Age of Empires', 'Age of Empajrs'], ['StarCraft', 'StarKraft'], ['Battlefield', 'Battlefält'], ['Elder Scrolls', 'Elder Skrolls'],

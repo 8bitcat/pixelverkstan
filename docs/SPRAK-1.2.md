@@ -66,8 +66,11 @@ sv, en, es (es-ES + es-MX), de, fr, it, pt (pt-BR), pl, nl, nb (no), da, tr, id,
 - **Varför ett sök-och-ersätt i `app/www` inte räcker:**
   - Spelet parodierar redan allt som visas, när det kör (`js/shops/dator/parodi.js`). `tools/parodi.mjs` hittar inga riktiga märken bland 27 614 texter i appläget.
   - Logiken läser de riktiga namnen (`p.ekta`, kompatibilitet och id:n). Byter man ut dem i filerna går spelet sönder.
-- **Hur det görs i 1.2:**
-  - Logiken ska läsa id:n och inte namn.
-  - Därefter skriver `app/build.mjs` katalogen parodierad (namn och beskrivningar) och tar bort originalen ur appens paket.
-  - Webben behåller de riktiga namnen.
-  - Kontroll: `inskickskoll.py` ska inte varna för 2.3.10 längre.
+- **Hur det gjordes (2026-12-14):** `app/build.mjs` byter de ord som inskickskoll letar efter mot spelets egna parodinamn ur `parodi.js` (Nintendo → Nintenda, PlayStation → PlayStasion, Mario → Marco …).
+  - Bytet görs i hela kopian `app/www` på en gång: kod, data, ordböcker och kommentarer.
+  - Det är samma byte överallt. En nyckel i koden och samma nyckel i ordboken förblir därför lika, och konsolreparationens «Sony PlayStation» pekar fortfarande på konsolen med samma namn.
+  - Bytet skiljer på stora och små bokstäver. Logikens id:n är gemener (`k-playstation`, `nintendo`) och lämnas orörda.
+  - Ingen logik jämför med märket skrivet med stor bokstav, och inget reguljärt uttryck letar efter dem (genomsökt 12-14).
+  - Spelaren ser ingen skillnad, för det är samma parodinamn som spelet redan visade.
+  - Bygget stoppar om något av orden står kvar. Webben behåller de riktiga namnen.
+  - `Marvell` innehöll «Marvel». Parodin heter nu `Marwel`.

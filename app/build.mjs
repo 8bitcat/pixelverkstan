@@ -5,11 +5,15 @@
 //     och 3D-kontrollerna); typsnitten VT323 och Jersey 10 ligger lokalt (app/vendor/fonts → www/fonts);
 //     window.PV_APPLAGE = 'app' skrivs före spelets skript (js/core/applage.js)
 //   - inga externa adresser får finnas kvar utom vitlistan nedan – bygget stoppar annars
+//   - andras varumärken som inskickskoll varnar för (APPLE-FEL 2.3.10: Nintendo, PlayStation, Mario …) byts i KOPIAN
+//     mot spelets egna parodinamn, i alla filer på en gång (docs/SPRAK-1.2.md)
 // Webbversionen (GitHub Pages, gren main) påverkas inte: den läser repot direkt.
 //   node app/build.mjs          (körs av "npm run build" / "npm run sync" i app/ och i codemagic.yaml)
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { MARKEN, SERIER, TITLAR, GENERISKA } from '../js/shops/dator/parodi.js';
+const PARODI = [...MARKEN, ...SERIER, ...TITLAR, ...(Array.isArray(GENERISKA) ? GENERISKA : [])];
 
 const APP = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(APP, '..');
@@ -96,6 +100,46 @@ if (!html.includes("window.PV_APPLAGE = 'app'")) fel.push('index.html: hittade i
 if (!html.includes('js/stats8.js')) fel.push('index.html: js/stats8.js laddas inte (statistiken)');
 fs.writeFileSync(idx, html);
 
+// ---------- andras varumärken (APPLE-FEL 2.3.10)
+// Spelet visar redan parodinamnen i appen (shops/dator/parodi.js körs när spelet går), men de riktiga namnen stod kvar i
+// filerna, och inskickskoll varnar för dem. Här byts de i hela kopian: kod, data, ordböcker och kommentarer. Samma ord byts
+// på samma sätt överallt, så att en nyckel i koden och samma nyckel i ordboken fortfarande är lika. Bytet skiljer på stora och
+// små bokstäver: id:n och logikens nycklar är gemener ('k-playstation', 'nintendo') och lämnas orörda. Ingen logik jämför
+// med märkesnamnen med stor bokstav (kontrollerat 2026-12-14). Parodinamnen är desamma som spelet visar, så det spelaren ser
+// ändras inte. Webben (källan) behåller de riktiga namnen.
+// Orden är inskickskolls lista (mobilfabriken/ios-linux/inskickskoll.py, MARKEN). Parodin hämtas ur parodi.js.
+const SKANNAS = ['PlayStation', 'Xbox', 'Nintendo', 'Game Boy', 'GameBoy', 'GameCube', 'Sega', 'Dreamcast', 'Google Play', 'Fortnite',
+  'Victory Royale', 'VICTORY ROYALE', 'Minecraft', 'Roblox', 'Pokémon', 'Pokemon', 'Steam Deck', 'Switch OLED', 'Grinch', 'Disney',
+  'Marvel', 'Mario', 'Zelda', 'Sonic'];
+const EGNA = { 'GameBoy': 'GameBoi', 'Google Play': 'Gogle Play', 'Victory Royale': 'Victory Royal', 'VICTORY ROYALE': 'VICTORY ROYAL', 'Roblox': 'Roblax', 'Switch OLED': 'Swich OLED', 'Grinch': 'Grynch', 'Disney': 'Disnej' };
+const BYT = new Map(SKANNAS.map((m) => [m, PARODI.find(([r]) => r === m)?.[1] ?? EGNA[m]]));
+for (const [m, ny] of BYT) if (!ny || ny === m) throw new Error(`app/build.mjs: inget parodinamn för «${m}» – lägg till i shops/dator/parodi.js eller EGNA`);
+const MARK_RE = new RegExp(`(?<![A-Za-zÅÄÖåäö])(${[...BYT.keys()].sort((a, b) => b.length - a.length).map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g');
+const BIBLIOTEK = /capacitor|native-bridge|cordova|node_modules|\.min\.js$|vendor|polyfill/i;   // samma undantag som inskickskoll
+let markenBytta = 0, markenFiler = 0;
+(function gå(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { gå(p); continue; }
+    if (!/\.(js|mjs|html|json)$/.test(e.name) || BIBLIOTEK.test(p)) continue;
+    const t = fs.readFileSync(p, 'utf8');
+    let n = 0;
+    const u = t.replace(MARK_RE, (m) => { n++; return BYT.get(m); });
+    if (n) { fs.writeFileSync(p, u); markenBytta += n; markenFiler++; }
+  }
+})(WWW);
+// ingen träff får finnas kvar (samma ord som inskickskoll letar efter)
+const KVAR_RE = /PlayStation|Xbox|Nintendo|Game ?Boy|GameCube|Sega |Dreamcast|Google Play|Fortnite|Victory Royale|VICTORY ROYALE|Minecraft|Roblox|Pok[eé]mon|Steam Deck|Switch OLED|Grinch|Disney|Marvel|Mario|Zelda|Sonic the/;
+(function gå(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { gå(p); continue; }
+    if (!/\.(js|mjs|html|json)$/.test(e.name) || BIBLIOTEK.test(p)) continue;
+    const m = fs.readFileSync(p, 'utf8').match(KVAR_RE);
+    if (m) fel.push(`${path.relative(WWW, p)}: «${m[0]}» står kvar efter märkesbytet`);
+  }
+})(WWW);
+
 // ---------- externa adresser
 // Inget i appen får hämta något utifrån utom: länkar till App Store (öppnas i App Store-appen), vår egen server för
 // kompisar och samarbetsläget (pixelverkstan.8bitcat.io), den anonyma statistiken (js/stats8.js → stats.8bitcat.io)
@@ -127,4 +171,4 @@ if (fel.length) throw new Error('app/www går inte att bygga:\n  ' + fel.join('\
 
 const antal = (function räkna(dir) { let k = 0; for (const e of fs.readdirSync(dir, { withFileTypes: true })) k += e.isDirectory() ? räkna(path.join(dir, e.name)) : 1; return k; })(WWW);
 const ver = fs.readFileSync(path.join(ROOT, 'js', 'version.js'), 'utf8').match(/VERSION = '([^']+)'/)?.[1];
-console.log(`app/www: Computer Store Tycoon v${ver} – Datorbutiken i 2D, ${antal} filer, typsnitten lokalt, ${varningar.length} varningar`);
+console.log(`app/www: Computer Store Tycoon v${ver} – Datorbutiken i 2D, ${antal} filer, typsnitten lokalt, ${markenBytta} märkesnamn bytta i ${markenFiler} filer, ${varningar.length} varningar`);

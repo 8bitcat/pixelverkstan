@@ -34,3 +34,11 @@
 - 2026-12-14 23:40 · **Varför översättningen väntar till 18 dec kl. 22:** kontots veckogräns för användning är nådd (agenterna i 1.1 stoppades av den).
   - 13 språk × cirka 3 560 nycklar går inte att köra före dess. Arbetet har inte fastnat.
   - Fram till dess: språkstödet (klart 12-14), typsnitten, pixelglyferna och märkesnamnen (id i stället för namn).
+- 2026-12-15 00:40 · **Märkesnamnen ur appens filer (1.2, APPLE-FEL 2.3.10).** `app/build.mjs` byter inskickskolls ord mot spelets egna parodinamn i hela app/www, på samma sätt i varje fil.
+  - Det blev 349 byten i 21 filer. Därefter ger regexet 0 träffar, och bygget stoppar om något står kvar.
+  - Ingen id:n-refaktor behövdes. Logikens nycklar är gemener och lämnas orörda, och ingen logik jämför med märkena skrivna med stor bokstav.
+  - Bevis, samma resultat med och utan bytet:
+    - karriar 95, staden 661, fardiga, konsolspel (38/174), konsolrep (0 fel), artionden och slutspel.
+    - slutspel i webbläsaren i appläget: 95 OK.
+    - app-test och parodi.mjs: ALLT GRÖNT.
+  - `Marvell` innehöll «Marvel» och heter nu `Marwel`.
