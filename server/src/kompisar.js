@@ -349,11 +349,20 @@ ${r ? `<script>if(/iPhone|iPad|iPod/.test(navigator.userAgent))setTimeout(functi
   }
 }
 
+// «Ny värld öppen!» körs av ett alarm var 6:e timme (gratis, till skillnad från fler cron-jobb). Alarmet sätts av första
+// anropet efter driftsättningen och sätter sedan nästa själv; det slutar när nyheten är skickad till alla (nyhet:klar).
+export const NYHET_VARV_MS = 6 * TIMME;
 export class Kompisar {
-  constructor(state, env) { this.logik = new KompisLogik(state.storage, env); }
-  // /intern/nyhet når bara cron (index.js routar aldrig dit utifrån)
+  constructor(state, env) { this.state = state; this.logik = new KompisLogik(state.storage, env); }
   async fetch(req) {
-    if (new URL(req.url).pathname === '/intern/nyhet') return svar(await this.logik.nyhet());
+    if (new URL(req.url).pathname === '/intern/nyhet') return svar(await this.logik.nyhet());   // bara inifrån (index.js scheduled)
+    try { if (!(await this.state.storage.get('nyhet:klar')) && !(await this.state.storage.getAlarm())) await this.state.storage.setAlarm(Date.now() + 60 * 1000); } catch { /* inga alarm (test) */ }
     return this.logik.svara(req);
+  }
+  async alarm() {
+    const r = await this.logik.nyhet().catch((e) => ({ ok: false, fel: String(e) }));
+    console.log('nyhet', JSON.stringify(r));
+    if (r.ok && r.forsok === 0) { await this.state.storage.put('nyhet:klar', Date.now()); return; }   // alla som ska ha den har fått den
+    await this.state.storage.setAlarm(Date.now() + NYHET_VARV_MS);
   }
 }
