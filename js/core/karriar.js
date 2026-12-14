@@ -266,6 +266,9 @@ export function ensureCareer(game, saved = null) {
   const art = s?.art && typeof s.art === 'object' ? s.art : null;
   const obj = (o) => (o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([, v]) => Number.isFinite(+v)).map(([k, v]) => [k, +v])) : {});
   c.art = { cnt: obj(art?.cnt), done: obj(art?.done), kap: obj(art?.kap) };
+  // Framtiden 1.1 (core/framtid.js): samlingens prototyper, och året Startpaketet gav sitt startkapital (core/kop.js)
+  if (s?.fram && typeof s.fram === 'object') c.fram = { prot: obj(s.fram.prot), klar: +s.fram.klar || 0 };
+  if (+s?.startpaket > 0) c.startpaket = +s.startpaket;
   game.career = c;
   return c;
 }

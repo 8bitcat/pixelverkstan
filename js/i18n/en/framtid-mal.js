@@ -72,12 +72,14 @@ export default {
   "Bygg upp Imperiet": "Build up the Empire",
   "AI-assistenter, robotkollegor och delar som inte finns än": "AI assistants, robot colleagues and parts that don't exist yet",
   "Du har nått år {0} – längre än så går inte tidsmaskinen! Alla delar fram till dess finns hos grossisten.": "You've reached {0} – the time machine goes no further! Every part up to then is at the wholesaler.",
+  // Holoskylten i skyltfönstret (core/floor-scene.js)
+  "FRAMTID": "FUTURE",
   // köpen (core/apptext.js)
   "Öppna butiken 1991, 1999, 2008, 2016, 2021 eller i Framtiden 2027 och börja i en annan epok direkt.": "Open the store in 1991, 1999, 2008, 2016, 2021 or in the Future 2027 and start in another era right away.",
   "Framtidspaketet": "Future Pack",
   "Starta direkt i Framtiden 2027, Holoskylten i skyltfönstret (+2 dragningskraft) och tre prototyper till samlingen i varje spel.": "Start straight in the Future 2027, the Holo Sign in the shop window (+2 pull) and three prototypes for the collection in every game.",
   "Robotpaketet": "Robot Pack",
   "Byggroboten Skruvis T-1 kan anställas redan från första året, och alla robotkollegor kostar 30 % mindre i lön.": "The build robot Skruvis T-1 can be hired from your very first year, and every robot colleague costs 30% less in wages.",
-  "Startpaketet": "Starter Pack",
+  "Välkomstpaketet": "Welcome Pack",
   "Startkapital i kassan nu och i början av varje nytt spel du startar – året och butiken styr beloppet.": "Starting cash in the till now and at the start of every new game – the year and the store set the amount.",
 };

@@ -46,7 +46,8 @@ const browser = await chromium.launch();
     // de färdigbyggda datorernas märken (shops/dator/fardiga.js) är påhittade från början och behöver ingen parodi
     const { LINES } = await import('./js/shops/dator/fardiga.js');
     const pahittade = new Set(LINES.map((l) => l.brand));
-    for (const p of [...db.parts, ...PRODUCTS]) if (p.brand && !(p.cat === 'fardig' && pahittade.has(p.brand))) marken[p.brand] = (marken[p.brand] || 0) + 1;
+    // och Framtidens konsoler (pahittad: true, 2027–2036) likaså
+    for (const p of [...db.parts, ...PRODUCTS]) if (p.brand && !p.pahittad && !(p.cat === 'fardig' && pahittade.has(p.brand))) marken[p.brand] = (marken[p.brand] || 0) + 1;
     return { marken, intel: db.parts.filter((p) => p.brand === 'Intel').length };
   });
   const alla = Object.keys(r.marken).sort();

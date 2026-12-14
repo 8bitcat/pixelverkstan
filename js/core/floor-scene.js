@@ -122,7 +122,7 @@ function paintHoloskylt(P) {
     if (kant) P.px(x, y, 0x7ee8fa, 0.95);
     else P.px(x, y, (y - y0) % 2 ? 0x1e6a82 : 0x2a8fae, 0.55 + 0.25 * (bayer(x, y) - 0.5));
   }
-  const t = 'FRAMTID', tw = textW(SMALL, t);
+  const t = $t('FRAMTID'), tw = textW(SMALL, t);
   text(P, SMALL, t, Math.round(x0 + (w - tw) / 2), y0 + 4, 0xe8fcff);
   for (const sx of [x0 + 3, x0 + w - 4]) { P.px(sx, y0 + 6, 0xffffff); P.px(sx, y0 + 5, 0x7ee8fa); P.px(sx, y0 + 7, 0x7ee8fa); }
   // ljuskäglan från projektorn på fönsterbrädan

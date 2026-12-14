@@ -74,7 +74,7 @@ export const har = (id) => medLas() && las().kopt.includes(id);
 // ---------- det köpta i spelet ----------
 // startkapitalet följer prisnivån (året) och lokalen, så att köpet känns lika mycket 1983 som 2026
 export const belopp = (game, id) => (game ? KA.skala(game, produkt(id)?.bas || 0) : 0);
-// Startpaketet: startkapitalet ges en gång per spel (game.career.startpaket = året det gavs)
+// Välkomstpaketet (id startpaket): startkapitalet ges en gång per spel (game.career.startpaket = året det gavs)
 function geStartpaket(game) {
   if (!har('startpaket') || !game?.career || game.career.startpaket) return false;
   const kr = belopp(game, 'startpaket');

@@ -37,10 +37,10 @@ Gäller appen (Datorbutiken i 2D) och webben. 3D och hamburgerbaren rörs inte.
 |---|---|---|---|
 | framtidspaket | Framtidspaketet | engångsköp | 39 kr (som Alla startår) |
 | robotpaket | Robotpaketet | engångsköp | 39 kr (som Proffsverkstaden) |
-| startpaket | Startpaketet | engångsköp | 29 kr (som Startkapital liten) |
+| startpaket | Välkomstpaketet (heter så för att inte förväxlas med Grossistens Startpaket) | engångsköp | 29 kr (som Startkapital liten) |
 - Framtidspaketet: startåret 2027 «Framtiden» öppet direkt, Holoskylten direkt och 3 prototyper.
 - Robotpaketet: Skruvis T-1 kan anställas från första året, robotarnas lön −30 %.
-- Startpaketet (för nya spelare): 8 000 kr (följer året) i början av varje nytt spel + prototypen «Startnyckeln».
+- Välkomstpaketet (för nya spelare): 8 000 kr (följer året) i början av varje nytt spel + prototypen «Startnyckeln».
 - Alla startår (redan ute) öppnar även 2027.
 
 ## E5 Mål
