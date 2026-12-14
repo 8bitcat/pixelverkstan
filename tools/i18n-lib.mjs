@@ -32,6 +32,7 @@ export const GROUPS = {
   },
 };
 export const GROUP_IDS = Object.keys(GROUPS);
+export const EXTRA_DICTS = ['framtid-delar', 'framtid-mal'];
 // vilken grupp en träff hör till (kompis.js delas mellan kärnan och delar-och-data)
 export function groupOf(file, pos, special) {
   if (file === 'js/core/kompis.js') return special?.some(([a, b]) => pos >= a && pos < b) ? 'delar' : 'karna';
@@ -361,10 +362,10 @@ export function scanAll() {
 export async function loadDicts(lang = 'en') {
   const { pathToFileURL } = await import('url');
   const d = {};
-  for (const g of GROUP_IDS) {
-    const p = path.join(ROOT, 'js/i18n', lang, `${g}.js`);
-    d[g] = fs.existsSync(p) ? (await import(pathToFileURL(p).href + '?' + Date.now())).default || {} : {};
-  }
+  const las = async (namn) => { const p = path.join(ROOT, 'js/i18n', lang, `${namn}.js`); return fs.existsSync(p) ? (await import(pathToFileURL(p).href + '?' + Date.now())).default || {} : {}; };
+  // framtid-*: utbyggnadens egna ordböcker (docs/FRAMTIDEN.md) gäller för alla grupper, precis som i spelet (core/i18n.js)
+  const extra = Object.assign({}, ...(await Promise.all(EXTRA_DICTS.map(las))));
+  for (const g of GROUP_IDS) d[g] = { ...(await las(g)), ...extra };
   return d;
 }
 export { rel };
