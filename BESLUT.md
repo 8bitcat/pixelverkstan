@@ -48,3 +48,14 @@
   - c533f9c rättar också dela-knappen i det pågående rummet, som visade appens capacitor://-adress.
   - origin/main är sammanfogad in i grenen app. Därför krockar det inte när 1.1 sammanfogas till main efter godkännandet.
   - Grenen app behåller version 1.1.0, märkesbytet och typsnitten i app/build.mjs.
+- 2026-12-15 · **1.2 Utmaningarna** (Kontrolltornet «Bygg om Computer Store Tycoon», E1–E6 plus PPO, plan i `docs/UTMANINGAR.md`). Rekommenderade val:
+  - PPO-testet «Skärmbilder: Framtiden och bygget först» är skapat (A Framtiden / B Bygg datorn, en-US + sv, iPhone + iPad) och startas när 1.1 är READY_FOR_SALE (`app/tools/asc-ppo.mjs starta`).
+  - Framhävda köp: hanteringen av PurchaseIntent finns i bygget för 1.2 (`GameCenterPlugin.swift`, `KOP.startFramhavda`, kop-test avsnitt 7). De tre framhävda köpen är avstängda (enabled=false) tills 1.2 skickas, enligt tornets varning (APPLE-FEL C).
+  - E1: 12 utmaningar 1983–2027 i egna sparplatser (9001–9012). Karriären rörs inte. Svårigheten stiger med mål (lokal, personal, kunder, störst i stan), mindre startkassa (u5, u11) och tidsgränser i speltid. Gränserna är satta med `tools/utmaning-sim.mjs --prov`. Gränser i årtal skilde inte på skickliga och vanliga spelare, och därför används speltid.
+  - E2: tre legender (Lödar-Lena 6★, Kassa-Kalle 15★, Doktor Diod 27★) som kan anställas i alla spel, med 25 % högre lön.
+  - E3: medaljer brons/silver/guld per utmaning. Lagerkransen vid 6 medaljer, guldjackan vid 12. Alla tolv ger Mästarpokalen i skyltfönstret (+1 rykte i alla spel).
+  - E4: Utmaningspaketet (alla öppna, 20 % mer tid) och Legendpaketet (legenderna direkt, 30 % lägre lön), 39 kr var som spelets andra paket. Gamla köp och priser är orörda. Ett låst kort öppnar Extra på paketet.
+  - E5: två dagliga uppdrag, fem Game Center-prestationer (totalt 990 av högst 1000 poäng) och topplistan Utmaningsstjärnor. In-App Event «Utmaningarna» skapas när 1.2 är godkänd.
+  - E6: NYTT-märken (knappen Utmaningar, de nya köpen), lokal notis 105 «🏁 Nya utmaningar!» med djuplänken `utmaningar`. Serverns nyhetspush gäller nu en lista med versioner (1.1, 1.2). Den nyaste som App Store visar vinner, och 1.1:s utskick bryts inte (`tools/nyhet-test.mjs` 8 OK).
+  - Bevis: `tools/utmaning.mjs` 33 OK (sv + en), kop-test, app-test, framtid (48 OK), kop-bilder (10 köp). Engelska: 0 saknade nycklar.
+  - ![listan](docs/bilder/utmaning/utmaning-lista-sv.jpg) ![spelet](docs/bilder/utmaning/utmaning-spel-sv.jpg) ![klar (en)](docs/bilder/utmaning/utmaning-klar-en.jpg) ![Extra](docs/bilder/utmaning/utmaning-extra-sv.jpg) ![pokalen och guldjackan](docs/bilder/utmaning/utmaning-pokal.jpg)

@@ -13,7 +13,8 @@ Läs detta först. Den här mappen är ett eget git-repo. Grenen `app` är arbet
 - **Ute hos spelarna:** appen 1.0 plus självuppdateringen 1.0.3 (c533f9c på origin/main, tagg v1.0.3).
   - Den släpptes av sessionen Pixelcity.
   - Delning ger App Store-länken, och Fler spel läser appar.8bitcat.io.
-- **1.2 är påbörjad på `app`.** Planen står i `docs/SPRAK-1.2.md`, besluten i `BESLUT.md`.
+- **1.2 är påbörjad på `app`:** 15 språk (`docs/SPRAK-1.2.md`) och utbyggnaden **Utmaningarna** (`docs/UTMANINGAR.md`).
+  Besluten står i `BESLUT.md`.
 
 ## Klart för 1.2 (committat på `app`)
 
@@ -25,12 +26,20 @@ Läs detta först. Den här mappen är ett eget git-repo. Grenen `app` är arbet
 | Märkesnamnen ur appens filer: `app/build.mjs` byter inskickskolls ord mot parodinamnen (349 byten, 0 kvar) | 66ad48b | samma testresultat med och utan bytet (BESLUT.md 12-15 00:40) |
 | Översättningsverktyg: `tools/i18n-paket.mjs ut\|in\|kolla <språk>` och uppdraget `tools/i18n/UPPDRAG.md` | a26507d | 10 paket per språk, 3 495 nycklar |
 | Delning + Fler spel: den släppta 1.0.3 är sammanfogad in i `app` (min 63eadbd är återställd) | da861df | dela-flerspel-test, app-test, framtid (48 OK) |
+| PPO-testet av produktsidan (A Framtiden / B Bygg datorn) skapat i ASC, inte startat | 5a0b16b | `node app/tools/asc-ppo.mjs lage` |
+| Framhävda köp: PurchaseIntent i pluginet och `KOP.startFramhavda`; de tre framhävda köpen avstängda tills 1.2 skickas | 3fb3359 | kop-test avsnitt 7 |
+| E1/E2 Utmaningarna: 12 banor, stjärnor på tid, legenderna | b7c0c18 | `node tools/utmaning.mjs <url>` 33 OK |
+| E3/E4: Mästarpokalen, lagerkrans/guldjacka, Utmaningspaketet + Legendpaketet (39 kr) | se `git log` | kop-test, kop-bilder (10 köp), `tools/out/utmaning-pokal.png` |
+| E5/E6: 5 Game Center-prestationer + topplistan Utmaningsstjärnor, notis 105, djuplänk `utmaningar`, serverns nyhetspush för flera versioner | se `git log` | `node tools/nyhet-test.mjs` 8 OK, app-test |
 
 ## Väntar på
 
 - **Apple:** granskningen av 1.1. Tornet väcker när läget ändras.
 - **Kontots veckogräns** (nollställs 18 dec kl. 22 Stockholm): översättningen av 13 språk med agenter.
 - Byggkön och grafikkortet: inget väntar.
+- **App Store Connect-kvoten (429):** nyckeln delas med andra sessioner. Kör när den släpper:
+  - `node app/tools/asc-iap.mjs allt` skapar Utmaningspaketet och Legendpaketet (bilder i `app/iap/`);
+  - `node app/tools/asc-gamecenter.mjs skapa` och `bilder` lägger in de fem nya prestationerna och topplistan.
 
 ## Nästa steg
 
@@ -38,6 +47,10 @@ Läs detta först. Den här mappen är ett eget git-repo. Grenen `app` är arbet
    - merga `app` → main och pusha;
    - kolla att eventet publicerats;
    - släpp eventuellt 1.1.x som självuppdatering. `app` har version 1.1.0 i `js/version.js` och `version.json`.
+   - **Obs:** `app` innehåller nu Utmaningarna, som kräver 1.2-binären (de nya köpen). Ta en 1.1.x-självuppdatering från
+     en gren före b7c0c18, eller vänta till 1.2.
+   - Starta PPO-testet: `node app/tools/asc-ppo.mjs starta`.
+   - Driftsätt servern (`server/`, wrangler deploy) med 1.2-nyheten. Den skickas först när App Store visar 1.2.
 2. **Från 18 dec kl. 22: översättningen, ett språk i taget och paket för paket.**
    - Skapa paketen: `node tools/i18n-paket.mjs ut <språk>`.
    - Översättaren läser `tools/i18n/UPPDRAG.md` och tar paketet karna-00 först, vilket ger ordlistan.
@@ -48,6 +61,9 @@ Läs detta först. Den här mappen är ett eget git-repo. Grenen `app` är arbet
 4. **App Store på 15 språk:**
    - butikstexter och What's New (`app/tools/asc-app.mjs`);
    - köpen, Game Center (`app/tools/asc-gamecenter.mjs`, LOC) och eventet (`app/tools/asc-event.mjs`).
+   - Den nya i18n-gruppen `utmaning` (`js/i18n/<språk>/utmaning.js`) ska med i översättningspaketen.
+   - In-App Event «Utmaningarna» (CHALLENGE) skapas när 1.2 är godkänd.
+   - Slå på de framhävda köpen igen (`asc-ppo.mjs kop`) när 1.2 skickas in.
 5. Bygg 1.2 hemma (`wsl … bygg.sh cst 1.2`).
    - Kontrollera att inskickskoll inte längre varnar för 2.3.10.
    - Kör TestFlight och kontrollera att Carl är INSTALLED.
