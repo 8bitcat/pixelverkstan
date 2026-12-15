@@ -78,6 +78,7 @@ export function korning(profilId, runSeed = 1, opts = {}) {
   simMs = RealDate.UTC(2027, 0, 4, 7, 0, 0);
   const startYear = opts.startYear || 1983, slutYear = opts.till || 2026;
   const game = new Game(shop, { fresh: true, startYear, slot: 'sim' });
+  opts.forbered?.(game, shop);   // utmaningarna (tools/utmaning-sim.mjs): egna startvillkor
   const out = { profil: profilId, seed: runSeed, ar: [], lokaler: {}, hander: [], vaggar: [], kop: [], fardig: { n: 0, vinst: 0, eget: 0 }, rivaler: [], cnt: {}, pers: { n: 0, netto: 0 }, marg: {}, anv: {}, rest: {}, in: {}, ut: {}, bel: { gava: 0, uppdrag: 0, borta: 0, kapitel: 0, mal: 0, kop: 0 }, tider: {}, slut_: { legend: null, galor: [], kop: 0 } };
   let speltid = 0;   // sekunder vid skärmen
   const salda = new Map();
@@ -298,7 +299,7 @@ export function korning(profilId, runSeed = 1, opts = {}) {
   game.buyMany(shop.starterKit(game));
   // --efter N: spela vidare N minuter efter 2026 (eller tills Legend) – mäter slutspelet, räknas inte i målen
   const efter = opts.efter || 0;
-  const vidare = () => game.year < slutYear || (efter > 0 && !out.slut_.legend && out.tider[slutYear] != null && speltid < (out.tider[slutYear] + efter) * 60);
+  const vidare = () => !opts.stopp?.(game) && (game.year < slutYear || (efter > 0 && !out.slut_.legend && out.tider[slutYear] != null && speltid < (out.tider[slutYear] + efter) * 60));
   while (vidare() && pass < maxPass) {
     pass++;
     // ny dag: medan du var borta, streak, dagens belöning

@@ -13,6 +13,7 @@ import { ensureSlut, slutUpdate, slutTick } from './slutspel.js';
 // Årtiondenas kapitel: mål per årtionde och pokaler (core/artionden.js)
 import { artEvent } from './artionden.js';
 import { HOLO_DRAG } from './framtid.js';
+import { tick as utmTick, mastarpokal, MASTAR_RYKTE } from './utmaning.js';
 import { $t, $n, $kr } from './i18n.js';
 
 const QUEUE_PATIENCE = 75;   // sekunder i kön
@@ -98,6 +99,7 @@ export class Game {
     this.supplier = 'lokal'; this.partners = []; this.filialer = [];
     this.career = null; ensureCareer(this, { sxp: {} });
     this.slut = null; ensureSlut(this, { season: 0 });
+    this.utm = null;   // utmaningen (core/utmaning.js forbered sätter den efter reset)
     // händelser före startåret har redan hänt
     this.events = { seen: (this.shop.events?.EVENTS || []).filter((e) => e.year < startYear).map((e) => e.id), active: [], pending: null, dyn: {} };
     this.save();
@@ -116,7 +118,7 @@ export class Game {
     // lådor som är på väg sparas som framme
     const deliveries = this.deliveries.map((d) => ({ id: d.id, items: d.items, state: 'arrived' }));
     if (this.career) this.career.seen = Date.now();   // «Medan du var borta» räknar från senaste sparningen
-    const data = { v: 7, money, xp, stock, shown: this.shown, deliveries, stats: this.stats, tutorialStep, startYear: this.startYear, start, nextId: this.nextId, fit: this.fit, demand: this.demand, deskPc: this.deskPc, models: this.models, events: this.events, bulk: this.bulk, staff: this.staff, staffing: this.staffing, rival: this.rival, city: this.city, years: this.years, awards: this.awards, ledger: this.ledger, supplier: this.supplier, partners: this.partners, career: this.career, filialer: this.filialer, slut: this.slut, lara: this.lara };
+    const data = { v: 7, money, xp, stock, shown: this.shown, deliveries, stats: this.stats, tutorialStep, startYear: this.startYear, start, nextId: this.nextId, fit: this.fit, demand: this.demand, deskPc: this.deskPc, models: this.models, events: this.events, bulk: this.bulk, staff: this.staff, staffing: this.staffing, rival: this.rival, city: this.city, years: this.years, awards: this.awards, ledger: this.ledger, supplier: this.supplier, partners: this.partners, career: this.career, filialer: this.filialer, slut: this.slut, lara: this.lara, utm: this.utm || null };
     try { localStorage.setItem(this.saveKey, JSON.stringify(data)); } catch { /* privat läge */ }
   }
   load() {
@@ -125,6 +127,7 @@ export class Game {
       if (!d || !SAVE_VERSIONS.includes(d.v)) return false;
       const stock = Object.fromEntries(Object.entries(d.stock || {}).filter(([id]) => this.shop.part[id]));
       Object.assign(this, { money: d.money, xp: d.xp, stock, stats: d.stats, tutorialStep: d.tutorialStep, startYear: d.startYear ?? 2021 });
+      this.utm = d.utm && typeof d.utm === 'object' && typeof d.utm.id === 'string' ? { id: d.utm.id, t: +d.utm.t || 0, klar: d.utm.klar | 0, miss: d.utm.miss | 0 } : null;
       // äldre sparningar hade ingen inredning: de tre kategorihyllorna som förr
       this.fit = this.cleanFit(d.fit);
       // v4 hade tre lokaler (Renovera = 6 platser, Datorhuset = 8): översätt till den nya stegen
@@ -207,7 +210,7 @@ export class Game {
     this.emit('fit'); this.save(); this.emit('change');
     return true;
   }
-  get fitStats() { const st = this.shop.fit ? this.shop.fit.statsFor(this.fit) : { drag: 0, trivsel: 0, rykte: 0, queue: 0 }; const S = this.shop.suppliers; if (S && this.partners?.length) st.drag += this.partners.reduce((n, b) => n + (S.PARTNER[b]?.drag || 0), 0); if (this.fit?.items?.holoskylt) st.drag += HOLO_DRAG; return st; }
+  get fitStats() { const st = this.shop.fit ? this.shop.fit.statsFor(this.fit) : { drag: 0, trivsel: 0, rykte: 0, queue: 0 }; const S = this.shop.suppliers; if (S && this.partners?.length) st.drag += this.partners.reduce((n, b) => n + (S.PARTNER[b]?.drag || 0), 0); if (this.fit?.items?.holoskylt) st.drag += HOLO_DRAG; if (mastarpokal()) st.rykte += MASTAR_RYKTE; return st; }
   // ryktet växer med stjärnorna kunderna gett
   get rykte() { return Math.min(20, Math.floor((this.stats?.stars || 0) / 6) + this.fitStats.rykte); }
   capFor(p) { return this.shop.fit ? this.shop.fit.capFor(this.fit, p) : 9; }
@@ -820,6 +823,7 @@ export class Game {
 
   update(dt, { shopVisible }) {
     this.time += dt;
+    if (this.utm) utmTick(this, dt);   // utmaningens speltid (core/utmaning.js)
     if (this.mirror) return;
     // nya kunder
     this.spawnTimer -= dt;

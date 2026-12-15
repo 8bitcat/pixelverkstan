@@ -4,6 +4,7 @@
 // Körs bara hos värden (game.update); allt som ändrar spelet går via game-metoderna.
 import { FIRST_NAMES, makeLook } from './people.js';
 import { robotKandidater, robotTick } from './framtid.js';
+import { legendKandidater, legendNyckel } from './utmaning.js';
 import { $t, $n, $kr } from './i18n.js';
 
 export const ROLES = {
@@ -34,12 +35,18 @@ export function makeCandidate(game, role) {
 // sökande: två tekniker och två säljare, nya varje år
 export function candidatesFor(game) {
   const st = (game.staffing ||= { cands: [], candYear: null, payT: 0 });
-  if (st.candYear !== game.year || !st.cands.length) { st.cands = [makeCandidate(game, 'tekniker'), makeCandidate(game, 'tekniker'), makeCandidate(game, 'saljare'), makeCandidate(game, 'saljare')]; st.candYear = game.year; st.robotPaket = null; }
+  if (st.candYear !== game.year || !st.cands.length) { st.cands = [makeCandidate(game, 'tekniker'), makeCandidate(game, 'tekniker'), makeCandidate(game, 'saljare'), makeCandidate(game, 'saljare')]; st.candYear = game.year; st.robotPaket = null; st.legend = null; }
   // robotkollegorna (core/framtid.js): från sitt år, Skruvis direkt med Robotpaketet (game.robotPaket sätts av kop.js)
   const rp = !!game.robotPaket;
   if (st.robotPaket !== rp || !st.cands.some((c) => c.robot) ) {
     st.cands = st.cands.filter((c) => !c.robot).concat(robotKandidater(game, { robotPaket: rp, salaryFor, priceIdx, LON: game.shop.staff?.LON }));
     st.robotPaket = rp;
+  }
+  // legenderna (core/utmaning.js, 1.2): öppnas av stjärnorna i Utmaningarna eller Legendpaketet, i alla spel
+  const lk = legendNyckel();
+  if (st.legend !== lk) {
+    st.cands = st.cands.filter((c) => !c.legend).concat(legendKandidater(game, { salaryFor, priceIdx, LON: game.shop.staff?.LON }));
+    st.legend = lk;
   }
   return st.cands;
 }

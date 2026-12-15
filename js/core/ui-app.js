@@ -11,6 +11,7 @@ import { APPLAGE, APP } from './applage.js';
 import { VERSION } from '../version.js';
 import * as KOP from './kop.js';
 import * as FR from './framtid.js';
+import * as UT from './utmaning.js';
 import * as GCM from './gamecenter.js';   // 🏆 Game Center (1.1)
 import * as BET from './betyg.js';
 import * as NOT from './notiser.js';
@@ -79,6 +80,7 @@ export function renderStart() {
       <img class="app-logga" src="assets/app/logga.png" alt="${esc(APP.namn)}" width="585" height="292">
       <button class="app-spela" id="a-spela"><span class="spela-ikon">${ikonHtml('play')}</span><span class="spela-txt"><b>${spelaTxt}</b><small>${rad}</small></span></button>
       <button class="btn app-ar" id="a-ar">${T.bytAr}</button>
+      <button class="btn btn-gold app-ar app-utm" id="a-utm">${$t('🏁 Utmaningar')}${UT.arNytt('utmaningar') ? `<i class="nytt-marke">${T.nytt}</i>` : ''}</button>
       ${GCM.gcFinns() ? `<button class="btn app-ar" id="a-gc">${$t('🏆 Game Center')}</button>` : ''}
     </div>
     <div class="app-grid">
@@ -92,6 +94,7 @@ export function renderStart() {
   </div>`;
   $('#a-spela').onclick = () => api.fortsatt();
   $('#a-ar').onclick = () => api.valjAr();
+  $('#a-utm').onclick = () => api.oppnaUtmaningar?.();
   const gc = $('#a-gc'); if (gc) gc.onclick = () => GCM.visa(() => UI.toast($t('Logga in i Game Center under Inställningar på din iPhone.'), ''));
   $('#a-gava').onclick = () => api.oppnaGava();
   $('#a-karriar').onclick = () => api.oppnaKarriar();

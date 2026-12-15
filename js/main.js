@@ -22,6 +22,8 @@ import { startaAppuppdatering } from './core/appuppdatering.js';
 // Karriären: progressionsbanorna, dagens belöning, uppdrag och «medan du var borta» (core/karriar.js, ui-karriar.js)
 import * as KA from './core/karriar.js';
 import * as KUI from './core/ui-karriar.js';
+import * as UT from './core/utmaning.js';
+import * as UTUI from './core/ui-utmaning.js';
 // appen (Computer Store Tycoon): startskärm, köp, kompisar, notiser, parodinamn (docs/APP-PLAN.md)
 import * as UIA from './core/ui-app.js';
 import * as K from './core/kompis.js';
@@ -205,6 +207,7 @@ async function renderMenu() {
     <div class="menu-row">
       <button class="btn menu-avatar" id="m-avatar"><span data-face></span><span>${$t`<b>${AV?.loadAvatar?.().name ? esc(av.name) : $t('Skapa din avatar!')}</b><small>👤 Min avatar</small>`}</span></button>
       <button class="btn btn-go" id="m-coop">${$t`👥 Spela tillsammans`}</button>
+      <button class="btn btn-gold" id="m-utm">${$t('🏁 Utmaningar')}${UT.arNytt('utmaningar') ? `<i class="nytt-marke">${$t('NYTT')}</i>` : ''}</button>
     </div>
     <div class="menu-foot">${hasAnySave() ? `<span>${$t`💾 Varje startår sparas för sig – välj år när du öppnar butiken.`}</span><button class="btn btn-small" id="reset">${$t`Radera alla sparningar`}</button>` : `<span>${$t`Tips: Börja med datorbutiken – första kunderna visar hur man gör.`}</span>`}${VALBARA.length > 2 ? `<select class="btn btn-small" id="m-lang-val" aria-label="🌐">${VALBARA.map((l) => `<option value="${l.id}" lang="${l.id}"${l.id === LANG ? ' selected' : ''}>🌐 ${l.name}</option>`).join('')}</select>` : `<button class="btn btn-small" id="m-lang">🌐 ${VALBARA.find((l) => l.id !== LANG)?.name || 'English'}</button>`}</div>
   </div>`;
@@ -222,6 +225,7 @@ async function renderMenu() {
     AV.openAvatarPicker({ title: $t('🧑 Mina avatarer'), text: $t('Välj vem som spelar, ändra en avatar eller skapa en ny.'), onPick: () => renderMenu(), onCancel: () => renderMenu() });
   };
   $('#m-coop').onclick = () => openCoopMenu();
+  $('#m-utm').onclick = () => UTUI.openLista(utmApi);
   const mg = $('#m-gava');
   if (mg) mg.onclick = () => {
     // dagens belöning hamnar i butiken man spelade senast (eller ett nytt spel från första öppna startåret)
@@ -359,6 +363,7 @@ function setupGame(shopModule, opts) {
   KUI.koppla(game, { hud: () => { hudDirty = true; } });
   LS.kopplaLjudTillSpel(game);
   if (APPLAGE) UIA.koppla(game);   // köpen, betygsfrågan, notisfrågan, kompisstatusen
+  UTUI.koppla(game, utmApi);   // utmaningarna (1.2): målraden och resultatrutan
   floor.onBoxClick = (d) => { if (!UI.modalOpen()) UI.openDelivery(game, d); };
   // Källarhålans avspärrade del: skylten «BYGG UT HÄR» (floor.drawExpand) visar nästa lokal och öppnar Butiken → Lokalen
   if (game.shop.fit) {
@@ -845,6 +850,29 @@ window.addEventListener('beforeunload', () => {
 });
 document.fonts?.ready.then(() => { hudDirty = true; });
 
+// ---------- Utmaningarna (1.2, core/utmaning.js): ett eget spel per utmaning på plats 9001–9012 ----------
+function utmPagar(def) {
+  const mod = mainShop(), slot = UT.slotFor(def);
+  try { const d = JSON.parse(store.get(saveKeyFor(mod.id, slot)) || 'null'); return d?.utm && d.utm.id === def.id && !d.utm.klar && !d.utm.miss ? { t: UT.tidKvar({ utm: d.utm }, def) } : null; } catch { return null; }
+}
+async function startUtmaning(def, { nytt = false } = {}) {
+  if (!def || !UT.oppen(def) || coop) return;
+  const mod = mainShop(), slot = UT.slotFor(def), fortsatt = !nytt && !!utmPagar(def);
+  if (game) { game.save(); build.order = null; arcade = null; if (view3d) view3d.leave(); }
+  UI.closeModal();
+  await start(mod, fortsatt ? { slot, startYear: def.ar } : { fresh: true, startYear: def.ar, slot });
+  if (!fortsatt) { UT.forbered(game, def); game.emit('change'); }
+  UTUI.koppla(game, utmApi);
+  UTUI.vidStart(game, utmApi);
+}
+const utmApi = {
+  starta: (def, o) => startUtmaning(def, o),
+  tillMenyn: () => { if (game && screen !== 'menu') hudHandlers.menu(); },
+  pagar: (def) => utmPagar(def),
+  lokalNamn: (n) => mainShop()?.fit?.LOKAL_NAME?.[n] || String(n),
+  lastKop: () => (APPLAGE ? UIA.oppnaUtmaningKop?.() : false),
+};
+
 // ---------- appen: api till core/ui-app.js ----------
 const senasteAr = (mod) => {
   const last = +store.get('pixelverkstan_last_' + mod.id);
@@ -876,6 +904,7 @@ if (APPLAGE) UIA.init({
   valjAr: () => { const mod = mainShop(); chooseStartYear(mod, (opts) => start(mod, opts)); },
   oppnaGava: async () => { if (game) return KUI.openGava(game); await appFortsatt({ gava: true }); },
   oppnaKarriar: async () => { if (!game) await appFortsatt(); if (game) KUI.openKarriar(game); },
+  oppnaUtmaningar: () => UTUI.openLista(utmApi),
   avatar: (tillbaka) => AV?.openAvatarPicker?.({ title: $t('🧑 Mina avatarer'), text: $t('Välj vem som spelar, ändra en avatar eller skapa en ny.'), onPick: tillbaka, onCancel: tillbaka }),
   namn: () => AV?.loadAvatar?.().name || '',
   hostRoom: () => { if (coop) return UI.toast(AT.lamnaForst, ''); const mod = mainShop(); requireName(() => chooseStartYear(mod, (opts) => { lamnaEgetSpel(); hostRoom(mod, opts); }, $t('👥 Vilket spel vill ni köra?'))); },

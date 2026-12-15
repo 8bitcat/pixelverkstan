@@ -799,3 +799,45 @@ kbd {
 
 /* japanskan: etiketterna i HUD:en får gå på två rader i stället för att klippas */
 :lang(ja) #hud .hud-r .hl, :lang(ja) #hud .hud-r .hl-kort { white-space: normal; line-break: strict; line-height: 1.05; overflow: visible; text-overflow: clip; }
+
+/* ---------- 1.2 Utmaningarna (docs/UTMANINGAR.md): listan, målraden under spelet och resultatet ---------- */
+.utm-intro { font-size: 17px; margin: 0 0 8px; }
+.utm-summa { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 15px var(--head); margin-bottom: 6px; }
+.utm-summa .pxi { width: 18px; height: 18px; vertical-align: -3px; }
+.utm-mastare { color: #c48a1c; }
+.utm-legender { font-size: 14px; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.utm-legend { border: 2px solid var(--ink); padding: 1px 5px; background: #e3dac9; color: #6b6458; }
+.utm-legend.oppen { background: #fff4c2; color: #17151a; }
+.utm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.utm-kort { position: relative; background: #2a2433; color: #c9c1b3; border: 3px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 2px; }
+.utm-kort.klar { background: #1f2a1c; border-color: #6aa84f; }
+.utm-kort.last { opacity: .6; cursor: pointer; }
+.utm-kort b { font: 17px var(--head); color: #f6d03f; line-height: 1.05; }
+.utm-kort small { font-size: 13px; line-height: 1.1; }
+.utm-topp { display: flex; align-items: center; justify-content: space-between; }
+.utm-nr { font: 20px var(--head); color: #7ee8fa; min-width: 26px; }
+.utm-ar { font: 14px var(--head); color: #b9b2a6; }
+.utm-medalj { image-rendering: pixelated; }
+.utm-mal { margin: 2px 0; padding-left: 16px; font-size: 13px; line-height: 1.15; }
+.utm-mal.stor { font-size: 17px; }
+.utm-mal li.ok { color: #2a7a36; }
+.utm-fot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-top: auto; }
+.utm-fot .pxi { width: 14px; height: 14px; vertical-align: -2px; }
+.utm-knappar { display: flex; gap: 4px; margin-top: 4px; }
+.utm-knappar .btn { flex: 1; }
+.utm-las { font-size: 13px; color: #b9b2a6; margin-top: 4px; }
+.utm-las .pxi { width: 14px; height: 14px; vertical-align: -2px; }
+.utm-stj { font-style: normal; color: #4a4d56; text-shadow: 1px 1px 0 var(--ink); }
+.utm-stj.pa { color: #f6d03f; }
+.utm-stjarnor.stor .utm-stj { font-size: 40px; margin: 0 4px; }
+.utm-resultat { text-align: center; font-size: 18px; }
+.utm-resultat .utm-medalj { display: block; margin: 0 auto 4px; }
+.utm-ny { color: #c48a1c; font: 16px var(--head); }
+#utm-hud { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(6px + env(safe-area-inset-bottom)); z-index: 40; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; max-width: 92vw; background: #17151aee; color: #e3dac9; border: 3px solid var(--ink); box-shadow: 0 0 0 2px #f6d03f; padding: 3px 10px; font-size: 14px; pointer-events: none; }
+#utm-hud .utm-namn { font: 14px var(--head); color: #f6d03f; }
+#utm-hud .utm-tid { font: 14px var(--head); color: #7ee8fa; }
+#utm-hud .pxi { width: 14px; height: 14px; vertical-align: -2px; }
+#utm-hud .ok { color: #8fe08a; }
+#utm-hud.bradskande .utm-tid { color: #ff6a5c; animation: kar-puls 1s steps(2) infinite; }
+body[data-screen="build"] #utm-hud { bottom: auto; top: calc(4px + env(safe-area-inset-top)); }
+.app-utm { position: relative; }

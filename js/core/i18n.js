@@ -48,7 +48,8 @@ export const LANGS = [
 ];
 // ordböckernas grupper (en fil per grupp i js/i18n/<språk>/, så att flera översättare kan arbeta samtidigt)
 // framtid-*: utbyggnaden Framtiden 2027–2036 (docs/FRAMTIDEN.md), egna ordböcker så att flera kan översätta samtidigt
-export const GRUPPER = ['karna', 'butik', 'delar', 'framtid-delar', 'framtid-innehall', 'framtid-mal'];
+// utmaning: utbyggnaden Utmaningarna (1.2, docs/UTMANINGAR.md)
+export const GRUPPER = ['karna', 'butik', 'delar', 'framtid-delar', 'framtid-innehall', 'framtid-mal', 'utmaning'];
 const KEY = 'pixelverkstan_lang';
 const known = (id) => LANGS.some((l) => l.id === id);
 const klart = (id) => LANGS.some((l) => l.id === id && l.klar);

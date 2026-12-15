@@ -17,6 +17,7 @@ import { MAX_STAFF } from './staff.js';
 import { APPLAGE } from './applage.js';
 import { artKolla, artNasta, kapitelText } from './artionden.js';
 import * as FR from './framtid.js';
+import * as UT from './utmaning.js';
 import { filialNetto } from './kedja.js';
 import { slutText, slutNasta } from './slutspel.js';
 import { $t, $n, $kr } from './i18n.js';
@@ -167,7 +168,7 @@ export function firaStreak(game, dagar, idag = datumAv()) {
 
 // ---------- dagliga uppdrag och veckans uppdrag ----------
 // butikens uppdrag + framtidens (core/framtid.js, kan() avgör när de är med i dragningen)
-const alltUppdrag = (D) => (D.UPPDRAG ? [...D.UPPDRAG, ...FR.UPPDRAG] : FR.UPPDRAG);
+const alltUppdrag = (D) => [...(D.UPPDRAG || []), ...FR.UPPDRAG, ...UT.UPPDRAG];   // + utmaningarnas (1.2)
 export function dagensUppdrag(game, idag = datumAv()) {
   const D = K(game);
   if (!D) return { list: [], vecka: null };
@@ -202,6 +203,7 @@ export function uppdragFramsteg(game, ev, idag = datumAv()) {
   if (ev.typ === 'betalt') U.rad = ev.stars >= 3 ? (U.rad || 0) + 1 : 0;
   for (const x of U.list) {
     if (ev.typ === 'lada') { if (x.id === 'lada') steg(x, 1); continue; }
+    if (ev.typ === 'utmaning') { if (x.id === 'u_klar') steg(x, 1); if (x.id === 'u_tre' && ev.stjarnor >= 3) steg(x, 1); continue; }
     if (ev.typ !== 'betalt') continue;
     if (x.id === 'bygg' && ev.kind === 'bygg') steg(x, 1);
     if (x.id === 'proffs' && ev.kind === 'bygg' && ev.pro) steg(x, 1);
@@ -320,6 +322,7 @@ export const passedCount = (game) => Object.values(game.city?.r || {}).filter((s
 export function kollaGlad(game) {
   if (!K(game) || game.mirror) return [];
   const c = ensureCareer(game), D = K(game), out = [];
+  UT.kolla(game);   // utmaningen (1.2): målen nådda eller tiden slut
   const now = { lokal: game.lokal || 1, niva: game.level || 1, passed: passedCount(game) };
   if (!c.mark) { c.mark = now; return out; }
   const F = game.shop.fit;
