@@ -736,8 +736,7 @@ function renderLobby() {
   if (copy) copy.onclick = () => { navigator.clipboard?.writeText(link).then(() => UI.toast($t('Länken är kopierad!'), 'good'), () => {}); };
   const dela = $('#l-dela');
   if (dela) dela.onclick = async () => {
-    try { if (navigator.share) return await navigator.share({ title: APP.namn, text: AT.delaText(code) }); } catch (e) { if (e?.name === 'AbortError') return; }
-    navigator.clipboard?.writeText(AT.delaText(code)).then(() => UI.toast(AT.kopierad, 'good'), () => {});
+    if ((await UIA.delaApp(AT.delaText(code))) === 'kopierad') UI.toast(AT.kopierad, 'good');
   };
   const st = $('#l-start');
   if (st) st.onclick = () => { lobbyState = null; start(L.mod, L.opts); };
@@ -769,13 +768,15 @@ function openRoomInfo() {
   const list = coop instanceof CoopHost ? coop.playerList() : coop.list;
   const link = `${location.origin}${location.pathname}?rum=${net.code}`;
   const body = `<div class="room-code small">${net.code.split('').map((c) => `<span>${c}</span>`).join('')}</div>
-    ${coop instanceof CoopHost ? `<div class="room-link"><input readonly value="${esc(link)}"><button class="btn btn-small" id="r-copy">${$t`📋 Kopiera länk`}</button></div>` : ''}
+    ${coop instanceof CoopHost && APPLAGE ? `<div class="room-link"><button class="btn btn-small" id="r-dela">${AT.dela}</button></div>` : coop instanceof CoopHost ? `<div class="room-link"><input readonly value="${esc(link)}"><button class="btn btn-small" id="r-copy">${$t`📋 Kopiera länk`}</button></div>` : ''}
     <div class="lobby-players">${list.map(spelarKort).join('')}</div>`;
   const dlg = UI.openModal($t('👥 Rummet'), body, [{ label: $t('Stäng'), onClick: UI.closeModal }]);
   dlg.querySelectorAll('[data-look]').forEach((el) => { const p = list.find((x) => String(x.id) === el.dataset.look); el.replaceWith(portrait(p?.look || SHOPKEEPER)); });
   kopplaBlockera(dlg, list, openRoomInfo);
   const copy = dlg.querySelector('#r-copy');
   if (copy) copy.onclick = () => { navigator.clipboard?.writeText(link).then(() => UI.toast($t('Länken är kopierad!'), 'good'), () => {}); };
+  const dela = dlg.querySelector('#r-dela');   // i appen: koden + App Store-länken, aldrig appens interna adress
+  if (dela) dela.onclick = async () => { if ((await UIA.delaApp(AT.delaText(net.code))) === 'kopierad') UI.toast(AT.kopierad, 'good'); };
 }
 
 function endCoop() {

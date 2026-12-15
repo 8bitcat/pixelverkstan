@@ -30,6 +30,8 @@ async function kor(sprak) {
   page.on('pageerror', (e) => sidfel.push(e.message));
   await page.route('https://stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
   await page.route('https://pixelverkstan.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+  // sedan 1.0.3 kommer listan från appar.8bitcat.io (tools/dela-flerspel-test.mjs) – här provas reservlistan utan nät
+  await page.route('https://appar.8bitcat.io/**', (r) => r.abort());
   await page.goto(`${BAS}/index.html?applage=app`);
   await page.waitForSelector('#a-fler', { timeout: 30000 });
   await page.click('#a-fler');

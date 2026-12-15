@@ -32,12 +32,43 @@ export function listan(s = sprak()) {
     .map((a) => ({ ...a, visa: a.namn[s] || a.namn['*'] || a.namn.sv, lank: `https://apps.apple.com/app/id${a.id}?pt=129555837&ct=${KAMPANJ}&mt=8`, ikon: `assets/flerspel/${a.id}.jpg` }));
 }
 
+// Listan kommer från appar.8bitcat.io/flerspel (js/flerspel8.js, Carl 2026-12-15: «App Store direkt, bara våra SPEL som
+// är ute, uppdateras av sig själv»). Rutan öppnas direkt med den sparade eller inbyggda listan och byts när svaret kommer.
+// Utan nät (eller utan flerspel8) blir FLERSPEL ovan reserv, med ikonerna som ligger i appen.
+export const reserv = (s = sprak()) => listan(s).map((a) => ({ id: a.id, bundle: '', namn: a.visa, ikon: a.ikon, reservIkon: a.ikon, url: a.lank }));
+export async function hamtaListan() {
+  const f = typeof window !== 'undefined' ? window.flerspel8 : null;
+  const res = reserv();
+  if (!f?.hamta) return res;
+  try {
+    const lista = await f.hamta({ app: 'computerstoretycoon', bundle: APP.bundle, reserv: res });
+    const egna = new Map(res.map((a) => [a.id, a.reservIkon]));
+    const ut = (lista || []).filter((a) => a && String(a.id) !== APP.appleId && a.url && a.namn)
+      .map((a) => ({ ...a, id: String(a.id), reservIkon: a.reservIkon || egna.get(String(a.id)) || '' }));
+    return ut.length ? ut : res;
+  } catch { return res; }
+}
+
 export function openFlerspel(UI, { onBack = null } = {}) {
-  const lista = listan();
-  const body = `<p class="app-intro">${T.flerspelIntro}</p>
-    <div class="flerspel">${lista.map((a) => `<button class="flerspel-app" data-app="${a.id}"><img src="${a.ikon}" alt="" width="72" height="72" loading="lazy"><b>${UI.esc(a.visa)}</b></button>`).join('')}</div>`;
+  let lista = reserv();
+  const ruta = (l) => l.map((a) => `<button class="flerspel-app" data-app="${UI.esc(a.id)}"><img src="${UI.esc(a.ikon || a.reservIkon)}" alt="" width="72" height="72" loading="lazy" referrerpolicy="no-referrer"><b>${UI.esc(a.namn)}</b></button>`).join('');
+  const body = `<p class="app-intro">${T.flerspelIntro}</p><div class="flerspel">${ruta(lista)}</div>`;
   const dlg = UI.openModal(T.flerspelTitel, body, [{ label: onBack ? $t('← Tillbaka') : $t('Stäng'), onClick: () => { UI.closeModal(); onBack?.(); } }]);
   dlg.classList.add('dlg-wide', 'app-dlg');
-  dlg.querySelectorAll('[data-app]').forEach((b) => (b.onclick = () => { const a = lista.find((x) => x.id === b.dataset.app); if (a) oppnaLank(a.lank); }));
+  const koppla = () => {
+    dlg.querySelectorAll('[data-app]').forEach((b) => (b.onclick = () => { const a = lista.find((x) => x.id === b.dataset.app); if (a) oppnaLank(a.url); }));
+    // Apples ikon går inte att hämta (inget nät): appens egen ikon om den finns, annars bara namnet
+    dlg.querySelectorAll('.flerspel-app img').forEach((img) => (img.onerror = () => {
+      const a = lista.find((x) => x.id === img.closest('[data-app]')?.dataset.app);
+      if (a?.reservIkon && !img.src.endsWith(a.reservIkon)) img.src = a.reservIkon; else img.style.visibility = 'hidden';
+    }));
+  };
+  koppla();
+  hamtaListan().then((ny) => {
+    if (!document.body.contains(dlg) || !ny?.length) return;
+    lista = ny;
+    const g = dlg.querySelector('.flerspel');
+    if (g) { g.innerHTML = ruta(lista); koppla(); }
+  });
   return dlg;
 }
