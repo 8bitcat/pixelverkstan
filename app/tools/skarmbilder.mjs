@@ -6,6 +6,7 @@
 //   node app/tools/skarmbilder.mjs [iphone|ipad|alla] [--sprak en,sv] [--bara butik,bygg,…] [--port 8813] [--ram]
 //     → råbilderna i app/out/skarmbilder/<språk>/<enhet>-<nr>-<id>.png (git ignorerar app/out)
 //     → App Store-bilderna i app/store/skarmbilder/<språk>/iphone-<nr>.png och ipad-<nr>.png (asc-app.mjs bilder)
+//   --ppo = bara scenerna till testet av produktsidan (framtid, samling → ppo-<enhet>-<id>.png, app/tools/asc-ppo.mjs)
 //   --ram = rita bara om ramarna ur råbilderna (inget nytt foto) · --post ms = väntan efter strömknappen (POST-bilden)
 // Scenerna (samma slump varje gång): 1 butiken 1997 (Megastore, kunder, montrar, personal), 2 bygget 2023 i chassit med
 // kablar, 3 skrivbordet 1999 med POST-skärmen, 4 Xbax 360 med röda ringen öppen på konsolbänken, 5 Karriärens
@@ -46,6 +47,9 @@ const RUBRIKER = {
   konsol: { en: 'FIX BROKEN GAME CONSOLES', sv: 'LAGA TRASIGA TV-SPEL' },
   karriar: { en: 'LIVE THROUGH 40 YEARS OF TECH', sv: 'UPPLEV 40 ÅR AV TEKNIK' },
   staden: { en: 'BEAT THE RIVAL STORES IN TOWN', sv: 'SLÅ KONKURRENTERNA I STAN' },
+  // bara i testet av produktsidan (PPO, app/tools/asc-ppo.mjs), variant A «Framtiden» – 1.1-innehåll
+  framtid: { en: 'RUN YOUR STORE INTO THE 2030S', sv: 'TA BUTIKEN IN I 2030-TALET' },
+  samling: { en: 'COLLECT 12 FUTURE PROTOTYPES', sv: 'SAMLA 12 FRAMTIDSPROTOTYPER' },
 };
 
 // ---------- scenerna (körs i sidan; g = PV.game) ----------
@@ -261,6 +265,63 @@ const SCENER = [
       await page.waitForTimeout(700);
     },
   },
+  // ---- scenerna nedan finns bara i PPO-testet (ppo: true → app/store/skarmbilder/<språk>/ppo-<enhet>-<id>.png)
+  {
+    id: 'framtid', ar: 2027, ppo: true,
+    async fore(page) {
+      await page.evaluate(async () => {
+        const g = PV.game, S = await import('./js/core/staff.js'), F = g.shop.fit, { SLOT_SIZES } = await import('./js/core/floor-plans.js');
+        g.tutorialStep = 99; g.money = 2400000; g.spawnTimer = 9999;
+        for (const e of g.shop.events.EVENTS) if (!g.events.seen.includes(e.id)) g.events.seen.push(e.id);
+        g.xp = (2034 - 2027) * 30 + 12; g.stats.served = 900; g.stats.stars = 2400;
+        for (let n = 2; n <= 6; n++) g.fit.items['lokal' + n] = 1;
+        g.career.mark = { lokal: 6, niva: 6, passed: 3 };
+        g.fit.items.holoskylt = 1;
+        g.emit('fit');
+        for (let i = 0; i < SLOT_SIZES.length; i++) {
+          if (g.fit.slots[i]) continue;
+          const opts = F.optionsFor(g.fit, i, SLOT_SIZES[i], g.year);
+          if (!opts.length) continue;
+          const pref = [i === 3 ? 'unit:fardig' : null].filter(Boolean);
+          const small = SLOT_SIZES[i] === 'small' ? opts[(i * 7) % opts.length] : null;
+          const o = opts.find((x) => pref.includes(x.id)) || small || opts.find((x) => x.kind === 'cat') || opts[0];
+          if (o) g.buySlot(i, o.id);
+        }
+        for (const p of g.shop.onSale(g.year)) if (g.canSell(p) && !/konsol|console/.test(p.cat) && Math.random() < 0.7) { g.stock[p.id] = 3; g.shown[p.id] = 3; }
+        // robotkollegorna (E2) och två människor
+        g.staffing && (g.staffing.cands = []);
+        for (const c of S.candidatesFor(g).filter((x) => x.robot)) S.hire(g, c.id);
+        for (const r of ['saljare', 'tekniker']) g.staff.push({ ...S.makeCandidate(g, r), level: 3 });
+        g.emit('fit'); g.emit('change');
+      });
+      await page.waitForTimeout(800);
+      await page.evaluate(() => { const g = PV.game; for (const n of ['Lisa', 'Ahmed', 'Kalle', 'Mia', 'Erik', 'Sara']) { let o; for (let i = 0; i < 50; i++) { o = g.shop.generateOrder(g, [n]); if (o && !o.product && !o.consoleRepair) break; } const c = g.spawn(o); c.phase = 'arriving'; c.patience = 9999; } });
+      await page.waitForTimeout(3500);
+      await tyst(page);
+      await page.evaluate(() => { const g = PV.game; for (const c of g.queue().filter((c) => c.phase === 'queue').slice(0, 2)) g.accept(c); g.emit('change'); });
+      await page.waitForTimeout(3500);
+      await tyst(page);
+    },
+  },
+  {
+    id: 'samling', ar: 2027, ppo: true,
+    async fore(page, { enhet }) {
+      await page.evaluate(() => {
+        const g = PV.game; g.tutorialStep = 99; g.stats.served = 300; g.xp = (2033 - 2027) * 30 + 8; g.money = 900000; g.spawnTimer = 9999;
+        for (const e of g.shop.events.EVENTS) if (!g.events.seen.includes(e.id)) g.events.seen.push(e.id);
+        for (let n = 2; n <= 4; n++) g.fit.items['lokal' + n] = 1;
+        const f = g.career.fram ||= { prot: {}, klar: 0 }; f.prot ||= {};
+        for (const id of ['p27', 'p28', 'p29', 'p30', 'p31', 'robot', 'kap30', 'p32', 'p33']) f.prot[id] = 2033;
+        g.emit('fit'); g.emit('change');
+      });
+      await page.waitForTimeout(800);
+      await tyst(page);
+      await page.evaluate(() => PV.KUI.openKarriar(PV.game, 'samling'));
+      await page.waitForTimeout(700);
+      if (enhet === 'iphone') await page.evaluate(() => document.querySelector('#modal .kar-pane')?.scrollIntoView({ block: 'start' }));
+      await page.waitForTimeout(300);
+    },
+  },
 ];
 
 
@@ -296,7 +357,7 @@ const { chromium } = createRequire('D:/Qisy/QISYFrontend/QISYFrontend-1/package.
 const browser = await chromium.launch();
 
 let fel = 0;
-const valda = SCENER.map((s, i) => ({ ...s, nr: i + 1 })).filter((s) => !BARA || BARA.includes(s.id));
+const valda = SCENER.map((s, i) => ({ ...s, nr: i + 1 })).filter((s) => BARA ? BARA.includes(s.id) : args.includes('--ppo') ? s.ppo : !s.ppo);
 
 // ---------- 1. fota ----------
 if (!BARA_RAM) for (const sprak of SPRAK) for (const [enhet, E] of Object.entries(ENHETER)) {
@@ -351,7 +412,7 @@ const LAYOUT = {
       const FP = await import('/js/core/floor-pix.js'), bandH = Math.round(E.H * L.band), R = Math.max(6, Math.round(E.W / 300));
       const maxW = E.W - 2 * L.sida, plats = bandH - 8 * R;
       return Math.min(L.maxK, ...rubriker.map((r) => Math.floor(Math.min(maxW / FP.textW(FP.BIG, r, 1), plats * 0.82 / (FP.BIG.h + 4)))));
-    }, { E, L: LAYOUT[enhet], rubriker: SCENER.map((S) => RUBRIKER[S.id][sprak] || RUBRIKER[S.id].en) });
+    }, { E, L: LAYOUT[enhet], rubriker: SCENER.filter((S) => !S.ppo).map((S) => RUBRIKER[S.id][sprak] || RUBRIKER[S.id].en) });
     for (const S of valda) {
       const ra = `${enhet}-${S.nr}-${S.id}.png`;
       if (!fs.existsSync(path.join(RA, sprak, ra))) { console.log(`✗ saknar råbilden ${sprak}/${ra}`); fel++; continue; }
@@ -415,7 +476,7 @@ const LAYOUT = {
         return { b64: btoa(bin), K, rader: rader.length };
       }, { E, L: { ...LAYOUT[enhet], maxK: Math.max(4, maxK) }, rubrik: RUBRIKER[S.id][sprak] || RUBRIKER[S.id].en, src: `/__ra/${sprak}/${ra}` });
       if (r.fel) { console.log(`✗ ram ${sprak} ${enhet} ${S.nr}: ${r.fel}`); fel++; continue; }
-      const fil = path.join(UT, sprak, `${enhet}-${S.nr}.png`);
+      const fil = path.join(UT, sprak, S.ppo ? `ppo-${enhet}-${S.id}.png` : `${enhet}-${S.nr}.png`);
       fs.writeFileSync(fil, pngRGB(E.W, E.H, Buffer.from(r.b64, 'base64')));
       console.log(`✓ ram ${sprak} ${enhet} ${S.nr} ${S.id}: rubrik K ${r.K}, ${r.rader} rad${r.rader > 1 ? 'er' : ''} → ${path.relative(ROOT, fil)}`);
     }
