@@ -18,7 +18,7 @@ import * as K from './kompis.js';
 import * as KA from './karriar.js';
 import * as Matt from './matt.js';
 import * as Ljud from './ljud.js';
-import { openFlerspel, delaApp } from './flerspel.js';
+import { openFlerspel } from './flerspel.js';
 import { ikonHtml, delaIkon } from './pixikon.js';
 import { djuplankInit } from './djuplank.js';
 import { $t, $n, LANG, VALBARA, setLang } from './i18n.js';
@@ -265,8 +265,6 @@ export async function openKompisar({ onBack = null, nyKod = null } = {}) {
     const q = (s) => body.querySelector(s);
     q('[data-k="bjud"]').onclick = async () => {
       const kod = st.kod, url = K.kompisLank(kod);
-      // appen: den riktiga App Store-länken med kompiskoden i texten (flerspel.js delaApp, Kontrolltornet 2026-12-15)
-      if (APPLAGE) { const r = await delaApp(T.bjudText(kod)); if (r === 'kopierad') UI.toast(T.kopierad, 'good'); if (r) return; }
       try { if (navigator.share) { await navigator.share({ title: APP.namn, text: T.bjudText(kod), url }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
       try { await navigator.clipboard?.writeText(url); UI.toast(T.kopierad, 'good'); } catch { UI.toast(url, ''); }
     };

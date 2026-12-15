@@ -27,7 +27,6 @@ import * as UIA from './core/ui-app.js';
 import * as K from './core/kompis.js';
 import { T as AT } from './core/apptext.js';
 import { APP } from './core/applage.js';
-import { delaApp } from './core/flerspel.js';   // appen: dela App Store-länken (Kontrolltornet 2026-12-15)
 import { setTextFilter } from './core/pixfont.js';
 import { parodi, parodiCanvas, startDomParodi } from './shops/dator/parodi.js';
 // telefon liggande: egen layout för butiken och bygget (core/mobil.js, css/mobil.css)
@@ -739,8 +738,6 @@ function renderLobby() {
   if (copy) copy.onclick = () => { navigator.clipboard?.writeText(link).then(() => UI.toast($t('Länken är kopierad!'), 'good'), () => {}); };
   const dela = $('#l-dela');
   if (dela) dela.onclick = async () => {
-    // appen: rumskoden i texten och den riktiga App Store-länken som länk (core/flerspel.js delaApp)
-    if (APPLAGE) { const r = await delaApp(AT.delaText(code)); if (r === 'kopierad') UI.toast(AT.kopierad, 'good'); if (r) return; }
     try { if (navigator.share) return await navigator.share({ title: APP.namn, text: AT.delaText(code) }); } catch (e) { if (e?.name === 'AbortError') return; }
     navigator.clipboard?.writeText(AT.delaText(code)).then(() => UI.toast(AT.kopierad, 'good'), () => {});
   };

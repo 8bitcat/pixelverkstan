@@ -42,9 +42,3 @@
     - slutspel i webbläsaren i appläget: 95 OK.
     - app-test och parodi.mjs: ALLT GRÖNT.
   - `Marvell` innehöll «Marvel» och heter nu `Marwel`.
-- 2026-12-15 01:30 · **🔗 Dela + Fler spel** (uppdrag från Kontrolltornet till alla 37 appar).
-  - Klienten `js/flerspel8.js` är kopierad oförändrad från appar-8bitcat/klient.
-  - **Fler spel** läser listan från appar.8bitcat.io: våra spel i spelarens land, nyast först, med kampanjkoden. Den inbyggda listan visas direkt och står kvar utan nät.
-  - **Dela** (kompisinbjudan och samarbetsrummet) ger i appen den riktiga App Store-länken apps.apple.com/app/id6846566603, med koden i texten. Webben delar som förut.
-  - **Går ut med 1.2 och inte med självuppdatering.** Grenen `app` innehåller 1.1 (Game Center, nya köp), som kräver den nya binären. En OTA till 1.0 skulle föra över det.
-  - Bevis: `tools/flerspel-test.mjs` är ALLT GRÖNT (31 spel från servern med nät, 13 inbyggda utan nät, delningen ger App Store-länken). app-test är grönt.
