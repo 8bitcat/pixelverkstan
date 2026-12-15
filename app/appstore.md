@@ -58,15 +58,13 @@ Handritad pixelgrafik, ingen reklam och inget konto. Köp i appen om du vill: st
 
 **What's New** (högst 4 000)
 ```
-FRAMTIDEN ÄR HÄR – 2027 till 2036
-• En ny värld: tio år till med delar som inte finns än, nya kundbeställningar (AI-assistent, holorigg, robotserver) och fyra nya konsoler.
-• Robotkollegor: Skruvis T-1, Kassa-K2 och Allt-i-Allo X3 blir aldrig trötta eller sura.
-• Samlingen: hitta tolv prototyper. Hela samlingen tänder Holoskylten i skyltfönstret.
-• Nytt årtionde: 30-talet med sex nya mål och Framtidspokalen.
-• Nya kläder till avataren: VR-visir, neonjacka och antenn.
-• Game Center: 16 prestationer och tre topplistor.
-• Åtta nya händelser, nya konkurrenter och nya dagliga uppdrag.
-• Nya köp om du vill: Framtidspaketet, Robotpaketet och Välkomstpaketet.
+TOLV UTMANINGAR – och spelet på 15 språk
+• Utmaningarna: tolv banor från 1983 till 2027 med egna mål och tidsgränser. Brons, silver eller guld, och tre stjärnor på varje.
+• Legenderna: Lödar-Lena, Kassa-Kalle och Doktor Diod kan anställas i alla dina spel när du samlat tillräckligt med stjärnor.
+• Mästarpokalen: alla tolv medaljer ställer pokalen i skyltfönstret i alla dina butiker.
+• Ny avatarklädsel: lagerkrans och guldjacka.
+• Game Center: fem nya prestationer och topplistan Utmaningsstjärnor.
+• Nu på 15 språk.
 ```
 
 **Keywords** (högst 100, kommatecken utan mellanslag – orden i namn och undertitel söks ändå)

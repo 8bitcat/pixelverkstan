@@ -60,15 +60,13 @@ Hand-drawn pixel art, no ads and no account needed. Optional purchases: starting
 
 **What's New** (max 4,000)
 ```
-THE FUTURE IS HERE – 2027 to 2036
-• A new world: ten more years with parts that don't exist yet, new customer orders (AI assistant, holo rig, robot server) and four new consoles.
-• Robot colleagues: Skruvis T-1, Kassa-K2 and Allt-i-Allo X3 never get tired or grumpy.
-• The collection: find twelve prototypes. The full set lights up the Holo Sign in your shop window.
-• A new decade: the 2030s with six new goals and the Future Trophy.
-• New avatar gear: VR visor, neon jacket and antenna.
-• Game Center: 16 achievements and three leaderboards.
-• Eight new events, new rivals and new daily missions.
-• New optional purchases: the Future Pack, the Robot Pack and the Welcome Pack.
+TWELVE CHALLENGES – and the game in 15 languages
+• Challenges: twelve stages from 1983 to 2027, each with its own goals and time limits. Bronze, silver or gold, and three stars on each.
+• Legends: Lödar-Lena, Kassa-Kalle and Doktor Diod can be hired in all your games once you have collected enough stars.
+• The Master Trophy: all twelve medals put the trophy in the window of every store you run.
+• New avatar gear: laurel wreath and gold jacket.
+• Game Center: five new achievements and the Challenge Stars leaderboard.
+• Now in 15 languages.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
