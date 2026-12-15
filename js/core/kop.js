@@ -218,3 +218,21 @@ export function startKop() {
   try { P.addListener?.('transactionUpdated', (tx) => { if (bokfor(tx)) Matt.h('kop'); }); } catch { /* äldre */ }
   setTimeout(() => { aterstall({ tyst: true }).catch(() => {}); }, 3000);
 }
+
+// Framhävda köp (1.2, bonus 13): ett tryck på köpet på appens sida i App Store öppnar spelet. Game Center-pluginen tar
+// emot Apples PurchaseIntent (native-purchases gör det inte, APPLE-FEL C) och oppna(id) startar köpet som om spelaren
+// tryckt i Extra (core/ui-app.js). I 1.0/1.1-binären saknas promoted(), och då händer ingenting.
+export function startFramhavda(oppna) {
+  let GC = null;
+  try { GC = window.__gcTest || window.Capacitor?.Plugins?.GameCenter || null; } catch { /* ingen plugin */ }
+  if (!GC?.promoted) return false;
+  const kor = (pid) => {
+    const prod = PRODUKTER.find((p) => p.sku === pid);
+    if (!prod || upptagen) return;
+    Matt.h('framhavt_kop');
+    oppna(prod.id);
+  };
+  try { GC.addListener?.('promoted', (d) => kor(d?.productId)); } catch { /* ok */ }
+  GC.promoted().then((r) => kor(r?.productId)).catch(() => {});
+  return true;
+}

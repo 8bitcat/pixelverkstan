@@ -1,6 +1,7 @@
 import Foundation
 import UIKit
 import GameKit
+import StoreKit
 import Capacitor
 
 // Game Center för Computer Store Tycoon 1.1 (kopia av Imperiums, bonusregel 12, Carl 2026-12-14). Ett eget Capacitor-plugin, eftersom inget färdigt finns
@@ -11,6 +12,11 @@ import Capacitor
 //                                                         annars Game Center-panelen
 //   topplista            submitScore({ leaderboardId, score })
 //   prestation           reportAchievement({ id, percent })   (banner när den blir klar)
+//   framhävt köp         promoted()                     → { productId } om spelet öppnades från ett köp på App Store-sidan,
+//                                                         sedan händelsen "promoted" { productId } (1.2)
+// Framhävda köp: ett tryck på köpet på appens sida i App Store öppnar spelet med ett PurchaseIntent (iOS 16.4+).
+// @capgo/native-purchases lyssnar inte på dem (avslag 2.1, APPLE-FEL C), så den här pluginen gör det. Köpet görs sedan
+// av spelet med native-purchases (js/core/kop.js startFramhavda), som vanligt. Förlaga: School Tycoon a538a09.
 // Spelet väntar aldrig på Game Center: alla anrop svarar direkt eller när GameKit svarat, och fel blir { ok: false }.
 @objc(GameCenterPlugin)
 public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControllerDelegate {
@@ -21,7 +27,37 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
         CAPPluginMethod(name: "show", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "submitScore", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "reportAchievement", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "promoted", returnType: CAPPluginReturnPromise),
     ]
+
+    // framhävda köp: id som väntar på att spelet tar emot dem (bara huvudtråden)
+    private var framhavda: [String] = []
+    private var spelarLyssnar = false
+
+    override public func load() {
+        if #available(iOS 16.4, *) {
+            Task.detached { [weak self] in
+                for await intent in PurchaseIntent.intents {
+                    let id = intent.product.id
+                    await MainActor.run {
+                        guard let self = self else { return }
+                        if self.spelarLyssnar { self.notifyListeners("promoted", data: ["productId": id]) }
+                        else { self.framhavda.append(id) }
+                    }
+                }
+            }
+        }
+    }
+
+    // spelet är redo: ger köpet som väntar (om något) och skickar senare köp som händelsen "promoted"
+    @objc func promoted(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            self.spelarLyssnar = true
+            let id = self.framhavda.last
+            self.framhavda = []
+            if let id = id { call.resolve(["productId": id]) } else { call.resolve([:]) }
+        }
+    }
 
     // Apples inloggningsruta sparas här och visas bara när spelaren själv trycker på GAME CENTER
     private var inloggningsVy: UIViewController?

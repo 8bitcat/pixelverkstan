@@ -7,6 +7,7 @@
 //   4. «Återställ köp» i en ny webbläsare: engångsköpen kommer tillbaka (Supporter → guldskylten i fönstret)
 //   5. statistiken får händelsen kop
 //   6. webben utan lås: allt upplåst, ingen 💎-knapp, inga låsta startår
+//   7. framhävt köp (1.2): spelet öppnas från köpet på App Store-sidan → Extra på köpet och köpet startas direkt
 //   node tools/kop-test.mjs [bas=http://127.0.0.1:8786]
 import { createRequire } from 'module';
 import fs from 'fs';
@@ -161,6 +162,23 @@ const kopKnapp = async (page, id) => { await page.click(`[data-kop="${id}"]`); a
   ok(await page.$('[data-h="extra"]') === null, 'webben: ingen 💎-knapp i HUD:en');
   ok(await page.evaluate(() => !PV.game.fit.items.skruvdragare && (PV.game.budbilMul || 1) === 1), 'webben: inga köpta saker i spelet');
   ok(!page.fel.length, 'inga sidfel' + (page.fel.length ? ': ' + page.fel.join(' | ') : ''));
+  await ctx.close();
+}
+
+// ---------- 7. framhävt köp från App Store-sidan (Game Center-pluginens promoted(), core/kop.js startFramhavda) ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  await ctx.addInitScript(lasLage, []);
+  await ctx.addInitScript(() => { window.__gcTest = { promoted: async () => ({ productId: 'io.eightbitcat.computerstoretycoon.proffsverkstad' }), addListener: () => ({ remove() {} }) }; });
+  const page = await ctx.newPage(); const sidfel = []; page.on('pageerror', (e) => sidfel.push(e.message));
+  await page.route('https://**/*', (r) => r.fulfill({ status: 503, body: '{}' }));
+  await page.goto(`${BAS}/index.html?applage=app`);
+  await page.waitForFunction(() => (window.__kopt || []).length > 0, null, { timeout: 20000 }).catch(() => {});
+  const kopt = await page.evaluate(() => window.__kopt || []);
+  ok(kopt.length === 1 && /proffsverkstad$/.test(kopt[0]), `framhävt köp startar köpet direkt: ${kopt.join(', ') || 'inget köp'}`);
+  ok(await page.$('.extra-dlg [data-rad="proffsverkstad"]') !== null, 'framhävt köp öppnar Extra på Proffsverkstaden');
+  await page.screenshot({ path: path.join(OUT, 'kop-framhavt-844x390.png') });
+  ok(!sidfel.length, `framhävt köp: inga sidfel (${sidfel.join(' | ')})`);
   await ctx.close();
 }
 

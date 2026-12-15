@@ -45,6 +45,8 @@ export function init(a) {
   // ett låst startår (core/karriar.js) öppnar Extra med «Alla startår» markerad
   KA.setOnLastStartar(() => { if (!KOP.medLas()) return false; UI.closeModal(); openExtra('allastartar'); return true; });
   KOP.vidKop(() => { if (document.body.dataset.screen === 'menu' && APPLAGE) renderStart(); });
+  // framhävt köp från App Store-sidan: Extra öppnas på köpet och köpet startas direkt (samma väg som knappen)
+  KOP.startFramhavda(async (id) => { const dlg = await openExtra(id); dlg?.querySelector(`[data-kop="${id}"]`)?.click(); });
   // ett verktyg som inte kommit än (🏪 Butiken → Verkstad) går att låsa upp med Proffsverkstaden
   UI.appKrok.verktygLas = (it) => (KOP.medLas() && KOP.PROFFS_PRYLAR.includes(it.id) && !KOP.kopt('proffsverkstad')
     ? `<button class="btn btn-small btn-gold" data-appkop="proffsverkstad">${esc(T.lastVerktyg(it.year))}</button>` : '');

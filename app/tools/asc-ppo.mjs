@@ -1,7 +1,8 @@
 // Computer Store Tycoon: test av produktsidan (Product Page Optimization, bonus 13) och framhävda köp i App Store Connect
 // (2026-12-15, kopia av school-tycoon/app/tools/asc-ppo.mjs).
 //   node app/tools/asc-ppo.mjs lage       testen, varianterna med språk och bilder, framhävda köp och inskicken
-//   node app/tools/asc-ppo.mjs kop        bild (app/iap/<köp>.jpg → 1024×1024 PNG) + framhävt köp för Alla startår,
+//   node app/tools/asc-ppo.mjs kopbort    stänger av framhävda köp som inte är inskickade
+//   node app/tools/asc-ppo.mjs kop        BARA med ett bygge som hanterar PurchaseIntent (1.2): bild (app/iap/<köp>.jpg → 1024×1024 PNG) + framhävt köp för Alla startår,
 //                                         Proffsverkstaden och Startkapital liten
 //   node app/tools/asc-ppo.mjs skapa      testet med varianterna A och B, en-US + sv. Bilderna är app/store/skarmbilder/<språk>/:
 //                                         de vanliga iphone-N/ipad-N och PPO-scenerna ppo-<enhet>-<id>.png
@@ -100,6 +101,16 @@ const testen = () => alla(`/v1/apps/${APP}/appStoreVersionExperimentsV2?limit=50
 const behandlingar = (id) => alla(`/v2/appStoreVersionExperiments/${id}/appStoreVersionExperimentTreatments?limit=50`);
 const lokaler = (id) => alla(`/v1/appStoreVersionExperimentTreatments/${id}/appStoreVersionExperimentTreatmentLocalizations?limit=50`);
 
+// framhävda köp kräver att bygget tar emot StoreKits PurchaseIntent (APPLE-FEL C, School Tycoon a538a09). Det gör
+// först 1.2, så `kop` körs med 1.2:s inskick. `kopbort` stänger av framhävda köp som inte är inskickade.
+if (cmd === 'kopbort') {
+  for (const x of await alla(`/v1/apps/${APP}/promotedPurchases?limit=50`)) {
+    if (x.attributes.state !== 'PREPARE_FOR_SUBMISSION') { console.log(`- ${x.id} ${x.attributes.state}: rörs inte`); continue; }
+    // med bild går det inte att ta bort (409), så det stängs av; `kop` slår på det igen med 1.2
+    await call('PATCH', `/v1/promotedPurchases/${x.id}`, { data: { type: 'promotedPurchases', id: x.id, attributes: { enabled: false } } }); console.log(`✓ avstängt ${x.id}`);
+  }
+}
+
 if (cmd === 'kopbild') { for (const v of KOP) console.log(await kopPng(v)); }
 
 if (cmd === 'lage') {
@@ -168,8 +179,9 @@ if (cmd === 'skapa') {
         const gamla = await alla(`/v1/appScreenshotSets/${set.id}/appScreenshots`);
         // Apple fyller en ny variant med dagens skärmbilder (samma filnamn som våra), så varken antal eller namn
         // säger något: jämför md5 (sourceFileChecksum) med våra filer
-        const md5 = (f) => crypto.createHash('md5').update(fs.readFileSync(path.join(mapp, f))).digest('hex');
-        const namn = gamla.map((g) => g.attributes.sourceFileChecksum).sort().join(','), vara = filer.map(md5).sort().join(',');
+        // (i ordning: variant B har samma bilder som dagens sida, bara i en annan ordning)
+        const md5 = (f) => crypto.createHash('md5').update(fs.readFileSync(f)).digest('hex');
+        const namn = gamla.map((g) => g.attributes.sourceFileChecksum).join(','), vara = filer.map(md5).join(',');
         if (namn === vara && !process.argv.includes('--om')) { console.log(`  ✓ ${v} ${loc} ${B.typ}: ${gamla.length} bilder finns`); continue; }
         for (const g of gamla) await call('DELETE', `/v1/appScreenshots/${g.id}`);
         for (const f of filer) await laddaUpp('appScreenshots', { appScreenshotSet: rel('appScreenshotSets', set.id) }, f);
