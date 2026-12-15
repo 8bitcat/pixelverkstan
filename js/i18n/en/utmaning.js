@@ -62,4 +62,12 @@ export default {
   // dagliga uppdrag
   "Klara en utmaning": "Beat a challenge",
   "Ta tre stjärnor på en utmaning": "Get three stars on a challenge",
+  // köpen (core/apptext.js, E4)
+  "Utmaningspaketet": "Challenge Pack",
+  "Alla tolv utmaningar öppna direkt, och 20 % längre tid på varje utmaning.": "All twelve challenges open right away, and 20% more time on every challenge.",
+  "Legendpaketet": "Legend Pack",
+  "Lödar-Lena, Kassa-Kalle och Doktor Diod kan anställas direkt i alla spel, och legenderna kostar 30 % mindre i lön.": "Lödar-Lena, Kassa-Kalle and Doktor Diod can be hired right away in every game, and the legends cost 30% less in wages.",
+  // utseendet (core/avatar.js, E3)
+  "Lager\u00adkrans": "Laurel\u00adwreath",
+  "Guld\u00adjacka": "Gold\u00adjacket",
 };

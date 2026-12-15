@@ -8,7 +8,9 @@ import {
 } from './people.js';
 import { openModal, closeModal, toast, esc } from './ui.js';
 import { har as kopHar } from './kop.js';
-import { kosmetikOppen } from './framtid.js';
+import { kosmetikOppen as framtidOppen } from './framtid.js';
+import { kosmetikOppen as utmaningOppen } from './utmaning.js';
+const kosmetikOppen = (id) => framtidOppen(id) && utmaningOppen(id);   // Framtidens och Utmaningarnas kosmetik
 import { $t } from './i18n.js';
 import { rensaNamn, fultNamn } from './namnfilter.js';
 
@@ -218,9 +220,9 @@ const TABS = [
 
 const LBL = {
   style: { short: $t('Kort'), side: 'Sidbena', long: $t('Långt'), ponytail: $t('Häst\u00adsvans'), bun: 'Knut', curly: 'Lockigt', afro: 'Afro', spiky: 'Taggigt', bald: 'Flint', mohawk: 'Tuppkam', bob: 'Page', buzz: 'Snaggat', braids: $t('Flätor'), pigtails: 'Tofsar', wavy: $t('Vågigt') },
-  top: { tee: 'T-shirt', stripes: 'Randig', hoodie: $t('Huv\u00adtröja'), jacket: 'Jacka', sweater: $t('Tröja'), shirt: 'Skjorta', neon: $t('Neon\u00adjacka') },
+  top: { tee: 'T-shirt', stripes: 'Randig', hoodie: $t('Huv\u00adtröja'), jacket: 'Jacka', sweater: $t('Tröja'), shirt: 'Skjorta', neon: $t('Neon\u00adjacka'), guldjacka: $t('Guld\u00adjacka') },
   bottom: { jeans: 'Jeans', pants: 'Byxor', shorts: 'Shorts', skirt: 'Kjol', dress: $t('Klän\u00adning') },
-  hat: { null: $t('Ingen'), cap: 'Keps', beanie: $t('Mössa'), headband: $t('Hårband'), bow: 'Rosett', crown: 'Krona', antenn: 'Antenn' },
+  hat: { null: $t('Ingen'), cap: 'Keps', beanie: $t('Mössa'), headband: $t('Hårband'), bow: 'Rosett', crown: 'Krona', antenn: 'Antenn', lagerkrans: $t('Lager\u00adkrans') },
   glasses: { false: $t('Inga'), square: 'Fyr\u00adkantiga', round: 'Runda', sun: $t('Sol\u00adglasögon'), visir: 'VR-visir' },
   beard: { false: $t('Inget'), full: $t('Hel\u00adskägg'), mustache: 'Mus\u00adtasch', stubble: 'Stubb', goatee: $t('Pip\u00adskägg') },
   blush: { false: 'Utan', true: 'Rosiga' },

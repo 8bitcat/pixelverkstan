@@ -19,10 +19,11 @@ export const BAG_COLORS = ['#2f3440', '#c9323a', '#3a7bd5', '#46a35a', '#e0a02a'
 
 // Alla giltiga värden (även sådana som bara avatarer använder – kunder slumpas aldrig fram dem)
 export const HAIR_STYLES = ['short', 'side', 'long', 'ponytail', 'bun', 'curly', 'afro', 'spiky', 'bald', 'mohawk', 'bob', 'buzz', 'braids', 'pigtails', 'wavy'];
+// lagerkrans och guldjacka: Utmaningarnas kosmetik (core/utmaning.js KOSMETIK, 1.2)
 // neon, visir och antenn: Framtidens kosmetik (core/framtid.js KOSMETIK) – låses upp av samlingen i avatarredigeraren
-export const TOP_TYPES = ['tee', 'stripes', 'hoodie', 'jacket', 'sweater', 'shirt', 'neon'];
+export const TOP_TYPES = ['tee', 'stripes', 'hoodie', 'jacket', 'sweater', 'shirt', 'neon', 'guldjacka'];
 export const BOTTOM_TYPES = ['jeans', 'pants', 'shorts', 'skirt', 'dress'];
-export const HAT_TYPES = [null, 'cap', 'beanie', 'headband', 'bow', 'crown', 'antenn'];
+export const HAT_TYPES = [null, 'cap', 'beanie', 'headband', 'bow', 'crown', 'antenn', 'lagerkrans'];
 export const GLASSES_TYPES = [false, 'square', 'round', 'sun', 'visir'];
 export const BEARD_TYPES = [false, 'full', 'mustache', 'stubble', 'goatee'];
 export const BAG_TYPES = [null, 'backpack', 'shoulder'];
@@ -121,7 +122,8 @@ function render(L0, dir, frame) {
   const dress = L.bottom === 'dress', skirted = L.bottom === 'skirt' || dress;
   const skirtLen = (K ? 3 : 5) + (dress ? 1 : 0), bareFrom = dress && !K ? 4 : 3;
   const skin = ramp(toInt(L.skin, 0xeabf98)), hair = ramp(toInt(L.hair, 0x3b2619));
-  const shirt = ramp(toInt(L.shirt, 0x3a7bd5)), acc = ramp(toInt(L.accent, 0xf4f1ea));
+  const guld = L.top === 'guldjacka';   // guldjackan: alltid guld, detaljfärgen blir medaljbandet
+  const shirt = ramp(guld ? 0xd8a630 : toInt(L.shirt, 0x3a7bd5)), acc = ramp(guld ? 0xf6e7a0 : toInt(L.accent, 0xf4f1ea));
   const pants = ramp(toInt(dress ? L.shirt : L.pants, dress ? 0x3a7bd5 : 0x2d3a5c)), shoe = ramp(toInt(L.shoes, 0x1c1c1c));
   const capc = ramp(toInt(L.cap, 0xc9323a)), bagc = ramp(toInt(L.bagColor, 0x2f3440));
   const sole = (toInt(L.shoes, 0) === 0xf2f2f2 || L.bottom === 'shorts') ? 0xd9d6cc : 0xe9e6dc;
@@ -137,7 +139,7 @@ function render(L0, dir, frame) {
   const tw = L.build, lw = K ? 3 : 4;
   const eyeRow = headTop + (K ? 6 : 7);
   const armLen = K ? 5 : 8;
-  const longSleeve = L.top === 'hoodie' || L.top === 'jacket' || L.top === 'sweater' || L.top === 'neon';
+  const longSleeve = L.top === 'hoodie' || L.top === 'jacket' || L.top === 'sweater' || L.top === 'neon' || L.top === 'guldjacka';
   const glow = ramp(toInt(L.accent, 0x3fd0e0));   // visir, neonkanter och robotens bröstlampa lyser i detaljfärgen
 
   if (!side) {
@@ -222,6 +224,10 @@ function render(L0, dir, frame) {
       if (!back) { rect(11, ty0, 1, ty1 - ty0, glow.hi); put(12, ty0 + 2, glow.base); put(12, ty0 + 4, glow.base); } else rect(11, ty0 + 2, 2, ty1 - ty0 - 4, glow.base);
     }
     if (L.robot && !back) { rect(11, ty0 + 3, 2, 2, glow.hi); put(11, ty0 + 3, 0xffffff); rect(10, ty0 + 6, 4, 1, mix(shirt.lo, 0x000000, 0.3)); }   // robotens bröstlampa och panel
+    if (L.top === 'guldjacka') {   // guldjackan: ljus dragkedja och en medalj med rött band på bröstet
+      if (!back) { rect(11, ty0, 2, ty1 - ty0, acc.base); put(11, ty0 + 1, acc.hi); put(9, ty0 + 1, 0xc0392b); put(10, ty0 + 1, 0x24508e); put(9, ty0 + 2, 0xf6d03f); put(10, ty0 + 2, 0xc48a1c); put(9, ty0 + 3, 0xc48a1c); }
+      else rect(12 - tw + 1, ty0, tw * 2 - 2, 1, acc.base);
+    }
     if (L.top === 'jacket' && !back) {
       rect(11, ty0, 2, ty1 - ty0, acc.base); put(11, ty0 + 1, acc.hi);
       put(10, ty0, shirt.hi); put(13, ty0, shirt.hi); put(10, ty0 + 1, shirt.lo); put(13, ty0 + 1, shirt.lo);
@@ -459,6 +465,11 @@ function render(L0, dir, frame) {
       rect(bx, by, 5, 1, capc.base); put(bx, by, capc.hi); put(bx + 2, by, capc.dk); put(bx + 4, by, capc.lo);
       put(bx, by + 1, capc.lo); put(bx + 1, by + 1, capc.lo); put(bx + 3, by + 1, capc.lo); put(bx + 4, by + 1, capc.dk);
     }
+    if (L.hat === 'lagerkrans') {   // lagerkrans: gröna blad runt huvudet, två guldbär i pannan (Utmaningarna)
+      const ky = Math.max(2, topAt(12, h0) + 2);
+      for (let x = 7; x <= 16; x++) { const y = ky + (x < 9 || x > 14 ? 1 : 0); put(x, y, (x & 1) ? 0x3a8a3a : 0x6ac25e); if (x % 3 === 0) put(x, y - 1, 0x6ac25e); }
+      if (!back) { put(11, ky + 1, 0xf6d03f); put(12, ky + 1, 0xc48a1c); }
+    }
     if (L.hat === 'antenn') {   // antenn med blinkande topp (robotarna och Framtidens kosmetik)
       const ay = Math.max(6, topAt(12, h0));
       rect(12, ay - 4, 1, 4, 0x8a929c); put(12, ay - 1, 0x5a626c); rect(11, ay - 6, 3, 2, capc.base); put(11, ay - 6, capc.hi); put(13, ay - 5, capc.lo);
@@ -544,6 +555,7 @@ function render(L0, dir, frame) {
     }
     if (L.top === 'hoodie') { rect(8, torsoTop, 3, 3, shirt.lo); put(9, torsoTop, shirt.base); }
     if (L.top === 'jacket') { rect(15, torsoTop, 1, hipTop - torsoTop, acc.base); }
+    if (L.top === 'guldjacka') { rect(15, torsoTop, 1, hipTop - torsoTop, acc.base); put(14, torsoTop + 2, 0xf6d03f); put(14, torsoTop + 1, 0xc0392b); }
     if (L.top === 'shirt') { rect(13, torsoTop, 3, 1, acc.base); put(15, torsoTop + 1, acc.lo); }
     if (L.apron) { rect(14, torsoTop + 2, 3, legTop + 3 - torsoTop - 2, 0xf2eee4); for (let y = torsoTop + 2; y < legTop + 3; y++) put(14, y, 0xcfc8b8); put(12, torsoTop + 1, 0xf2eee4); put(13, torsoTop + 2, 0xf2eee4); }
     if (L.bag === 'backpack') { rect(10, torsoTop, 1, 5, bagc.dk); }
@@ -628,6 +640,7 @@ function render(L0, dir, frame) {
       put(bx, by + 1, capc.dk); put(bx + 1, by + 1, capc.lo); put(bx + 3, by + 1, capc.lo); put(bx + 4, by + 1, capc.lo);
     }
     if (L.hat === 'antenn') { const ay = Math.max(6, topAt(11, h0)); rect(11, ay - 4, 1, 4, 0x8a929c); rect(10, ay - 6, 3, 2, capc.base); put(10, ay - 6, capc.hi); }
+    if (L.hat === 'lagerkrans') { const ky = Math.max(2, topAt(11, h0) + 2); for (let x = 8; x <= 16; x++) { put(x, ky + (x > 14 ? 1 : 0), (x & 1) ? 0x3a8a3a : 0x6ac25e); if (x % 3 === 0) put(x, ky - 1, 0x6ac25e); } put(15, ky + 1, 0xf6d03f); }
     if (L.hat === 'crown') {
       const cy = Math.max(3, topAt(10, h0));
       rect(9, cy - 1, 7, 2, capc.base); rect(9, cy - 1, 7, 1, capc.hi); put(9, cy, capc.lo);

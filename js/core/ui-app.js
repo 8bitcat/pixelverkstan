@@ -47,6 +47,7 @@ export function init(a) {
   KA.setOnLastStartar(() => { if (!KOP.medLas()) return false; UI.closeModal(); openExtra('allastartar'); return true; });
   KOP.vidKop(() => { if (document.body.dataset.screen === 'menu' && APPLAGE) renderStart(); });
   // framhävt köp från App Store-sidan: Extra öppnas på köpet och köpet startas direkt (samma väg som knappen)
+  UT_LAS.fn = () => { if (!KOP.medLas()) return false; openExtra('utmaningspaket'); return true; };
   KOP.startFramhavda(async (id) => { const dlg = await openExtra(id); dlg?.querySelector(`[data-kop="${id}"]`)?.click(); });
   // ett verktyg som inte kommit än (🏪 Butiken → Verkstad) går att låsa upp med Proffsverkstaden
   UI.appKrok.verktygLas = (it) => (KOP.medLas() && KOP.PROFFS_PRYLAR.includes(it.id) && !KOP.kopt('proffsverkstad')
@@ -86,7 +87,7 @@ export function renderStart() {
     <div class="app-grid">
       ${btn('a-gava', T.gava, streak ? `🔥${streak} · ${gava ? T.gavaKlar : T.gavaTagen}` : gava ? T.gavaKlar : T.gavaTagen, gava ? prick : '')}
       ${btn('a-karriar', T.karriar, T.karriarSub, FR.arNytt('samling') ? `<i class="nytt-marke">${T.nytt}</i>` : '')}
-      ${btn('a-extra', T.extra, T.extraSub, FR.arNytt('kop-framtid') ? `<i class="nytt-marke">${T.nytt}</i>` : '')}
+      ${btn('a-extra', T.extra, T.extraSub, FR.arNytt('kop-framtid') || UT.arNytt('kop-utmaning') ? `<i class="nytt-marke">${T.nytt}</i>` : '')}
       ${btn('a-kompisar', T.kompisar, spelarNu ? T.kompisarSpelar(spelarNu) : T.kompisarSub, spelarNu ? '<i class="tile-prick gron">●</i>' : '')}
       ${btn('a-inst', T.installningar, T.installningarSub)}
       ${btn('a-fler', T.flerspel, T.flerspelSub)}
@@ -106,11 +107,13 @@ export function renderStart() {
   if (K.minKod() && Date.now() - kompisT > 60000) { kompisT = Date.now(); K.kompisar().then((l) => { const fore = kompisCache.filter((k) => k.spelarNu).length; kompisCache = l; if (l.filter((k) => k.spelarNu).length !== fore && document.body.dataset.screen === 'menu') renderStart(); }).catch(() => {}); }
 }
 let kompisCache = [], kompisT = 0;
+export const UT_LAS = { fn: null };   // ett låst utmaningskort öppnar Extra på Utmaningspaketet (main.js utmApi.lastKop)
+export const oppnaUtmaningKop = () => UT_LAS.fn?.() === true;
 
 // HUD-knapparna i appen (core/ui.js renderHud anropar h.appBtns)
 export function hudBtns() {
   if (!KOP.medLas()) return '';
-  return `<button class="btn" data-h="extra" title="${esc(T.extraSub)}">💎${FR.arNytt('kop-framtid') ? '<i class="kar-prick"></i>' : ''}</button>`;
+  return `<button class="btn" data-h="extra" title="${esc(T.extraSub)}">💎${FR.arNytt('kop-framtid') || UT.arNytt('kop-utmaning') ? '<i class="kar-prick"></i>' : ''}</button>`;
 }
 
 // ---------- 💎 Extra ----------
@@ -118,12 +121,14 @@ export async function openExtra(markera = null, { onBack = null } = {}) {
   const g = api?.game?.(), mirror = !!g?.mirror;
   const nyttKop = FR.arNytt('kop-framtid');   // NYTT-märket på 1.1:s köp, tills Extra öppnats en gång
   FR.settNytt('kop-framtid');
+  const nyttKop2 = UT.arNytt('kop-utmaning');   // 1.2:s köp
+  UT.settNytt('kop-utmaning');
   const rad = (p) => {
     const ager = !KOP.forbruk(p) && KOP.kopt(p.id) && KOP.medLas(), pris = KOP.prisFor(p);
     const belopp = KOP.forbruk(p) ? `<i class="extra-belopp">${g && !mirror ? esc(T.beloppNu(fmt(KOP.belopp(g, p.id)), g.year)) : esc(T.beloppSenare)}</i>` : '';
     return `<div class="extra-rad ${markera === p.id ? 'markerad' : ''} ${ager ? 'agd' : ''}" data-rad="${p.id}">
       <span class="extra-ikon">${p.ikon}</span>
-      <div><b>${esc(p.namn)}${p.ny && nyttKop ? ` <i class="nytt-marke">${T.nytt}</i>` : ''}</b><small>${esc(p.text)}</small>${belopp}</div>
+      <div><b>${esc(p.namn)}${(p.ny && nyttKop) || (p.ny2 && nyttKop2) ? ` <i class="nytt-marke">${T.nytt}</i>` : ''}</b><small>${esc(p.text)}</small>${belopp}</div>
       ${ager ? `<span class="extra-ok">${T.upplast}</span>` : `<button class="btn btn-gold extra-kop" data-kop="${p.id}">${pris ? esc(pris) : KOP.medLas() ? T.hamtarPris : T.ingetPris}</button>`}
     </div>`;
   };

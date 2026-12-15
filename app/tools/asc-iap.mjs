@@ -26,7 +26,11 @@ function jwt() {
   return `${h}.${p}.${sig}`;
 }
 const API = 'https://api.appstoreconnect.apple.com';
-async function call(method, path, body) {
+async function call(method, path, body, forsok = 0) {
+  try { return await call1(method, path, body); }
+  catch (e) { if (e.status !== 429 || forsok >= 8) throw e; const v = 20 + forsok * 20; console.log(`  (429 från Apple, väntar ${v} s)`); await new Promise((r) => setTimeout(r, v * 1000)); return call(method, path, body, forsok + 1); }
+}
+async function call1(method, path, body) {
   const r = await fetch(path.startsWith('http') ? path : API + path, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const txt = await r.text();
   let j = null; try { j = JSON.parse(txt); } catch { /* tomt svar */ }
@@ -57,6 +61,11 @@ const PRODUKTER = [
     sv: ['Framtidspaketet', 'Starta 2027, Holoskylten och tre prototyper.'], en: ['Future Pack', 'Start in 2027, Holo Sign, three prototypes.'] } },
   { namn: 'Robotpaketet', sku: SKU + 'robotpaket', typ: 'NON_CONSUMABLE', pris: 39, bild: 'robotpaket', loc: {
     sv: ['Robotpaketet', 'Byggroboten direkt och billigare robotar.'], en: ['Robot Pack', 'Build robot from day one, cheaper robots.'] } },
+  // 1.2 Utmaningarna (docs/UTMANINGAR.md, E4): 39 kr som de andra paketen
+  { namn: 'Utmaningspaketet', sku: SKU + 'utmaningspaket', typ: 'NON_CONSUMABLE', pris: 39, bild: 'utmaningspaket', loc: {
+    sv: ['Utmaningspaketet', 'Alla tolv utmaningar och 20 % längre tid.'], en: ['Challenge Pack', 'All twelve challenges and 20% more time.'] } },
+  { namn: 'Legendpaketet', sku: SKU + 'legendpaket', typ: 'NON_CONSUMABLE', pris: 39, bild: 'legendpaket', loc: {
+    sv: ['Legendpaketet', 'Alla tre legender direkt och lägre lön.'], en: ['Legend Pack', 'All three legends now, at lower wages.'] } },
   { namn: 'Välkomstpaketet', sku: SKU + 'startpaket', typ: 'NON_CONSUMABLE', pris: 29, bild: 'startpaket', loc: {
     sv: ['Välkomstpaketet', 'Startkapital i början av varje nytt spel.'], en: ['Welcome Pack', 'Starting cash at the start of every game.'] } },
 ];

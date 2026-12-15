@@ -18,6 +18,7 @@ import * as KA from './karriar.js';
 import * as Matt from './matt.js';
 import { $n } from './i18n.js';
 import * as FR from './framtid.js';
+import * as UT from './utmaning.js';
 
 const SKU = APP.bundle + '.';
 export const PRODUKTER = [
@@ -28,6 +29,9 @@ export const PRODUKTER = [
   { id: 'framtidspaket', sku: SKU + 'framtidspaket', ikon: '🛸', typ: 'las', ny: true },
   { id: 'robotpaket', sku: SKU + 'robotpaket', ikon: '🤖', typ: 'las', ny: true },
   { id: 'startpaket', sku: SKU + 'startpaket', ikon: '🎒', typ: 'las', ny: true, bas: 8000 },
+  // 1.2 Utmaningarna (docs/UTMANINGAR.md, E4): 39 kr som Alla startår och Robotpaketet, de gamla köpen är orörda
+  { id: 'utmaningspaket', sku: SKU + 'utmaningspaket', ikon: '🏁', typ: 'las', ny2: true },
+  { id: 'legendpaket', sku: SKU + 'legendpaket', ikon: '⭐', typ: 'las', ny2: true },
   { id: 'startkapital-liten', sku: SKU + 'startkapital.liten', ikon: '💰', typ: 'pengar', bas: 8000 },
   { id: 'startkapital-stor', sku: SKU + 'startkapital.stor', ikon: '🏦', typ: 'pengar', bas: 40000 },
 ].map((p) => ({ ...p, get namn() { return T.produkter[p.id].namn; }, get text() { return T.produkter[p.id].text; } }));
@@ -114,7 +118,10 @@ function ge(game, p) {
   return kr;
 }
 // Alla startår (core/karriar.js): låset följer köpet
-function synkaStartar() { if (medLas()) { KA.laasUppAllaStartar(ager('allastartar')); KA.laasUppFramtiden(ager('framtidspaket')); } }
+function synkaStartar() {
+  if (medLas()) { KA.laasUppAllaStartar(ager('allastartar')); KA.laasUppFramtiden(ager('framtidspaket')); }
+  UT.sattPaket({ utmaning: ager('utmaningspaket'), legend: ager('legendpaket') });   // Utmaningarna (1.2)
+}
 
 // ---------- Apple ----------
 let prisMap = null;

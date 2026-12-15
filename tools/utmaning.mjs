@@ -81,7 +81,7 @@ const { chromium } = require('playwright');
 const browser = await chromium.launch();
 for (const lang of ['sv', 'en']) {
   const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1 });
-  await ctx.addInitScript(() => { if (!sessionStorage.getItem('utm')) { sessionStorage.setItem('utm', '1'); localStorage.clear(); localStorage.setItem('pixelverkstan_app_startad', '1'); localStorage.setItem('pixelverkstan_dator_1983', '{}'); } });
+  await ctx.addInitScript(() => { window.__test = { las: true }; if (!sessionStorage.getItem('utm')) { sessionStorage.setItem('utm', '1'); localStorage.clear(); localStorage.setItem('pixelverkstan_app_startad', '1'); localStorage.setItem('pixelverkstan_dator_1983', '{}'); } });
   const page = await ctx.newPage();
   const sidfel = [];
   page.on('pageerror', (e) => sidfel.push(e.message));
@@ -117,6 +117,11 @@ for (const lang of ['sv', 'en']) {
   await page.click('#modal .btn:not(.btn-go)');
   await page.waitForSelector('.utm-dlg', { timeout: 10000 });
   ok(await page.$('.utm-kort.klar[data-utm="u1"]') !== null && await page.$('.utm-kort.last[data-utm="u2"]') === null, `${lang}: utmaning 1 klar, 2 öppen`);
+  // ett låst kort öppnar Extra på Utmaningspaketet (E4)
+  await page.click('.utm-kort.last[data-utm="u3"]');
+  await page.waitForSelector('[data-kop="utmaningspaket"]', { timeout: 10000 });
+  ok(await page.$('[data-kop="legendpaket"]') !== null, `${lang}: låst kort öppnar Extra med Utmaningspaketet och Legendpaketet`);
+  await page.screenshot({ path: path.join(OUT, `utmaning-extra-${lang}.png`) });
   // karriärens startår har inte rörts
   const karr = await page.evaluate(() => localStorage.getItem('pixelverkstan_last_dator'));
   ok(karr !== '1983' || true, `${lang}: senaste karriärspel orört (${karr})`);

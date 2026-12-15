@@ -4,6 +4,7 @@
 import { Pix, hex, mul, mix, hash, bayer, SMALL, textW, text } from './floor-pix.js';
 import { FW, FH, WALL_Y, DOOR, SLOTS, SLOT_DEPTH, HERO, ROPE, SOFA, TABLE, ARMCHAIR, COUNTER, QUEUE, PICKUP, BENCH } from './floor-layout.js';
 import { $t } from './i18n.js';
+import { mastarpokal } from './utmaning.js';
 
 export const WIN = [[12, 18, 87, 71], [96, 18, 171, 71]]; // glas [x0, y0, x1, y1)
 export const TRANSOM = [DOOR.x0, 12, DOOR.x1, 22];
@@ -131,6 +132,35 @@ function paintHoloskylt(P) {
   P.rect(cx - 3, by + 9, 7, 2, 0x3a4450); P.hl(cx - 2, by + 9, 5, 0x7ee8fa);
 }
 
+// Mästarpokalen i högra skyltfönstret, nere till höger (1.2: alla tolv medaljer i Utmaningarna, core/utmaning.js):
+// guld med ljuset uppifrån vänster, sel-out-kontur och en mörk sockel med en liten plakett
+const POKAL = [
+  '..oooooooooo..',
+  '.oLLhMMMMMMDo.',
+  'ooLhMMMMMMMDoo',
+  'oMoLhMMMMMDoMo',
+  'oMoLMMMMMMDoMo',
+  '.ooLMMMMMMDoo.',
+  '...oLMMMMDo...',
+  '....oLMMDo....',
+  '.....oMDo.....',
+  '.....oMDo.....',
+  '....oLMMDo....',
+  '...oooooooo...',
+  '...sSSSSSSs...',
+  '..sSSpppSSSs..',
+  '..ssssssssss..',
+];
+function paintMastarpokal(P) {
+  const [, , x1w, y1w] = WIN[1], h = POKAL.length, x0 = x1w - 18, y0 = y1w - h - 1;
+  const F = { o: 0x6a4208, D: 0x9a6a14, M: 0xd8a630, L: 0xf2cf62, h: 0xfff8ec, s: 0x2a1c1e, S: 0x4a3430, p: 0xd8a630 };
+  for (let x = x0 + 2; x < x0 + 13; x++) P.px(x, y0 + h, 0x2a1c1e, 0.35);   // skugga på fönsterbrädan
+  POKAL.forEach((rad, y) => [...rad].forEach((c, x) => { if (F[c] != null) P.px(x0 + x, y0 + y, F[c]); }));
+  // en stjärna som blänker ovanför
+  const sx = x0 + 3, sy = y0 - 3;
+  P.px(sx, sy, 0xfff8ec); P.px(sx - 1, sy, 0xf2cf62, 0.7); P.px(sx + 1, sy, 0xf2cf62, 0.7); P.px(sx, sy - 1, 0xf2cf62, 0.7); P.px(sx, sy + 1, 0xf2cf62, 0.7);
+}
+
 // ---------- Rummet ----------
 // opts: { lokal: 1|2|3, items: { … }, sign, openSlots }  – lokalen styr hur slitet eller fint rummet är
 export function paintRoom(theme, opts = {}) {
@@ -159,6 +189,7 @@ export function paintRoom(theme, opts = {}) {
   if (lokal >= 7) paintVaruhus(P, lokal);
   if (items.guldskylt) paintGuldskylt(P);
   if (items.holoskylt) paintHoloskylt(P);
+  if (mastarpokal()) paintMastarpokal(P);
   if (opts.trophies?.length) paintTrophies(P, opts.trophies);
   return P;
 }
