@@ -58,6 +58,12 @@ export const PRESTATIONER = [
   A('legend', 'Legend', 100, ['Legendarisk butik', 'Bli en legend när tiden är slut.'], ['Legendary Store', 'Become a legend when time runs out.']),
   A('miljonar', 'Miljonär', 40, ['Miljonären', 'Ha en miljon kronor i kassan.'], ['The Millionaire', 'Have a million kronor in the till.']),
   A('svit_7', 'En vecka i rad', 20, ['En vecka i rad', 'Öppna butiken sju dagar i rad.'], ['A Week in a Row', 'Open the store seven days in a row.']),
+  // 1.2 Utmaningarna (docs/UTMANINGAR.md, E5)
+  A('utm_forsta', 'Första utmaningen', 20, ['Första utmaningen', 'Klara din första utmaning.'], ['First Challenge', 'Beat your first challenge.']),
+  A('utm_guld', 'Guldmedalj', 20, ['Guldmedaljen', 'Ta tre stjärnor på en utmaning.'], ['Gold Medal', 'Get three stars on a challenge.']),
+  A('utm_alla', 'Alla utmaningar', 80, ['Mästaren', 'Klara alla tolv utmaningar.'], ['The Master', 'Beat all twelve challenges.']),
+  A('utm_36', '36 stjärnor', 80, ['Alla stjärnor', 'Ta alla 36 stjärnor i Utmaningarna.'], ['Every Star', 'Get all 36 stars in the challenges.']),
+  A('utm_legend', 'Legend anställd', 30, ['En legend i butiken', 'Anställ en av legenderna.'], ['A Legend on Staff', 'Hire one of the legends.']),
 ];
 
 // ---------- topplistorna: [namn, ändelse (många), ändelse (en)] ----------
@@ -65,6 +71,7 @@ export const TOPPLISTOR = [
   { id: 'cst.lb.intjanat', ref: 'Mest intjänat (kr)', text: { sv: ['Mest intjänat', ' kr', ' kr'], en: ['Most Earned', ' kr', ' kr'] } },
   { id: 'cst.lb.kunder', ref: 'Flest kunder', text: { sv: ['Flest kunder', ' kunder', ' kund'], en: ['Most Customers', ' customers', ' customer'] } },
   { id: 'cst.lb.artal', ref: 'Längst i tiden (år)', text: { sv: ['Längst i tiden', undefined, undefined], en: ['Furthest in Time', undefined, undefined] } },
+  { id: 'cst.lb.utmaning', ref: 'Utmaningsstjärnor', text: { sv: ['Utmaningsstjärnor', ' stjärnor', ' stjärna'], en: ['Challenge Stars', ' stars', ' star'] } },
 ];
 
 // kontroller: alla språk, inga emojier, högst 100 poäng var och 1000 totalt

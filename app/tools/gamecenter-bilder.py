@@ -12,7 +12,7 @@ GUL, VIT, ROD, GRON, BLA, BRUN, GRA, LILA, HUD = (255, 214, 90), (240, 240, 232)
 
 SIFFROR = {
     '0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'], '2': ['111', '001', '111', '100', '111'],
-    '3': ['111', '001', '111', '001', '111'], '6': ['111', '100', '111', '101', '111'], '7': ['111', '001', '010', '010', '010'],
+    '3': ['111', '001', '111', '001', '111'], '4': ['101', '101', '111', '001', '001'], '6': ['111', '100', '111', '101', '111'], '7': ['111', '001', '010', '010', '010'],
 }
 
 
@@ -205,6 +205,55 @@ def _(d):
     ruta(d, 7, 7, 18, 4, ROD)
     ruta(d, 10, 5, 2, 4, GRA); ruta(d, 20, 5, 2, 4, GRA)
     tal(d, '7', 15, 15, (30, 30, 40))
+
+
+
+# ---- 1.2 Utmaningarna (docs/UTMANINGAR.md, E5) ----
+def flagga(d, x=8, y=5):
+    ruta(d, x, y, 1, 21, GRA)                                     # stången
+    for r in range(4):
+        for k in range(6):
+            ruta(d, x + 1 + k * 2, y + r * 2, 2, 2, VIT if (r + k) % 2 == 0 else (30, 30, 40))
+
+
+def medalj(d, cx, cy, f=GUL):
+    ruta(d, cx - 4, cy - 10, 3, 6, ROD); ruta(d, cx + 1, cy - 10, 3, 6, BLA)   # bandet
+    ruta(d, cx - 3, cy - 4, 7, 7, f); ruta(d, cx - 4, cy - 3, 9, 5, f)
+    ruta(d, cx - 2, cy - 3, 2, 2, VIT)
+
+
+@bild('utm_forsta')
+def _(d):
+    flagga(d)
+    ruta(d, 6, 25, 20, 2, BRUN)
+
+
+@bild('utm_guld')
+def _(d):
+    medalj(d, 16, 17, GUL)
+    stjarna(d, 8, 24, CYAN); stjarna(d, 24, 24, CYAN)
+
+
+@bild('utm_alla')
+def _(d):
+    for i, f in enumerate([(205, 127, 50), (192, 200, 210), GUL] * 4):
+        x, y = 6 + (i % 4) * 6, 6 + (i // 4) * 7
+        ruta(d, x, y, 4, 4, f); ruta(d, x + 1, y + 1, 1, 1, VIT)
+    ruta(d, 6, 26, 21, 1, GUL)
+
+
+@bild('utm_36')
+def _(d):
+    stjarna(d, 9, 10, GUL); stjarna(d, 22, 10, GUL); stjarna(d, 16, 16, GUL)
+    tal(d, '36', 12, 23, CYAN)
+
+
+@bild('utm_legend')
+def _(d):
+    gubbe(d, 13, 9, GUL)
+    ruta(d, 13, 8, 6, 1, GRON); ruta(d, 12, 9, 1, 1, GRON); ruta(d, 19, 9, 1, 1, GRON)   # lagerkransen
+    stjarna(d, 8, 8, CYAN); stjarna(d, 24, 8, CYAN)
+    ruta(d, 8, 23, 16, 2, BRUN)
 
 
 def main():

@@ -4,11 +4,12 @@
 //   computerstoretycoon://rum/<KOD4>      gå med i kompisens rum (samarbetsläget via pixelverkstan.8bitcat.io)
 //   computerstoretycoon://gava            dagens belöning      ://spela  fortsätt i butiken     ://extra  köpen
 //   computerstoretycoon://kompisar        kompislistan         ://karriar  Karriären            ://flerspel
+//   computerstoretycoon://utmaningar      Utmaningarna (1.2, notisen 105 och serverpushen)
 // Capacitors App-tillägg: 'appUrlOpen' när appen redan kör, getLaunchUrl() när länken startade den. På webben gör
 // ?lank=rum/ABCD (eller ?kompis=KOD6) samma sak; ?rum=ABCD tar main.js som förut. Notiser bär { lank } (notiser.js).
 import { kodUrLank } from './kompis.js';
 
-export const MAL = ['kompis', 'rum', 'gava', 'spela', 'extra', 'kompisar', 'karriar', 'flerspel', 'installningar'];
+export const MAL = ['kompis', 'rum', 'gava', 'spela', 'extra', 'kompisar', 'karriar', 'flerspel', 'installningar', 'utmaningar'];
 // url → { mal, kod } eller null
 export function tolka(url) {
   const s = String(url || '').trim();

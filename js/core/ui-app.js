@@ -330,6 +330,7 @@ export function oppnaDjup(t) {
   if (mal === 'installningar') return openInstallningar();
   if (mal === 'gava') return api.oppnaGava();
   if (mal === 'karriar') return api.oppnaKarriar();
+  if (mal === 'utmaningar') return api.oppnaUtmaningar?.();
   if (mal === 'spela') { if (!api.game()) api.fortsatt(); }
 }
 

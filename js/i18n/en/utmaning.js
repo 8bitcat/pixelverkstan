@@ -70,4 +70,7 @@ export default {
   // utseendet (core/avatar.js, E3)
   "Lager\u00adkrans": "Laurel\u00adwreath",
   "Guld\u00adjacka": "Gold\u00adjacket",
+  // notisen (core/notiser.js, E6)
+  "🏁 Nya utmaningar!": "🏁 New challenges!",
+  "Tolv banor från 1983 till 2027, medaljer på tid och tre legender att anställa.": "Twelve stages from 1983 to 2027, medals against the clock and three legends to hire.",
 };

@@ -7,6 +7,7 @@
 //   • Webben och testerna: inget plugin → ingenting händer (testerna kan sätta window.__gcTest).
 import { PROTOTYPER, protAntal, arRobot } from './framtid.js';
 import { streakBasta } from './karriar.js';
+import { medaljer, totalStjarnor, UTMANINGAR, basta } from './utmaning.js';
 
 const native = () => { try { return !!window.Capacitor?.isNativePlatform?.(); } catch { return false; } };
 const GC = () => (typeof window === 'undefined' ? null : (native() ? window.Capacitor?.Plugins?.GameCenter || null : null) || window.__gcTest || null);
@@ -41,11 +42,19 @@ export function lage(game) {
     if (protAntal(game) >= PROTOTYPER.length) klara.push(P('samlingen'));
     if (game.slut?.legend) klara.push(P('legend'));
     if ((game.money || 0) >= 1e6) klara.push(P('miljonar'));
+    if ((game.staff || []).some((s) => s.legend) || (game.filialer || []).some((f) => f.chef?.legend)) klara.push(P('utm_legend'));
     if ((st.earned || 0) > 0) poang[T('intjanat')] = Math.round(st.earned);
     if ((st.served || 0) > 0) poang[T('kunder')] = st.served;
     if (y) poang[T('artal')] = y;
   }
   try { if (streakBasta() >= 7) klara.push(P('svit_7')); } catch { /* Node */ }
+  // Utmaningarna (1.2): gäller alla spel, inte bara det som är öppet
+  const med = medaljer(), stj = totalStjarnor();
+  if (med >= 1) klara.push(P('utm_forsta'));
+  if (UTMANINGAR.some((u) => basta(u.id) >= 3)) klara.push(P('utm_guld'));
+  if (med >= UTMANINGAR.length) klara.push(P('utm_alla'));
+  if (stj >= UTMANINGAR.length * 3) klara.push(P('utm_36'));
+  if (stj > 0) poang[T('utmaning')] = stj;
   return { klara, poang };
 }
 

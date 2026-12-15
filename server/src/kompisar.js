@@ -39,7 +39,14 @@ const SPARA_SEDD_MS = 2 * 60 * 1000;             // «senast sedd» skrivs till 
 const MAXKROPP = 4000;
 const MIN = 60 * 1000, TIMME = 60 * MIN;
 // «Ny värld öppen!» (nyhet ovan)
-export const NYHET_VERSION = '1.1', NYHET_VANTA_MS = 48 * TIMME, NYHET_MAX = 400;
+export const NYHET_VANTA_MS = 48 * TIMME, NYHET_MAX = 400;
+// en nyhet per version; den nyaste som App Store visar skickas (den som slutat spela får bara den senaste).
+// 1.1 behåller sina gamla nycklar (nyhet:fran, r.ny11) så att det som redan är skickat inte skickas igen.
+export const NYHETER = [
+  { version: '1.1', fran: 'nyhet:fran', flagga: 'ny11', rubrik: 'nyVarldRubrik', text: 'nyVarld', lank: 'spela', grupp: 'nyhet-11' },
+  { version: '1.2', fran: 'nyhet:fran:1.2', flagga: 'ny12', rubrik: 'nyUtmRubrik', text: 'nyUtm', lank: 'utmaningar', grupp: 'nyhet-12' },
+];
+export const NYHET_VERSION = NYHETER[NYHETER.length - 1].version;
 export const jamforVersion = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
 export async function appVersionIStore() {
   const r = await fetch(`https://itunes.apple.com/lookup?id=6846566603&country=se&_=${Date.now()}`);
@@ -291,28 +298,35 @@ export class KompisLogik {
     return s;
   }
 
-  // «Ny värld öppen!» (1.1, docs/FRAMTIDEN.md E6): en gång till spelare med push som inte har spelat sedan 1.1 kom ut.
-  // Körs av cron (index.js scheduled). Första gången App Store visar 1.1 sparas tiden (nyhet:fran); efter två dagar
-  // (så att telefonerna hunnit uppdatera) får de som inte setts sedan dess en notis, högst NYHET_MAX per körning.
-  async nyhet({ version = NYHET_VERSION, lookup = appVersionIStore } = {}) {
+  // Nyheten (1.1 «Ny värld öppen!», 1.2 «Nya utmaningar!», E6): en gång till spelare med push som inte har spelat sedan
+  // versionen kom ut. Körs av alarmet nedan. Första gången App Store visar versionen sparas tiden (N.fran); efter två
+  // dagar (så att telefonerna hunnit uppdatera) får de som inte setts sedan dess en notis, högst NYHET_MAX per körning.
+  // Svaret: { aktiv: version eller null, sista: true när den nyaste nyheten är den aktiva }.
+  async nyhet({ lookup = appVersionIStore, nyheter = NYHETER } = {}) {
     const nu = this.nu();
-    let fran = await this.lager.get('nyhet:fran');
-    if (!fran) {
-      const v = await lookup().catch(() => null);
-      if (!v || jamforVersion(v, version) < 0) return { ok: true, vantar: v || 'okänd' };
-      fran = nu; await this.lager.put('nyhet:fran', fran);
+    let N = null, fran = null, butik;
+    for (let i = nyheter.length - 1; i >= 0 && !N; i--) {
+      let f = await this.lager.get(nyheter[i].fran);
+      if (!f) {
+        if (butik === undefined) butik = await lookup().catch(() => null);
+        if (!butik || jamforVersion(butik, nyheter[i].version) < 0) continue;
+        f = nu; await this.lager.put(nyheter[i].fran, f);
+      }
+      N = nyheter[i]; fran = f;
     }
-    if (nu - fran < NYHET_VANTA_MS || typeof this.lager.list !== 'function') return { ok: true, fran, vantar: 'tid' };
+    const sista = N === nyheter[nyheter.length - 1];
+    if (!N) return { ok: true, aktiv: null, sista, vantar: butik || 'okänd' };
+    if (nu - fran < NYHET_VANTA_MS || typeof this.lager.list !== 'function') return { ok: true, aktiv: N.version, sista, fran, vantar: 'tid' };
     let forsok = 0, skickade = 0;
     for (const [k, r] of await this.lager.list({ prefix: 'p:' })) {
       if (forsok >= NYHET_MAX) break;
-      if (!r || !r.tok || r.ny11 || Math.max(this.sedd.get(k.slice(2)) || 0, r.sedd || 0) >= fran) continue;
+      if (!r || !r.tok || r[N.flagga] || Math.max(this.sedd.get(k.slice(2)) || 0, r.sedd || 0) >= fran) continue;
       forsok++;
-      const s = await skickaPush(this.env, r.tok, { title: text(r.sp, 'nyVarldRubrik'), body: text(r.sp, 'nyVarld'), data: { lank: 'spela' }, grupp: 'nyhet-11', giltig: 24 * 3600 });
-      if (s.status === 200) { r.ny11 = nu; skickade++; await this.lager.put(k, r); }
+      const s = await skickaPush(this.env, r.tok, { title: text(r.sp, N.rubrik), body: text(r.sp, N.text), data: { lank: N.lank }, grupp: N.grupp, giltig: 24 * 3600 });
+      if (s.status === 200) { r[N.flagga] = nu; skickade++; await this.lager.put(k, r); }
       else if (s.glom) { await this.lager.delete('t:' + r.tok); r.tok = null; await this.lager.put(k, r); }
     }
-    return { ok: true, fran, forsok, skickade };
+    return { ok: true, aktiv: N.version, sista, fran, forsok, skickade };
   }
 
   // GET /k/<kod>: inbjudningssidan i spelets pixelstil. Har man appen öppnar djuplänken den, annars App Store.
@@ -349,20 +363,21 @@ ${r ? `<script>if(/iPhone|iPad|iPod/.test(navigator.userAgent))setTimeout(functi
   }
 }
 
-// «Ny värld öppen!» körs av ett alarm var 6:e timme (gratis, till skillnad från fler cron-jobb). Alarmet sätts av första
-// anropet efter driftsättningen och sätter sedan nästa själv; det slutar när nyheten är skickad till alla (nyhet:klar).
+// Nyheten körs av ett alarm var 6:e timme (gratis, till skillnad från fler cron-jobb). Alarmet sätts av första anropet
+// efter driftsättningen och sätter sedan nästa själv; det slutar när den NYASTE nyheten är skickad till alla
+// (nyhet:klar:<version>). En ny version i NYHETER startar alltså alarmet igen vid nästa driftsättning.
 export const NYHET_VARV_MS = 6 * TIMME;
 export class Kompisar {
   constructor(state, env) { this.state = state; this.logik = new KompisLogik(state.storage, env); }
   async fetch(req) {
     if (new URL(req.url).pathname === '/intern/nyhet') return svar(await this.logik.nyhet());   // bara inifrån (index.js scheduled)
-    try { if (!(await this.state.storage.get('nyhet:klar')) && !(await this.state.storage.getAlarm())) await this.state.storage.setAlarm(Date.now() + 60 * 1000); } catch { /* inga alarm (test) */ }
+    try { if (!(await this.state.storage.get('nyhet:klar:' + NYHET_VERSION)) && !(await this.state.storage.getAlarm())) await this.state.storage.setAlarm(Date.now() + 60 * 1000); } catch { /* inga alarm (test) */ }
     return this.logik.svara(req);
   }
   async alarm() {
     const r = await this.logik.nyhet().catch((e) => ({ ok: false, fel: String(e) }));
     console.log('nyhet', JSON.stringify(r));
-    if (r.ok && r.forsok === 0) { await this.state.storage.put('nyhet:klar', Date.now()); return; }   // alla som ska ha den har fått den
+    if (r.ok && r.sista && r.forsok === 0) { await this.state.storage.put('nyhet:klar:' + NYHET_VERSION, Date.now()); return; }   // alla som ska ha den nyaste har fått den
     await this.state.storage.setAlarm(Date.now() + NYHET_VARV_MS);
   }
 }
