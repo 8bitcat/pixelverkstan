@@ -47,8 +47,11 @@ Läs detta först. Den här mappen är ett eget git-repo. Grenen `app` är arbet
    - merga `app` → main och pusha;
    - kolla att eventet publicerats;
    - släpp eventuellt 1.1.x som självuppdatering. `app` har version 1.1.0 i `js/version.js` och `version.json`.
-   - **Obs:** `app` innehåller nu Utmaningarna, som kräver 1.2-binären (de nya köpen). Ta en 1.1.x-självuppdatering från
-     en gren före b7c0c18, eller vänta till 1.2.
+   - **Obs:** `app` innehåller nu Utmaningarna och de framhävda köpen, som kräver 1.2-binären. **En 1.1.x-självuppdatering
+     tas från commit `5a0b16b`.** Den har samma spelkod som b0926bf, och 5a0b16b ändrar bara verktyg och bilder i `app/`.
+     Gör så här: `git switch -c app-1.1.x 5a0b16b`, rätta där och släpp.
+     - Inte 3fb3359 eller senare: `KOP.startFramhavda` anropar `promoted()`, som 1.1-pluginet saknar.
+     - Inte b7c0c18 eller senare: Utmaningarna och köpen finns inte i 1.1.
    - Starta PPO-testet: `node app/tools/asc-ppo.mjs starta`.
    - Driftsätt servern (`server/`, wrangler deploy) med 1.2-nyheten. Den skickas först när App Store visar 1.2.
 2. **Från 18 dec kl. 22: översättningen, ett språk i taget och paket för paket.**
