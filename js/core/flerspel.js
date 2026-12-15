@@ -32,12 +32,45 @@ export function listan(s = sprak()) {
     .map((a) => ({ ...a, visa: a.namn[s] || a.namn['*'] || a.namn.sv, lank: `https://apps.apple.com/app/id${a.id}?pt=129555837&ct=${KAMPANJ}&mt=8`, ikon: `assets/flerspel/${a.id}.jpg` }));
 }
 
+// Listan från appar.8bitcat.io (js/flerspel8.js, Kontrolltornet 2026-12-15): alla våra spel som är ute i spelarens land, på
+// dess språk, nyast först. Rutan visar först den inbyggda listan och byter när svaret kommer (sparas 12 h i flerspel8).
+// Utan nät eller om servern inte svarar står den inbyggda listan kvar.
+export const BUNDLE = 'io.eightbitcat.computerstoretycoon';
+const reserv = (lista) => lista.map((a) => ({ id: a.id, bundle: '', namn: a.visa, ikon: a.ikon, url: a.lank }));
+const EGNA_IKONER = new Set(FLERSPEL.map((a) => a.id));
 export function openFlerspel(UI, { onBack = null } = {}) {
-  const lista = listan();
-  const body = `<p class="app-intro">${T.flerspelIntro}</p>
-    <div class="flerspel">${lista.map((a) => `<button class="flerspel-app" data-app="${a.id}"><img src="${a.ikon}" alt="" width="72" height="72" loading="lazy"><b>${UI.esc(a.visa)}</b></button>`).join('')}</div>`;
-  const dlg = UI.openModal(T.flerspelTitel, body, [{ label: onBack ? $t('← Tillbaka') : $t('Stäng'), onClick: () => { UI.closeModal(); onBack?.(); } }]);
+  let lista = reserv(listan());
+  const rita = () => `<p class="app-intro">${T.flerspelIntro}</p>
+    <div class="flerspel">${lista.map((a) => `<button class="flerspel-app" data-app="${UI.esc(a.id)}"><img src="${UI.esc(a.ikon)}" alt="" width="72" height="72" loading="lazy" data-id="${UI.esc(a.id)}"><b>${UI.esc(a.namn)}</b></button>`).join('')}</div>`;
+  const dlg = UI.openModal(T.flerspelTitel, rita(), [{ label: onBack ? $t('← Tillbaka') : $t('Stäng'), onClick: () => { UI.closeModal(); onBack?.(); } }]);
   dlg.classList.add('dlg-wide', 'app-dlg');
-  dlg.querySelectorAll('[data-app]').forEach((b) => (b.onclick = () => { const a = lista.find((x) => x.id === b.dataset.app); if (a) oppnaLank(a.lank); }));
+  const koppla = () => {
+    dlg.querySelectorAll('[data-app]').forEach((b) => (b.onclick = () => { const a = lista.find((x) => x.id === b.dataset.app); if (a) oppnaLank(a.url); }));
+    // Apples ikon gick inte att hämta: appens egen ikon om den finns, annars bara namnet
+    dlg.querySelectorAll('img[data-id]').forEach((img) => (img.onerror = () => {
+      const id = img.dataset.id, egen = `assets/flerspel/${id}.jpg`;
+      if (EGNA_IKONER.has(id) && !img.src.endsWith(egen)) img.src = egen; else img.style.visibility = 'hidden';
+    }));
+  };
+  koppla();
+  const f8 = typeof window !== 'undefined' ? window.flerspel8 : null;
+  if (f8?.hamta) {
+    f8.hamta({ app: 'computerstoretycoon', bundle: BUNDLE, reserv: lista }).then((ny) => {
+      if (!Array.isArray(ny) || !ny.length || ny === lista || !document.body.contains(dlg)) return;
+      lista = ny.filter((a) => a && a.id && a.url && a.id !== APP.appleId);
+      const yta = dlg.querySelector('.flerspel')?.parentElement;
+      if (!yta) return;
+      yta.innerHTML = rita();
+      koppla();
+    }, () => {});
+  }
   return dlg;
+}
+
+// Dela appen: den riktiga App Store-länken (flerspel8.dela) med koden i texten. Webben och testerna utan klienten delar
+// som förut. Svarar 'delad' | 'kopierad' | 'avbruten', eller null när klienten saknas.
+export async function delaApp(text) {
+  const f8 = typeof window !== 'undefined' ? window.flerspel8 : null;
+  if (!f8?.dela) return null;
+  return f8.dela({ id: APP.appleId, text, titel: APP.namn });
 }

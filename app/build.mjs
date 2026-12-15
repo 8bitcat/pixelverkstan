@@ -98,6 +98,7 @@ const mainRad = /<script src="js\/stats8\.js"><\/script>|<script type="module" s
 html = html.replace(mainRad, (m) => `<script>window.PV_APPLAGE = 'app';</script>\n  ${m}`);
 if (!html.includes("window.PV_APPLAGE = 'app'")) fel.push('index.html: hittade inte main.js-raden för applaget');
 if (!html.includes('js/stats8.js')) fel.push('index.html: js/stats8.js laddas inte (statistiken)');
+if (!html.includes('js/flerspel8.js')) fel.push('index.html: js/flerspel8.js laddas inte (Fler spel och delningen)');
 fs.writeFileSync(idx, html);
 
 // ---------- andras varumärken (APPLE-FEL 2.3.10)
@@ -142,9 +143,10 @@ const KVAR_RE = /PlayStation|Xbox|Nintendo|Game ?Boy|GameCube|Sega |Dreamcast|Go
 
 // ---------- externa adresser
 // Inget i appen får hämta något utifrån utom: länkar till App Store (öppnas i App Store-appen), vår egen server för
-// kompisar och samarbetsläget (pixelverkstan.8bitcat.io), den anonyma statistiken (js/stats8.js → stats.8bitcat.io)
+// kompisar och samarbetsläget (pixelverkstan.8bitcat.io), den anonyma statistiken (js/stats8.js → stats.8bitcat.io),
+// listan i 🎮 Fler spel (js/flerspel8.js → appar.8bitcat.io, ikonerna från Apples mzstatic)
 // och självuppdateringen (js/core/appuppdatering.js: version.json på Pages + paketet på GitHub-releasen).
-const VITLISTA = ['https://apps.apple.com/', 'https://pixelverkstan.8bitcat.io', 'wss://pixelverkstan.8bitcat.io', 'https://stats.8bitcat.io/', 'https://8bitcat.github.io/pixelverkstan/'];
+const VITLISTA = ['https://apps.apple.com/', 'https://appar.8bitcat.io', 'https://pixelverkstan.8bitcat.io', 'wss://pixelverkstan.8bitcat.io', 'https://stats.8bitcat.io/', 'https://8bitcat.github.io/pixelverkstan/'];
 const OTA = ['https://api.github.com/repos/8bitcat/pixelverkstan/', 'https://github.com/8bitcat/pixelverkstan/releases/'];
 // net.js laddar MQTT från jsdelivr för samarbetsläget – byts mot reläet på pixelverkstan.8bitcat.io (etapp 6, APP-PLAN.md)
 const VARNA_BARA = [];
