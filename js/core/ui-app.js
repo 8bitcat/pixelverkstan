@@ -27,6 +27,15 @@ const $ = (s) => document.querySelector(s);
 const esc = UI.esc;
 const fmt = (n) => $n(Math.round(n));
 let api = null;
+// 📨 Allt som delas till en kompis: App Store-länken https://apps.apple.com/app/id<appens id> (js/flerspel8.js dela:
+// Capacitor Share → navigator.share → kopiera). Koden står i texten. → 'delad' | 'kopierad' | 'avbruten'
+export const APPSTORE_LANK = `https://apps.apple.com/app/id${APP.appleId}`;
+export async function delaApp(text) {
+  const f = window.flerspel8;
+  if (f?.dela) return f.dela({ id: APP.appleId, text, titel: APP.namn });
+  try { if (navigator.share) { await navigator.share({ title: APP.namn, text, url: APPSTORE_LANK }); return 'delad'; } } catch (e) { if (e?.name === 'AbortError') return 'avbruten'; }
+  try { await navigator.clipboard.writeText(`${text} ${APPSTORE_LANK}`); return 'kopierad'; } catch { return 'avbruten'; }
+}
 export const INTEGRITET = 'https://8bitcat.github.io/pixelverkstan/integritet.html';
 
 // ---------- start ----------
@@ -264,9 +273,9 @@ export async function openKompisar({ onBack = null, nyKod = null } = {}) {
   function koppla() {
     const q = (s) => body.querySelector(s);
     q('[data-k="bjud"]').onclick = async () => {
-      const kod = st.kod, url = K.kompisLank(kod);
-      try { if (navigator.share) { await navigator.share({ title: APP.namn, text: T.bjudText(kod), url }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
-      try { await navigator.clipboard?.writeText(url); UI.toast(T.kopierad, 'good'); } catch { UI.toast(url, ''); }
+      // appens riktiga App Store-länk och koden i texten (Carl 2026-12-15), aldrig en webbsida – se delaApp nedan
+      const r = await delaApp(T.bjudText(st.kod));
+      if (r === 'kopierad') UI.toast(T.kopierad, 'good');
     };
     const kodIn = q('#k-kod');
     kodIn.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') q('[data-k="lagg"]').click(); };

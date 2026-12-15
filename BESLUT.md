@@ -42,3 +42,9 @@
     - slutspel i webbläsaren i appläget: 95 OK.
     - app-test och parodi.mjs: ALLT GRÖNT.
   - `Marvell` innehöll «Marvel» och heter nu `Marwel`.
+- 2026-12-15 01:50 · Kontrolltornet «Dela + Fler spel»: 1.0.3 över nätet från main (1.0.2), inte från `app`. `app` bär 1.1 (hos Apple) och det halvfärdiga 1.2, och 1.0-binären saknar Game Center och de nya köpen. Allt som delas till en kompis (📨 Bjud in, 📨 Dela koden i lobbyn och i rummet) delar nu https://apps.apple.com/app/id6846566603 med koden i texten. «📋 Kopiera länk» till rummet visas bara på webben. Fler spel läser listan från appar.8bitcat.io via js/flerspel8.js (oförändrad kopia), och den inbyggda listan är reserv utan nät. 1.1 har sin egen spelkod (1.1.0 > 1.0.3) och får rättningen som 1.1.1 över nätet när Apple har godkänt 1.1. Grenen `dela-flerspel` ska då mergas in i `app`.
+- 2026-12-15 02:00 · **Delningen och Fler spel: den släppta 1.0.3 (c533f9c) behålls, min 63eadbd är återställd.**
+  - Båda gör samma sak, men c533f9c är det spelarna kör (självuppdateringen 1.0.3 från sessionen Pixelcity).
+  - c533f9c rättar också dela-knappen i det pågående rummet, som visade appens capacitor://-adress.
+  - origin/main är sammanfogad in i grenen app. Därför krockar det inte när 1.1 sammanfogas till main efter godkännandet.
+  - Grenen app behåller version 1.1.0, märkesbytet och typsnitten i app/build.mjs.
