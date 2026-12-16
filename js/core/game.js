@@ -930,6 +930,7 @@ export class Game {
   }
 
   walkOut(c, mood) {
+    this.emit('walkout', { id: c.id, mood });   // ljudet: kunden går sur/ledsen (core/ljud.js)
     if (c.phase === 'waiting') {
       const o = this.orders.find((x) => x.customerId === c.id);
       if (o) this.cancelOrder(o);

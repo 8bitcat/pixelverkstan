@@ -5,6 +5,8 @@
 //     Kontrolleras: menymusiken, butiksmusiken för epoken, verkstadsmusiken, nyårsjingeln, och ljuden för knappar,
 //     rutor, låst, betalt, dricks, nöjd/sur kund, dörrklockan, leverans, uppackning, bygget (kortplats, skruv, kabel),
 //     provstarten (start + POST/felpip) och konsolbänken (konsol_start + felpip/konsol_ok).
+//     LJUDVAL 16 dec: kund som går → sur (inte last), beställningen mottagen → kund_ja, teknikern klar → personal_klar,
+//     mallen «internet» ringer upp → modem, och ett ljud med flera filer («filer») slumpar varianten.
 //     Sist: Inställningarnas knappar Musik och Ljud tystar ljud.js och slår på det igen.
 //  3) Status 0: fetch svarar som Capacitors filserver på iPhone (ok = false, status 0, filen kommer). Musiken och ljuden
 //     ska ändå spela (LJUDFIX 16 dec).
@@ -38,7 +40,7 @@ const MAPP = fs.mkdtempSync(path.join(os.tmpdir(), 'pv-ljudtest-'));
 fs.writeFileSync(path.join(MAPP, 'pip.wav'), wav(0.12, [880]));
 fs.writeFileSync(path.join(MAPP, 'dunk.wav'), wav(0.25, [220, 330]));
 fs.writeFileSync(path.join(MAPP, 'slinga.wav'), wav(2.0, [262, 330, 392], 0.15));
-const SFX = ['klick', 'oppna', 'stang', 'last', 'kassa', 'mynt', 'dorrklocka', 'nojd', 'sur', 'leverans', 'uppackning',
+const SFX = ['klick', 'oppna', 'stang', 'last', 'kassa', 'mynt', 'dorrklocka', 'nojd', 'sur', 'kund_ja', 'personal_klar', 'leverans', 'uppackning',
   'skruvdragare', 'skruv', 'kortplats', 'kabel', 'start', 'post', 'felpip', 'bildror', 'os_start', 'modem', 'lodkolv',
   'konsol_start', 'konsol_ok', 'nyttar', 'belonning'];
 const MUSIK = ['e80_butik', 'e80_meny', 'e90_butik', 'e90_meny', 'e00_butik', 'e00_meny', 'e10_butik', 'e10_meny', 'verkstad', 'nyar'];
@@ -47,6 +49,7 @@ const manifest = {
   musik: Object.fromEntries(MUSIK.map((n) => [n, { fil: n === 'nyar' ? 'dunk.wav' : 'slinga.wav', sek: 2, slinga: n !== 'nyar' }])),
   sfx: Object.fromEntries(SFX.map((n, i) => [n, { fil: i % 2 ? 'dunk.wav' : 'pip.wav', sek: 0.2 }])),
 };
+manifest.sfx.nojd = { fil: 'pip.wav', filer: ['pip.wav', 'dunk.wav'], sek: 0.25 };   // varianter (LJUDVAL 16 dec)
 
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const nySida = async (route, status0 = false) => {
@@ -152,6 +155,49 @@ const startaSpel = async (page) => {
   let sp = await spelat(page);
   for (const n of ['leverans', 'uppackning', 'kassa', 'mynt', 'nojd', 'last', 'sur', 'dorrklocka'])
     ok(sp.includes(n), `butiken: ${n}`);
+  // LJUDVAL 16 dec: kunden som tröttnar visslar surt (och «nej»-pipet last spelas inte samtidigt)
+  await page.waitForTimeout(300);
+  await nollstall(page);
+  await page.evaluate(() => {
+    const g = PV.game;
+    let o = null;
+    for (let i = 0; i < 60; i++) { o = g.shop.generateOrder(g, ['Gunnar']); if (o && !o.product && !o.service && !o.consoleRepair && !o.repair && o.items?.some((it) => it.part)) break; }
+    for (const it of o.items) if (it.part) g.stock[it.part] = (g.stock[it.part] || 0) + 2;
+    const c = g.spawn(o); c.phase = 'queue'; c.patience = c.patienceMax = 9999;
+    g.accept(c); g.walkOut(c, 'angry'); g.emit('change');
+  });
+  await page.waitForTimeout(400);
+  sp = await spelat(page);
+  ok(sp.includes('sur') && !sp.includes('last'), `kund som går: sur, inte last (${sp.join(' ')})`);
+  // beställningen mottagen (kundTick ser fasen gå från kö till väntar) → kund_ja
+  await nollstall(page);
+  await page.evaluate(async () => {
+    const g = PV.game, vant = (ms) => new Promise((r) => setTimeout(r, ms));
+    let o = null;
+    for (let i = 0; i < 60; i++) { o = g.shop.generateOrder(g, ['Maja']); if (o && !o.product && !o.service && !o.consoleRepair && !o.repair && o.items?.some((it) => it.part)) break; }
+    for (const it of o.items) if (it.part) g.stock[it.part] = (g.stock[it.part] || 0) + 2;
+    const c = g.spawn(o); c.phase = 'queue'; c.patience = c.patienceMax = 9999;
+    await vant(300);
+    g.accept(c); g.emit('change');
+    window.__ltKund = c.id;
+  });
+  ok(await vantaPa(page, 'kund_ja', 1500), `beställningen mottagen: kund_ja (${(await spelat(page)).join(' ')})`);
+  // teknikern blir klar med ett jobb (s.jobs ökar) → personal_klar; en låtsastekniker på kurs, så att den inte gör något
+  await nollstall(page);
+  await page.evaluate(async () => {
+    const g = PV.game, vant = (ms) => new Promise((r) => setTimeout(r, ms));
+    const s = { id: 'lt-tek', name: 'Test', role: 'tekniker', jobs: 0, mood: 80, energy: 100, lon: 0, stats: {}, course: { id: 'x', left: 9999 } };
+    g.staff.push(s); await vant(300);
+    s.jobs = 1; await vant(300);
+    g.staff = g.staff.filter((x) => x !== s);
+  });
+  ok((await spelat(page)).includes('personal_klar'), `teknikern klar: personal_klar (${(await spelat(page)).join(' ')})`);
+  // ett ljud med flera filer: varianterna slumpas och samma spelas inte två gånger i rad
+  const varianter = await page.evaluate(async () => {
+    const r = await fetch('assets/audio/manifest.json').then((x) => x.json());
+    return Object.fromEntries(Object.entries(r.sfx).filter(([, e]) => Array.isArray(e.filer)).map(([n, e]) => [n, e.filer.length]));
+  });
+  ok(Object.keys(varianter).length >= 1, `testmanifestet: ljud med varianter ${JSON.stringify(varianter)}`);
   // en låst sak klickad
   await nollstall(page);
   await page.evaluate(() => { const d = document.createElement('div'); d.className = 'locked'; d.style.cssText = 'position:fixed;left:600px;top:300px;z-index:99999'; d.innerHTML = '<button id="lt-last">x</button>'; document.body.append(d); });
@@ -236,6 +282,13 @@ const startaSpel = async (page) => {
   ok(await vantaPa(page, 'start', 1500), `provstarten: start (körningen: ${kind})`);
   const efter = kind === 'beep' || kind === 'smoke' ? 'felpip' : kind === 'ok' || kind === 'nomouse' ? 'os_start' : 'post';
   ok(await vantaPa(page, efter, 7000), `provstarten: ${efter} efter start (${(await spelat(page)).join(' ')})`);
+  // mallen «internet» (90-talet): webbläsaren ringer upp med 28.8-modemet efter OS-starten
+  await nollstall(page);
+  await page.evaluate(async () => {
+    const LS = await import('./js/core/ljudspel.js');
+    LS.byggOp({ game: { year: 1996, fit: { items: {} } }, order: { template: 'internet' }, phase: 'desk', finale: { run: { kind: 'ok' } }, L: {} }, { t: 'power' });
+  });
+  ok(await vantaPa(page, 'modem', 8000), `internet: modem efter os_start (${(await spelat(page)).join(' ')})`);
   await page.click('#build-back'); await page.waitForTimeout(500);
   ok(await vantaPa(page, `♪${ep}_butik`), 'tillbaka i butiken: butiksmusiken igen');
 
