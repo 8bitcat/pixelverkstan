@@ -14,6 +14,8 @@ import * as Ljud from './ljud.js';
 export { Ljud };
 let kopplad = false;
 let senasteKund = -1;
+const kundFas = new Map();     // kund-id → fas (kund_ja när beställningen tas emot)
+const jobbKlara = new Map();   // personal-id → antal klara jobb (personal_klar)
 let timers = [];
 const senare = (ms, fn) => { timers.push(setTimeout(fn, ms)); };
 export function tystaVantande() { for (const t of timers) clearTimeout(t); timers = []; }
@@ -47,12 +49,29 @@ export function kopplaLjudTillSpel(game) {
   });
 }
 
-// ny kund genom dörren (anropas varje bildruta medan butiken syns; billigt: jämför bara id:n)
+// ny kund genom dörren, beställningen mottagen och teknikern klar (anropas varje bildruta medan butiken syns, så att
+// ljuden hör ihop med det som syns; billigt: jämför bara id:n och faser)
+let senasteTick = 0;
 export function kundTick(game) {
+  const nu = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const tyst = nu - senasteTick > 600;   // butiken var dold: bara läs av läget, inga ljud för det som hände under tiden
+  senasteTick = nu;
   for (const c of game.customers) {
-    if (c.id == null || c.id <= senasteKund) continue;
+    if (c.id == null) continue;
+    const forr = kundFas.get(c.id);
+    if (forr !== c.phase) {
+      kundFas.set(c.id, c.phase);
+      if (!tyst && c.phase === 'waiting' && (forr === 'queue' || forr === 'arriving')) Ljud.spela('kund_ja', { vol: 0.9 });
+    }
+    if (c.id <= senasteKund) continue;
     senasteKund = c.id;
     if (c.phase === 'arriving') Ljud.spela('dorrklocka');
+  }
+  if (kundFas.size > 80) for (const id of kundFas.keys()) if (!game.customers.some((c) => c.id === id)) kundFas.delete(id);
+  for (const s of game.staff || []) {
+    const n = s.jobs || 0, forr = jobbKlara.get(s.id);
+    if (!tyst && forr != null && n > forr) Ljud.spela('personal_klar', { vol: 0.9 });
+    jobbKlara.set(s.id, n);
   }
 }
 
@@ -93,7 +112,11 @@ export function byggOp(view, op) {
           if (crt) senare(600, () => Ljud.spela('bildror'));
           senare(750, () => Ljud.spela('post'));
           if (k === 'post') senare(2850, () => Ljud.spela('felpip'));
-          if (k === 'ok' || k === 'nomouse') senare(5250, () => Ljud.spela('os_start'));
+          if (k === 'ok' || k === 'nomouse') {
+            senare(5250, () => Ljud.spela('os_start'));
+            // mallen «internet»: webbläsaren ringer upp med 28.8-modemet (desk-screen.js internet(), MODEM_S)
+            if (order?.template === 'internet') senare(5250 + 900, () => Ljud.spela('modem'));
+          }
         }
       });
       break;
