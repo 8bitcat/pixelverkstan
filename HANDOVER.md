@@ -3,6 +3,20 @@
 Läs detta först. Den här mappen är ett eget git-repo. Grenen `app` är arbetsgrenen och är **inte pushad**. App Store-id:t
 är 6846566603 och bundle-id:t `io.eightbitcat.computerstoretycoon`.
 
+## ⚡ Först när Apple har godkänt 1.1: släpp ljudfixen 1.1.1 (LJUDFIX 16 dec)
+
+Bygge 5 (1.1) är tyst på iPhone. 1.1.1 med rättningen ligger klar på grenen `app-1.1.x` (c448488, pushad).
+Släpp den inte före godkännandet, för då hämtar 1.0-appen ett 1.1-paket. Se också till att 1.1 är READY_FOR_SALE (`node app/tools/asc-app.mjs koll`).
+
+1. `git worktree add <tmp> app-1.1.x` och `cd <tmp>`.
+2. `git merge origin/main` (där ligger 1.0.4). Vid krock i `js/version.js`/`version.json`: ta 1.1.1. `ljud.js` innehåller samma rättning.
+3. `node tools/ljud-test.mjs <url>` (41 OK, avsnittet status 0 också) och `node tools/app-test.mjs <port>` (ALLT GRÖNT).
+4. Pusha som 8bitcat: `git -c credential.helper= -c 'credential.helper=!f(){ echo username=8bitcat; echo password=$(gh auth token --user 8bitcat); }; f' push origin app-1.1.x:main`.
+5. `git tag -a v1.1.1 -m "1.1.1 – Ljudet spelas nu på iPhone"` och pusha taggen på samma sätt.
+6. `GH_TOKEN=$(gh auth token --user 8bitcat) node app/paket.mjs`.
+7. Kolla att `https://8bitcat.github.io/pixelverkstan/version.json` säger 1.1.1 och att releasens `digest` är samma som `sha256sum app/out/computerstoretycoon-1.1.1.zip`.
+8. Skriv en rad i BESLUT.md, ta bort worktreen och fortsätt med «Nästa steg» 1 nedan (merga `app` → main osv.).
+
 ## Läget nu
 
 - **1.1 «Framtiden» (bygge 5) väntar på App Review** (WAITING_FOR_REVIEW).
