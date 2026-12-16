@@ -1285,7 +1285,8 @@ function internet(x, c) {
   const { W, H, lt, t, os } = c;
   wallpaper(x, c);
   if (os !== 'xp') desktopIcons(x, c, [['pc', $t('DATORN')], ['globe', 'INTERNET']]);
-  const dial = lt % 22 < 3.2;
+  // uppringningen följer modemljudet (core/ljudspel.js: 'modem' 0,9 s efter skrivbordet, 11,6 s långt)
+  const dial = lt % 30 < 12.6;
   const win = osWindow(x, c, os === 'xp' ? 2 : 26, 2, os === 'xp' ? W - 4 : W - 28, H - 13, 'PIXELSURF - WWW.PIXEL.SE', { menu: [$t('ARKIV'), $t('REDIGERA'), $t('VISA'), $t('GÅ')] });
   const cx = win.x, cw = win.w;
   // verktygsrad
@@ -1298,7 +1299,7 @@ function internet(x, c) {
   T(x, 'ADRESS', cx + 1, win.y + 10, 0x000000);
   R(x, cx + 26, win.y + 9, cw - 28, 7, 0xffffff); T(x, 'HTTP://WWW.PIXEL.SE/'.slice(0, Math.floor((cw - 30) / 4)), cx + 28, win.y + 10, 0x000000);
   const py = win.y + 17, ph = win.h - 17 - 6;
-  const loaded = dial ? 0 : Math.min(1, (lt % 22 - 3.2) / 5);
+  const loaded = dial ? 0 : Math.min(1, (lt % 30 - 12.6) / 5);
   // sidan: rutig bakgrund, rubrik, "under uppbyggnad", räknare
   R(x, cx, py, cw, ph, 0xfff8dc);
   for (let yy = py; yy < py + ph; yy += 6) for (let xx = cx + ((yy - py) % 12 ? 3 : 0); xx < cx + cw; xx += 6) P(x, xx, yy, 0xf0d8a0);
@@ -1331,7 +1332,7 @@ function internet(x, c) {
     R(x, d.x + 14, d.y + 5, 6, 5, 0x808080); R(x, d.x + 15, d.y + 6, 4, 3, 0x00a0a0);
     const dots = Math.floor(lt * 4) % 4; for (let i = 0; i < dots; i++) P(x, d.x + 10 + i, d.y + 7, 0x000000);
     T(x, $t('RINGER UPP'), d.x + 23, d.y + 3, 0x000000);
-    T(x, lt % 22 > 1.8 ? '56000 BPS' : 'PIIIP-KRSCH', d.x + 23, d.y + 10, 0x000000);
+    T(x, lt % 30 > 11.6 ? '28800 BPS' : lt % 30 > 4.6 ? 'PIIIP-KRSCH' : '555-0199', d.x + 23, d.y + 10, 0x000000);
     bevel(x, d.x + d.w / 2 - 12, d.y + d.h - 9, 24, 7, os === 'xp' ? 0xf4f2e8 : 0xc0c0c0, false, false); TC(x, $t('AVBRYT'), d.x + d.w / 2, d.y + d.h - 8, 0x000000);
   }
   drawPointer(x, c);

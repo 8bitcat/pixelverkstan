@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "musik": {
   "e00_butik": {
    "fil": "musik/e00_butik.m4a",
@@ -93,13 +93,22 @@
    "fil": "sfx/kortplats.m4a",
    "sek": 0.24
   },
+  "kund_ja": {
+   "fil": "sfx/kund_ja-1.m4a",
+   "filer": [
+    "sfx/kund_ja-1.m4a",
+    "sfx/kund_ja-2.m4a",
+    "sfx/kund_ja-3.m4a"
+   ],
+   "sek": 0.48
+  },
   "last": {
    "fil": "sfx/last.m4a",
    "sek": 0.14
   },
   "leverans": {
    "fil": "sfx/leverans.m4a",
-   "sek": 0.92
+   "sek": 0.8
   },
   "lodkolv": {
    "fil": "sfx/lodkolv.m4a",
@@ -107,15 +116,20 @@
   },
   "modem": {
    "fil": "sfx/modem.m4a",
-   "sek": 2.24
+   "sek": 11.62
   },
   "mynt": {
    "fil": "sfx/mynt.m4a",
    "sek": 0.5
   },
   "nojd": {
-   "fil": "sfx/nojd.m4a",
-   "sek": 0.79
+   "fil": "sfx/nojd-1.m4a",
+   "filer": [
+    "sfx/nojd-1.m4a",
+    "sfx/nojd-2.m4a",
+    "sfx/nojd-3.m4a"
+   ],
+   "sek": 1.02
   },
   "nyttar": {
    "fil": "sfx/nyttar.m4a",
@@ -128,6 +142,14 @@
   "os_start": {
    "fil": "sfx/os_start.m4a",
    "sek": 3.67
+  },
+  "personal_klar": {
+   "fil": "sfx/personal_klar-1.m4a",
+   "filer": [
+    "sfx/personal_klar-1.m4a",
+    "sfx/personal_klar-2.m4a"
+   ],
+   "sek": 0.97
   },
   "post": {
    "fil": "sfx/post.m4a",
@@ -150,8 +172,13 @@
    "sek": 3.53
   },
   "sur": {
-   "fil": "sfx/sur.m4a",
-   "sek": 0.9
+   "fil": "sfx/sur-1.m4a",
+   "filer": [
+    "sfx/sur-1.m4a",
+    "sfx/sur-2.m4a",
+    "sfx/sur-3.m4a"
+   ],
+   "sek": 1.32
   },
   "uppackning": {
    "fil": "sfx/uppackning.m4a",

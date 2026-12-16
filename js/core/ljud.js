@@ -11,7 +11,9 @@
 // LJUD (spela('namn')):
 //   klick oppna stang last                    gränssnittet: knapp, dialog öppnas/stängs, låst/nekad
 //   kassa mynt dorrklocka nojd sur            betalt, dricks, kund kommer in, nöjd kund, sur kund
-//   leverans uppackning                       budbilen + lådan, packa upp kartongen
+//   kund_ja personal_klar                     kunden får beställningen mottagen, teknikern är klar med ett jobb
+//     (nöjd/sur/kund_ja/personal_klar är riktiga visslingar, flera varianter i manifestets «filer»: LJUDVAL 16 dec)
+//   leverans uppackning                       budbilen tutar (tut-tut) + lådan, packa upp kartongen
 //   skruvdragare skruv kortplats kabel        bygget: skruvdragare (00-tal och framåt), skruv i, kort i kortplats, kabel in
 //   start post felpip bildror os_start modem  provstart: fläkt + hårddisk, POST-pip, felpip (pip-kod), bildrör, OS-start, modem
 //   lodkolv konsol_start konsol_ok            konsolbänken: löda, konsolen startar, konsolen fungerar
@@ -27,10 +29,11 @@
 //   startsidan / välj sparfil / meny       → Ljud.musikFor(år, 'meny')
 //   openBuild(), Laga, konsolbänken        → Ljud.musikFor(game.year, 'verkstad')
 //   modal öppnas / stängs                  → Ljud.spela('oppna') / Ljud.spela('stang')
-//   floor: kund kommer in genom dörren     → spela('dorrklocka');  onDone/showResult: stjärnor ≥ 4 → 'nojd', ≤ 2 → 'sur'
+//   floor: kund kommer in genom dörren     → spela('dorrklocka');  betald: stjärnor ≥ 4 → 'nojd', ≤ 2 → 'sur'
+//   kund som går (game 'walkout': tröttnade, nekad) → 'sur';  beställningen mottagen → 'kund_ja';  teknikern klar → 'personal_klar'
 //   bygget (build-ops.js): kort monterat → 'kortplats', skruva fast → 'skruv' (år ≥ 2000: 'skruvdragare'),
 //     kabel ansluten → 'kabel', provstart → 'start' och sedan 'post' (går) eller 'felpip' (fel), skärmen tänds på
-//     CRT-år → 'bildror', operativsystemet startar → 'os_start', modemtest (1993–2004) → 'modem'
+//     CRT-år → 'bildror', operativsystemet startar → 'os_start', mallen «internet» ringer upp → 'modem' (28.8-modemet)
 //   konsolrep: löda → 'lodkolv', slå på → 'konsol_start', lagad → 'konsol_ok'
 //   upplåst/belöning → 'belonning';  låst sak klickad → 'last'
 //   Inställningar: Ljud.installningar() → { musik, ljud, musikVol, ljudVol }; Ljud.sattMusik(på), sattLjud(på),
@@ -44,7 +47,7 @@ const KORSTONING = 1.6;   // s mellan två låtar
 const MAX_MUSIK_I_MINNET = 3;   // avkodade låtar (en 100 s-låt ≈ 35 MB som flyttal)
 
 export const MUSIK_NAMN = ['e80_butik', 'e80_meny', 'e90_butik', 'e90_meny', 'e00_butik', 'e00_meny', 'e10_butik', 'e10_meny', 'verkstad', 'nyar'];
-export const SFX_NAMN = ['klick', 'oppna', 'stang', 'last', 'kassa', 'mynt', 'dorrklocka', 'nojd', 'sur', 'leverans', 'uppackning',
+export const SFX_NAMN = ['klick', 'oppna', 'stang', 'last', 'kassa', 'mynt', 'dorrklocka', 'nojd', 'sur', 'kund_ja', 'personal_klar', 'leverans', 'uppackning',
   'skruvdragare', 'skruv', 'kortplats', 'kabel', 'start', 'post', 'felpip', 'bildror', 'os_start', 'modem', 'lodkolv',
   'konsol_start', 'konsol_ok', 'nyttar', 'belonning'];
 
@@ -64,7 +67,8 @@ const klamp = (v) => Math.max(0, Math.min(1, Number(v) || 0));
 // ---------- WebAudio ----------
 let ac = null, musikBus = null, sfxBus = null, upplast = false;
 let manifest = null, manifestP = null;
-const sfxBuf = new Map();     // namn → Promise<AudioBuffer|null>
+const sfxBuf = new Map();     // fil → Promise<AudioBuffer|null> (ett ljud kan ha flera filer: manifestets «filer»)
+const sfxSenast = new Map();  // namn → senast spelade fil (samma variant spelas inte två gånger i rad)
 const musikBuf = new Map();   // namn → Promise<AudioBuffer|null> (högst MAX_MUSIK_I_MINNET)
 let nu = null;                // { namn, src, gain }
 let onskad = null;            // låten som ska spela (även när musiken är av eller ljudet inte är upplåst än)
@@ -124,7 +128,7 @@ export function lasUpp() {
     ljudlage();
     laddaManifest().then(() => {
       startaOnskad();
-      for (const n of Object.keys(manifest.sfx)) hamtaSfx(n);   // små filer: avkoda alla i förväg
+      for (const e of Object.values(manifest.sfx)) for (const f of filerFor(e)) hamtaFil(f);   // små filer: avkoda alla i förväg
     });
   }
 }
@@ -148,19 +152,27 @@ function avkoda(url) {
     });
   }).catch(() => null);
 }
+const filerFor = (e) => (Array.isArray(e.filer) && e.filer.length ? e.filer : [e.fil]);
 const filFor = (e) => (Array.isArray(e.filer) ? e.filer[Math.floor(Math.random() * e.filer.length)] : e.fil);
 
+function hamtaFil(fil) {
+  if (!sfxBuf.has(fil)) sfxBuf.set(fil, avkoda(bas() + fil));
+  return sfxBuf.get(fil);
+}
+// en slumpad variant av ljudet varje gång (inte samma som förra gången när det finns flera)
 function hamtaSfx(namn) {
-  if (!sfxBuf.has(namn)) {
-    const e = manifest && manifest.sfx[namn];
-    sfxBuf.set(namn, e ? avkoda(bas() + filFor(e)) : Promise.resolve(null));
-  }
-  return sfxBuf.get(namn);
+  const e = manifest && manifest.sfx[namn];
+  if (!e) return Promise.resolve(null);
+  const filer = filerFor(e), forra = sfxSenast.get(namn);
+  const val = filer.length > 1 ? filer.filter((f) => f !== forra) : filer;
+  const fil = val[Math.floor(Math.random() * val.length)];
+  sfxSenast.set(namn, fil);
+  return hamtaFil(fil);
 }
 function hamtaMusik(namn) {
   if (!musikBuf.has(namn)) {
     const e = manifest && manifest.musik[namn];
-    musikBuf.set(namn, e ? avkoda(bas() + e.fil) : Promise.resolve(null));
+    musikBuf.set(namn, e ? avkoda(bas() + filFor(e)) : Promise.resolve(null));   // «filer»: en slumpad slinga
     for (const k of musikBuf.keys()) {   // släpp gamla låtar (inte den som spelar eller den som är önskad)
       if (musikBuf.size <= MAX_MUSIK_I_MINNET) break;
       if (k !== namn && k !== nu?.namn && k !== onskad) musikBuf.delete(k);
@@ -277,14 +289,16 @@ export function nyar() {
 // Spelets händelser → ljud. aret: funktion som ger spelåret (standard game.year).
 export function kopplaTillSpel(game, { aret = () => game.year } = {}) {
   laddaManifest();
+  let utgang = -1e9;
   game.on((typ, data) => {
-    if (typ === 'delivery') spela('leverans');
+    if (typ === 'walkout') { utgang = performance.now(); spela('sur'); }   // kunden går: vissling nedåt (inte «nej»-pipet)
+    else if (typ === 'delivery') spela('leverans');
     else if (typ === 'unpacked') spela('uppackning');
     else if (typ === 'levelup') {   // nytt år (game.pay: året steg) – fanfar, sedan nya epokens musik om den bytts
       nyar();
       if (lage !== 'verkstad') setTimeout(() => musikFor(aret(), lage), 1500);
     } else if (typ === 'toast' && data) {
-      if (data.kind === 'bad') spela(/tröttnade/.test(data.text || '') ? 'sur' : 'last');   // en kund som gick är sur, annat är nekat/låst
+      if (data.kind === 'bad') { if (performance.now() - utgang > 80) spela('last'); }   // en kund som gick har redan visslat surt
       else if (/^\+\s?\d/.test(data.text || '')) spela('kassa');   // "+1 200 kr" när kunden betalar (game.pay)
     }
   });
