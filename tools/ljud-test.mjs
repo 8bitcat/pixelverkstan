@@ -6,6 +6,8 @@
 //     rutor, låst, betalt, dricks, nöjd/sur kund, dörrklockan, leverans, uppackning, bygget (kortplats, skruv, kabel),
 //     provstarten (start + POST/felpip) och konsolbänken (konsol_start + felpip/konsol_ok).
 //     Sist: Inställningarnas knappar Musik och Ljud tystar ljud.js och slår på det igen.
+//  3) Status 0: fetch svarar som Capacitors filserver på iPhone (ok = false, status 0, filen kommer). Musiken och ljuden
+//     ska ändå spela (LJUDFIX 16 dec).
 //   node tools/ljud-test.mjs [url=http://127.0.0.1:8791/index.html]
 import { createRequire } from 'module';
 import fs from 'fs';
@@ -47,9 +49,21 @@ const manifest = {
 };
 
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-const nySida = async (route) => {
+const nySida = async (route, status0 = false) => {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 860 } });
   const page = await ctx.newPage();
+  // som Capacitors filserver på iPhone (WebViewAssetHandler): filen kommer, men status är 0 och ok false (LJUDFIX 16 dec)
+  if (status0) await page.addInitScript(() => {
+    const orig = window.fetch.bind(window);
+    window.__status0 = 0;
+    window.fetch = async (u, o) => {
+      const r = await orig(u, o);
+      const url = String(u?.url || u);
+      if (!url.includes('/assets/audio/')) return r;
+      window.__status0++;
+      return { ok: false, status: 0, url, headers: r.headers, json: () => r.json(), text: () => r.text(), arrayBuffer: () => r.arrayBuffer(), clone: () => r.clone() };
+    };
+  });
   const errs = [], ljudfiler = [];
   page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
@@ -269,6 +283,24 @@ const startaSpel = async (page) => {
   const ej200 = ljudfiler.filter((x) => !x.startsWith('200'));
   ok(!ej200.length && ljudfiler.length >= 4, `filerna: ${ljudfiler.length} hämtningar, alla 200${ej200.length ? ' – ' + ej200.join(', ') : ''}`);
   ok(!errs.length, `inga fel i konsolen${errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''}`);
+  await ctx.close();
+}
+
+// ===== 3) filservern svarar status 0 (som Capacitor på iPhone): ljuden och musiken ska ändå spela
+{
+  console.log('\n===== status 0 (Capacitors filserver på iPhone)');
+  const { ctx, page, errs } = await nySida(true, true);
+  await page.mouse.click(700, 20);
+  let musik = false;   // menyn eller butiken – klicket hinner ibland starta spelet
+  try { await page.waitForFunction(() => PV.Ljud.spelat.some((n) => n.startsWith('♪')), null, { timeout: 6000 }); musik = true; } catch { /* tyst */ }
+  ok(musik, `status 0: musiken spelar (${(await spelat(page)).join(' ')})`);
+  await nollstall(page);
+  await startaSpel(page);
+  await page.evaluate(() => { PV.game.emit('delivery', {}); PV.game.emit('toast', { text: '+1 200 kr', kind: 'good' }); });
+  ok(await vantaPa(page, 'leverans') && await vantaPa(page, 'kassa'), `status 0: ljuden leverans och kassa spelar (${(await spelat(page)).join(' ')})`);
+  const n0 = await page.evaluate(() => window.__status0);
+  ok(n0 >= 3, `status 0: ${n0} ljudhämtningar fick status 0`);
+  ok(!errs.length, `status 0: inga fel i konsolen${errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''}`);
   await ctx.close();
 }
 

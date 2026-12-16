@@ -80,7 +80,7 @@ const bas = () => { try { return new URL(MAPP, document.baseURI).href; } catch {
 export function laddaManifest() {
   if (!manifestP) {
     manifestP = fetch(bas() + 'manifest.json', { cache: 'no-cache' })
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => ((r.ok || r.status === 0) ? r.json() : null))   // status 0: Capacitors filserver på iPhone (se avkoda)
       .catch(() => null)
       .then((m) => { manifest = { musik: (m && m.musik) || {}, sfx: (m && m.sfx) || {} }; return manifest; });
   }
@@ -138,9 +138,11 @@ if (typeof window !== 'undefined') {
   });
 }
 
+// Capacitors filserver på iPhone (WebViewAssetHandler) svarar ljudfiler utan HTTP-status: fetch() ger status 0 och
+// ok = false fast filen kom. Godta därför status 0 och kolla i stället att filen inte är tom (LJUDFIX 16 dec).
 function avkoda(url) {
-  return fetch(url).then((r) => (r.ok ? r.arrayBuffer() : null)).then((ab) => {
-    if (!ab || !ac) return null;
+  return fetch(url).then((r) => ((r.ok || r.status === 0) ? r.arrayBuffer() : null)).then((ab) => {
+    if (!ab || !ab.byteLength || !ac) return null;
     return new Promise((ok) => {   // äldre Safari har bara callback-formen
       try { const p = ac.decodeAudioData(ab, ok, () => ok(null)); if (p && p.catch) p.catch(() => ok(null)); } catch { ok(null); }
     });
