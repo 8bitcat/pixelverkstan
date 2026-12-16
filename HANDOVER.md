@@ -10,7 +10,10 @@ Läs detta först. Den här mappen är ett eget git-repo. Grenen `app` är arbet
   - I samma inskick ligger tre nya köp: framtidspaket 39 kr, robotpaket 39 kr och «Välkomstpaketet» (`startpaket`) 29 kr.
   - Där ligger också Game Center (16 prestationer, 3 topplistor) och eventet «Framtiden öppnar 2027» (id 6847313681,
     publiceras 17 dec, pågår 18 dec–17 jan).
-- **Ute hos spelarna:** appen 1.0 plus självuppdateringen 1.0.3 (c533f9c på origin/main, tagg v1.0.3).
+- **Ute hos spelarna:** appen 1.0 plus självuppdateringen **1.0.4** (20e5078 på origin/main, tagg v1.0.4, 16 dec).
+  - 1.0.4 = «Ljudet spelas nu på iPhone»: Capacitors filserver svarar ljudfiler med status 0 och `ljud.js` kastade bort
+    dem. Rättat i `js/core/ljud.js` (LJUDFIX 16 dec), provat med `tools/ljud-test.mjs` avsnitt 3 (status 0).
+  - 1.0.3 (c533f9c) släpptes av sessionen Pixelcity.
   - Den släpptes av sessionen Pixelcity.
   - Delning ger App Store-länken, och Fler spel läser appar.8bitcat.io.
 - **1.2 är påbörjad på `app`:** 15 språk (`docs/SPRAK-1.2.md`) och utbyggnaden **Utmaningarna** (`docs/UTMANINGAR.md`).
@@ -47,6 +50,12 @@ Läs detta först. Den här mappen är ett eget git-repo. Grenen `app` är arbet
    - merga `app` → main och pusha;
    - kolla att eventet publicerats;
    - släpp eventuellt 1.1.x som självuppdatering. `app` har version 1.1.0 i `js/version.js` och `version.json`.
+   - **Ljudfixen för 1.1 är redan förberedd: grenen `app-1.1.x` (c448488, pushad) = 5a0b16b + ljudrättningen, version
+     1.1.1.** 1.1-bygget 5 har ljudfelet (tyst på iPhone). Så fort 1.1 är godkänd: `git worktree add <tmp> app-1.1.x`,
+     merga main in i den (krocken i `js/version.js`/`version.json`: ta 1.1.1; ljud.js är samma rättning), pusha till
+     main (`git push origin app-1.1.x:main`), tagga v1.1.1, pusha taggen och kör `node app/paket.mjs` (gh som 8bitcat: `GH_TOKEN=$(gh auth token --user 8bitcat)`).
+     Släpp den **inte** innan 1.1 är ute: 1.0-appen skulle då hämta ett 1.1-paket.
+   - Vid merge av `app` → main krockar `js/version.js`/`version.json` (1.0.4 på main, 1.1.x på `app`): ta `app`:s.
    - **Obs:** `app` innehåller nu Utmaningarna och de framhävda köpen, som kräver 1.2-binären. **En 1.1.x-självuppdatering
      tas från commit `5a0b16b`.** Den har samma spelkod som b0926bf, och 5a0b16b ändrar bara verktyg och bilder i `app/`.
      Gör så här: `git switch -c app-1.1.x 5a0b16b`, rätta där och släpp.
@@ -67,7 +76,7 @@ Läs detta först. Den här mappen är ett eget git-repo. Grenen `app` är arbet
    - Den nya i18n-gruppen `utmaning` (`js/i18n/<språk>/utmaning.js`) ska med i översättningspaketen.
    - In-App Event «Utmaningarna» (CHALLENGE) skapas när 1.2 är godkänd.
    - Slå på de framhävda köpen igen (`asc-ppo.mjs kop`) när 1.2 skickas in.
-5. Bygg 1.2 hemma (`wsl … bygg.sh cst 1.2`).
+5. Bygg 1.2 hemma (`wsl … bygg.sh cst 1.2`). Ljudrättningen finns redan på `app` (76bb45d).
    - Kontrollera att inskickskoll inte längre varnar för 2.3.10.
    - Kör TestFlight och kontrollera att Carl är INSTALLED.
    - Skicka in med AFTER_APPROVAL.

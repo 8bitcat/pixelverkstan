@@ -59,3 +59,8 @@
   - E6: NYTT-märken (knappen Utmaningar, de nya köpen), lokal notis 105 «🏁 Nya utmaningar!» med djuplänken `utmaningar`. Serverns nyhetspush gäller nu en lista med versioner (1.1, 1.2). Den nyaste som App Store visar vinner, och 1.1:s utskick bryts inte (`tools/nyhet-test.mjs` 8 OK).
   - Bevis: `tools/utmaning.mjs` 33 OK (sv + en), kop-test, app-test, framtid (48 OK), kop-bilder (10 köp). Engelska: 0 saknade nycklar.
   - ![listan](docs/bilder/utmaning/utmaning-lista-sv.jpg) ![spelet](docs/bilder/utmaning/utmaning-spel-sv.jpg) ![klar (en)](docs/bilder/utmaning/utmaning-klar-en.jpg) ![Extra](docs/bilder/utmaning/utmaning-extra-sv.jpg) ![pokalen och guldjackan](docs/bilder/utmaning/utmaning-pokal.jpg)
+- 2026-12-16 · **Ljudet på iPhone (LJUDFIX 16 dec, superprio).** Capacitors filserver svarar ljudfiler med status 0, så `js/core/ljud.js` (`r.ok ? r.arrayBuffer() : null`, rad 142, och manifestet) kastade bort dem: tyst spel i appen. Nu godtas `r.ok || r.status === 0` och en tom fil räknas som saknad. Rekommenderade val:
+  - **1.0.4 över nätet nu** (20e5078 på main, tagg v1.0.4, Pages 1.0.4, sha256 259818c8… stämmer med releasen): det är vad spelarna kör.
+  - **1.1 i granskning dras inte tillbaka.** 1.1.1 med samma rättning ligger klar på grenen `app-1.1.x` (c448488) och släpps över nätet när 1.1 är godkänd (HANDOVER). 1.2 har rättningen på `app` (76bb45d).
+  - Bevis: `tools/ljud-test.mjs` avsnitt 3 låter fetch svara som filservern på iPhone (status 0). Gamla koden: 3 FEL (tyst). Rättad: 41 OK på 1.0.4, 1.1.1 och `app`. app-test och dela-flerspel-test ALLT GRÖNT på 1.0.4.
+  - Inte gjort: lyssnat på en riktig iPhone. 1.0.4 når telefonen vid andra starten efter nedladdningen.

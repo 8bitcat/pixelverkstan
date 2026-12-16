@@ -291,7 +291,9 @@ const startaSpel = async (page) => {
   console.log('\n===== status 0 (Capacitors filserver på iPhone)');
   const { ctx, page, errs } = await nySida(true, true);
   await page.mouse.click(700, 20);
-  ok(await vantaPa(page, '♪e80_meny'), `status 0: menymusiken spelar (${(await spelat(page)).join(' ')})`);
+  let musik = false;   // menyn eller butiken – klicket hinner ibland starta spelet
+  try { await page.waitForFunction(() => PV.Ljud.spelat.some((n) => n.startsWith('♪')), null, { timeout: 6000 }); musik = true; } catch { /* tyst */ }
+  ok(musik, `status 0: musiken spelar (${(await spelat(page)).join(' ')})`);
   await nollstall(page);
   await startaSpel(page);
   await page.evaluate(() => { PV.game.emit('delivery', {}); PV.game.emit('toast', { text: '+1 200 kr', kind: 'good' }); });
