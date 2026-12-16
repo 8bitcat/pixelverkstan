@@ -161,11 +161,13 @@ export async function openExtra(markera = null, { onBack = null } = {}) {
 // ---------- ⚙️ Inställningar ----------
 export async function openInstallningar({ onBack = null } = {}) {
   const li = Ljud.installningar();
+  await Ljud.laddaManifest().catch(() => {});   // knappen Miljöljud finns bara när manifestet har en miljöslinga
   const notisPa = !NOT.avstangda() && (await NOT.tillatet().catch(() => false));
   const vippa = (id, label, pa) => `<div class="inst-rad"><span>${label}</span><button class="btn btn-small inst-vippa ${pa ? 'pa' : ''}" data-vippa="${id}" aria-pressed="${pa}">${pa ? T.pa : T.av}</button></div>`;
   const body = `<div class="inst">
       ${vippa('musik', T.musik, li.musik)}
       ${vippa('ljud', T.ljud, li.ljud)}
+      ${Ljud.harMiljo() ? vippa('miljo', T.miljo, li.miljo) : ''}
       ${NOT.notiserFinns() ? vippa('notiser', T.notiser, notisPa) : ''}
       <div class="inst-rad"><span>${$t('🌐 Språk')}</span><span class="inst-sprak">${VALBARA.map((l) => `<button class="btn btn-small inst-vippa ${l.id === LANG ? 'pa' : ''}" data-sprak="${l.id}" lang="${l.id}" dir="${l.rtl ? 'rtl' : 'ltr'}" aria-pressed="${l.id === LANG}">${esc(l.name)}</button>`).join(' ')}</span></div>
     </div>
@@ -185,6 +187,7 @@ export async function openInstallningar({ onBack = null } = {}) {
     const pa = b.getAttribute('aria-pressed') !== 'true', id = b.dataset.vippa;
     if (id === 'musik') Ljud.sattMusik(pa);
     if (id === 'ljud') Ljud.sattLjud(pa);
+    if (id === 'miljo') Ljud.sattMiljo(pa);
     let ok = pa;
     if (id === 'notiser') { ok = await NOT.sattPa(pa); if (pa && !ok) UI.toast(T.notiserNekade, ''); if (!pa) UI.toast(T.notiserAvText, ''); }
     b.classList.toggle('pa', ok); b.setAttribute('aria-pressed', String(ok)); b.textContent = ok ? T.pa : T.av;

@@ -313,6 +313,7 @@ export default {
 
   // ---------- inställningar ----------
   "🎵 Musik": "🎵 Music",
+  "🏠 Miljöljud": "🏠 Ambience",
   "🔊 Ljud": "🔊 Sound",
   "🔔 Notiser": "🔔 Notifications",
   "Påminnelserna är avstängda.": "Reminders are off.",

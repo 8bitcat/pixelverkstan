@@ -36,8 +36,13 @@
 //     CRT-år → 'bildror', operativsystemet startar → 'os_start', mallen «internet» ringer upp → 'modem' (28.8-modemet)
 //   konsolrep: löda → 'lodkolv', slå på → 'konsol_start', lagad → 'konsol_ok'
 //   upplåst/belöning → 'belonning';  låst sak klickad → 'last'
-//   Inställningar: Ljud.installningar() → { musik, ljud, musikVol, ljudVol }; Ljud.sattMusik(på), sattLjud(på),
-//     sattMusikVolym(0–1), sattLjudVolym(0–1). Sparas i localStorage 'pixelverkstan_ljud'.
+//   Inställningar: Ljud.installningar() → { musik, ljud, miljo, musikVol, ljudVol, miljoVol }; Ljud.sattMusik(på),
+//     sattLjud(på), sattMiljo(på), sattMusikVolym(0–1), sattLjudVolym(0–1), sattMiljoVolym(0–1).
+//     Sparas i localStorage 'pixelverkstan_ljud'.
+// MILJÖLJUD (LJUDVAL 16 dec, Carl: verkstadsmusiken blir «verkstadsljud för mindre saker»): en låt i manifestet med
+//   "miljo": true är en inspelad miljöslinga. Den spelar på en egen buss (eget av/på, Ljud.harMiljo() visar knappen),
+//   «filer» ger flera slingor att slumpa mellan och "gain" sätter nivån (standard MILJO_GAIN, ≈ −12 dB under effekterna,
+//   uppmätt med tools/ljud/mixprov.py). Slingorna läggs in med tools/ljud/aktivera-miljo.mjs.
 // iOS: ljudet låses upp vid första tryck/tangent (lasUpp() kan också anropas direkt i en klickhanterare).
 // Med musiken på spelar appen som en musikapp (hörs i ljudlöst läge); med musiken av blandas ljuden med annat ljud.
 
@@ -45,6 +50,7 @@ const KEY = 'pixelverkstan_ljud';
 const MAPP = 'assets/audio/';
 const KORSTONING = 1.6;   // s mellan två låtar
 const MAX_MUSIK_I_MINNET = 3;   // avkodade låtar (en 100 s-låt ≈ 35 MB som flyttal)
+const MILJO_GAIN = 0.25;        // miljöslingan (−23 LUFS) mot effekterna: alla ≥ 11 dB över (BESLUT.md 16 dec)
 
 export const MUSIK_NAMN = ['e80_butik', 'e80_meny', 'e90_butik', 'e90_meny', 'e00_butik', 'e00_meny', 'e10_butik', 'e10_meny', 'verkstad', 'nyar'];
 export const SFX_NAMN = ['klick', 'oppna', 'stang', 'last', 'kassa', 'mynt', 'dorrklocka', 'nojd', 'sur', 'kund_ja', 'personal_klar', 'leverans', 'uppackning',
@@ -52,20 +58,22 @@ export const SFX_NAMN = ['klick', 'oppna', 'stang', 'last', 'kassa', 'mynt', 'do
   'konsol_start', 'konsol_ok', 'nyttar', 'belonning'];
 
 // ---------- inställningar ----------
-const STD = { musik: true, ljud: true, musikVol: 0.55, ljudVol: 0.8 };
+const STD = { musik: true, ljud: true, miljo: true, musikVol: 0.55, ljudVol: 0.8, miljoVol: 1 };
 let inst = (() => {
   try { return { ...STD, ...(JSON.parse(localStorage.getItem(KEY) || 'null') || {}) }; } catch { return { ...STD }; }
 })();
 function sparaInst() { try { localStorage.setItem(KEY, JSON.stringify(inst)); } catch { /* privat läge */ } }
 export const installningar = () => ({ ...inst });
-export function sattMusik(pa) { inst.musik = !!pa; sparaInst(); volymer(); ljudlage(); if (inst.musik) startaOnskad(); else stoppaMusik(0.4); }
+export function sattMusik(pa) { inst.musik = !!pa; sparaInst(); volymer(); ljudlage(); if (pa) startaOnskad(); else if (!arMiljo(nu?.namn)) stoppaMusik(0.4); }
+export function sattMiljo(pa) { inst.miljo = !!pa; sparaInst(); volymer(); ljudlage(); if (pa) startaOnskad(); else if (arMiljo(nu?.namn)) stoppaMusik(0.4); }
+export function sattMiljoVolym(v) { inst.miljoVol = klamp(v); sparaInst(); volymer(); }
 export function sattLjud(pa) { inst.ljud = !!pa; sparaInst(); volymer(); }
 export function sattMusikVolym(v) { inst.musikVol = klamp(v); sparaInst(); volymer(); }
 export function sattLjudVolym(v) { inst.ljudVol = klamp(v); sparaInst(); volymer(); }
 const klamp = (v) => Math.max(0, Math.min(1, Number(v) || 0));
 
 // ---------- WebAudio ----------
-let ac = null, musikBus = null, sfxBus = null, upplast = false;
+let ac = null, musikBus = null, sfxBus = null, miljoBus = null, upplast = false;
 let manifest = null, manifestP = null;
 const sfxBuf = new Map();     // fil → Promise<AudioBuffer|null> (ett ljud kan ha flera filer: manifestets «filer»)
 const sfxSenast = new Map();  // namn → senast spelade fil (samma variant spelas inte två gånger i rad)
@@ -91,6 +99,10 @@ export function laddaManifest() {
   return manifestP;
 }
 export const finns = (namn) => !!(manifest && (manifest.sfx[namn] || manifest.musik[namn]));
+const arMiljo = (namn) => !!(namn && manifest?.musik[namn]?.miljo);
+const tillatet = (namn) => (arMiljo(namn) ? inst.miljo : inst.musik);   // miljöslingan har sin egen av/på
+// finns det någon miljöslinga i manifestet? (Inställningarna visar då knappen Miljöljud)
+export const harMiljo = () => !!manifest && Object.values(manifest.musik).some((e) => e.miljo);
 
 function skapaAc() {
   if (ac) return ac;
@@ -99,6 +111,7 @@ function skapaAc() {
   try { ac = new AC({ latencyHint: 'interactive' }); } catch { try { ac = new AC(); } catch { ac = null; return null; } }
   musikBus = ac.createGain(); musikBus.connect(ac.destination);
   sfxBus = ac.createGain(); sfxBus.connect(ac.destination);
+  miljoBus = ac.createGain(); miljoBus.connect(ac.destination);
   volymer();
   return ac;
 }
@@ -108,11 +121,12 @@ function volymer() {
   const t = ac.currentTime;
   musikBus.gain.setTargetAtTime(inst.musik ? inst.musikVol : 0, t, 0.05);
   sfxBus.gain.setTargetAtTime(inst.ljud ? inst.ljudVol : 0, t, 0.02);
+  miljoBus.gain.setTargetAtTime(inst.miljo ? inst.miljoVol : 0, t, 0.05);
 }
 
 // iPhone på ljudlöst: med musiken på spelar appen som en musikapp, annars blandas ljuden (Safari 16.4+, annars inget)
 function ljudlage() {
-  try { const s = navigator.audioSession; if (s) { const typ = inst.musik ? 'playback' : 'ambient'; if (s.type !== typ) s.type = typ; } } catch { /* ok */ }
+  try { const s = navigator.audioSession; if (s) { const typ = inst.musik || (inst.miljo && arMiljo(onskad)) ? 'playback' : 'ambient'; if (s.type !== typ) s.type = typ; } } catch { /* ok */ }
 }
 
 // Måste anropas i ett tryck/klick första gången (iOS). Görs automatiskt av lyssnarna nedan.
@@ -230,22 +244,26 @@ export const status = () => ({ upplast, ac: ac ? ac.state : null, spelar: nu ? n
   musik: manifest ? Object.keys(manifest.musik).length : null, sfx: manifest ? Object.keys(manifest.sfx).length : null });
 
 function startaOnskad() {
-  if (!onskad || !inst.musik || !upplast || !ac || !manifest) return;
+  if (!onskad || !upplast || !ac || !manifest) return;
+  // t.ex. musiken av: butikslåten tystnar, men verkstadens miljöljud kan ändå spela (och tvärtom)
+  if (!tillatet(onskad)) { if (nu && nu.namn !== onskad) stoppaMusik(KORSTONING); return; }
   if (nu && nu.namn === onskad) return;
   const namn = onskad;
   hamtaMusik(namn).then((buf) => {
-    if (!buf || onskad !== namn || !inst.musik || (nu && nu.namn === namn)) return;
+    if (!buf || onskad !== namn || !tillatet(namn) || (nu && nu.namn === namn)) return;
     const e = manifest.musik[namn] || {};
     const s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime;
+    const topp = e.miljo ? (Number(e.gain) || MILJO_GAIN) : 1, lag = topp * 0.25;
     s.buffer = buf; s.loop = e.slinga !== false;
     g.gain.setValueAtTime(0.0001, t);
     const duck = t + KORSTONING < duckTills;   // jingeln spelar: börja nertonad, upp när den är slut
-    g.gain.exponentialRampToValueAtTime(duck ? 0.25 : 1, t + KORSTONING);
-    if (duck) { g.gain.setValueAtTime(0.25, duckTills); g.gain.exponentialRampToValueAtTime(1, duckTills + 1); }
-    s.connect(g).connect(musikBus);
-    s.start();
+    g.gain.exponentialRampToValueAtTime(duck ? lag : topp, t + KORSTONING);
+    if (duck) { g.gain.setValueAtTime(lag, duckTills); g.gain.exponentialRampToValueAtTime(topp, duckTills + 1); }
+    s.connect(g).connect(e.miljo ? miljoBus : musikBus);
+    // en miljöslinga börjar på ett slumpat ställe, så att verkstaden inte låter likadant varje gång
+    s.start(0, e.miljo ? Math.random() * buf.duration * 0.9 : 0);
     stoppaMusik(KORSTONING);
-    nu = { namn, src: s, gain: g };
+    nu = { namn, src: s, gain: g, topp };
     logga('♪' + namn);
   });
 }
@@ -278,9 +296,10 @@ export function nyar() {
     if (nu) {
       const gg = nu.gain.gain;
       gg.cancelScheduledValues(t); gg.setValueAtTime(Math.max(gg.value, 0.0001), t);
-      gg.exponentialRampToValueAtTime(0.25, t + 0.4);
-      gg.setValueAtTime(0.25, t + Math.max(0.5, lang - 1.2));
-      gg.exponentialRampToValueAtTime(1, t + lang + 1.0);
+      const topp = nu.topp || 1;
+      gg.exponentialRampToValueAtTime(topp * 0.25, t + 0.4);
+      gg.setValueAtTime(topp * 0.25, t + Math.max(0.5, lang - 1.2));
+      gg.exponentialRampToValueAtTime(topp, t + lang + 1.0);
     }
   });
 }

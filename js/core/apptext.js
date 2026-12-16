@@ -68,6 +68,7 @@ export const T = {
   instTitel: $t('⚙️ Inställningar'),
   musik: $t('🎵 Musik'),
   ljud: $t('🔊 Ljud'),
+  miljo: $t('🏠 Miljöljud'),
   notiser: $t('🔔 Notiser'),
   pa: $t('På'),
   av: $t('Av'),

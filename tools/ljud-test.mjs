@@ -8,6 +8,7 @@
 //     LJUDVAL 16 dec: kund som går → sur (inte last), beställningen mottagen → kund_ja, teknikern klar → personal_klar,
 //     mallen «internet» ringer upp → modem, och ett ljud med flera filer («filer») slumpar varianten.
 //     Sist: Inställningarnas knappar Musik och Ljud tystar ljud.js och slår på det igen.
+//  4) Miljöljud: en låt med "miljo": true (verkstaden) spelar på en egen buss med knappen Miljöljud, även med Musik av.
 //  3) Status 0: fetch svarar som Capacitors filserver på iPhone (ok = false, status 0, filen kommer). Musiken och ljuden
 //     ska ändå spela (LJUDFIX 16 dec).
 //   node tools/ljud-test.mjs [url=http://127.0.0.1:8791/index.html]
@@ -181,7 +182,7 @@ const startaSpel = async (page) => {
     g.accept(c); g.emit('change');
     window.__ltKund = c.id;
   });
-  ok(await vantaPa(page, 'kund_ja', 1500), `beställningen mottagen: kund_ja (${(await spelat(page)).join(' ')})`);
+  ok(await vantaPa(page, 'kund_ja'), `beställningen mottagen: kund_ja (${(await spelat(page)).join(' ')})`);
   // teknikern blir klar med ett jobb (s.jobs ökar) → personal_klar; en låtsastekniker på kurs, så att den inte gör något
   await nollstall(page);
   await page.evaluate(async () => {
@@ -354,6 +355,43 @@ const startaSpel = async (page) => {
   const n0 = await page.evaluate(() => window.__status0);
   ok(n0 >= 3, `status 0: ${n0} ljudhämtningar fick status 0`);
   ok(!errs.length, `status 0: inga fel i konsolen${errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''}`);
+  await ctx.close();
+}
+
+// ===== 4) miljöljud (LJUDVAL 16 dec): verkstaden som inspelad miljöslinga på en egen buss med eget av/på
+{
+  console.log('\n===== miljöljud (verkstaden som miljöslinga, "miljo": true)');
+  manifest.musik.verkstad = { fil: 'slinga.wav', filer: ['slinga.wav'], sek: 2, slinga: true, miljo: true };
+  const { ctx, page, errs } = await nySida(true);
+  await page.mouse.click(700, 20);
+  await startaSpel(page);
+  const ar = await page.evaluate(() => PV.game.year);
+  ok(await page.evaluate(() => PV.Ljud.harMiljo()), 'miljöljud: manifestet har en miljöslinga');
+  await nollstall(page);
+  await page.evaluate((a) => PV.Ljud.musikFor(a, 'verkstad'), ar);
+  ok(await vantaPa(page, '♪verkstad'), 'miljöljud: verkstaden spelar miljöslingan');
+  // musiken av: butikslåten tystnar men verkstadens miljöljud spelar ändå
+  await page.evaluate((a) => { PV.Ljud.sattMusik(false); PV.Ljud.musikFor(a, 'butik'); }, ar);
+  await page.waitForTimeout(2200);
+  let s = await status(page);
+  ok(s.spelar === null, `miljöljud: Musik av tystar butiken (spelar: ${s.spelar})`);
+  await nollstall(page);
+  await page.evaluate((a) => PV.Ljud.musikFor(a, 'verkstad'), ar);
+  ok(await vantaPa(page, '♪verkstad'), 'miljöljud: med Musik av spelar verkstadens miljöljud ändå');
+  // knappen Miljöljud i Inställningarna stänger av den
+  await page.evaluate(async () => (await import(new globalThis.URL('js/core/ui-app.js', document.baseURI).href)).openInstallningar());
+  await page.waitForTimeout(400);
+  const knapp = await page.$('[data-vippa="miljo"]');
+  ok(!!knapp, 'miljöljud: Inställningarna har knappen Miljöljud');
+  if (knapp) await knapp.click();
+  await page.waitForTimeout(1000);
+  s = await status(page);
+  const inst = await page.evaluate(() => PV.Ljud.installningar());
+  ok(!inst.miljo && s.spelar === null, `miljöljud: Miljöljud av tystar verkstaden (${JSON.stringify({ miljo: inst.miljo, spelar: s.spelar })})`);
+  if (knapp) await knapp.click();
+  ok(await vantaPa(page, '♪verkstad'), 'miljöljud: tillbaka när Miljöljud slås på');
+  await page.evaluate(() => { PV.Ljud.sattMusik(true); document.querySelector('#modal .dlg-foot .btn')?.click(); });
+  ok(!errs.length, `miljöljud: inga fel i konsolen${errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''}`);
   await ctx.close();
 }
 
