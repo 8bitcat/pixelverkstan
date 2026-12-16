@@ -3,9 +3,23 @@
 Läs detta först. Den här mappen är ett eget git-repo. Grenen `app` är arbetsgrenen och är **inte pushad**. App Store-id:t
 är 6846566603 och bundle-id:t `io.eightbitcat.computerstoretycoon`.
 
+## 🏠 När Carl har tryckt OK på verkstadsslingorna (LJUDVAL 16 dec)
+
+Verkstadsmusiken ska bli miljöljud. Slingorna `smaverkstad-1/2` ligger i `D:\GamesProjects\miljoljud\inspelat`, och koden är
+klar på `app` (e799611): miljöbuss, knappen 🏠 Miljöljud, gain 0,25. **Släpp dem inte förrän Carl tryckt OK** (App Store-läget 16 dec).
+Godkänner han bara en av dem, ta bara den.
+1. `node tools/ljud/aktivera-miljo.mjs smaverkstad-1 smaverkstad-2`. Det kopierar slingorna till `assets/audio/miljo/`, skriver manifestet och tar bort `musik/verkstad.m4a`.
+2. Kör `node tools/ljud-test.mjs <url>` (54 OK) och `node tools/app-test.mjs`, och committa.
+3. **Ut till spelarna:**
+   - 1.0-appen och 1.1-appen: gör det i en worktree från main, eller från `app-1.1.x` om 1.1 är ute.
+   - Ta med `js/core/ljud.js`, `ui-app.js` (knappen), `apptext.js`, `js/i18n/en/delar.js` ur e799611 plus manifestet och slingorna.
+   - Höj versionen och släpp med `app/paket.mjs` som för 1.0.5.
+   - 1.2 får det med `app`.
+
 ## ⚡ Först när Apple har godkänt 1.1: släpp ljudfixen 1.1.1 (LJUDFIX 16 dec)
 
-Bygge 5 (1.1) är tyst på iPhone. 1.1.1 med rättningen ligger klar på grenen `app-1.1.x` (c448488, pushad).
+Bygge 5 (1.1) är tyst på iPhone. 1.1.1 med rättningen ligger klar på grenen `app-1.1.x`. Den är nu c0ec975, pushad, och main
+(1.0.5, «Nya ljud») är redan sammanfogad in, så 1.1.1 har också kundernas visslingar, tutan och modemet. Steg 2 nedan blir då en tom merge.
 Släpp den inte före godkännandet, för då hämtar 1.0-appen ett 1.1-paket. Se också till att 1.1 är READY_FOR_SALE (`node app/tools/asc-app.mjs koll`).
 
 1. `git worktree add <tmp> app-1.1.x` och `cd <tmp>`.
@@ -24,7 +38,12 @@ Släpp den inte före godkännandet, för då hämtar 1.0-appen ett 1.1-paket. S
   - I samma inskick ligger tre nya köp: framtidspaket 39 kr, robotpaket 39 kr och «Välkomstpaketet» (`startpaket`) 29 kr.
   - Där ligger också Game Center (16 prestationer, 3 topplistor) och eventet «Framtiden öppnar 2027» (id 6847313681,
     publiceras 17 dec, pågår 18 dec–17 jan).
-- **Ute hos spelarna:** appen 1.0 plus självuppdateringen **1.0.4** (20e5078 på origin/main, tagg v1.0.4, 16 dec).
+- **Ute hos spelarna:** appen 1.0 plus självuppdateringen **1.0.5 «Nya ljud»** (920d166 på origin/main, tagg v1.0.5, 16 dec
+  15:00).
+  - 1.0.5: kunderna visslar (nöjd, sur, beställning mottagen), teknikern visslar när den är klar, budbilen tutar och
+    internetdatorn ringer upp med 28.8-modemet.
+  - Allt är riktiga CC0-inspelningar (`tools/ljud/KALLOR.md`, BESLUT.md 16 dec 15:00).
+- Självuppdateringen **1.0.4** (20e5078, tagg v1.0.4, 16 dec):
   - 1.0.4 = «Ljudet spelas nu på iPhone»: Capacitors filserver svarar ljudfiler med status 0 och `ljud.js` kastade bort
     dem. Rättat i `js/core/ljud.js` (LJUDFIX 16 dec), provat med `tools/ljud-test.mjs` avsnitt 3 (status 0).
   - 1.0.3 (c533f9c) släpptes av sessionen Pixelcity.
