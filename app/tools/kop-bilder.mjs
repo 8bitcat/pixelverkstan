@@ -15,7 +15,7 @@ const APPMAPP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ROOT = path.resolve(APPMAPP, '..');
 const UT = path.join(APPMAPP, 'iap');
 fs.mkdirSync(UT, { recursive: true });
-const PORT = 8792;
+const PORT = +process.env.PORT || 8792;   // PORT=… när 8792 är upptagen
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
 const srv = http.createServer((req, res) => {
   const p = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname.replace(/^\/$/, '/index.html')));
@@ -55,7 +55,7 @@ await page.goto(`${BAS}/index.html?applage=app`);
 await page.waitForFunction(() => window.PV?.game && document.body.dataset.screen === 'shop', null, { timeout: 60000 });
 await page.waitForTimeout(1500);
 const ids = await page.evaluate(() => import('./js/core/kop.js').then((m) => m.PRODUKTER.map((p) => p.id)));
-ok(ids.length === 8, `åtta köp i kop.js: ${ids.join(', ')}`);
+ok(ids.length === 9, `nio köp i kop.js: ${ids.join(', ')}`);
 for (const id of ids) {
   await page.evaluate((id) => Promise.all([import('./js/core/ui.js'), import('./js/core/ui-app.js')]).then(([U, A]) => { U.closeModal(); return A.openExtra(id); }), id);
   await page.waitForFunction((id) => /kr/.test(document.querySelector(`[data-kop="${id}"]`)?.textContent || ''), id, { timeout: 8000 }).catch(() => {});

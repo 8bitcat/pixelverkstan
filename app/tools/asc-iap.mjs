@@ -8,6 +8,8 @@
 //   node app/tools/asc-iap.mjs allt               skapa det som saknas: produkter, språk, pris, länder, bild, Review Notes
 //   node app/tools/asc-iap.mjs bild <fil> [del av produkt-ID]   byt granskningsbild
 //   node app/tools/asc-iap.mjs namn               namn och texter från PRODUKTER på köp som inte är godkända än
+//   node app/tools/asc-iap.mjs skicka <sku-slut>  skicka ett köp som är READY_TO_SUBMIT till granskning för sig (bara
+//                                                 köp efter de första – de första måste med en appversion)
 // Granskningsbilderna (2208×1242 JPEG, Extra-rutan med köpet markerat) tas av app/tools/kop-bilder.mjs → app/iap/<id>.jpg.
 import fs from 'fs';
 import crypto from 'crypto';
@@ -36,7 +38,7 @@ async function call(method, path, body) {
 async function alla(path) { const out = []; let next = path; while (next) { const j = await call('GET', next); out.push(...(j.data || [])); next = j.links?.next || null; } return out; }
 const tyst404 = (p) => p.catch((e) => { if (e.status === 404) return null; throw e; });
 
-const REVIEW = 'Open "Extra" (the diamond tile on the start screen, or the diamond button in the top bar of the store). The list shows every product with its StoreKit price. Startkapital and Stort startkapital (Starting Capital / Big Starting Capital) are consumables that add in-game money to the store that is open; the amount is shown in green before purchase and follows the in-game year. Proffsverkstaden (Pro Workshop, non-consumable) unlocks the workshop tools (screwdriver, test bench, console bench, hot air) and twice as fast deliveries. Alla startår (All Starting Years, non-consumable) unlocks the starting years 1991, 1999, 2008 and 2021 (1983 is always free). Supporter (non-consumable) adds a gold store sign and gold avatar clothes. Framtidspaketet (Future Pack, non-consumable) unlocks the starting year 2027 (the Future), puts the Holo Sign in the shop window and gives three prototypes for the collection in every game. Robotpaketet (Robot Pack, non-consumable) lets you hire the build robot Skruvis T-1 from the first year (normally from 2028) and lowers the wages of all robot colleagues by 30%. Välkomstpaketet (Welcome Pack, non-consumable) adds starting cash once at the start of every game. "Återställ köp" (Restore Purchases) in Extra and in Settings restores the non-consumables. Nothing is random, and everything in the game can be reached without buying. Purchases only exist in the iOS app, never in the web version.';
+const REVIEW = 'Open "Extra" (the diamond tile on the start screen, or the diamond button in the top bar of the store). The list shows every product with its StoreKit price. Startkapital and Stort startkapital (Starting Capital / Big Starting Capital) are consumables that add in-game money to the store that is open; the amount is shown in green before purchase and follows the in-game year. Proffsverkstaden (Pro Workshop, non-consumable) unlocks the workshop tools (screwdriver, test bench, console bench, hot air) and twice as fast deliveries. Alla startår (All Starting Years, non-consumable) unlocks the starting years 1991, 1999, 2008 and 2021 (1983 is always free). Supporter (non-consumable) adds a gold store sign and gold avatar clothes. Framtidspaketet (Future Pack, non-consumable) unlocks the starting year 2027 (the Future), puts the Holo Sign in the shop window and gives three prototypes for the collection in every game. Robotpaketet (Robot Pack, non-consumable) lets you hire the build robot Skruvis T-1 from the first year (normally from 2028) and lowers the wages of all robot colleagues by 30%. Välkomstpaketet (Welcome Pack, non-consumable) adds starting cash once at the start of every game. Tidsmaskinen (Time Machine, non-consumable) doubles the experience (XP) the player earns for every computer built, repaired or sold, in every starting year and every new game; the XP shows on the result card after each customer. "Återställ köp" (Restore Purchases) in Extra and in Settings restores the non-consumables. Nothing is random, and everything in the game can be reached without buying. Purchases only exist in the iOS app, never in the web version.';
 const SKU = 'io.eightbitcat.computerstoretycoon.';
 const LOC = { sv: 'sv', en: 'en-US' };
 // namn ≤ 30, beskrivning ≤ 45 tecken. Priser i SEK (Sverige är basland), Apple väljer närmaste prispunkt.
@@ -57,6 +59,9 @@ const PRODUKTER = [
     sv: ['Framtidspaketet', 'Starta 2027, Holoskylten och tre prototyper.'], en: ['Future Pack', 'Start in 2027, Holo Sign, three prototypes.'] } },
   { namn: 'Robotpaketet', sku: SKU + 'robotpaket', typ: 'NON_CONSUMABLE', pris: 39, bild: 'robotpaket', loc: {
     sv: ['Robotpaketet', 'Byggroboten direkt och billigare robotar.'], en: ['Robot Pack', 'Build robot from day one, cheaper robots.'] } },
+  // 1.1.8 (rapporten p6): Tidsmaskinen, 39 kr som de andra paketen
+  { namn: 'Tidsmaskinen', sku: SKU + 'tidsmaskin', typ: 'NON_CONSUMABLE', pris: 39, bild: 'tidsmaskin', loc: {
+    sv: ['Tidsmaskinen', 'Dubbelt så mycket erfarenhet i alla startår.'], en: ['Time Machine', 'Double experience in every starting year.'] } },
   { namn: 'Välkomstpaketet', sku: SKU + 'startpaket', typ: 'NON_CONSUMABLE', pris: 29, bild: 'startpaket', loc: {
     sv: ['Välkomstpaketet', 'Startkapital i början av varje nytt spel.'], en: ['Welcome Pack', 'Starting cash at the start of every game.'] } },
 ];
@@ -137,6 +142,14 @@ if (cmd === 'bild') {   // node asc-iap.mjs bild <fil> [del av produkt-ID] – b
   }
 }
 if (cmd === 'versioner') { await versioner(); }
+if (cmd === 'skicka') {
+  const slut = process.argv[3]; if (!slut) throw new Error('ange sku-slutet, t.ex. tidsmaskin');
+  const iap = (await befintliga()).find((x) => x.attributes.productId === SKU + slut);
+  if (!iap) throw new Error('köpet finns inte: ' + SKU + slut);
+  if (iap.attributes.state !== 'READY_TO_SUBMIT') { console.log(`${iap.attributes.productId} står som ${iap.attributes.state} – skickas inte`); }
+  else { await call('POST', '/v1/inAppPurchaseSubmissions', { data: { type: 'inAppPurchaseSubmissions', relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: iap.id } } } } }); console.log(`✓ inskickat: ${iap.attributes.productId}`); }
+  for (const x of await befintliga()) if (x.attributes.productId === SKU + slut) console.log(await status(x));
+}
 if (cmd === 'namn') await namn();
 if (cmd === 'lista') {
   const list = await befintliga();
