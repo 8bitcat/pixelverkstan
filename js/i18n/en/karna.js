@@ -1066,6 +1066,7 @@ export default {
   "Lönen dras varje månad – från {0}.": "Salaries are paid every month – from {0}.",
   "🔓 Alla startår · {0}": "🔓 All start years · {0}",
   "🔓 Alla startår": "🔓 All start years",
+  "Topplistan": "Rankings",
   "ⓘ Hur fungerar personalen?": "ⓘ How does staff work?",
   "Fullt – flytta till en större lokal": "Full – move to bigger premises",
   "Kräver Gatuplan – 🏪 Butiken → Lokalen": "Needs Street Level – 🏪 Store → Premises",
