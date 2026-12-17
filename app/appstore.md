@@ -16,7 +16,7 @@ Bygg datorer från 1983 till nu
 
 **Promotional Text** (högst 170)
 ```
-Nytt: Framtiden 2027–2036! Robotkollegor, prototyper att samla, AI-assistenter och holoriggar. Bygg datorer från 1983 och väx från källaren till ett imperium.
+Nytt i december: skicka kunder till kompisar, laga trasiga delar vid felsökningsdisken, fyll samlaralbumet och klara månadens händelse. Bygg datorer från 1983 till 2036!
 ```
 
 **Description** (högst 4 000)

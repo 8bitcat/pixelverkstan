@@ -16,6 +16,8 @@
 //   node app/tools/asc-app.mjs skicka      Add for Review (version + köpen i samma inskick) – BARA på Carls uttryckliga ja
 //   node app/tools/asc-app.mjs avbryt      dra tillbaka inskicket som väntar (WAITING_FOR_REVIEW) för att byta bygge
 //   node app/tools/asc-app.mjs nyversion --version 1.1
+//   node app/tools/asc-app.mjs promo       bara kampanjtexten (Promotional Text) på versionen som säljs och den som fylls i –
+//                                          den går att byta när som helst utan granskning
 // App Privacy: app/tools/apple-privacy.rb satt + stats-server/tools/privacy-statistik.rb (Apple ID-sessionen, inget API).
 import fs from 'fs';
 import path from 'path';
@@ -362,6 +364,23 @@ async function nyversion() {
   console.log(`✓ ${app.attributes.name} ${vs} skapad (PREPARE_FOR_SUBMISSION)`);
 }
 
-const K = { koll, info, version, bilder, granskning, film, pris, push, bygge, skicka, avbryt, nyversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await push(); await bygge(); console.log('Skicka in först på Carls ja: node app/tools/asc-app.mjs skicka'); } };
+// Kampanjtexten kan bytas på den version som säljs (READY_FOR_SALE) utan ny granskning (rapporten p3, 1.1.8)
+async function promo() {
+  const app = await appen();
+  const vs = (await alla(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=10`)).filter((x) => /READY_FOR_SALE|PREPARE_FOR_SUBMISSION/.test(x.attributes.appStoreState || ''));
+  for (const v of vs) {
+    const lok = await alla(`/v1/appStoreVersions/${v.id}/appStoreVersionLocalizations`);
+    for (const [loc, T] of Object.entries(SPRAK)) {
+      const finns = lokal(lok, loc);
+      if (!finns || !T.promo) continue;
+      if (T.promo.length > 170) throw new Error(`kampanjtexten för ${loc} är ${T.promo.length} tecken (högst 170)`);
+      if (finns.attributes.promotionalText === T.promo) { console.log(`- ${v.attributes.versionString} ${loc}: redan rätt`); continue; }
+      await call('PATCH', `/v1/appStoreVersionLocalizations/${finns.id}`, { data: { type: 'appStoreVersionLocalizations', id: finns.id, attributes: { promotionalText: T.promo } } });
+      console.log(`✓ ${v.attributes.versionString} (${v.attributes.appStoreState}) ${loc}: «${T.promo}»`);
+    }
+  }
+}
+
+const K = { koll, info, version, bilder, granskning, film, pris, push, bygge, skicka, avbryt, nyversion, promo, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await push(); await bygge(); console.log('Skicka in först på Carls ja: node app/tools/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();
