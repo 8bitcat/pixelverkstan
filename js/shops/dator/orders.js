@@ -262,6 +262,29 @@ export function generateOrder(game, names) {
   return { template: t.id, title: t.name, name: rnd(names), msg, items, year };
 }
 
+// Kompisbeställning (core/kompisorder.js, s6): kunden kommer från en kompis butik med mallen därifrån. Kompisen kan
+// spela ett annat år – finns mallen inte här tas den mall i butikens år som ligger närmast i prisklass. Delarna väljs som
+// för en vanlig kund, helst sådant butiken har hemma och får sälja.
+export function kompisOrder(game, tplId, kund) {
+  const year = game.year, all = templatesFor(year);
+  if (!all.length) return null;
+  const want = TEMPLATE[tplId];
+  const t = all.find((x) => x.id === tplId)
+    || (want ? all.reduce((a, b) => (Math.abs(b.tier[0] - want.tier[0]) < Math.abs(a.tier[0] - want.tier[0]) ? b : a)) : pickWeighted(all, (x) => templateWeight(x, game)));
+  const allow = game.canSell ? (p) => game.canSell(p) : null;
+  let best = null, bestMiss = 1e9;
+  for (let i = 0; i < 20; i++) {
+    const b = composeBuild(t, year, rnd, allow);
+    if (!b) continue;
+    const miss = b.filter((p) => (game.stockFree ? game.stockFree(p.id) : 0) < 1).length + Math.random() * 0.5;
+    if (miss < bestMiss) { bestMiss = miss; best = b; }
+  }
+  for (let i = 0; i < 20 && !best; i++) best = composeBuild(t, year);
+  if (!best) return null;
+  const items = best.map((p) => ({ cat: p.cat, part: p.id })).sort((a, b) => CAT_ORDER.indexOf(a.cat) - CAT_ORDER.indexOf(b.cat));
+  return { template: t.id, title: t.name, name: kund, msg: rnd(t.msgs), items, year };
+}
+
 // ---------- Start för ett valt år ----------
 export function startFor(year) {
   // billigaste mallen – men hellre en som vill ha grafikkort, så att man får sätta i ett tidigt

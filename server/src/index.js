@@ -2,6 +2,7 @@
 //   wss://pixelverkstan.8bitcat.io/rum/ABCD?roll=vard|gast&id=<id>&nyckel=<nyckel>   reläet för samarbetsläget
 //   GET  /rum/ABCD                     rumsannonsen: { finns, gaster, max } (lobbyn kan fråga innan den ansluter)
 //   POST /spelare, /status, /oppnat, /bjud, /kompisar, /ta-bort, /blockera, /registrera, /glom   kompisar + push (kompisar.js)
+//   POST /order-skicka, /ordrar, /order-ta, /order-klar, /order-hamta                           kompisbeställningar (kompisar.js)
 //   GET  /k/<kod>                      inbjudningssidan
 // Klienterna: js/core/relay.js (samma gränssnitt som Net i js/core/net.js) och js/core/kompis.js.
 //
@@ -29,7 +30,8 @@ export { Kompisar };
 const MAX_GASTER = 4, MAXLANGD = 900000, NAD_MS = 25000, DOD_MS = 40000, KOLL_MS = 15000, KO_MAX = 300;
 const ID_RE = /^[A-Za-z0-9]{4,16}$/, NYCKEL_RE = /^[A-Za-z0-9]{8,40}$/;
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS } });
-const KOMPISVAGAR = new Set(['/spelare', '/status', '/oppnat', '/bjud', '/kompisar', '/ta-bort', '/blockera', '/registrera', '/glom']);
+const KOMPISVAGAR = new Set(['/spelare', '/status', '/oppnat', '/bjud', '/kompisar', '/ta-bort', '/blockera', '/registrera', '/glom',
+  '/order-skicka', '/ordrar', '/order-ta', '/order-klar', '/order-hamta']);   // kompisbeställningar (s6)
 
 export default {
   async fetch(req, env) {

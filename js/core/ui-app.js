@@ -16,6 +16,7 @@ import * as GCM from './gamecenter.js';   // 🏆 Game Center (1.1)
 import * as BET from './betyg.js';
 import * as NOT from './notiser.js';
 import * as K from './kompis.js';
+import * as KO from './kompisorder.js';   // 👥 kompisbeställningar (s6)
 import * as KA from './karriar.js';
 import * as Matt from './matt.js';
 import * as Ljud from './ljud.js';
@@ -92,6 +93,9 @@ export function init(a) {
     const pr = KOP.prisFor(KOP.produkt(id));
     return pr ? `<button class="btn btn-small btn-gold kapital-knapp" data-appkop="${id}">${ikonHtml('pengar')} +${$kr(KOP.belopp(game, id))} · ${pr}</button>` : '';   // i18n-ok (ikonnamn)
   };
+  // s6 (rapporten 17 dec): skicka en kund till en kompis butik (core/kompisorder.js) – bara om man har kompisar
+  UI.appKrok.kanKompis = (game, o) => KO.kanSkickas(game, o) && !!K.minKod() && kompisCache.length > 0;
+  UI.appKrok.kompisOrder = (game, c, back) => openKompisOrder(game, c, back);
   NOT.notisInit((l) => oppnaDjup(typeof l === 'string' ? { mal: l.split('/')[0], kod: l.split('/')[1] } : l));
   GCM.gcInit(() => api.game?.());
   djuplankInit(oppnaDjup);
@@ -145,7 +149,7 @@ export function renderStart() {
   // kompisarna i bakgrunden (för pricken), bara om identiteten redan finns
   if (K.minKod() && Date.now() - kompisT > 60000) { kompisT = Date.now(); K.kompisar().then((l) => { const fore = kompisCache.filter((k) => k.spelarNu).length; kompisCache = l; if (l.filter((k) => k.spelarNu).length !== fore && document.body.dataset.screen === 'menu') renderStart(); }).catch(() => {}); }
 }
-let kompisCache = [], kompisT = 0;
+let kompisCache = [], kompisT = 0, kompisOrderT = 0;
 export const UT_LAS = { fn: null };   // ett låst utmaningskort öppnar Extra på Utmaningspaketet (main.js utmApi.lastKop)
 export const oppnaUtmaningKop = () => UT_LAS.fn?.() === true;
 
@@ -361,6 +365,36 @@ export async function openKompisar({ onBack = null, nyKod = null } = {}) {
   return dlg;
 }
 
+// 👥 Skicka kunden till en kompis (s6): kompisarna med «spelar nu» först, en knapp per kompis
+export async function openKompisOrder(game, c, back = null) {
+  const o = c.order, kr = KO.andel(game, o.template);
+  const rita = (lista, fel = '') => `<p class="app-intro">${$t`${esc(c.name)} vill ha en dator: ${esc(o.title)}. Skicka kunden till en kompis – kompisen bygger den och får betalt, och du får ${$kr(kr)} när den är klar.`}</p>
+    ${fel ? `<p class="kompis-fel">${esc(fel)}</p>` : ''}
+    <div class="kompis-lista">${lista === null ? `<p class="app-intro">${T.hamtar}</p>` : !lista.length ? `<p class="app-intro">${T.ingaKompisar}</p>` : lista.map((k) => {
+      const l = k.lage || {};
+      return `<div class="kompis-rad ${k.spelarNu ? 'nu' : ''}"><div><b>${esc(k.namn || $t('Kompis'))}</b><small>${k.spelarNu ? T.spelarNu : esc(T.sedd(sedanText(k.sedd)))}${l.ar || l.butik ? ' · ' + esc(T.lageRad(l.ar, l.butik)) : ''}</small></div>
+        <button class="btn btn-go btn-small" data-skicka="${esc(k.pid)}">${$t('Skicka')}</button></div>`;
+    }).join('')}</div>`;
+  const tillbaka = () => { UI.closeModal(); back?.(); };
+  const dlg = UI.openModal($t('👥 Skicka till en kompis'), rita(kompisCache.length ? kompisCache : null), [{ label: $t('← Tillbaka'), onClick: tillbaka }]);
+  dlg.classList.add('app-dlg', 'kompis-dlg');
+  const body = dlg.querySelector('.dlg-body');
+  let lista = kompisCache;
+  const koppla = () => body.querySelectorAll('[data-skicka]').forEach((b) => (b.onclick = async () => {
+    const k = lista.find((x) => x.pid === b.dataset.skicka);
+    if (!k) return;
+    body.querySelectorAll('[data-skicka]').forEach((x) => (x.disabled = true));
+    try { if (await KO.skicka(game, c, k)) UI.closeModal(); else tillbaka(); }
+    catch (e) { if (document.body.contains(dlg)) { body.innerHTML = rita(lista, e.message); koppla(); } }
+  }));
+  koppla();
+  try {
+    lista = await K.kompisar(); kompisCache = lista; kompisT = Date.now();
+    if (document.body.contains(dlg)) { body.innerHTML = rita(lista); koppla(); }
+  } catch (e) { if (document.body.contains(dlg)) { body.innerHTML = rita(lista, e.message); koppla(); } }
+  return dlg;
+}
+
 // ---------- djuplänkar och notiser ----------
 export function oppnaDjup(t) {
   if (!t || !api) return;
@@ -385,6 +419,11 @@ export function koppla(game) {
   if (game.mirror) return;
   BET.raknaSpeldag();
   NOT.sattLokal(game.shop.fit?.LOKAL_NAME?.[game.lokal || 1]);
+  // 👥 kompisbeställningar: kunder in från kompisar och min del ut, var 30:e sekund medan butiken är öppen
+  KO.koppla(game);
+  clearInterval(kompisOrderT);
+  const synk = () => { if (api.game?.() === game && !document.hidden) KO.synka(game); };
+  kompisOrderT = setInterval(synk, 30000); setTimeout(synk, 4000);
   const tut = game.shop.tutorialCount || 0;
   game.on((typ, data) => {
     if (typ === 'glad') BET.betygOgonblick(data?.orsak || 'glad');

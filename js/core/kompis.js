@@ -43,6 +43,9 @@ export const TEXT = {
   blockerad: $t('Du har blockerat den spelaren.'),
   nyckel: $t('Din kompisidentitet känns inte igen. Försök igen.'),
   server: $t('Något gick fel hos servern. Försök igen om en stund.'),
+  kompis: $t('Ni är inte kompisar längre.'),
+  orderfull: $t('Kompisens butik har redan fem kunder från kompisar som väntar.'),
+  ordermanga: $t('Du har redan fem kunder ute hos kompisar. Vänta tills de är klara.'),
 };
 export class KompisFel extends Error {
   constructor(fel) { super(TEXT[fel] || TEXT.server); this.name = 'KompisFel'; this.fel = fel; }
@@ -137,6 +140,17 @@ export async function blockera(pid, { namn = '', kod = '' } = {}) {
   catch (e) { if (e.fel !== 'adress' && e.fel !== 'server') throw e; await medId('/ta-bort', { kompis: id }); }
   return true;
 }
+
+// Kompisbeställningar (s6, core/kompisorder.js): en kund som vill ha en dator skickas till en kompis butik
+export async function skickaOrder(kompisPid, { tpl, kund, ar }) { return (await medId('/order-skicka', { kompis: String(kompisPid || ''), tpl, kund, ar })).id; }
+export async function ordrar() {
+  if (!las()?.pid) return { in: [], tagna: [], klara: [], ute: 0 };   // ingen identitet = inga kompisar
+  const r = await medId('/ordrar');
+  return { in: (r.in || []).map((o) => ({ ...o, fran: rensaNamn(o.fran, 16, $t('Kompis')) })), tagna: r.tagna || [], klara: (r.klara || []).map((o) => ({ ...o, till: rensaNamn(o.till, 16, $t('Kompis')) })), ute: r.ute || 0 };
+}
+export const taOrder = (id) => medId('/order-ta', { id });
+export const orderKlar = (id, stj) => medId('/order-klar', { id, stj });
+export const hamtaOrdrar = (ids) => medId('/order-hamta', { ids });
 
 let statusT = 0, forra = null;
 export async function rapporteraStatus(lage = {}, { tvinga = false } = {}) {

@@ -18,6 +18,15 @@
 //               spelare hävs spärren. (App Store-riktlinje 1.2)
 //   /registrera { pid, hemlig, token, sprak? }           telefonens pushkod (hex från APNs), token: null tar bort den
 //   /glom       { pid, hemlig }                          tar bort allt om spelaren
+// Kompisbeställningar (1.1.7, s6): man skickar en kund som vill ha en dator till en kompis butik. Kompisen bygger den,
+// får betalt av kunden, och den som skickade får sin del (räknas i appen) när datorn är byggd.
+//   /order-skicka { pid, hemlig, kompis, tpl, kund, ar } → { id }   fel: kompis, orderfull (kompisens inkorg), ordermanga
+//   /ordrar       { pid, hemlig }                        → { in: [{ id, fran, tpl, kund, ar }], klara: [{ id, till, stj, utg }], ute }
+//   /order-ta     { pid, hemlig, id }                    mottagaren tar in kunden (levereras inte igen)
+//   /order-klar   { pid, hemlig, id, stj }               mottagaren är klar: stj 1–3 = byggd, 0 = kunden gick
+//   /order-hamta  { pid, hemlig, ids }                   den som skickade har fått sin del: posterna tas bort
+//   En kund som inte är klar på ORDER_MS räknas som klar med utg: true (den som skickade får veta det).
+//   Lagringen: o:<id> = { id, f, t, fn, tn, tpl, kund, ar, s, tagen, klar, stj, utg }, och p:<pid>.oi / .ou = [id].
 //   GET /k/<kod>                                         inbjudningssidan (djuplänk + App Store)
 // Notisen «{namn} spelar Computer Store Tycoon nu – hjälp till i butiken» går högst en gång per kompis och NOTIS_MS,
 // inte till den som själv spelar just nu, och bara om Apple tog emot den räknas den. Död pushkod (410, BadDeviceToken,
@@ -52,7 +61,9 @@ export async function appVersionIStore() {
   const r = await fetch(`https://itunes.apple.com/lookup?id=6846566603&country=se&_=${Date.now()}`);
   return (await r.json())?.results?.[0]?.version || null;
 }
-export const GRANS = { ip: [1200, TIMME], ny: [10, TIMME], bjud: [20, TIMME] };
+export const GRANS = { ip: [1200, TIMME], ny: [10, TIMME], bjud: [20, TIMME], order: [30, TIMME] };
+export const MAX_ORDER_IN = 5, MAX_ORDER_UT = 5, ORDER_MS = 3 * 24 * TIMME;
+const TPL_RE = /^[a-z0-9_-]{1,32}$/i, OID_RE = /^[0-9a-f]{16}$/;
 
 const STYRTECKEN = /[\u0000-\u001f\u007f-\u009f\u200b\u2028\u2029\u202a-\u202e\u2066-\u2069\ufeff<>]/g;
 const rentText = (nm) => (typeof nm === 'string' ? nm.normalize('NFC').replace(STYRTECKEN, '').trim().slice(0, 16).replace(/[\ud800-\udbff]$/, '').trim() : '');
@@ -121,6 +132,11 @@ export class KompisLogik {
       case '/blockera': return this.blockera(jag, d);
       case '/registrera': return this.registrera(jag, d);
       case '/glom': return this.glom(jag);
+      case '/order-skicka': return this.orderSkicka(jag, d);
+      case '/ordrar': return this.ordrar(jag);
+      case '/order-ta': return this.orderTa(jag, d);
+      case '/order-klar': return this.orderKlar(jag, d);
+      case '/order-hamta': return this.orderHamta(jag, d);
       default: return svar({ ok: false, fel: 'adress' }, 404);
     }
   }
@@ -273,6 +289,86 @@ export class KompisLogik {
     return svar({ ok: true });
   }
 
+  // ---------- Kompisbeställningar (s6) ----------
+  // posterna för en lista id; gamla (inte klara på ORDER_MS) blir klara med utg, och borttagna försvinner ur listan
+  async orderPoster(ids) {
+    const nyc = (ids || []).map((id) => 'o:' + id), m = nyc.length ? await this.lager.get(nyc) : new Map(), nu = this.nu(), ut = [], andrade = {};
+    for (const id of ids || []) {
+      const o = m.get('o:' + id);
+      if (!o) continue;
+      if (!o.klar && nu - o.s > ORDER_MS) { o.klar = nu; o.stj = 0; o.utg = true; andrade['o:' + id] = o; }
+      ut.push(o);
+    }
+    if (Object.keys(andrade).length) await this.lager.put(andrade);
+    return ut;
+  }
+  async orderSkicka(jag, d) {
+    const pid = String(d.kompis ?? ''), tpl = String(d.tpl ?? '');
+    if (!PID_RE.test(pid) || !jag.r.v.includes(pid)) return svar({ ok: false, fel: 'kompis' }, 400);
+    if (!TPL_RE.test(tpl)) return svar({ ok: false, fel: 'tpl' }, 400);
+    if (!this.tillat('order:' + jag.pid, GRANS.order)) return svar({ ok: false, fel: 'manga' }, 429);
+    const r = await this.lager.get('p:' + pid);
+    if (!r || (r.b || []).includes(jag.pid) || !(r.v || []).includes(jag.pid)) return svar({ ok: false, fel: 'kompis' }, 400);
+    const ute = (await this.orderPoster(jag.r.ou)).filter((o) => !o.klar);
+    if (ute.length >= MAX_ORDER_UT) return svar({ ok: false, fel: 'ordermanga' }, 409);
+    const inne = (await this.orderPoster(r.oi)).filter((o) => !o.klar);
+    if (inne.length >= MAX_ORDER_IN) return svar({ ok: false, fel: 'orderfull' }, 409);
+    const o = { id: hex(8), f: jag.pid, t: pid, fn: jag.r.n, tn: r.n, tpl, kund: rentNamn(d.kund, 'Kund'), ar: tal(d.ar, 1970, 2100), s: this.nu(), tagen: 0, klar: 0, stj: 0 };
+    jag.r.ou = [...(jag.r.ou || []).filter((id) => id !== o.id), o.id].slice(-20);
+    r.oi = [...(r.oi || []), o.id].slice(-20);
+    await this.lager.put({ ['o:' + o.id]: o, ['p:' + jag.pid]: jag.r, ['p:' + pid]: r });
+    if (r.tok && r.tok !== jag.r.tok) await this.push({ pid, r }, jag, 'order', null).catch(() => {});
+    return svar({ ok: true, id: o.id });
+  }
+  async ordrar(jag) {
+    const inn = await this.orderPoster(jag.r.oi), ut = await this.orderPoster(jag.r.ou);
+    // inkorgen behåller bara det som inte är klart; utkorgen det som inte är hämtat
+    const oi = inn.filter((o) => !o.klar).map((o) => o.id), ou = ut.map((o) => o.id);
+    if (oi.join() !== (jag.r.oi || []).join() || ou.join() !== (jag.r.ou || []).join()) { jag.r.oi = oi; jag.r.ou = ou; await this.spara(jag); }
+    return svar({
+      ok: true,
+      in: inn.filter((o) => !o.klar && !o.tagen).map((o) => ({ id: o.id, fran: o.fn, tpl: o.tpl, kund: o.kund, ar: o.ar })),
+      tagna: inn.filter((o) => !o.klar && o.tagen).map((o) => o.id),
+      klara: ut.filter((o) => o.klar).map((o) => ({ id: o.id, till: o.tn, tpl: o.tpl, kund: o.kund, stj: o.stj, utg: !!o.utg })),
+      ute: ut.filter((o) => !o.klar).length,
+    });
+  }
+  async egenOrder(jag, d, falt) {
+    const id = String(d.id ?? '');
+    if (!OID_RE.test(id)) return null;
+    const o = await this.lager.get('o:' + id);
+    return o && o[falt] === jag.pid ? o : null;
+  }
+  async orderTa(jag, d) {
+    const o = await this.egenOrder(jag, d, 't');
+    if (!o || o.klar) return svar({ ok: false, fel: 'order' }, 404);
+    if (!o.tagen) { o.tagen = this.nu(); await this.lager.put('o:' + o.id, o); }
+    return svar({ ok: true });
+  }
+  async orderKlar(jag, d) {
+    const o = await this.egenOrder(jag, d, 't');
+    if (!o) return svar({ ok: false, fel: 'order' }, 404);
+    if (!o.klar) {
+      o.klar = this.nu(); o.stj = tal(d.stj, 0, 3);
+      jag.r.oi = (jag.r.oi || []).filter((id) => id !== o.id);
+      await this.lager.put({ ['o:' + o.id]: o, ['p:' + jag.pid]: jag.r });
+      const r = o.stj ? await this.lager.get('p:' + o.f) : null;
+      if (r?.tok && r.tok !== jag.r.tok) await this.push({ pid: o.f, r }, jag, 'orderKlar', null).catch(() => {});
+    }
+    return svar({ ok: true });
+  }
+  async orderHamta(jag, d) {
+    const ids = (Array.isArray(d.ids) ? d.ids : []).map(String).filter((id) => OID_RE.test(id)).slice(0, 20);
+    const poster = ids.length ? await this.lager.get(ids.map((id) => 'o:' + id)) : new Map();
+    const bort = ids.filter((id) => { const o = poster.get('o:' + id); return o && o.f === jag.pid && o.klar; });
+    if (bort.length) {
+      await this.lager.delete(bort.map((id) => 'o:' + id));
+      jag.r.ou = (jag.r.ou || []).filter((id) => !bort.includes(id));
+      await this.spara(jag);
+    }
+    return svar({ ok: true, hamtade: bort.length });
+  }
+
   // notisen «spelar nu» till kompisarna: bara de som har en pushkod, inte själva spelar nu, och inte fått en på NOTIS_MS
   async notis(jag, rum) {
     const nu = this.nu(), np = jag.r.np || (jag.r.np = {});
@@ -287,7 +383,7 @@ export class KompisLogik {
   async push(till, fran, slag, rum) {
     const s = await skickaPush(this.env, till.r.tok, {
       title: APPNAMN, body: text(till.r.sp, slag, { namn: fran.r.n }),
-      data: { lank: 'kompis', kod: fran.r.kod, rum: rum || null }, grupp: 'kompis-' + fran.pid,
+      data: { lank: slag.startsWith('order') ? 'spela' : 'kompis', kod: fran.r.kod, rum: rum || null }, grupp: 'kompis-' + fran.pid,
     });
     if (s.glom) {
       await this.lager.delete('t:' + till.r.tok);

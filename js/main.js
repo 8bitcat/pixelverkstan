@@ -444,6 +444,8 @@ function setupGame(shopModule, opts) {
       },
       onDecline: (cust) => act('decline', { customerId: cust.id }),
       onShop: (cat, back) => UI.openShop(game, cat, back),
+      kanKompis: (o) => !!UI.appKrok?.kanKompis?.(game, o) && !(coop instanceof CoopClient),
+      onKompis: (cust, back) => UI.appKrok?.kompisOrder?.(game, cust, back),
     });
   };
 }

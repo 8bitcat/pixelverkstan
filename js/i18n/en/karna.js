@@ -1113,4 +1113,16 @@ export default {
   "Färdiga": "Prebuilt",
   "Reserv": "Spares",
   "Delarna ligger i förrådet. Kunderna köper bara det som står framme – ställ ut dem under 📦 Lager.": "The parts are in the storeroom. Customers only buy what's on display – put them out under 📦 Stock.",
+  // Kompisbeställningar (s6, 1.1.7)
+  "Ni är inte kompisar längre.": "You are not friends anymore.",
+  "Kompisens butik har redan fem kunder från kompisar som väntar.": "Your friend's store already has five customers from friends waiting.",
+  "Du har redan fem kunder ute hos kompisar. Vänta tills de är klara.": "You already have five customers out at friends. Wait until they are done.",
+  "👥 {0} går till din kompis {1}. Du får din del när datorn är byggd.": "👥 {0} goes to your friend {1}. You get your share when the computer is built.",
+  "👥 {0} byggde datorn åt {1}: +{2} (din del)": "👥 {0} built the computer for {1}: +{2} (your share)",
+  "👥 {0} hann inte ta emot {1}.": "👥 {0} didn't have time to take {1}.",
+  "👥 {0} gick från {1} utan dator.": "👥 {0} left {1} without a computer.",
+  "{0} skickade mig hit och sa att du bygger bäst! {1}": "{0} sent me here and said you build the best! {1}",
+  "👥 {0} kommer från din kompis {1}!": "👥 {0} is coming from your friend {1}!",
+  "👥 Skicka till en kompis": "👥 Send to a friend",
+  "{0} vill ha en dator: {1}. Skicka kunden till en kompis – kompisen bygger den och får betalt, och du får {2} när den är klar.": "{0} wants a computer: {1}. Send the customer to a friend – your friend builds it and gets paid, and you get {2} when it is done.",
 };
