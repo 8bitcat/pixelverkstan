@@ -659,13 +659,14 @@ export function openFittings(game, tab = null, slot = null) {
           ${o.current ? `<span class="owned">${$t`✓ står här`}</span>` : `<button class="btn btn-small ${o.upgrade ? 'btn-go' : 'btn-gold'}" data-opt="${esc(o.id)}" ${o.pay > game.money ? 'disabled' : ''}>${o.upgrade ? $t('Uppgradera') : $t('Köp')} ${$kr(o.pay)}</button>`}
         </div>`).join('')}</div>`).join('')}</div>`;
     } else if (st.tab === 'platser') {
-      body = `<p style="font-size:18px;margin:0 0 8px">${$t`Det du visar är det du får sälja. En <b>kategorihylla</b> tar instegsvaror, ett <b>märkesbås</b> höjer taket för det märket – nivå 1 → tier 3, nivå 2 → tier 4, nivå 3 → tier 5. Tryck på en plats för att köpa eller byta.`}</p>
-        <div class="slot-grid">${SLOT_SIZES.map((size, i) => {
+      // platserna först, förklaringen bakom ⓘ (rapporten 17 dec, u5: på telefonen låg platserna under kanten)
+      body = `<div class="slot-grid">${SLOT_SIZES.map((size, i) => {
           const sl = { size }, cur = fit.slots[i], isOpen = F.slotOpen(fit, i);
           const prev = !isOpen ? '<span class="slot-closed">🔒</span>' : cur ? `<span data-slot-prev="${i}"></span>` : '<span class="slot-empty">＋</span>';
           return `<button class="slot-card ${!isOpen ? 'closed' : cur ? '' : 'empty'}" data-slot="${i}" ${!isOpen ? 'disabled' : ''}>
             <div class="slot-prev">${prev}</div>${$t`<b>Plats ${i + 1}</b><small>${!isOpen ? $t('större lokal krävs') : esc(F.slotTitle(cur))}</small>`}</button>`;
-        }).join('')}</div>`;
+        }).join('')}</div>
+        <details class="fit-info"><summary>${$t('ⓘ Hur fungerar platserna?')}</summary><p>${$t`Det du visar är det du får sälja. En <b>kategorihylla</b> tar instegsvaror, ett <b>märkesbås</b> höjer taket för det märket – nivå 1 → klass 3, nivå 2 → klass 4, nivå 3 → klass 5. Tryck på en plats för att köpa eller byta.`}</p></details>`;
     } else if (st.tab === 'lokal') {
       // trappan genom lokalerna (Carl 2026-12-13: «man måste kunna skaffa större butik»): där man är, nästa steg, resten
       const max = F.LOKAL_MAX || 6, rad = [];

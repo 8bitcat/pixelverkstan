@@ -105,6 +105,11 @@ canvas { image-rendering: pixelated; display: block; }
 /* Grossist */
 .tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
 .cat-tabs .ct-kort { display: none; }
+.fit-info { margin: 10px 0 0; font-size: 17px; }
+.fit-info summary { cursor: pointer; font: 18px var(--head); min-height: 44px; display: flex; align-items: center; list-style: none; }
+.fit-info summary::-webkit-details-marker { display: none; }
+.fit-info p { margin: 2px 0 0; }
+.hire-why { display: block; max-width: 130px; font-size: 14px; line-height: 1; color: var(--muted); text-align: center; margin-top: 3px; }
 .cat-tabs .tab.cat-vantar { position: relative; }
 .cat-tabs .tab.cat-vantar::after { content: ''; position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; background: #e23b5a; box-shadow: 0 0 0 2px var(--ink); }
 .kund-vantar { display: inline-block; font: 14px var(--head); font-weight: 400; color: #fff; background: #e23b5a; padding: 0 5px; margin-left: 4px; vertical-align: 2px; box-shadow: 1px 1px 0 var(--ink); }

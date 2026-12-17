@@ -20,7 +20,11 @@ function card(game, s, hired) {
       <div class="sp">${$t`💸 <b>${$kr(s.lon)}</b> i månaden`}</div>
     </div><div class="mbtns">
       ${hired ? `<button class="btn btn-small btn-gold" data-course="${s.id}" ${s.course ? 'disabled' : ''}>${$t`🎓 Kurs`}</button><button class="btn btn-small btn-red" data-fire="${s.id}">${$t`Sparka`}</button>`
-        : `<button class="btn btn-small btn-go" data-hire="${s.id}" ${game.staff.length >= maxStaff(game) || game.money < s.lon ? 'disabled' : ''}>${$t`Anställ`}</button>`}
+        : (() => {   // en grå Anställ-knapp säger varför (rapporten 17 dec, u5)
+          const full = game.staff.length >= maxStaff(game), fattig = game.money < s.lon;
+          const why = full ? (maxStaff(game) ? $t('Fullt – flytta till en större lokal') : $t('Kräver Gatuplan – 🏪 Butiken → Lokalen')) : fattig ? $t`Första lönen ${$kr(s.lon)} – sälj mer först` : '';
+          return `<button class="btn btn-small btn-go" data-hire="${s.id}" ${full || fattig ? 'disabled' : ''}>${$t`Anställ`}</button>${why ? `<small class="hire-why">${why}</small>` : ''}`;
+        })()}
     </div></div>`;
 }
 
@@ -37,7 +41,7 @@ export function openStaff(game, tab = null) {
         : `<p style="font-size:19px">${$t`Ingen personal än. En <b>tekniker</b> bygger och lagar kundernas datorer medan du gör annat; en <b>säljare</b> tar emot kunder vid disken när delarna finns – och säljer på grafikkort.`} ${max ? $t('Titta under <b>📋 Sökande</b>.') : $t('Källarhålan har inte plats – bygg ut butiken under 🏪 Butiken.')}</p>`;
     } else {
       const cands = candidatesFor(game);
-      body = `<p style="font-size:17px;margin:0 0 8px">${$t`Nya sökande varje år. Stats 1–5: 🔧 bygg (fart och stjärnor), 🩺 service (reparationer), 🛍️ sälj (påslag). Första månadslönen betalas vid anställningen.`}</p><div class="slist">${cands.map((s) => card(game, s, false)).join('')}</div>`;
+      body = `<div class="slist">${cands.map((s) => card(game, s, false)).join('')}</div><details class="fit-info"><summary>${$t('ⓘ Hur fungerar personalen?')}</summary><p>${$t`Nya sökande varje år. Förmågor 1–5: 🔧 bygg (fart och stjärnor), 🩺 service (reparationer), 🛍️ sälj (påslag). Första månadslönen betalas vid anställningen.`}</p></details>`;
     }
     const dlg = openModal($t('👥 Personal'), `${head}<div class="tabs">${tabs}</div>${body}`, [{ label: $t('Stäng'), onClick: closeModal }]);
     dlg.classList.add('dlg-wide');
