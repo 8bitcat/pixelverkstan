@@ -446,7 +446,7 @@ export class Floor {
     for (const c of this.game.customers) {
       if (c.y < LY.WALL_Y) continue;
       const cl = this.clickable(c), kid = c.look && c.look.kid;
-      const hw = cl ? 14 : 9, top = c.y - (kid ? 30 : 39) - (cl ? 18 : 0);
+      const hw = cl ? Math.max(14, 22 / this.scale) : 9, top = c.y - (kid ? 30 : 39) - (cl ? 18 : 0);   // kunden att ta emot: minst 44 pt bred
       if (x > c.x - hw && x < c.x + hw && y > top && y < c.y + 4) {
         const score = (cl ? 1000 : 0) + c.y;
         if (score > bestScore) { best = c; bestScore = score; }
@@ -461,7 +461,8 @@ export class Floor {
     const boxes = this.arrivedBoxes();
     for (let i = boxes.length - 1; i >= 0; i--) {
       const [bx, by] = this.boxPos(i);
-      if (x > bx - 14 && x < bx + 14 && y > by - 26 && y < by + 4) return boxes[i];
+      const p = Math.max(0, 22 / this.scale - 14);   // tryckytan minst 44 × 44 pt (lådan är 28 × 30 bildpunkter)
+      if (x > bx - 14 - p && x < bx + 14 + p && y > by - 26 - p && y < by + 4 + p) return boxes[i];
     }
     return null;
   }

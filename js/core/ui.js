@@ -182,7 +182,7 @@ export function renderHud(game, h, room = null) {
     ${(game.activeEvents || []).length ? `<button class="chip news-chip" data-h="news" title="${$t`Pågående händelser`}">📰 ${esc(game.activeEvents[0].ev.title)}${game.activeEvents.length > 1 ? ` +${game.activeEvents.length - 1}` : ''}</button>` : ''}
     ${room ? `<button class="chip room-chip" data-h="room" title="${$t`Rummet – koden och spelarna`}">👥 ${esc(room.code)} · ${room.count}</button><button class="btn" data-h="chat" title="${$t`Chatta (Enter)`}">💬</button>` : ''}
     </div><div class="hud-spacer"></div><div class="hud-r">
-    ${game.city && h.city ? (() => { const b = h.cityBoard?.(game); return b ? `<button class="chip city-chip" data-h="city" title="${$t`Staden – konkurrenterna och din marknadsandel (${b.me.pct} %)`}">🏙 ${b.me.rank}/${b.of}${kb('city')}</button>` : ''; })() : ''}
+    ${game.city && h.city ? (() => { const b = h.cityBoard?.(game); return b ? `<button class="chip city-chip" data-h="city" title="${$t`Staden – konkurrenterna och din marknadsandel (${b.me.pct} %)`}">🏙 ${$t`${$ord(b.me.rank)} av ${b.of}`}${kb('city')}</button>` : ''; })() : ''}
     ${h.karriarBtns ? h.karriarBtns(game, kb) : ''}
     ${h.appBtns ? h.appBtns(game) : ''}
     ${game.shop.fit ? `<button class="btn" data-h="fit" title="${$t`Bås, hyllor, inredning och lokal`}">${$t`🏪 Butiken`}` + kb('fit') + '</button>' : ''}
@@ -213,7 +213,7 @@ export function renderHud(game, h, room = null) {
 }
 
 // appen (core/ui-app.js): ett verktyg som inte kommit än visar köpet Proffsverkstaden i stället för 📅 år
-export const appKrok = { verktygLas: null, oppnaKop: null };
+export const appKrok = { verktygLas: null, oppnaKop: null, lastStartar: null };
 
 // ---------- Beställningskort ----------
 export function renderOrders(game, onBuild, players = []) {
@@ -300,7 +300,7 @@ export function openOrderDialog(game, c, h) {
     else if (o.tutorial !== undefined && toBuy.length) tip = $t('💡 Grafikkortet finns inte i lagret! Köp in det från grossisten – det kommer i en låda som du packar upp.');
     else if (gone) tip = $t('🛑 En del i beställningen säljs inte längre och går inte att köpa in. Tacka nej till kunden – nya kunder kommer snart.');
     else if (locked.length) tip = $t`🔒 Kunden vill ha något finare än butiken får sälja (${esc([...new Set(locked)].join(', '))}). Tacka nej – önskemålet hamnar på efterfrågantavlan i 🏪 Butiken.`;
-    else if (waiting) tip = $t('🚚 Delarna är på väg. Packa upp lådan vid dörren när den kommit – sedan kan du ta emot beställningen.');
+    else if (waiting) { const eta = Math.max(0, ...game.deliveries.filter((d) => d.state === 'coming').map((d) => Math.ceil(d.eta - game.time))); tip = eta ? $t`🚚 Delarna är på väg – lådan är framme om ca ${eta} s. ${esc(c.name)} väntar vid disken. Packa upp lådan, så öppnas beställningen igen.` : $t('🚚 Lådan står vid dörren. Packa upp den, så öppnas beställningen igen.'); }
     else if (prod && !miss.length && o.fardig && shop.fardiga) { const j = shop.fardiga.jamforelse(prod, game.year, game.fit, shop.part); tip = `<span data-fardig-jamf>${$t`🖥️ Färdigbyggd – sälj direkt över disk. Du tjänar <b>+${$kr(j.vinst)}</b> · ett eget bygge med samma delar hade gett ca <b>+${$kr(j.eget)}</b>.`}</span>`; }
     else if (prod && !miss.length) tip = $t('💰 Färdig vara – sälj direkt över disk, kunden hämtar vid utlämningen.');
     else if (svc) tip = canSvc ? $t`🛠️ Ta emot jobbet – utför det från beställningskortet (eller låt en tekniker göra det). Fast pris.` : $t`🔒 Butiken saknar utrustningen. Köp den under 🏪 Butiken → Verkstad, eller tacka nej – önskemålet hamnar på efterfrågantavlan.`;
@@ -323,10 +323,10 @@ export function openOrderDialog(game, c, h) {
       ${tip ? `<div class="speech" style="margin:10px 0 0;background:#fff4c7">${tip}</div>` : ''}`;
     const buttons = [
       { label: $t('Tacka nej'), cls: 'btn-red', onClick: () => { closeModal(); h.onDecline(c); } },
-      { label: $t`🛒 Köp in det som saknas (${$kr(buyCost)})`, cls: 'btn-gold', hidden: !toBuy.length, disabled: buyCost > game.money,
-        onClick: () => { act('buyMissing', { customerId: c.id }); render(); } },
+      { label: $t`🛒 Köp in det som saknas (${$kr(buyCost)})`, id: 'buymissing', cls: toBuy.length && !gone && !locked.length && buyCost <= game.money ? 'btn-go' : 'btn-gold', hidden: !toBuy.length, disabled: buyCost > game.money,
+        onClick: () => { if (act('buyMissing', { customerId: c.id }) !== false) c._kopt = true; render(); } },
       { label: $t('🛒 Till grossisten'), hidden: !missChoice.length, onClick: () => h.onShop(missChoice[0], () => openOrderDialog(game, c, h)) },
-      { label: gone ? $t('🛑 Går inte att bygga') : locked.length ? $t('🔒 Får inte säljas') : waiting ? $t('🚚 Väntar på lådan …') : prod ? $t`💰 Sälj för ${$kr(price)}` : svc ? (canSvc ? $t('🛠️ Ta emot jobbet') : $t('🔒 Saknar utrustning')) : repair ? (kr ? (krNeed ? $t('🔒 Saknar utrustning') : KT.acceptBtn) : $t('🔧 Ta emot jobbet')) : full ? $t('🪑 Inget ledigt bord') : $t('✓ Ta emot beställningen'), id: 'accept', cls: 'btn-go', disabled: miss.length || missChoice.length || (svc && !canSvc) || full || !!krNeed, onClick: () => { closeModal(); h.onAccept(c); } },
+      { hidden: !!toBuy.length && !gone && !locked.length, label: gone ? $t('🛑 Går inte att bygga') : locked.length ? $t('🔒 Får inte säljas') : waiting ? $t('🚚 Väntar på lådan …') : prod ? $t`💰 Sälj för ${$kr(price)}` : svc ? (canSvc ? $t('🛠️ Ta emot jobbet') : $t('🔒 Saknar utrustning')) : repair ? (kr ? (krNeed ? $t('🔒 Saknar utrustning') : KT.acceptBtn) : $t('🔧 Ta emot jobbet')) : full ? $t('🪑 Inget ledigt bord') : $t('✓ Ta emot beställningen'), id: 'accept', cls: 'btn-go', disabled: miss.length || missChoice.length || (svc && !canSvc) || full || !!krNeed, onClick: () => { closeModal(); h.onAccept(c); } },
     ];
     const dlg = openModal($t`Ny kund: ${esc(c.name)}`, body, buttons);
     dlg.querySelector('[data-face]').replaceWith(portrait(c.look));
@@ -392,8 +392,12 @@ export function openDelivery(game, box, onClose) {
       <p class="sp" style="color:var(--muted);margin-top:8px">${coming ? $t('🚚 Lådan är fortfarande på väg.') : $t('Kunderna ser bara det som står framme i butiken. Det du lägger i förrådet kan du ställa ut senare under 📦 Lager.')}</p>`;
     const dlg = openModal($t`📦 Låda från grossisten`, body, [
       { label: $t('Stäng'), onClick: () => { closeModal(); onClose?.(); } },
-      { label: $t('Lägg i förrådet'), hidden: coming, onClick: () => { act('unpack', { box: d.id, show: false }); closeModal(); onClose?.(); } },
-      { label: $t('🏛️ Packa upp och ställ ut'), cls: 'btn-go', hidden: coming, onClick: () => { act('unpack', { box: d.id, show: true }); closeModal(); onClose?.(); } },
+      { id: 'unpack-store', label: $t('Lägg i förrådet'), hidden: coming, onClick: () => {
+        act('unpack', { box: d.id, show: false }); closeModal(); onClose?.();
+        // guiden: tomma montrar = inga kunder (rapporten 17 dec, m4)
+        if (game.lara && !game.lara.klar && !Object.values(game.shown || {}).some((n) => n > 0)) game.emit('toast', { text: $t('Delarna ligger i förrådet. Kunderna köper bara det som står framme – ställ ut dem under 📦 Lager.'), kind: 'bad' });
+      } },
+      { id: 'unpack-show', label: $t('🏛️ Packa upp och ställ ut'), cls: 'btn-go', hidden: coming, onClick: () => { act('unpack', { box: d.id, show: true }); closeModal(); onClose?.(); } },
     ]);
     dlg.querySelectorAll('[data-icon]').forEach((el) => el.replaceWith(shop.icon(shop.part[el.dataset.icon], 44, 38)));
     live(render);
@@ -444,6 +448,14 @@ export function openStock(game) {
 // ---------- Grossist ----------
 // Grossisten: tusentals delar → kategori, sökning, filter och sidor
 const SHOP_STATE = { tab: null, q: '', filter: 'sale', sort: 'new', page: 0 };
+// delar som en kund i kön eller en tagen beställning behöver och som inte finns i lagret eller är på väg
+function vantarPa(game) {
+  const ut = new Set();
+  const orders = [...(game.orders || []), ...game.queue().slice(0, 3).map((c) => c.order)].filter(Boolean);
+  for (const o of orders) { try { for (const m of game.missingFor(o)) if (game.stockFree(m.id) + game.incoming(m.id) < m.need) ut.add(m.id); } catch { /* kunden utan delar */ } }
+  return ut;
+}
+const KAT_KORT = { case: $t('Chassi'), mb: $t('Moderkort'), cpu: $t('CPU'), cooler: $t('Kylare'), ram: $t('RAM'), storage: $t('Lagring'), media: $t('Skivor'), gpu: $t('Grafik'), sound: $t('Ljud'), psu: $t('Nätagg'), fans: $t('Fläktar'), fardig: $t('Färdiga'), konsol: $t('Konsoler'), spel: $t('Spel'), reservdel: $t('Reserv') };
 export function openShop(game, tab = null, onClose = null) {
   const shop = game.shop, st = SHOP_STATE, PER = 20;
   if (tab) { st.tab = tab; st.page = 0; }
@@ -464,7 +476,9 @@ export function openShop(game, tab = null, onClose = null) {
     const pages = Math.max(1, Math.ceil(list.length / PER));
     st.page = Math.min(st.page, pages - 1);
     const shown = list.slice(st.page * PER, st.page * PER + PER);
-    const tabs = shop.catOrder.map((c) => `<button class="tab ${c === st.tab ? 'on' : ''}" data-tab="${c}">${shop.cats[c].icon} ${esc(shop.cats[c].name)}</button>`).join('');
+    // på telefon: korta namn så att alla kategorier syns i två rader (rapporten 17 dec, u3); en kategori med något som en kund väntar på får en prick
+    const vantar = vantarPa(game), catVantar = new Set([...vantar].map((id) => shop.part[id]?.cat));
+    const tabs = shop.catOrder.map((c) => `<button class="tab ${c === st.tab ? 'on' : ''}${catVantar.has(c) ? ' cat-vantar' : ''}" data-tab="${c}">${shop.cats[c].icon} <span class="ct-lang">${esc(shop.cats[c].name)}</span><span class="ct-kort">${esc(KAT_KORT[c] || shop.cats[c].name)}</span></button>`).join('');
     let rows = '';
     for (const p of shown) {
       const sale = game.onSale(p), lock = sale && !game.canSell(p);
@@ -474,7 +488,7 @@ export function openShop(game, tab = null, onClose = null) {
           ? `<button class="btn btn-small btn-gold" data-buy="${p.id}" ${game.costOf(p) > game.money ? 'disabled' : ''}>${$t`Köp ${$kr(game.costOf(p))}`}${game.costOf(p) !== p.cost ? ` <small title="${game.costOf(p) > p.cost ? $t('händelse: dyrare än vanligt') : $t('händelse: billigare än vanligt')}">${game.costOf(p) > p.cost ? '📈' : '📉'}</small>` : ''}</button>`
           : `<button class="btn btn-small" disabled>${p.year > y ? `📅 ${p.year}` : $t('Utgången')}</button>`;
       rows += `<div class="prow shoprow ${lock ? 'locked' : ''}" style="${sale ? '' : 'opacity:.55'}"><span data-icon="${p.id}"></span>
-        <div><div class="nm">${esc(p.name)}</div><div class="sp">${esc(shop.specLine(p))} · ${p.year}${lock ? ` · <b class="lock-need">🔒 ${esc(game.needFor(p))}</b>` : ''}</div></div>
+        <div><div class="nm">${esc(p.name)}${vantar.has(p.id) ? ` <b class="kund-vantar">${$t('kunden väntar')}</b>` : ''}</div><div class="sp">${esc(shop.specLine(p))} · ${p.year}${lock ? ` · <b class="lock-need">🔒 ${esc(game.needFor(p))}</b>` : ''}</div></div>
         <div class="own">${$t`i lager<br><b>${game.stockFree(p.id)}</b>`}${game.incoming(p.id) ? ` <small title="på väg">+${game.incoming(p.id)}🚚</small>` : ''}</div>${btn}</div>`;
     }
     if (!shown.length) rows = `<p style="font-size:19px">${$t`Inga delar matchar.${st.filter === 'sale' ? $t(' Prova filtret "Kommande".') : ''}`}</p>`;
@@ -484,12 +498,12 @@ export function openShop(game, tab = null, onClose = null) {
     const kitBox = kit.length && game.tutorialStep < (shop.tutorialCount || 0)
       ? `<div class="kit"><div>${$t`<b>📦 Startpaket</b><small>${kit.reduce((s, [, n]) => s + n, 0)}`} ${esc(game.shop.text?.kitDesc || $t('delar till dina första kunders datorer – allt i en låda.'))}</small></div><button class="btn btn-gold" data-kit ${kitCost > game.money ? 'disabled' : ''}>${$t`Köp ${$kr(kitCost)}`}</button></div>` : '';
     const pending = game.deliveries.filter((d) => d.state === 'coming');
-    const body = `${kitBox}${pending.length ? `<div class="sp" style="margin:0 0 8px">${$t`🚚 ${pending.reduce((s, d) => s + Object.values(d.items).reduce((a, n) => a + n, 0), 0)} delar på väg – de kommer i en låda till butiken.`}</div>` : ''}<div class="tabs">${tabs}</div>
+    const body = `${kitBox}${pending.length ? `<div class="sp" style="margin:0 0 8px">${$t`🚚 ${pending.reduce((s, d) => s + Object.values(d.items).reduce((a, n) => a + n, 0), 0)} delar på väg – de kommer i en låda till butiken.`}</div>` : ''}<div class="tabs cat-tabs">${tabs}</div>
       <div class="shopbar">
         <input id="shop-q" type="search" placeholder="${esc(game.shop.text?.searchHint || $t('Sök märke, modell, sockel …'))}" value="${esc(st.q)}">
         ${chip('sale', $t`Till salu ${y} (${counts.sale})`)}${chip('soon', $t`Kommande (${counts.soon})`)}${chip('own', $t`I lager (${counts.own})`)}${chip('all', $t('Alla'))}
         <select id="shop-sort"><option value="new">${$t`Nyast`}</option><option value="cheap">${$t`Billigast`}</option><option value="dear">${$t`Dyrast`}</option><option value="name">${$t`Namn`}</option></select>
-        ${shop.suppliers ? `<button class="btn btn-small" data-avtal title="${$t`Grossist och märkesprogram`}">🤝 ${esc(game.supplierInfo.name)}${game.partners?.length ? ` +${game.partners.length}` : ''}</button>` : ''}
+        ${shop.suppliers ? `<button class="btn btn-small" data-avtal title="${$t`Grossist och märkesprogram`}">🤝 <span class="avtal-namn">${esc(game.supplierInfo.name)}</span>${game.partners?.length ? ` +${game.partners.length}` : ''}</button>` : ''}
       </div>
       <div class="plist">${rows}</div>
       <div class="pager"><button class="btn btn-small" data-page="-1" ${st.page ? '' : 'disabled'}>${$t`← Föregående`}</button><span>${$t`Sida ${st.page + 1} av ${pages} · ${list.length} delar`}</span><button class="btn btn-small" data-page="1" ${st.page < pages - 1 ? '' : 'disabled'}>${$t`Nästa →`}</button></div>`;
@@ -645,13 +659,14 @@ export function openFittings(game, tab = null, slot = null) {
           ${o.current ? `<span class="owned">${$t`✓ står här`}</span>` : `<button class="btn btn-small ${o.upgrade ? 'btn-go' : 'btn-gold'}" data-opt="${esc(o.id)}" ${o.pay > game.money ? 'disabled' : ''}>${o.upgrade ? $t('Uppgradera') : $t('Köp')} ${$kr(o.pay)}</button>`}
         </div>`).join('')}</div>`).join('')}</div>`;
     } else if (st.tab === 'platser') {
-      body = `<p style="font-size:18px;margin:0 0 8px">${$t`Det du visar är det du får sälja. En <b>kategorihylla</b> tar instegsvaror, ett <b>märkesbås</b> höjer taket för det märket – nivå 1 → tier 3, nivå 2 → tier 4, nivå 3 → tier 5. Tryck på en plats för att köpa eller byta.`}</p>
-        <div class="slot-grid">${SLOT_SIZES.map((size, i) => {
+      // platserna först, förklaringen bakom ⓘ (rapporten 17 dec, u5: på telefonen låg platserna under kanten)
+      body = `<div class="slot-grid">${SLOT_SIZES.map((size, i) => {
           const sl = { size }, cur = fit.slots[i], isOpen = F.slotOpen(fit, i);
           const prev = !isOpen ? '<span class="slot-closed">🔒</span>' : cur ? `<span data-slot-prev="${i}"></span>` : '<span class="slot-empty">＋</span>';
           return `<button class="slot-card ${!isOpen ? 'closed' : cur ? '' : 'empty'}" data-slot="${i}" ${!isOpen ? 'disabled' : ''}>
             <div class="slot-prev">${prev}</div>${$t`<b>Plats ${i + 1}</b><small>${!isOpen ? $t('större lokal krävs') : esc(F.slotTitle(cur))}</small>`}</button>`;
-        }).join('')}</div>`;
+        }).join('')}</div>
+        <details class="fit-info"><summary>${$t('ⓘ Hur fungerar platserna?')}</summary><p>${$t`Det du visar är det du får sälja. En <b>kategorihylla</b> tar instegsvaror, ett <b>märkesbås</b> höjer taket för det märket – nivå 1 → klass 3, nivå 2 → klass 4, nivå 3 → klass 5. Tryck på en plats för att köpa eller byta.`}</p></details>`;
     } else if (st.tab === 'lokal') {
       // trappan genom lokalerna (Carl 2026-12-13: «man måste kunna skaffa större butik»): där man är, nästa steg, resten
       const max = F.LOKAL_MAX || 6, rad = [];
@@ -810,5 +825,5 @@ import { openSuppliers } from './ui-avtal.js';
 export { openSuppliers };
 // staden: konkurrenterna (ui-staden.js)
 import { bokslutCityRows } from './ui-staden.js';
-import { $t, $kr } from './i18n.js';
+import { $t, $kr, $ord } from './i18n.js';
 export { openCity } from './ui-staden.js';

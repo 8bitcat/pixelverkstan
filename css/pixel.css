@@ -64,6 +64,17 @@
   #hud .hud-r > :last-child:nth-child(odd) { justify-content: center; }
   #hud .hud-l .chip .pxi { width: 32px; height: 32px; }
   #hud .hud-l .fit-chip .pxi { width: 16px; height: 16px; }
+  /* smal kolumn (riktig iPhone: notchen/Dynamic Island dras av, knapparna blir ~77 pt): ikonen ovanför ordet,
+     annars klipps «Karriär», «Belöning», «Grossist» … (rapporten 17 dec, u1) */
+  #hud .hud-r { container-type: inline-size; }
+  @container (max-width: 186px) {
+    #hud .hud-r .btn, #hud .hud-r .chip { flex-direction: column; justify-content: center; align-items: center; gap: 0; padding: 2px 1px 1px; min-height: 54px; text-align: center; }
+    #hud .hud-r .pxi { width: 28px; height: 28px; }
+    #hud .hud-r .hl, #hud .hud-r .hl-kort { font-size: 15px; max-width: 100%; }
+    #hud .hud-r .city-chip { flex-wrap: nowrap; font-size: 15px; }
+    #hud .hud-r .city-chip .hl-kort { flex-basis: auto; padding-left: 0; margin-top: 0; }
+    #hud .hud-r > :last-child:nth-child(odd) { flex-direction: row; gap: 4px; min-height: 44px; }
+  }
 }
 
 /* ---------- Lärlingsmålen (js/core/lara.js): kortet mitt på golvet, raden överst, pilen på knappen ---------- */
@@ -116,6 +127,15 @@
 }
 @keyframes lara-studs { 50% { transform: translateY(5px); } }
 #hud .hud-r .lara-mal, #hud .lara-mal { overflow: visible; }
+/* ringen på golvet (js/core/lara.js golvRing): runt lådan vid dörren / kunden vid BESTÄLL, pilen och texten ovanför */
+#lara-golv { position: fixed; left: 0; top: 0; z-index: 79; pointer-events: none; width: 0; height: 0; font-family: var(--head); color: var(--ink); }
+.lg-ring { position: absolute; left: -28px; top: -28px; width: 56px; height: 56px; border-radius: 50%; border: 4px solid #f6d03f;
+  box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 3px var(--ink); animation: lg-puls .8s steps(2) infinite; }
+@keyframes lg-puls { 50% { transform: scale(1.18); border-color: #fff6d6; } }
+.lg-pil { position: absolute; left: -16px; top: -66px; width: 32px; height: 32px; image-rendering: pixelated; animation: lara-studs .6s steps(2) infinite;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2716%27%20height%3D%2716%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20d%3D%27M5%201h6v5h3v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h3z%27%20fill%3D%27%2317151a%27/%3E%3Cpath%20d%3D%27M6%202h4v5h2v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-1h2z%27%20fill%3D%27%23f6d03f%27/%3E%3C/svg%3E") center / 32px 32px no-repeat; }
+.lg-txt { position: absolute; left: 0; top: -98px; transform: translateX(-50%); white-space: nowrap; font-size: 19px; line-height: 1;
+  background: #fff6d6; padding: 4px 9px 5px; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
 /* tipset inne i en öppen ruta (js/core/lara.js tips): strålkastare, pil och Sunes pratbubbla, ovanför rutan */
 #lara-tips { position: fixed; inset: 0; z-index: 85; pointer-events: none; font-family: var(--font); color: var(--ink); }
 .lt-spot { position: fixed; box-shadow: 0 0 0 200vmax rgba(12, 10, 18, .5); outline: 4px dashed #f6d03f; outline-offset: 0; animation: lt-spot .9s steps(2) infinite; }

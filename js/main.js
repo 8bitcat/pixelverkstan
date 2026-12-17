@@ -260,7 +260,7 @@ function chooseStartYear(mod, onPick, title = $t('📅 Välj startår')) {
   const open = mod.karriar ? KA.startarUpplasta(mod.startYears) : mod.startYears.map((y) => y.year);
   const rows = mod.startYears.map((y) => {
     const sv = readSave(mod.id, y.year, mod.lastYear);
-    if (!sv && !open.includes(y.year)) return `<div class="year-row"><button class="shop-opt year-locked" data-locked="${y.year}"><b>${y.year} – ${y.title}</b><small>${y.desc}</small><span class="slot-new">${mod.karriar.T.yearLocked}</span></button></div>`;
+    if (!sv && !open.includes(y.year)) return `<div class="year-row"><button class="shop-opt year-locked" data-locked="${y.year}"><b>${y.year} – ${y.title}</b><small>${y.desc}</small><span class="slot-new">${esc(UI.appKrok?.lastStartar?.() || mod.karriar.T.yearLocked)}</span></button></div>`;
     const info = sv
       ? `<span class="slot-save">${$t`▶ Fortsätt · nu år`} <span class="slot-year">${sv.year}</span> · ${$kr(sv.money)} · ${sv.served} ${sv.served === 1 ? (shopT.thing || $t('dator')) : (shopT.things || $t('datorer'))}${last === y.year ? $t(' · ⭐ senast') : ''}</span>`
       : `<span class="slot-new">${$t`✚ Nytt spel`}</span>`;
@@ -353,6 +353,11 @@ function setupGame(shopModule, opts) {
     if (type === 'toast') UI.toast(data.text, data.kind);
     if (type === 'levelup') setTimeout(() => UI.showLevelUp(game, data), 900);
     if (type === 'delivery') floor.spawnVan();
+    // lådan med delarna som kunden vid disken väntade på är uppackad: beställningen öppnas igen, redo att ta emot (u4)
+    if (type === 'unpacked') setTimeout(() => {
+      const c = game.queue()[0];
+      if (c?._kopt && c.phase === 'queue' && screen === 'shop' && !UI.modalOpen() && !game.missingFor(c.order).length) { c._kopt = false; floor.onCustomerClick?.(c); }
+    }, 500);
     if (type === 'event') setTimeout(() => UI.openEvent(game, data), 1500);
     if (type === 'review') setTimeout(() => UI.showReview(game, data), 600);
   });
@@ -805,6 +810,15 @@ const laraUi = {
   golv: () => { const r = $('#floor').getBoundingClientRect(); return { x: r.left + floor.offX, y: r.top + floor.offY, w: 512 * floor.scale, h: 480 * floor.scale }; },
   dialog: () => (screen === 'shop' && UI.modalOpen() && !is3d() ? document.querySelector('#modal .dlg') : null),
   oppna: (m) => { if (m.mal === 'fit' && m.flik) UI.openFittings(game, m.flik); else hudHandlers[m.mal]?.(); },
+  // det guiden pekar på golvet (lådan vid dörren, kunden vid BESTÄLL) i skärmens koordinater, annars null
+  golvMal: (id) => {
+    if (!floor || !game) return null;
+    const r = $('#floor').getBoundingClientRect(), s = floor.scale;
+    const ut = (x, y) => ({ x: r.left + floor.offX + x * s, y: r.top + floor.offY + y * s });
+    if (id === 'packa') { if (!game.deliveries.length) return null; const [x, y] = floor.boxPos(0); return ut(x, y - 11); }   // på väg: där lådan ställs
+    if (id === 'kund') { const c = game.queue()[0]; return c && c.y >= 0 ? ut(c.x, c.y - 22) : null; }   // följer kunden in till BESTÄLL
+    return null;
+  },
 };
 
 // ---------- Loop ----------
