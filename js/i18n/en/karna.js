@@ -1070,6 +1070,8 @@ export default {
   "Fullt – flytta till en större lokal": "Full – move to bigger premises",
   "Kräver Gatuplan – 🏪 Butiken → Lokalen": "Needs Street Level – 🏪 Store → Premises",
   "Första lönen {0} – sälj mer först": "First salary {0} – sell more first",
+  "+{0} i kassan nu och i varje nytt spel du startar.": "+{0} in the till now and in every new game you start.",
+  "Skruvdragare och testbänk bygger snabbare – och budbilen kör dubbelt så fort.": "Power screwdriver and test bench build faster – and the delivery van drives twice as fast.",
   "🚚 Delarna är på väg – lådan är framme om ca {0} s. {1} väntar vid disken. Packa upp lådan, så öppnas beställningen igen.": "🚚 The parts are on their way – the box arrives in about {0} s. {1} is waiting at the counter. Unpack the box and the order opens again.",
   "🚚 Lådan står vid dörren. Packa upp den, så öppnas beställningen igen.": "🚚 The box is at the door. Unpack it and the order opens again.",
   "En del saknas i lagret. Tryck här och köp in den – den kommer i en låda, och sedan tar du emot beställningen.": "A part is out of stock. Tap here to order it – it comes in a box, and then you take the order.",

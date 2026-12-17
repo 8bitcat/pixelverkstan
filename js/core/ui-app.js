@@ -21,7 +21,7 @@ import * as Ljud from './ljud.js';
 import { openFlerspel } from './flerspel.js';
 import { ikonHtml, delaIkon } from './pixikon.js';
 import { djuplankInit } from './djuplank.js';
-import { $t, $n, LANG, VALBARA, setLang } from './i18n.js';
+import { $t, $n, $kr, LANG, VALBARA, setLang } from './i18n.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = UI.esc;
@@ -47,11 +47,47 @@ export function init(a) {
   KA.setOnLastStartar(() => { if (!KOP.medLas()) return false; UI.closeModal(); openExtra('allastartar'); return true; });
   // det låsta startårets kort visar köpet och priset i stället för bara «Låst» (rapporten 17 dec, u6)
   UI.appKrok.lastStartar = () => { if (!KOP.medLas()) return null; const p = KOP.PRODUKTER.find((x) => x.id === 'allastartar'), pr = p ? KOP.prisFor(p) : ''; return pr ? $t`🔓 Alla startår · ${pr}` : $t('🔓 Alla startår'); };
+  // p4 (rapporten 17 dec): Välkomstpaketet visas en gång på resultatrutan efter tredje sålda datorn – samma pris som i Extra
+  UI.appKrok.erbjudande = (game, result) => proffsErbj(game, result) || startpaketErbj(game);
+  // p5: bygget tog lång tid – Proffsverkstaden (skruvdragare, testbänk, dubbelt så snabb budbil), högst var tredje dag
+  const proffsErbj = (game, result) => {
+    const N = 'pixelverkstan_erbj_proffs', DAGAR3 = 3 * 864e5;
+    if (!KOP.medLas() || KOP.kopt('proffsverkstad') || !(result?.time >= 150) || (game.stats?.served || 0) < 3) return null;
+    try { if (Date.now() - (+localStorage.getItem(N) || 0) < DAGAR3) return null; } catch { return null; }
+    const p = KOP.produkt('proffsverkstad'), pr = p ? KOP.prisFor(p) : '';
+    if (!pr) return null;
+    try { localStorage.setItem(N, String(Date.now())); } catch { /* ok */ }
+    return {
+      html: `<div class="erbj-kort"><div class="erbj-ikon">${ikonHtml('verktyg')}</div><div><b>${T.produkter.proffsverkstad.namn}</b><small>${$t('Skruvdragare och testbänk bygger snabbare – och budbilen kör dubbelt så fort.')}</small></div><button class="btn btn-gold" data-erbj>${pr}</button></div>`,   // i18n-ok (ikonnamn)
+      oppna: () => openExtra('proffsverkstad'),
+    };
+  };
+  const startpaketErbj = (game) => {
+    const N = 'pixelverkstan_erbj_startpaket';
+    if (!KOP.medLas() || KOP.kopt('startpaket') || (game.stats?.served || 0) < 3) return null;
+    try { if (localStorage.getItem(N)) return null; } catch { return null; }
+    const p = KOP.produkt('startpaket'), pr = p ? KOP.prisFor(p) : '';
+    if (!pr) return null;
+    try { localStorage.setItem(N, String(Date.now())); } catch { /* ok */ }
+    Matt.h('forsta_erbj_startpaket');   // 📊 hur många som ser erbjudandet (köpet syns som kop)
+    const kr = KOP.belopp(game, 'startpaket');
+    return {
+      html: `<div class="erbj-kort"><div class="erbj-ikon">${ikonHtml('pengar')}</div><div><b>${T.produkter.startpaket.namn}</b><small>${$t`+${$kr(kr)} i kassan nu och i varje nytt spel du startar.`}</small></div><button class="btn btn-gold" data-erbj>${pr}</button></div>`,   // i18n-ok (ikonnamn)
+      oppna: () => openExtra('startpaket'),
+    };
+  };
   KOP.vidKop(() => { if (document.body.dataset.screen === 'menu' && APPLAGE) renderStart(); });
   // ett verktyg som inte kommit än (🏪 Butiken → Verkstad) går att låsa upp med Proffsverkstaden
   UI.appKrok.verktygLas = (it) => (KOP.medLas() && KOP.PROFFS_PRYLAR.includes(it.id) && !KOP.kopt('proffsverkstad')
     ? `<button class="btn btn-small btn-gold" data-appkop="proffsverkstad">${esc(T.lastVerktyg(it.year))}</button>` : '');
-  UI.appKrok.oppnaKop = (id) => { const g = api.game?.(); openExtra(id, { onBack: g ? () => UI.openFittings(g, 'verkstad') : null }); };
+  UI.appKrok.oppnaKop = (id) => { const g = api.game?.(); openExtra(id, { onBack: g ? () => UI.openFittings(g, id.startsWith('startkapital') ? 'lokal' : 'verkstad') : null }); };
+  // p5 (rapporten 17 dec): flytten kostar mer än man har – startkapitalet som räcker, med priset, bredvid knappen
+  UI.appKrok.kapitalKnapp = (game, saknas) => {
+    if (!KOP.medLas() || game.mirror) return '';
+    const id = KOP.belopp(game, 'startkapital-liten') >= saknas ? 'startkapital-liten' : 'startkapital-stor';
+    const pr = KOP.prisFor(KOP.produkt(id));
+    return pr ? `<button class="btn btn-small btn-gold kapital-knapp" data-appkop="${id}">${ikonHtml('pengar')} +${$kr(KOP.belopp(game, id))} · ${pr}</button>` : '';   // i18n-ok (ikonnamn)
+  };
   NOT.notisInit((l) => oppnaDjup(typeof l === 'string' ? { mal: l.split('/')[0], kod: l.split('/')[1] } : l));
   GCM.gcInit(() => api.game?.());
   djuplankInit(oppnaDjup);
@@ -114,6 +150,7 @@ export function hudBtns() {
 // ---------- 💎 Extra ----------
 export async function openExtra(markera = null, { onBack = null } = {}) {
   const g = api?.game?.(), mirror = !!g?.mirror;
+  Matt.h('forsta_extra');   // 📊 p1: första gången Extra (köpen) öppnas
   const nyttKop = FR.arNytt('kop-framtid');   // NYTT-märket på 1.1:s köp, tills Extra öppnats en gång
   FR.settNytt('kop-framtid');
   const rad = (p) => {

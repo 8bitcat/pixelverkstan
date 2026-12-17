@@ -9,6 +9,7 @@ import { cabinetSprite } from '../shops/dator/art-products.js';
 import { machineOf, evaluate, fmtMb } from '../games/specs.js';
 import { telefon, MAX_TOASTS, TOAST_MS } from './mobil.js';
 import * as FR from './snabbfraser.js';
+import { pengVisas } from './flyg.js';
 import { pixlaEmoji } from './pixikon.js';
 import { AV as LARA_AV } from './lara.js';
 import { MAX_STAFF } from './staff.js';
@@ -25,7 +26,15 @@ let liveRefresh = null;
 export function refreshOpen() { if (liveRefresh && modalOpen()) liveRefresh(); }
 const live = (fn) => { liveRefresh = fn; };
 
+// m16: lapparna väntar medan en firanderuta ur kön står öppen och kommer när den stängts (högst tre, inga dubbletter)
+const lappKo = [];
+let lappTimer = 0;
 export function toast(text, kind = '') {
+  if (document.querySelector('#modal .dlg[data-kar-ko]')) {
+    if (!lappKo.some((l) => l[0] === text)) { lappKo.push([text, kind]); if (lappKo.length > 3) lappKo.shift(); }
+    if (!lappTimer) lappTimer = setInterval(() => { if (document.querySelector('#modal .dlg[data-kar-ko]')) return; clearInterval(lappTimer); lappTimer = 0; for (const [t, k] of lappKo.splice(0)) toast(t, k); }, 400);
+    return;
+  }
   const box = $('#toasts'), tel = telefon();
   // telefon liggande: högst två små besked åt gången, kortare tid (core/mobil.js) – samma besked två gånger visas en gång
   if (tel) {
@@ -173,7 +182,7 @@ export function renderHud(game, h, room = null) {
   // och blir två kolumner på sidorna av golvet på en telefon liggande (css/mobil.css). 🏙 Staden står bland knapparna
   // (en ruta i högerkolumnen på telefon); på dator/iPad flyttar css (order) tillbaka den bland chipsen som förut.
   $('#hud').innerHTML = `<div class="hud-l">
-    <div class="chip money">💰 ${$kr(game.money)}</div>
+    <div class="chip money">💰 <span class="peng">${$kr(pengVisas(game))}</span></div>
     <div class="chip" title="${li.next ? $t`Nästa år: ${esc(li.next.title)}` : $t('Nutid!')}">📅 ${li.year ?? li.level} <small style="font-family:var(--font);font-size:15px">${esc(li.era?.title || li.title)}</small> <span class="xpbar"><i style="width:${Math.round(li.frac * 100)}%"></i></span></div>
     <div class="chip">😊 ${game.stats.served}</div>
     ${game.shop.dineIn && game.seatInfo ? (() => { const s = game.seatInfo(); return `<button class="chip fit-chip" data-h="fit" style="${s.free <= 0 ? 'background:#e23b5a;color:#fff' : ''}" title="${$t`Sittplatser: ${s.used} av ${s.total} upptagna. Fulla bord ger kö – bygg ut under Butiken, Lokal.`}">🪑 ${s.used}/${s.total}</button>`; })() : ''}
@@ -213,7 +222,7 @@ export function renderHud(game, h, room = null) {
 }
 
 // appen (core/ui-app.js): ett verktyg som inte kommit än visar köpet Proffsverkstaden i stället för 📅 år
-export const appKrok = { verktygLas: null, oppnaKop: null, lastStartar: null };
+export const appKrok = { verktygLas: null, oppnaKop: null, lastStartar: null, erbjudande: null, kapitalKnapp: null };
 
 // ---------- Beställningskort ----------
 export function renderOrders(game, onBuild, players = []) {
@@ -543,7 +552,11 @@ export function showResult(order, payout, result, onClose, game = null) {
     </div>
     ${result.warnings?.length ? `<p class="sp" style="color:var(--red2);margin-top:10px">⚠️ ${result.warnings.map(esc).join(' ')}</p>` : ''}
     <p class="sp" style="color:var(--muted);margin-top:10px">${$t`${esc(tx.resultTime || $t('Byggtid'))} ${Math.round(result.time)} s · ${result.errors} misstag · ${result.help ? $t('med hjälp') : $t('utan hjälp')}`}</p>`;
-  openModal(tx.resultTitle || $t('🎉 Datorn fungerar!'), body, [{ label: $t('Till butiken'), id: 'tillbutiken', cls: 'btn-go', onClick: () => { closeModal(); onClose?.(); } }]);
+  // p4: efter tredje sålda datorn visas Välkomstpaketet en gång här (core/ui-app.js)
+  const erbj = game && !game.mirror ? appKrok.erbjudande?.(game, result) : null;
+  const dlg = openModal(tx.resultTitle || $t('🎉 Datorn fungerar!'), erbj ? body.replace('<div class="plist">', erbj.html + '<div class="plist">') : body, [{ label: $t('Till butiken'), id: 'tillbutiken', cls: 'btn-go', onClick: () => { closeModal(); onClose?.(); } }]);
+  const eb = erbj && dlg.querySelector('[data-erbj]');
+  if (eb) eb.onclick = () => { closeModal(); onClose?.(); erbj.oppna(); };
 }
 
 export function showLevelUp(game, info) {
@@ -683,7 +696,7 @@ export function openFittings(game, tab = null, slot = null) {
             : `<button class="btn btn-go" data-item="${it.id}" ${cost > game.money ? 'disabled' : ''}>${$t`🏗️ Flytta hit ${$kr(cost)}`}</button>`;
           kls = 'nasta' + (krav ? ' las' : '');
           if (krav) knapp += `<small class="krav-las">🔒 ${esc(krav)}</small>`;
-          else if (cost > game.money) knapp += `<small class="krav-las">${$t`Du har ${$kr(game.money)}`}</small>`;
+          else if (cost > game.money) knapp += `<small class="krav-las">${$t`Du har ${$kr(game.money)}`}</small>${appKrok.kapitalKnapp?.(game, cost - game.money) || ''}`;   // p5: startkapitalet där flytten kostar för mycket
         } else { knapp = `<span class="lok-las">🔒</span>`; kls = 'sen'; }
         rad.push(`<div class="lok-rad ${kls}"><span class="lok-nr">${n}</span><div class="lok-txt"><b>${it?.icon || '🕳️'} ${esc(F.LOKAL_NAME[n])}</b><small>${info}</small>${n > lokal && n <= lokal + 1 && it ? `<p>${esc(it.desc)}</p>` : ''}</div><div class="lok-knapp">${knapp}</div></div>`);
       }

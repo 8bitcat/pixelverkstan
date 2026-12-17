@@ -124,6 +124,12 @@ canvas { image-rendering: pixelated; display: block; }
 
 /* ---------- Byggvyn ---------- */
 #build { background: var(--paper); display: flex; flex-direction: column; }
+/* a8: övergången butik ⇄ verkstad (main.js overgang) – i steg, som pixlar */
+#build.in-verkstad { z-index: 5; animation: in-verkstad .4s steps(8) both; }
+#shop.ut-verkstad { animation: ut-verkstad .34s steps(6) both; }
+#shop.bakom-overgang { pointer-events: none; z-index: 1; }
+@keyframes in-verkstad { from { transform: scale(.08); opacity: .4; } 60% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
+@keyframes ut-verkstad { from { transform: scale(1.35); filter: brightness(.6); } to { transform: scale(1); filter: none; } }
 .build-top { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 4px solid var(--ink); background: var(--paper2); }
 #build-title { flex: 1; font: 24px var(--head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #build-title .r { color: var(--red); }
@@ -622,6 +628,19 @@ kbd {
 .menu-gava small { font: 17px var(--font); color: #5a3a10; }
 .kar-spr { image-rendering: pixelated; display: inline-block; vertical-align: middle; }
 .kar-konfetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 120; image-rendering: pixelated; }
+.kar-konfetti.bakom { z-index: 0; }
+#modal > .dlg { position: relative; z-index: 1; }
+/* p4: Välkomstpaketet på resultatrutan efter tredje sålda datorn */
+.erbj-kort { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; margin: 0 0 12px; padding: 8px 10px; background: #fbe8a6; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.erbj-kort .erbj-ikon .pxi { width: 36px; height: 36px; image-rendering: pixelated; }
+.erbj-kort b { display: block; font-size: 19px; }
+.erbj-kort small { display: block; font-size: 15px; color: var(--muted); line-height: 1.1; }
+.lok-knapp .kapital-knapp { margin-top: 4px; display: inline-flex; gap: 4px; align-items: center; }
+.lok-knapp .kapital-knapp .pxi { width: 20px; height: 20px; }
+/* a6: mynten som flyger till pengarutan, och rutan som studsar till när de landar */
+.flyg-mynt { position: fixed; width: 12px; height: 12px; margin: -6px 0 0 -6px; background: #f5c542; border: 2px solid #8a5a0b; box-shadow: inset 2px 2px 0 #fff4b0; z-index: 60; pointer-events: none; }
+#hud .chip.money.studs { animation: peng-studs .36s steps(4); }
+@keyframes peng-studs { 0% { transform: scale(1); } 40% { transform: scale(1.16); background: #fff4b0; } 100% { transform: scale(1); } }
 .kar-dlg .dlg-body { padding-top: 10px; }
 .kar-how { font-size: 16px; color: var(--muted); line-height: 1.1; margin: 6px 0; }
 .kar-sum { font-size: 20px; margin: 6px 0 4px; }

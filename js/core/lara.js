@@ -13,6 +13,7 @@ import { $t, $kr } from './i18n.js';
 import { portrait, SHOPKEEPER } from './people.js';
 import { ikonHtml, pixlaEmoji } from './pixikon.js';
 import * as Ljud from './ljud.js';
+import * as Matt from './matt.js';
 
 const WEB = typeof document !== 'undefined';
 export const AV = WEB && (/[?&]guide=0/.test(location.search) || (typeof navigator !== 'undefined' && navigator.webdriver && !/[?&]guide=1/.test(location.search)));
@@ -114,6 +115,7 @@ export function tick(game, dt, ui) {
       if (m.belon) { game.money += m.belon; game.emit('toast', { text: $t`🎯 Mål klart: ${m.titel(game)} +${$kr(m.belon)}`, kind: 'good' }); }
       try { Ljud.spela('belonning'); } catch { /* inget ljud */ }
       fira = { mal: m, belon: m.belon, t: 1.5 };
+      Matt.h(`forsta_mal${L.i + 1}_${m.id}`);   // 📊 p1: hur långt nya spelare kommer i guiden (en gång per installation)
       L.i++;
       if (L.i >= MAL.length) L.klar = true;
       game.save(); game.emit('change');

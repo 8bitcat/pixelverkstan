@@ -6,6 +6,8 @@
 // Standardnamnen (samma i alla 8bitcat-appar): intro_klar, forsta_vinst, kop, betyg_fragad, notis_ja, notis_nej,
 // notis_oppnad. Datorbutikens egna: forsta_kunden (första betalande kunden), forsta_bygget (första datorn byggd och
 // startad), forsta_aret (första nya året), forsta_konsolen (första konsolen lagad).
+// 1.1.3 (rapporten p1): forsta_mal1_kop … forsta_mal9_karriar (guidens mål i ordning), forsta_bygget_start (första
+// bygget som påbörjas) och forsta_extra (Extra öppnat första gången). Vilket köp skickas inte – App Privacy oförändrad.
 //   import * as Matt from './core/matt.js';  Matt.h('kop');
 import { APPLAGE, APP } from './applage.js';
 
