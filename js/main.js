@@ -42,6 +42,7 @@ import * as BL from './core/blockera.js';
 import * as Lara from './core/lara.js';
 import * as Flyg from './core/flyg.js';
 import * as MAN from './core/manadens.js';
+import * as ALB from './core/album.js';
 import { $t, $kr, LANG, VALBARA, setLang, translateDom } from './core/i18n.js';   // i18n-ok: Pixel | verkstan | English | Svenska
 // språket (js/core/i18n.js, docs/SPRAK.md): den statiska texten i index.html översätts en gång här
 translateDom(document.body);
@@ -379,6 +380,7 @@ function setupGame(shopModule, opts) {
     if (type === 'delivery') floor.spawnVan();
     // lådan med delarna som kunden vid disken väntade på är uppackad: beställningen öppnas igen, redo att ta emot (u4)
     if (type === 'unpacked' && data?.show) floor.flygDelar(data.box);   // a5: delarna hoppar till montrarna
+    if (type === 'byggd' && !game.mirror) albumBesked(ALB.lagg(game, data.parts));   // 📔 s4: nya kort i albumet
     if (type === 'unpacked') setTimeout(() => {
       const c = game.queue()[0];
       if (c?._kopt && c.phase === 'queue' && screen === 'shop' && !UI.modalOpen() && !game.missingFor(c.order).length) { c._kopt = false; floor.onCustomerClick?.(c); }
@@ -848,6 +850,17 @@ const laraUi = {
     return null;
   },
 };
+
+// ---------- 📔 Samlaralbumet (s4, core/album.js): besked om nya kort och fulla sidor ----------
+function albumBesked(r) {
+  if (!r?.nya?.length) return;
+  const sidNamn = (dec, cat) => `${ALB.decNamn(dec)} · ${game.shop.cats?.[cat]?.name || cat}`;
+  const f = r.nya[0], p = game.shop.part[f.id];
+  UI.toast(r.nya.length > 1 ? $t`📔 ${r.nya.length} nya kort i albumet – ${sidNamn(f.dec, f.cat)} ${f.n}/${f.plats}` : $t`📔 Nytt kort i albumet: ${p?.name || ''} (${sidNamn(f.dec, f.cat)} ${f.n}/${f.plats})`, 'good');
+  for (const s of r.sidor) KUI.koa({ kind: 'box', title: $t('📔 Sidan är full!'), text: $t`${sidNamn(s.dec, s.cat)}: +${$kr(s.kr)} i kassan.`, spr: 'pokal' });
+  for (const d of r.decennier) KUI.koa({ kind: 'box', title: $t`🏆 ${ALB.decNamn(d.dec)} är komplett!`, text: $t`Alla sidor från ${ALB.decNamn(d.dec)} är fulla: +${$kr(d.kr)} i kassan.`, spr: 'pokal' });
+  if (r.sidor.length || r.decennier.length) { game.save(); game.emit('change'); }
+}
 
 // ---------- 📅 Månadens händelse (s3, core/manadens.js): följer kalendern, gäller alla butiker ----------
 let kalenderT = 0;

@@ -1024,6 +1024,7 @@ export class Game {
     o.payout = { price, tip, bonus, total: price + tip + bonus, xp: this.xpOf(this.shop.xpFor(o) + result.stars * 2 + (bonus ? 5 : 0), o, result), stars: result.stars, kind: careerKind(o), pro: result.help === false, ...(result.staff ? { staff: result.staff } : {}) };
     this.orders = this.orders.filter((x) => x !== o);
     if (!o.service) artEvent(this, { typ: o.repair || o.consoleRepair ? 'laga' : 'bygg', order: o, parts: this.heldParts(o) });
+    if (!o.service && !o.repair && !o.consoleRepair && !o.product) this.emit('byggd', { order: o, parts: this.heldParts(o) });   // 🃏 albumet (core/album.js)
     if (c) {
       c.phase = 'ready'; c.payout = o.payout; c.patience = Infinity;
       if (this.shop.mealOf) { c.meal = this.shop.mealOf(o); this.emit('meal', { id: c.id, meal: c.meal }); }
