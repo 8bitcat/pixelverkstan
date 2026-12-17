@@ -50,7 +50,7 @@ export const T = {
     'startkapital-liten': { namn: $t('Startkapital'), text: $t('Ett banklån du aldrig behöver betala tillbaka – pengar rakt i kassan.') },
     'startkapital-stor': { namn: $t('Stort startkapital'), text: $t('En riskkapitalist tror på din butik. Mycket pengar rakt i kassan.') },
     proffsverkstad: { namn: $t('Proffsverkstaden'), text: $t('Skruvdragare, testbänk med POST-kort, konsolbänk med alla specialmejslar och varmluft – och en budbil som kör dubbelt så fort. Från första dagen, i alla startår.') },
-    allastartar: { namn: $t('Alla startår'), text: $t('Öppna butiken 1991, 1999, 2008 eller 2021 och börja i en annan epok direkt.') },
+    allastartar: { namn: $t('Alla startår'), text: $t('Öppna butiken 1991, 1999, 2008, 2016 eller 2021 och börja i en annan epok direkt.') },
     supporter: { namn: $t('Supporter'), text: $t('Guldskylt på butiken, guldkläder till din avatar och ett stort tack från oss.') },
   },
   lastAr: $t('🔒 Lås upp med Alla startår'),

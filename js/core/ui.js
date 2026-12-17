@@ -213,7 +213,7 @@ export function renderHud(game, h, room = null) {
 }
 
 // appen (core/ui-app.js): ett verktyg som inte kommit än visar köpet Proffsverkstaden i stället för 📅 år
-export const appKrok = { verktygLas: null, oppnaKop: null };
+export const appKrok = { verktygLas: null, oppnaKop: null, lastStartar: null };
 
 // ---------- Beställningskort ----------
 export function renderOrders(game, onBuild, players = []) {

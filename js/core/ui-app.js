@@ -40,8 +40,11 @@ export const INTEGRITET = 'https://8bitcat.github.io/pixelverkstan/integritet.ht
 export function init(a) {
   api = a;
   KOP.startKop();
+  KOP.hamtaPriser().catch(() => {});   // priset på låsta startår (u6) syns innan Extra har öppnats
   // ett låst startår (core/karriar.js) öppnar Extra med «Alla startår» markerad
   KA.setOnLastStartar(() => { if (!KOP.medLas()) return false; UI.closeModal(); openExtra('allastartar'); return true; });
+  // det låsta startårets kort visar köpet och priset i stället för bara «Låst» (rapporten 17 dec, u6)
+  UI.appKrok.lastStartar = () => { if (!KOP.medLas()) return null; const p = KOP.PRODUKTER.find((x) => x.id === 'allastartar'), pr = p ? KOP.prisFor(p) : ''; return pr ? $t`🔓 Alla startår · ${pr}` : $t('🔓 Alla startår'); };
   KOP.vidKop(() => { if (document.body.dataset.screen === 'menu' && APPLAGE) renderStart(); });
   // ett verktyg som inte kommit än (🏪 Butiken → Verkstad) går att låsa upp med Proffsverkstaden
   UI.appKrok.verktygLas = (it) => (KOP.medLas() && KOP.PROFFS_PRYLAR.includes(it.id) && !KOP.kopt('proffsverkstad')

@@ -305,7 +305,7 @@ export default {
   "Proffsverkstaden": "Pro Workshop",
   "Skruvdragare, testbänk med POST-kort, konsolbänk med alla specialmejslar och varmluft – och en budbil som kör dubbelt så fort. Från första dagen, i alla startår.": "Power screwdriver, test bench with a POST card, console bench with every security bit and a hot-air station – and a delivery van that drives twice as fast. From day one, in every start year.",
   "Alla startår": "All start years",
-  "Öppna butiken 1991, 1999, 2008 eller 2021 och börja i en annan epok direkt.": "Open the store in 1991, 1999, 2008 or 2021 and start straight in another era.",
+  "Öppna butiken 1991, 1999, 2008, 2016 eller 2021 och börja i en annan epok direkt.": "Open the store in 1991, 1999, 2008, 2016 or 2021 and start straight in another era.",
   "Supporter": "Supporter",
   "Guldskylt på butiken, guldkläder till din avatar och ett stort tack från oss.": "A gold sign on your store, gold clothes for your avatar and a big thank-you from us.",
   "🔒 Lås upp med Alla startår": "🔒 Unlock with All start years",

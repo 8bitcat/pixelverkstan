@@ -1062,6 +1062,8 @@ export default {
   "En kund kommer in!": "A customer is coming in!",
   "Tryck på kunden": "Tap the customer",
   "kunden väntar": "customer waiting",
+  "🔓 Alla startår · {0}": "🔓 All start years · {0}",
+  "🔓 Alla startår": "🔓 All start years",
   "ⓘ Hur fungerar personalen?": "ⓘ How does staff work?",
   "Fullt – flytta till en större lokal": "Full – move to bigger premises",
   "Kräver Gatuplan – 🏪 Butiken → Lokalen": "Needs Street Level – 🏪 Store → Premises",

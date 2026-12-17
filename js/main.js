@@ -258,7 +258,7 @@ function chooseStartYear(mod, onPick, title = $t('📅 Välj startår')) {
   const open = mod.karriar ? KA.startarUpplasta(mod.startYears) : mod.startYears.map((y) => y.year);
   const rows = mod.startYears.map((y) => {
     const sv = readSave(mod.id, y.year, mod.lastYear);
-    if (!sv && !open.includes(y.year)) return `<div class="year-row"><button class="shop-opt year-locked" data-locked="${y.year}"><b>${y.year} – ${y.title}</b><small>${y.desc}</small><span class="slot-new">${mod.karriar.T.yearLocked}</span></button></div>`;
+    if (!sv && !open.includes(y.year)) return `<div class="year-row"><button class="shop-opt year-locked" data-locked="${y.year}"><b>${y.year} – ${y.title}</b><small>${y.desc}</small><span class="slot-new">${esc(UI.appKrok?.lastStartar?.() || mod.karriar.T.yearLocked)}</span></button></div>`;
     const info = sv
       ? `<span class="slot-save">${$t`▶ Fortsätt · nu år`} <span class="slot-year">${sv.year}</span> · ${$kr(sv.money)} · ${sv.served} ${sv.served === 1 ? (shopT.thing || $t('dator')) : (shopT.things || $t('datorer'))}${last === y.year ? $t(' · ⭐ senast') : ''}</span>`
       : `<span class="slot-new">${$t`✚ Nytt spel`}</span>`;
