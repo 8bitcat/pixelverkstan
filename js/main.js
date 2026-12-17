@@ -351,6 +351,11 @@ function setupGame(shopModule, opts) {
     if (type === 'toast') UI.toast(data.text, data.kind);
     if (type === 'levelup') setTimeout(() => UI.showLevelUp(game, data), 900);
     if (type === 'delivery') floor.spawnVan();
+    // lådan med delarna som kunden vid disken väntade på är uppackad: beställningen öppnas igen, redo att ta emot (u4)
+    if (type === 'unpacked') setTimeout(() => {
+      const c = game.queue()[0];
+      if (c?._kopt && c.phase === 'queue' && screen === 'shop' && !UI.modalOpen() && !game.missingFor(c.order).length) { c._kopt = false; floor.onCustomerClick?.(c); }
+    }, 500);
     if (type === 'event') setTimeout(() => UI.openEvent(game, data), 1500);
     if (type === 'review') setTimeout(() => UI.showReview(game, data), 600);
   });

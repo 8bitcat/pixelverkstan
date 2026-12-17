@@ -300,7 +300,7 @@ export function openOrderDialog(game, c, h) {
     else if (o.tutorial !== undefined && toBuy.length) tip = $t('💡 Grafikkortet finns inte i lagret! Köp in det från grossisten – det kommer i en låda som du packar upp.');
     else if (gone) tip = $t('🛑 En del i beställningen säljs inte längre och går inte att köpa in. Tacka nej till kunden – nya kunder kommer snart.');
     else if (locked.length) tip = $t`🔒 Kunden vill ha något finare än butiken får sälja (${esc([...new Set(locked)].join(', '))}). Tacka nej – önskemålet hamnar på efterfrågantavlan i 🏪 Butiken.`;
-    else if (waiting) tip = $t('🚚 Delarna är på väg. Packa upp lådan vid dörren när den kommit – sedan kan du ta emot beställningen.');
+    else if (waiting) { const eta = Math.max(0, ...game.deliveries.filter((d) => d.state === 'coming').map((d) => Math.ceil(d.eta - game.time))); tip = eta ? $t`🚚 Delarna är på väg – lådan är framme om ca ${eta} s. ${esc(c.name)} väntar vid disken. Packa upp lådan, så öppnas beställningen igen.` : $t('🚚 Lådan står vid dörren. Packa upp den, så öppnas beställningen igen.'); }
     else if (prod && !miss.length && o.fardig && shop.fardiga) { const j = shop.fardiga.jamforelse(prod, game.year, game.fit, shop.part); tip = `<span data-fardig-jamf>${$t`🖥️ Färdigbyggd – sälj direkt över disk. Du tjänar <b>+${$kr(j.vinst)}</b> · ett eget bygge med samma delar hade gett ca <b>+${$kr(j.eget)}</b>.`}</span>`; }
     else if (prod && !miss.length) tip = $t('💰 Färdig vara – sälj direkt över disk, kunden hämtar vid utlämningen.');
     else if (svc) tip = canSvc ? $t`🛠️ Ta emot jobbet – utför det från beställningskortet (eller låt en tekniker göra det). Fast pris.` : $t`🔒 Butiken saknar utrustningen. Köp den under 🏪 Butiken → Verkstad, eller tacka nej – önskemålet hamnar på efterfrågantavlan.`;
@@ -323,10 +323,10 @@ export function openOrderDialog(game, c, h) {
       ${tip ? `<div class="speech" style="margin:10px 0 0;background:#fff4c7">${tip}</div>` : ''}`;
     const buttons = [
       { label: $t('Tacka nej'), cls: 'btn-red', onClick: () => { closeModal(); h.onDecline(c); } },
-      { label: $t`🛒 Köp in det som saknas (${$kr(buyCost)})`, cls: 'btn-gold', hidden: !toBuy.length, disabled: buyCost > game.money,
-        onClick: () => { act('buyMissing', { customerId: c.id }); render(); } },
+      { label: $t`🛒 Köp in det som saknas (${$kr(buyCost)})`, id: 'buymissing', cls: toBuy.length && !gone && !locked.length && buyCost <= game.money ? 'btn-go' : 'btn-gold', hidden: !toBuy.length, disabled: buyCost > game.money,
+        onClick: () => { if (act('buyMissing', { customerId: c.id }) !== false) c._kopt = true; render(); } },
       { label: $t('🛒 Till grossisten'), hidden: !missChoice.length, onClick: () => h.onShop(missChoice[0], () => openOrderDialog(game, c, h)) },
-      { label: gone ? $t('🛑 Går inte att bygga') : locked.length ? $t('🔒 Får inte säljas') : waiting ? $t('🚚 Väntar på lådan …') : prod ? $t`💰 Sälj för ${$kr(price)}` : svc ? (canSvc ? $t('🛠️ Ta emot jobbet') : $t('🔒 Saknar utrustning')) : repair ? (kr ? (krNeed ? $t('🔒 Saknar utrustning') : KT.acceptBtn) : $t('🔧 Ta emot jobbet')) : full ? $t('🪑 Inget ledigt bord') : $t('✓ Ta emot beställningen'), id: 'accept', cls: 'btn-go', disabled: miss.length || missChoice.length || (svc && !canSvc) || full || !!krNeed, onClick: () => { closeModal(); h.onAccept(c); } },
+      { hidden: !!toBuy.length && !gone && !locked.length, label: gone ? $t('🛑 Går inte att bygga') : locked.length ? $t('🔒 Får inte säljas') : waiting ? $t('🚚 Väntar på lådan …') : prod ? $t`💰 Sälj för ${$kr(price)}` : svc ? (canSvc ? $t('🛠️ Ta emot jobbet') : $t('🔒 Saknar utrustning')) : repair ? (kr ? (krNeed ? $t('🔒 Saknar utrustning') : KT.acceptBtn) : $t('🔧 Ta emot jobbet')) : full ? $t('🪑 Inget ledigt bord') : $t('✓ Ta emot beställningen'), id: 'accept', cls: 'btn-go', disabled: miss.length || missChoice.length || (svc && !canSvc) || full || !!krNeed, onClick: () => { closeModal(); h.onAccept(c); } },
     ];
     const dlg = openModal($t`Ny kund: ${esc(c.name)}`, body, buttons);
     dlg.querySelector('[data-face]').replaceWith(portrait(c.look));

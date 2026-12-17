@@ -53,6 +53,7 @@ export const MAL = [
   { id: 'tre', ikon: '⭐', mal: null, belon: 1000,
     titel: () => $t('Sälj tre datorer'),
     text: () => $t('Fler kunder kommer. Saknas en del köper du in den hos Grossisten – den kommer i en låda.'),
+    inne: (d) => tryck(d, '[data-btn="buymissing"]', $t('En del saknas i lagret. Tryck här och köp in den – den kommer i en låda, och sedan tar du emot beställningen.')),
     klar: (g) => g.stats.served >= 3 },
   { id: 'monter', ikon: '🏪', mal: 'fit', belon: 1500,
     titel: () => $t('Ställ ut fler varor'),

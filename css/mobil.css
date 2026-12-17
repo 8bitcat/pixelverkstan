@@ -113,6 +113,8 @@
   #modal .cat-tabs .ct-lang { display: none; }
   #modal .cat-tabs .ct-kort { display: inline; }
   /* Köp-knapparna och flikarna Till salu/Kommande/I lager: 44 pt */
+  /* beställningens tillval och byt-knappar: 44 pt (u4) */
+  #modal .optbar .opt, #modal .swapbar .btn { min-height: 44px; }
   #modal .shopbar { flex-wrap: nowrap; }
   #modal .shopbar input { flex: 1 1 80px; min-width: 70px; width: auto; }
   #modal .shopbar .tab { padding: 2px 6px; font-size: 16px; flex: none; }
