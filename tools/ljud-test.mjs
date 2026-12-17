@@ -84,7 +84,7 @@ const nySida = async (route, status0 = false) => {
     });
   }
   await page.goto(APP);
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('pixelverkstan_app_startad', '1'); });   // annars går första appstarten direkt in i butiken
   ljudfiler.length = 0;   // räkna bara hämtningarna efter omladdningen
   await page.reload(); await page.waitForTimeout(600);
   await page.addStyleTag({ content: '[data-h="view3d"], [data-q="view3d"] { display: none !important; }' });

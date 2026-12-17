@@ -107,6 +107,20 @@
   #modal .tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; margin-bottom: 6px; padding-bottom: 2px; }
   #modal .tabs::-webkit-scrollbar { display: none; }
   #modal .tab { flex: none; min-height: 40px; }
+  /* Grossistens kategorier: alla syns, i två rader med korta namn (rapporten 17 dec, u3) */
+  #modal .cat-tabs { flex-wrap: wrap; overflow: visible; gap: 3px; }
+  #modal .cat-tabs .tab { min-height: 36px; padding: 2px 6px; font-size: 16px; gap: 2px; }
+  #modal .cat-tabs .ct-lang { display: none; }
+  #modal .cat-tabs .ct-kort { display: inline; }
+  /* Köp-knapparna och flikarna Till salu/Kommande/I lager: 44 pt */
+  /* beställningens tillval och byt-knappar: 44 pt (u4) */
+  #modal .optbar .opt, #modal .swapbar .btn, #modal .mbtns .btn { min-height: 44px; }
+  #modal .shopbar { flex-wrap: nowrap; }
+  #modal .shopbar input { flex: 1 1 80px; min-width: 70px; width: auto; }
+  #modal .shopbar .tab { padding: 2px 6px; font-size: 16px; flex: none; }
+  #modal .shopbar select { flex: none; width: auto; }
+  #modal .shopbar .avtal-namn { display: none; }
+  #modal .shoprow .btn, #modal .shopbar .tab, #modal .shopbar .btn, #modal .shopbar select, #modal .shopbar input { min-height: 44px; }
   #modal .shopbar { gap: 4px; margin-bottom: 6px; }
   #modal .shopbar .btn, #modal .shopbar select, #modal .shopbar input { min-height: 40px; }
 

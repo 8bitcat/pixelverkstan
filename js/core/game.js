@@ -21,6 +21,7 @@ const MAX_QUEUE = 3;
 const MAX_ORDERS = 3;            // jobb samtidigt (större lokaler har fler bänkar: shop.fit.ORDERS_PER_LOKAL)
 export const XP_PER_YEAR = 30;   // erfarenhet per år som går
 const DELIVERY_TIME = 12;        // sekunder från köp till att lådan står i butiken
+const FORSTA_LADAN = 3;          // guidens första låda (Startpaketet)
 const PACK_WINDOW = 8;           // köp inom så här många sekunder hamnar i samma låda
 const SAVE_VERSIONS = [1, 2, 3, 4, 5, 6, 7];
 const MODEL_TICK = 40;           // sekunder mellan postorderförsäljningarna
@@ -667,7 +668,9 @@ export class Game {
     if (this.money < cost) { this.emit('toast', { text: $t('Inte tillräckligt med pengar!'), kind: 'bad' }); return false; }
     this.money -= cost;
     let box = this.deliveries.find((d) => d.state === 'coming' && d.packUntil > this.time);
-    if (!box) { box = { id: this.nextId++, items: {}, state: 'coming', eta: this.time + DELIVERY_TIME * (this.supplierInfo.time || 1) * (this.budbilMul || 1), packUntil: this.time + PACK_WINDOW }; this.deliveries.push(box); }
+    // första lådan i guiden (målet «Butiken är tom!») kommer på 3 s – annars står spelaren och väntar på ingenting (rapporten 17 dec, m3)
+    const forsta = this.lara && !this.lara.klar && !this.lara.igen && this.lara.i === 0;
+    if (!box) { box = { id: this.nextId++, items: {}, state: 'coming', eta: this.time + (forsta ? FORSTA_LADAN : DELIVERY_TIME * (this.supplierInfo.time || 1) * (this.budbilMul || 1)), packUntil: this.time + (forsta ? 1 : PACK_WINDOW) }; this.deliveries.push(box); }
     box.items[id] = (box.items[id] || 0) + n;
     this.save(); this.emit('change');
     return true;

@@ -177,6 +177,7 @@ export class Floor {
     this.door = Math.max(0, Math.min(1, this.door + (near ? 3.2 : -1.6) * dt));
     for (const p of this.particles) { p.vy += 520 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
     this.particles = this.particles.filter((p) => p.life > 0);
+    if (this.flyg?.length) { for (const f of this.flyg) f.t += dt; this.flyg = this.flyg.filter((f) => f.t < f.dur + 0.25); }
   }
 
   // ---------- Spelarna ----------
@@ -433,6 +434,26 @@ export class Floor {
 
   coins(x, y, n) {
     for (let i = 0; i < n; i++) this.particles.push({ x, y, vx: (Math.random() - 0.5) * 140, vy: -180 - Math.random() * 140, life: 0.9 + Math.random() * 0.4 });
+    this.onCoins?.(this.tillSkarm(x, y), n);   // a6: mynten flyger vidare till pengarutan (core/flyg.js)
+  }
+  // golvets punkt → skärmens (CSS-pixlar)
+  tillSkarm(x, y) {
+    const r = this.canvas.getBoundingClientRect();
+    return { x: r.left + this.offX + x * this.scale, y: r.top + this.offY + y * this.scale };
+  }
+  // a5: vid uppackningen hoppar delarna ur lådan och landar i sina montrar, en efter en
+  flygDelar(box) {
+    if (!box?.items || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    const [bx, by] = this.boxPos(0);
+    const delar = [];
+    for (const [id, n] of Object.entries(box.items)) { const p = this.shop.part[id]; if (p) for (let k = 0; k < Math.min(n, 2); k++) delar.push(p); }
+    this.flyg = this.flyg || [];
+    delar.slice(0, 8).forEach((p, i) => {
+      const u = (this.unitList || []).find((v) => v.frame && v.cat === p.cat && !v.unit);
+      if (!u) return;
+      const tx = u.x + u.frame.W / 2, ty = u.y + Math.min(u.frame.H * 0.45, 30);
+      this.flyg.push({ p, x0: bx + (Math.random() - 0.5) * 6, y0: by - 10, x1: tx, y1: ty, t: -i * 0.16, dur: 0.62 + Math.min(0.3, Math.hypot(tx - bx, ty - by) / 900) });
+    });
   }
 
   // ---------- Input ----------
@@ -446,7 +467,7 @@ export class Floor {
     for (const c of this.game.customers) {
       if (c.y < LY.WALL_Y) continue;
       const cl = this.clickable(c), kid = c.look && c.look.kid;
-      const hw = cl ? 14 : 9, top = c.y - (kid ? 30 : 39) - (cl ? 18 : 0);
+      const hw = cl ? Math.max(14, 22 / this.scale) : 9, top = c.y - (kid ? 30 : 39) - (cl ? 18 : 0);   // kunden att ta emot: minst 44 pt bred
       if (x > c.x - hw && x < c.x + hw && y > top && y < c.y + 4) {
         const score = (cl ? 1000 : 0) + c.y;
         if (score > bestScore) { best = c; bestScore = score; }
@@ -461,7 +482,8 @@ export class Floor {
     const boxes = this.arrivedBoxes();
     for (let i = boxes.length - 1; i >= 0; i--) {
       const [bx, by] = this.boxPos(i);
-      if (x > bx - 14 && x < bx + 14 && y > by - 26 && y < by + 4) return boxes[i];
+      const p = Math.max(0, 22 / this.scale - 14);   // tryckytan minst 44 × 44 pt (lådan är 28 × 30 bildpunkter)
+      if (x > bx - 14 - p && x < bx + 14 + p && y > by - 26 - p && y < by + 4 + p) return boxes[i];
     }
     return null;
   }
@@ -682,6 +704,21 @@ export class Floor {
     this.drawStaffTags(ctx);
     this.drawNameTags(ctx);
     if (this.hoverBox) { const i = this.arrivedBoxes().findIndex((d) => d.id === this.hoverBox); if (i >= 0) this.drawBoxTip(ctx, this.arrivedBoxes()[i], ...this.boxPos(i)); }
+    for (const f of this.flyg || []) {
+      if (f.t < 0) continue;
+      const k = Math.min(1, f.t / f.dur), e = k * k * (3 - 2 * k);
+      if (k >= 1) {   // landat: en liten gnista vid montern
+        const s = Math.round((f.t - f.dur) * 16);
+        ctx.fillStyle = '#fff8ec'; ctx.fillRect(Math.round(f.x1) - 3 - s, Math.round(f.y1), 2, 1); ctx.fillRect(Math.round(f.x1) + 2 + s, Math.round(f.y1), 2, 1); ctx.fillRect(Math.round(f.x1), Math.round(f.y1) - 3 - s, 1, 2);
+        continue;
+      }
+      const x = f.x0 + (f.x1 - f.x0) * e, y = f.y0 + (f.y1 - f.y0) * e - Math.sin(k * Math.PI) * 34;
+      const w = Math.round(24 - 8 * e), h = Math.round(w * 0.7), lx = Math.round(x - w / 2), ly = Math.round(y - h / 2);
+      ctx.fillStyle = 'rgba(42,28,30,.25)'; ctx.fillRect(Math.round(x - w / 2.5), Math.round(f.y0 + (f.y1 - f.y0) * e + 2), Math.round(w / 1.25), 2);
+      ctx.fillStyle = '#2a1c1e'; ctx.fillRect(lx - 2, ly - 2, w + 4, h + 4);
+      ctx.fillStyle = '#fff8ec'; ctx.fillRect(lx - 1, ly - 1, w + 2, h + 2);
+      ctx.drawImage(this.icon(f.p, w * this.RES, h * this.RES), lx, ly, w, h);
+    }
     for (const p of this.particles) {
       const x = p.x | 0, y = p.y | 0, spin = Math.floor((p.life * 10) % 3);
       ctx.fillStyle = '#8a5a0b'; ctx.fillRect(x - 1, y - 1, spin === 1 ? 3 : 6, 6);

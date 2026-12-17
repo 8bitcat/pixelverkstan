@@ -63,7 +63,9 @@ export function konfetti(n = 90) {
   cv.className = 'kar-konfetti';
   const W = Math.ceil(innerWidth / 4), H = Math.ceil(innerHeight / 4);
   cv.width = W; cv.height = H;
-  document.body.append(cv);
+  // a4: står en ruta öppen faller konfettin bakom den (över mörkläggningen), så att siffrorna går att läsa
+  const m = document.getElementById('modal');
+  if (m && !m.classList.contains('hidden') && m.querySelector('.dlg')) { cv.classList.add('bakom'); m.prepend(cv); } else document.body.append(cv);
   const ctx = cv.getContext('2d'), cols = ['#f5c542', '#e23b4a', '#45b964', '#7ee8fa', '#b58cff', '#ff9a4d', '#fff6d8'];
   const P = Array.from({ length: n }, (_, i) => ({ x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.42, vx: (Math.random() - 0.5) * W * 0.9, vy: -H * (0.5 + Math.random() * 0.7), c: cols[i % cols.length], s: Math.random() < 0.3 ? 2 : 1, t: Math.random() * 6 }));
   let last = performance.now(), age = 0;
@@ -87,6 +89,8 @@ let current = null;
 let upptagen = -1e9;          // senast en dialog var öppen (performance.now)
 const PAUS_MS = 1200;
 export function koa(item) { ko.push(item); }
+// nytt år går först i kön (m16): rutan kommer före butiksnivån och omsprungen, en i taget; efter = tidigast (performance.now)
+export function koaForst(item) { ko.unshift(item); }
 export const koLangd = () => ko.length;
 // testerna: töm kön och stäng en firanderuta som står öppen (t.ex. «Välkommen till Gatuplan» när testet köper lokaler)
 export function tomKo() { ko.length = 0; if (document.querySelector('#modal .dlg[data-kar-ko]')) closeModal(); current = null; }
@@ -102,11 +106,12 @@ export function tick(game, { screen } = {}) {
   // en kort paus efter förra dialogen, så att rutan inte hoppar upp mitt i ett klick
   const nu = performance.now();
   if (modalOpen() || (screen && screen !== 'shop')) { upptagen = nu; return; }
-  if (!ko.length || nu - upptagen < PAUS_MS) return;
+  if (!ko.length || nu - upptagen < PAUS_MS || (ko[0].efter && nu < ko[0].efter)) return;
   const it = ko.shift();
   current = it;
   if (it.kind === 'gava') openGava(game);
   else if (it.kind === 'borta') visaBorta(game, it.res);
+  else if (it.kind === 'fn') { it.run(); if (it.konfetti) setTimeout(() => konfetti(it.konfetti), 200); }
   else visaBox(game, it);
   const dlg = document.querySelector('#modal .dlg');
   if (dlg) dlg.dataset.karKo = '1';
@@ -174,7 +179,7 @@ export function koppla(game, { hud = () => {} } = {}) {
       else if (data.typ === 'niva') koa({ kind: 'box', title: data.title, text: data.text, spr: 'stjarna' });
       else if (data.typ === 'omsprungen') { const b = cityBoard(game); koa({ kind: 'box', title: data.title, text: b ? T.omsprungenText(b.me.rank, b.of) : '', spr: 'mal' }); }
     }
-    if (type === 'levelup' && !game.mirror) { game.emit('glad', { orsak: 'nytt_ar', year: data?.year }); setTimeout(() => konfetti(70), 1100); }
+    if (type === 'levelup' && !game.mirror) game.emit('glad', { orsak: 'nytt_ar', year: data?.year });
     if (type === 'unpacked' && !game.mirror) { for (const id of KA.uppdragFramsteg(game, { typ: 'lada' })) game.emit('karriar', { typ: 'uppdrag', id }); }
     if ((type === 'change' || type === 'fit') && !pending && !game.mirror) { pending = true; Promise.resolve().then(() => { pending = false; if (bound === game) KA.kollaGlad(game); }); }
   });

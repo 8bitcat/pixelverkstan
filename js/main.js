@@ -38,6 +38,7 @@ import * as LS from './core/ljudspel.js';
 import * as FR from './core/snabbfraser.js';
 import * as BL from './core/blockera.js';
 import * as Lara from './core/lara.js';
+import * as Flyg from './core/flyg.js';
 import { $t, $kr, LANG, VALBARA, setLang, translateDom } from './core/i18n.js';   // i18n-ok: Pixel | verkstan | English | Svenska
 // språket (js/core/i18n.js, docs/SPRAK.md): den statiska texten i index.html översätts en gång här
 translateDom(document.body);
@@ -157,8 +158,22 @@ UI.setAct((name, args) => act(name, args));
 let refreshQueued = false;
 function queueRefresh() { if (refreshQueued) return; refreshQueued = true; requestAnimationFrame(() => { refreshQueued = false; UI.refreshOpen(); }); }
 
+// a8: in i verkstaden zoomar bänken fram ur dörren VERKSTAD, och ut zoomar butiken tillbaka från dörren – i stället för ett klipp
+function overgang(fran, till) {
+  if (!floor || is3d() || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const inn = fran === 'shop' && till === 'build', ut = fran === 'build' && till === 'shop';
+  if (!inn && !ut) return;
+  const el = $(inn ? '#build' : '#shop'), d = floor.tillSkarm(...WALK_SPOTS.workshop), r = el.getBoundingClientRect();
+  if (!r.width) return;
+  el.style.transformOrigin = `${Math.round(d.x - r.left)}px ${Math.round(d.y - r.top)}px`;
+  if (inn) { const s = $('#shop'); s.classList.remove('hidden'); s.classList.add('bakom-overgang'); setTimeout(() => { s.classList.remove('bakom-overgang'); if (screen !== 'shop') s.classList.add('hidden'); }, 420); }
+  el.classList.remove('in-verkstad', 'ut-verkstad'); void el.offsetWidth;
+  el.classList.add(inn ? 'in-verkstad' : 'ut-verkstad');
+  setTimeout(() => el.classList.remove('in-verkstad', 'ut-verkstad'), 440);
+}
 function show(name) {
   if (name !== 'shop') Lara.dolj();
+  const fran = screen;
   screen = name;
   document.body.dataset.screen = name;
   LS.skarm(name, game?.year || menyAr());
@@ -167,6 +182,7 @@ function show(name) {
   if (name === 'play') requestAnimationFrame(() => play.resize());
   if (name === 'arcade') requestAnimationFrame(() => arcade?.resize());
   if (name === 'build') { Mob.ordnaBygg(); requestAnimationFrame(() => build.resize()); }
+  overgang(fran, name);
 }
 
 // året för menymusiken innan något spel är igång: senast spelade startåret
@@ -264,7 +280,7 @@ function chooseStartYear(mod, onPick, title = $t('📅 Välj startår')) {
   const open = mod.karriar ? KA.startarUpplasta(mod.startYears) : mod.startYears.map((y) => y.year);
   const rows = mod.startYears.map((y) => {
     const sv = readSave(mod.id, y.year, mod.lastYear);
-    if (!sv && !open.includes(y.year)) return `<div class="year-row"><button class="shop-opt year-locked" data-locked="${y.year}"><b>${y.year} – ${y.title}</b><small>${y.desc}</small><span class="slot-new">${mod.karriar.T.yearLocked}</span></button></div>`;
+    if (!sv && !open.includes(y.year)) return `<div class="year-row"><button class="shop-opt year-locked" data-locked="${y.year}"><b>${y.year} – ${y.title}</b><small>${y.desc}</small><span class="slot-new">${esc(UI.appKrok?.lastStartar?.() || mod.karriar.T.yearLocked)}</span></button></div>`;
     const info = sv
       ? `<span class="slot-save">${$t`▶ Fortsätt · nu år`} <span class="slot-year">${sv.year}</span> · ${$kr(sv.money)} · ${sv.served} ${sv.served === 1 ? (shopT.thing || $t('dator')) : (shopT.things || $t('datorer'))}${last === y.year ? $t(' · ⭐ senast') : ''}</span>`
       : `<span class="slot-new">${$t`✚ Nytt spel`}</span>`;
@@ -309,7 +325,7 @@ const app = {
   onWelcome: (m) => startMirror(m),
   onEvent: (type, data) => {
     if (type === 'delivery') floor?.spawnVan();
-    if (type === 'levelup') { setTimeout(() => UI.showLevelUp(game, data), 900); setTimeout(() => KUI.konfetti(70), 1100); }
+    if (type === 'levelup') KUI.koaForst({ kind: 'fn', efter: performance.now() + 900, konfetti: 70, run: () => UI.showLevelUp(game, data) });
     // värdens firanden (core/coop.js): samma ruta, konfetti och ljud som hos värden, med texten på gästens språk
     if ((type === 'karriar' || type === 'glad') && game?.mirror) game.emit(type, type === 'karriar' ? KA.karriarText(game, data) : data);
   },
@@ -355,8 +371,14 @@ function setupGame(shopModule, opts) {
     if (type === 'seats') { hudDirty = true; queueRefresh(); }   // någon satte sig eller gick: platsräknaren och en öppen beställningsdialog
     if (coop instanceof CoopHost && coop.onGameEvent(type, data) === false) return;
     if (type === 'toast') UI.toast(data.text, data.kind);
-    if (type === 'levelup') setTimeout(() => UI.showLevelUp(game, data), 900);
+    if (type === 'levelup') KUI.koaForst({ kind: 'fn', efter: performance.now() + 900, konfetti: 70, run: () => UI.showLevelUp(game, data) });   // m16: i kön, en ruta åt gången
     if (type === 'delivery') floor.spawnVan();
+    // lådan med delarna som kunden vid disken väntade på är uppackad: beställningen öppnas igen, redo att ta emot (u4)
+    if (type === 'unpacked' && data?.show) floor.flygDelar(data.box);   // a5: delarna hoppar till montrarna
+    if (type === 'unpacked') setTimeout(() => {
+      const c = game.queue()[0];
+      if (c?._kopt && c.phase === 'queue' && screen === 'shop' && !UI.modalOpen() && !game.missingFor(c.order).length) { c._kopt = false; floor.onCustomerClick?.(c); }
+    }, data?.show ? 1500 : 500);   // efter att delarna landat (a5)
     if (type === 'event') setTimeout(() => UI.openEvent(game, data), 1500);
     if (type === 'review') setTimeout(() => UI.showReview(game, data), 600);
   });
@@ -365,6 +387,7 @@ function setupGame(shopModule, opts) {
   if (APPLAGE) UIA.koppla(game);   // köpen, betygsfrågan, notisfrågan, kompisstatusen
   UTUI.koppla(game, utmApi);   // utmaningarna (1.2): målraden och resultatrutan
   floor.onBoxClick = (d) => { if (!UI.modalOpen()) UI.openDelivery(game, d); };
+  floor.onCoins = (pos, n) => Flyg.mynt(game, pos, n);   // a6
   // Källarhålans avspärrade del: skylten «BYGG UT HÄR» (floor.drawExpand) visar nästa lokal och öppnar Butiken → Lokalen
   if (game.shop.fit) {
     floor.onExpandClick = () => { if (!UI.modalOpen()) UI.openFittings(game, 'lokal'); };
@@ -469,6 +492,7 @@ function openBuild(order) {
     const me = floor.localPlayer();
     if (me) { me.path = []; me.act = null; me.x = WALK_SPOTS.workshop[0]; me.y = WALK_SPOTS.workshop[1]; me.away = 'workshop'; me.orderId = o.id; }
     act('touchOrder', { orderId: o.id });   // teknikern släpper bygget till spelaren
+    Matt.h('forsta_bygget_start');   // 📊 p1: första bygget som påbörjas (forsta_bygget = första datorn klar)
     if (is3d() && !o.consoleRepair) {   // konsolbänken ritas alltid i 2D
       if (game.shop.kitchen3d) { view3d.enterKitchen(build); UI.toast($t('🍔 Vänd dig om – köket är bakom dig. Dra i bilden för att titta.'), ''); }   // restaurangen: jobba i köket med fri kamera
       else { view3d.enterBench(build); UI.toast($t('🔄 Dra i bilden (eller ⟲ ⟳) för att snurra kameran runt bygget.'), ''); }   // datorn byggs på arbetsbänken bakom disken
@@ -810,6 +834,14 @@ const laraUi = {
   golv: () => { const r = $('#floor').getBoundingClientRect(); return { x: r.left + floor.offX, y: r.top + floor.offY, w: 512 * floor.scale, h: 480 * floor.scale }; },
   dialog: () => (screen === 'shop' && UI.modalOpen() && !is3d() ? document.querySelector('#modal .dlg') : null),
   oppna: (m) => { if (m.mal === 'fit' && m.flik) UI.openFittings(game, m.flik); else hudHandlers[m.mal]?.(); },
+  // det guiden pekar på golvet (lådan vid dörren, kunden vid BESTÄLL) i skärmens koordinater, annars null
+  golvMal: (id) => {
+    if (!floor || !game) return null;
+    const ut = (x, y) => floor.tillSkarm(x, y);
+    if (id === 'packa') { if (!game.deliveries.length) return null; const [x, y] = floor.boxPos(0); return ut(x, y - 11); }   // på väg: där lådan ställs
+    if (id === 'kund') { const c = game.queue()[0]; return c && c.y >= 0 ? ut(c.x, c.y - 22) : null; }   // följer kunden in till BESTÄLL
+    return null;
+  },
 };
 
 // ---------- Loop ----------
