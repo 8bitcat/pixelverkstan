@@ -108,3 +108,13 @@
     - p4 visas utan nedräkning och «72 timmar», eftersom priset är detsamma som i Extra. En tidsgräns utan rabatt vore missvisande.
     - a8 blev en zoom i steg från dörren och ingen gångsekvens, eftersom bygget öppnas direkt (testerna och tryck mitt i övergången fungerar).
   - Bevis på 1.1.3: app-test, e2e, i18n-test, ljud-test 46 OK, kop-test, framtid 48 OK och karriar 95 OK. Egna prov av köordningen, konfettin i rutan, delarnas och myntens flykt, uppräkningen 40 000 → 45 000, övergången och erbjudandena gjordes på svenska och engelska vid 844×390 med notch.
+- 2026-12-17 17:10 · **s1 och s2** ur apprapporten:
+  - s1: 1.1.1 är ute och PPO-testet startat. 1.2 väntar på översättningarna, som kan köras först när kontots veckogräns släpper 18 dec kl. 22. Förberett: grenen `app-1.2-med-113` (= `app` + 1.1.3, testad och pushad), som 1.2 byggs från (HANDOVER.md).
+  - s2 **Dagens bygge** är byggt på `app-1.2-med-113` och följer med 1.2, eftersom topplistan kräver en ny version hos Apple. Rekommenderade val:
+    - Kortet ligger överst i Utmaningar, så att startskärmen inte blir trängre.
+    - Datumet väljer ett av karriärens startår, aldrig samma två dagar i rad.
+    - Beställningen byggs i ett neutralt spel, så att alla får samma dator. Bevisat med två webbläsare, en på svenska och en på engelska.
+    - Delarna ligger klara, och inga kunder kommer under tiden.
+    - Topplistan `cst.lb.dagens` tar bara tider utan hjälp, och lägst tid vinner.
+    - Dela skickar år, stjärnor, tid och misstag, men inga delar (inget facit).
+    - Topplistan skapas av 1.2-sessionen i `asc-gamecenter.mjs`, som har ocommittade ändringar från en annan session.
