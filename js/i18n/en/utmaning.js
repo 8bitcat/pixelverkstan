@@ -1,6 +1,24 @@
 // Engelska – utbyggnaden Utmaningarna (1.2, docs/UTMANINGAR.md): utmaningarna, legenderna, medaljerna, köpen och notiserna.
 // Nyckeln är den svenska texten exakt som i koden ({0} {1} … = mallens uttryck i ordning). Samma regler som karna.js.
 export default {
+  // 🔧 Dagens bygge (core/dagens.js, ui-utmaning.js, main.js)
+  "Dagens bygge": "Daily Build",
+  "Samma dator för alla i dag ({0}). Bygg på tid och jämför med kompisarna.": "The same computer for everyone today ({0}). Build against the clock and compare with friends.",
+  "Ditt bästa: {0} {1} · {2} misstag": "Your best: {0} {1} · mistakes: {2}",
+  "{0} dagar i rad": "{0} days in a row",
+  "↺ Bygg igen": "↺ Build again",
+  "▶ Bygg": "▶ Build",
+  "Dagens bygge · {0} · {1}": "Daily Build · {0} · {1}",
+  "{0} misstag · {1}": "Mistakes: {0} · {1}",
+  "Ditt bästa i dag: {0} {1}": "Your best today: {0} {1}",
+  "Bygg utan hjälp för att komma med på topplistan i Game Center.": "Build without help to get on the Game Center leaderboard.",
+  "Tiden är med på dagens topplista i Game Center.": "Your time is on today's Game Center leaderboard.",
+  "🔧 Dagens bygge klart!": "🔧 Daily Build done!",
+  "📤 Dela": "📤 Share",
+  "Till menyn": "To the menu",
+  "Dagens bygge gick inte att skapa – försök igen.": "The Daily Build could not be created – try again.",
+  "🔧 Dagens bygge {0} ({1}): {2} på {3}, {4} misstag. Klarar du det snabbare?": "🔧 Daily Build {0} ({1}): {2} in {3}, {4} mistakes. Can you do it faster?",
+  "Kopierat – klistra in och skicka!": "Copied – paste and send!",
   // knappen och listan (core/ui-utmaning.js)
   "🏁 Utmaningar": "🏁 Challenges",
   "Lokal: {0}": "Premises: {0}",

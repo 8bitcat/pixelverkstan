@@ -869,3 +869,17 @@ kbd {
 #utm-hud.bradskande .utm-tid { color: #ff6a5c; animation: kar-puls 1s steps(2) infinite; }
 body[data-screen="build"] #utm-hud { bottom: auto; top: calc(4px + env(safe-area-inset-top)); }
 .app-utm { position: relative; }
+/* 🔧 Dagens bygge (s2): kortet överst i Utmaningar och resultatrutan */
+.dag-kort { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; margin: 0 0 12px; padding: 8px 10px; background: #fbe8a6; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.dag-kort.klar { background: #d8f0c8; }
+.dag-kort .dag-ikon .pxi { width: 40px; height: 40px; image-rendering: pixelated; }
+.dag-kort b { display: block; font-size: 20px; }
+.dag-kort small { display: block; font-size: 15px; color: var(--muted); line-height: 1.15; }
+.dag-kort .dag-bast { color: var(--ink); margin-top: 2px; }
+.dag-kort .pxi, .dag-res .pxi { width: 18px; height: 18px; vertical-align: -3px; image-rendering: pixelated; }
+.dag-res { text-align: center; font-size: 18px; }
+.dag-res .dag-dat { color: var(--muted); margin: 0 0 4px; }
+.dag-res .dag-stj { font-size: 40px; letter-spacing: 4px; }
+.dag-res .dag-tid { font: 34px var(--head); margin: 2px 0 6px; }
+.dag-res .dag-tid .pxi { width: 28px; height: 28px; }
+.dag-res .dag-not { font-size: 15px; color: var(--muted); }

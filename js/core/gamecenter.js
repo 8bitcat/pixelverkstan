@@ -82,6 +82,12 @@ export async function vakt() {
     }
   } finally { upptagen = false; }
 }
+// 🔧 Dagens bygge (s2): tiden i hundradelar till den återkommande topplistan cst.lb.dagens (lägst vinner)
+export async function dagensTid(sek) {
+  const g = GC();
+  if (!g || !inloggad || !(sek > 0)) return;
+  try { await g.submitScore({ leaderboardId: T('dagens'), score: Math.round(sek * 100) }); } catch { /* utan nät: nästa gång */ }
+}
 // knappen 🏆 Game Center: Apples egen vy, eller inloggningen om spelaren inte är inloggad
 export async function visa(meddela = () => {}) {
   const g = GC();

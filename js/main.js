@@ -24,6 +24,8 @@ import * as KA from './core/karriar.js';
 import * as KUI from './core/ui-karriar.js';
 import * as UT from './core/utmaning.js';
 import * as UTUI from './core/ui-utmaning.js';
+import * as DB8 from './core/dagens.js';
+import { dagensTid } from './core/gamecenter.js';
 // appen (Computer Store Tycoon): startskärm, köp, kompisar, notiser, parodinamn (docs/APP-PLAN.md)
 import * as UIA from './core/ui-app.js';
 import * as K from './core/kompis.js';
@@ -346,7 +348,7 @@ function setupGame(shopModule, opts) {
       if (coop instanceof CoopHost) coop.localOp(order, op); else if (coop) coop.op(order, op);
     },
     onCursor: (data) => { if (coop instanceof CoopHost) coop.localCursor(data); else if (coop) coop.cursor(data); },
-    onExit: () => { leaveWorkshop(); show('shop'); },
+    onExit: () => { leaveWorkshop(); if (game?.dagens) return dagensLamna(); show('shop'); },   // dagens bygge: tillbaka till menyn
     // 3D-köket: den färdiga brickan blir ett föremål i händerna (remote = en kompis tryckte: den ställs på disken)
     carryOut: (order, remote = false) => {
       if (!is3d() || !game.shop.kitchen3d || !view3d?.carry) return false;
@@ -358,6 +360,7 @@ function setupGame(shopModule, opts) {
       return true;
     },
     onDone: (order, result) => {
+      if (order.dagens) return dagensKlar(order, result);   // 🔧 dagens bygge: egen resultatruta, ingen kund
       const payout = act('complete', { orderId: order.id, result });
       build.order = null;
       leaveWorkshop();
@@ -897,9 +900,52 @@ async function startUtmaning(def, { nytt = false } = {}) {
   UTUI.koppla(game, utmApi);
   UTUI.vidStart(game, utmApi);
 }
+// ---------- 🔧 Dagens bygge (apprapporten s2, core/dagens.js): ett engångsspel på plats 9100 med datumets bygge ----------
+async function startDagens() {
+  if (coop) return;
+  const mod = mainShop(), datum = DB8.idag(), ar = DB8.arFor(datum, mod.startYears);
+  if (game) { game.save(); build.order = null; arcade = null; if (view3d) view3d.leave(); }
+  UI.closeModal();
+  store.del(saveKeyFor(mod.id, DB8.SLOT));
+  await start(mod, { fresh: true, startYear: ar, slot: DB8.SLOT });
+  game.dagens = { datum, ar };
+  game.tutorialStep = 99; if (game.lara) game.lara.klar = true;
+  game.spawnTimer = 1e9;   // inga kunder medan man bygger
+  const o = DB8.bestallning(game, datum);
+  if (!o) { UI.toast($t('Dagens bygge gick inte att skapa – försök igen.'), 'bad'); return dagensLamna(); }
+  for (const it of o.items) if (it.part) game.stock[it.part] = (game.stock[it.part] || 0) + 1;
+  game.orders.push(o);
+  game.emit('change');
+  Matt.h('dagens_start');   // 📊
+  openBuild(o);
+}
+function dagensKlar(order, result) {
+  const d = game.dagens, mod = mainShop();
+  build.order = null; leaveWorkshop();
+  const r = { datum: d.datum, ar: d.ar, tid: result.time, stj: result.stars, fel: result.errors, hjalp: !!result.help };
+  const { battre, basta } = DB8.spara(d.datum, r);
+  if (!r.hjalp) dagensTid(r.tid);   // Game Center: bara proffsläget
+  Matt.h('dagens_klar');
+  store.del(saveKeyFor(mod.id, DB8.SLOT));
+  UTUI.dagensResultat({ ...r, battre, basta }, utmApi);
+}
+function dagensLamna() {
+  const mod = mainShop();
+  if (game) { build.order = null; arcade = null; if (view3d) view3d.leave(); game.dagens = null; }
+  game = null; floor = null; build = null;
+  store.del(saveKeyFor(mod.id, DB8.SLOT));
+  UI.closeModal(); renderMenu(); show('menu');
+}
+const dagensDela = (r) => {
+  const text = $t`🔧 Dagens bygge ${r.datum} (${r.ar}): ${'⭐'.repeat(r.stj)} på ${DB8.mmss(r.tid)}, ${r.fel} misstag. Klarar du det snabbare?`;
+  UIA.delaApp(text).then((s) => { if (s === 'kopierad') UI.toast($t('Kopierat – klistra in och skicka!'), 'good'); });
+};
 const utmApi = {
   starta: (def, o) => startUtmaning(def, o),
-  tillMenyn: () => { if (game && screen !== 'menu') hudHandlers.menu(); },
+  dagens: () => startDagens(),
+  dagensAr: (datum) => DB8.arFor(datum, mainShop()?.startYears),
+  dela: (r) => dagensDela(r),
+  tillMenyn: () => { if (game?.dagens || (game && store.get(saveKeyFor(mainShop().id, DB8.SLOT)))) return dagensLamna(); if (game && screen !== 'menu') hudHandlers.menu(); },
   pagar: (def) => utmPagar(def),
   lokalNamn: (n) => mainShop()?.fit?.LOKAL_NAME?.[n] || String(n),
   lastKop: () => (APPLAGE ? UIA.oppnaUtmaningKop?.() : false),

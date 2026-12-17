@@ -5,6 +5,7 @@
 // api = { starta(def, { nytt }), tillMenyn() } från main.js
 import * as UI from './ui.js';
 import * as UT from './utmaning.js';
+import * as DB8 from './dagens.js';
 import * as KA from './karriar.js';
 import { $t, $n } from './i18n.js';
 import { ikonHtml } from './pixikon.js';
@@ -45,12 +46,47 @@ export function openLista(api) {
   const body = `<p class="utm-intro">${esc($t('Tolv utmaningar i olika år. Nå målen innan tiden tar slut – ju snabbare, desto fler stjärnor. Varje klarad utmaning ger en medalj.'))}</p>
     <div class="utm-summa"><span>${ikonHtml('stjarna')} ${$n(tot)}/${N * 3}</span><span>${$t`Medaljer ${med}/${N}`}</span>${UT.allaKlara() ? `<span class="utm-mastare">${esc($t('🏆 Mästarpokalen står i skyltfönstret'))}</span>` : `<span>${esc($t`Alla ${N} medaljer: Mästarpokalen`)}</span>`}</div>
     <div class="utm-legender"><b>${esc($t('Legender att anställa:'))}</b> ${legender}</div>
+    ${dagensKort(api)}
     <div class="utm-grid">${UT.UTMANINGAR.map(kort).join('')}</div>`;
   const dlg = UI.openModal($t('🏁 Utmaningar'), body, [{ label: $t('Stäng'), onClick: UI.closeModal }]);
   dlg.classList.add('dlg-wide', 'utm-dlg');
   dlg.querySelectorAll('[data-nytt]').forEach((b) => (b.onclick = () => { UI.closeModal(); api.starta(UT.UTM[b.dataset.nytt], { nytt: true }); }));
+  const db = dlg.querySelector('[data-dagens]'); if (db) db.onclick = () => { UI.closeModal(); api.dagens?.(); };
   dlg.querySelectorAll('[data-fortsatt]').forEach((b) => (b.onclick = () => { UI.closeModal(); api.starta(UT.UTM[b.dataset.fortsatt], { nytt: false }); }));
   dlg.querySelectorAll('.utm-kort.last').forEach((k) => (k.onclick = () => { if (api.lastKop?.() !== true) UI.toast($t('Klara den förra utmaningen först – eller öppna alla med Utmaningspaketet.'), ''); }));
+  return dlg;
+}
+
+// ---------- 🔧 Dagens bygge (s2, core/dagens.js) ----------
+const dagFmt = (datum) => { try { return new Date(datum + 'T12:00:00').toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'short' }); } catch { return datum; } };
+function dagensKort(api) {
+  if (!api.dagens) return '';
+  const d = DB8.idag(), r = DB8.resultat(d), ar = api.dagensAr?.(d) || '', sv = DB8.svit();
+  return `<div class="dag-kort ${r ? 'klar' : ''}">
+    <div class="dag-ikon">${ikonHtml('verktyg')}</div>
+    <div class="dag-txt"><b>${esc($t('Dagens bygge'))} · ${esc(dagFmt(d))}</b><small>${esc($t`Samma dator för alla i dag (${ar}). Bygg på tid och jämför med kompisarna.`)}</small>
+      ${r ? `<small class="dag-bast">${$t`Ditt bästa: ${stjRad(r.stj)} ${DB8.mmss(r.tid)} · ${r.fel} misstag`}${sv > 1 ? ` · ${ikonHtml('eld')} ${$t`${sv} dagar i rad`}` : ''}</small>` : ''}</div>
+    <button class="btn btn-go" data-dagens>${r ? $t('↺ Bygg igen') : $t('▶ Bygg')}</button>
+  </div>`;
+}
+// rutan när dagens bygge är klart: tid, stjärnor, misstag, bästa i dag, Dela, Bygg igen, Till menyn
+export function dagensResultat(res, api) {
+  const { datum, ar, tid, stj, fel, hjalp, battre, basta } = res, sv = DB8.svit();
+  const body = `<div class="dag-res">
+    <p class="dag-dat">${esc($t`Dagens bygge · ${dagFmt(datum)} · ${ar}`)}</p>
+    <div class="dag-stj">${stjRad(stj)}</div>
+    <div class="dag-tid">${ikonHtml('klocka')} ${DB8.mmss(tid)}</div>
+    <p>${esc($t`${fel} misstag · ${hjalp ? $t('med hjälp') : $t('utan hjälp')}`)}</p>
+    ${!battre && basta ? `<p class="dag-bast">${$t`Ditt bästa i dag: ${stjRad(basta.stj)} ${DB8.mmss(basta.tid)}`}</p>` : ''}
+    ${sv > 1 ? `<p>${ikonHtml('eld')} ${esc($t`${sv} dagar i rad`)}</p>` : ''}
+    <p class="dag-not">${esc(hjalp ? $t('Bygg utan hjälp för att komma med på topplistan i Game Center.') : $t('Tiden är med på dagens topplista i Game Center.'))}</p>
+  </div>`;
+  const dlg = UI.openModal($t('🔧 Dagens bygge klart!'), body, [
+    { label: $t('📤 Dela'), id: 'dagens-dela', onClick: () => api.dela?.(res) },
+    { label: $t('↺ Bygg igen'), id: 'dagens-igen', onClick: () => { UI.closeModal(); api.dagens?.(); } },
+    { label: $t('Till menyn'), id: 'dagens-meny', cls: 'btn-go', onClick: () => { UI.closeModal(); api.tillMenyn?.(); } },
+  ], { closable: false });
+  dlg.classList.add('dag-dlg');
   return dlg;
 }
 
