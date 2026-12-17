@@ -72,5 +72,13 @@ await anrop('/blockera', { ...b, kompis: a.pid });
 r = await anrop('/order-skicka', { ...a, kompis: b.pid, tpl: 'gamer', kund: 'Z', ar: 1999 });
 ok(!r.ok && r.fel === 'kompis', `blockerad – kan inte skicka (${r.fel})`);
 
+// index.js skickar bara vägarna i KOMPISVAGAR vidare till Kompisar – alla vägar i kompisar.js måste stå där
+// (1.1.7: /order-* saknades först, och servern svarade «adress»)
+import fs from 'fs';
+const idx = fs.readFileSync(new URL('../server/src/index.js', import.meta.url), 'utf8'), kom = fs.readFileSync(new URL('../server/src/kompisar.js', import.meta.url), 'utf8');
+const vagar = [...kom.matchAll(/case '(\/[a-z-]+)':/g)].map((x) => x[1]), lista = /KOMPISVAGAR = new Set\(\[([^\]]+)\]/.exec(idx)?.[1] || '';
+const saknas = vagar.filter((v) => !lista.includes(`'${v}'`));
+ok(vagar.length >= 13 && !saknas.length, `index.js skickar alla ${vagar.length} vägar till Kompisar${saknas.length ? ` – saknas: ${saknas.join(', ')}` : ''}`);
+
 console.log(fel ? `\n${fel} FEL` : '\nALLT GRÖNT');
 process.exit(fel ? 1 : 0);
