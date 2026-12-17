@@ -130,3 +130,9 @@
   - Rekommenderade val: två händelser i stället för en, så att januari också har en. Y2K-händelsen får en egen In-App Event först efter LAN-partyt, eftersom Apple tar högst 31 dagar per händelse och den ska skickas in i god tid före 25 jan.
   - Bevis: app-test, e2e, i18n-test, ljud-test 46 OK, kop-test, framtid 48 OK och karriar 95 OK. Eget prov med låtsat datum gav ×2,2 för grafikkort, bonus 300 och 63 specialkunder av 200 beställningar.
   - 1.1.4 är också sammanslagen in i `app-1.2-med-113` (app-test, utmaning 33, i18n och framtid 48 gröna).
+- 2026-12-17 19:45 · **1.1.5 «Samlaralbumet»** (s4) släppt över nätet. Detaljer:
+  - Släppet: 90e96b4 på main och app-1.1.x, tagg v1.1.5, sha256 e41b7ed2… stämmer, Pages 1.1.5.
+  - Varje del man bygger in första gången blir ett kort. En sida rymmer 8 kort av en sort från ett årtionde (80-talet till 2030-talet, 484 kort). En full sida ger 15 000 kr och ett helt årtionde 75 000 kr, skalat med butikens storlek. Fliken Album i Karriären visar sidorna per årtionde.
+  - Rekommenderade val: albumet följer bara nya byggen (inte service, reparationer eller produkter). Fliken och rutorna har en egen pixelikon (📔 → `album`), eftersom 🃏 redan är kontrollerkortet i bygget.
+  - Bevis: app-test, e2e, i18n-test, ljud-test 46 OK, kop-test, framtid 48 OK, karriar 95 OK och eget prov (11 kort, full sida +15 000 kr, rutan visas, byte av årtionde, inga sidfel).
+  - Sammanslagen in i `app-1.2-med-113` (c8b92f2; e2e, utmaning 33, i18n och karriar 95 gröna).
