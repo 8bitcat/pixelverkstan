@@ -136,3 +136,10 @@
   - Rekommenderade val: albumet följer bara nya byggen (inte service, reparationer eller produkter). Fliken och rutorna har en egen pixelikon (📔 → `album`), eftersom 🃏 redan är kontrollerkortet i bygget.
   - Bevis: app-test, e2e, i18n-test, ljud-test 46 OK, kop-test, framtid 48 OK, karriar 95 OK och eget prov (11 kort, full sida +15 000 kr, rutan visas, byte av årtionde, inga sidfel).
   - Sammanslagen in i `app-1.2-med-113` (c8b92f2; e2e, utmaning 33, i18n och karriar 95 gröna).
+- 2026-12-17 21:10 · **1.1.6 «Felsökningsdisken»** (s5) släppt över nätet. Detaljer:
+  - Släppet: 01b1fbb på main och app-1.1.x, tagg v1.1.6, sha256 d79713ed… stämmer, Pages 1.1.6.
+  - Nya reparationer där en del är sönder: minnet (2 ★, långa pip om och om igen), grafikkortet (3 ★, ett långt och tre korta), hårddisken (3 ★, klickar + diskfel på skärmen) och nätagget (4 ★, helt dött, inte ens fläkten). Pipkoderna spelas med POST-pipet (långsamt = långt pip).
+  - Man tar ur den trasiga delen (den slängs), lådan visar bara delar ur lagret som passar platsen, och kunden betalar butikspriset för den nya ovanpå lagningsavgiften. Checklistan visar «Ny: … ur lagret».
+  - Rekommenderade val: felet kommer bara in när det finns en passande del i lagret (annars går det inte att laga), och svårigheten följer Verkstadsbrevets Felsökning-nivå som de andra felen. Saknas delen ändå när man öppnar datorn säger lådan «Köp en hos Grossisten».
+  - Bevis: nytt test `tools/felsok.mjs` (alla fyra delarna: symptom, pipkod, slängd del, ny del ur lagret, fungerar, kunden betalar delen), `tools/repair.mjs` 162/0, laga, app-test, e2e, i18n-test, ljud-test 46 OK, kop-test, framtid 48 OK, karriar 95 OK.
+  - Sammanslagen in i `app-1.2-med-113` (d462e3d; utmaning 33, i18n och e2e gröna). De nya texterna i 1.1.5 och 1.1.6 finns på svenska och engelska; 1.2-sessionen behöver översätta dem till de övriga språken.
