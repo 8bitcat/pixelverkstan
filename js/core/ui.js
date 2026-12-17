@@ -448,6 +448,14 @@ export function openStock(game) {
 // ---------- Grossist ----------
 // Grossisten: tusentals delar → kategori, sökning, filter och sidor
 const SHOP_STATE = { tab: null, q: '', filter: 'sale', sort: 'new', page: 0 };
+// delar som en kund i kön eller en tagen beställning behöver och som inte finns i lagret eller är på väg
+function vantarPa(game) {
+  const ut = new Set();
+  const orders = [...(game.orders || []), ...game.queue().slice(0, 3).map((c) => c.order)].filter(Boolean);
+  for (const o of orders) { try { for (const m of game.missingFor(o)) if (game.stockFree(m.id) + game.incoming(m.id) < m.need) ut.add(m.id); } catch { /* kunden utan delar */ } }
+  return ut;
+}
+const KAT_KORT = { case: $t('Chassi'), mb: $t('Moderkort'), cpu: $t('CPU'), cooler: $t('Kylare'), ram: $t('RAM'), storage: $t('Lagring'), media: $t('Skivor'), gpu: $t('Grafik'), sound: $t('Ljud'), psu: $t('Nätagg'), fans: $t('Fläktar'), fardig: $t('Färdiga'), konsol: $t('Konsoler'), spel: $t('Spel'), reservdel: $t('Reserv') };
 export function openShop(game, tab = null, onClose = null) {
   const shop = game.shop, st = SHOP_STATE, PER = 20;
   if (tab) { st.tab = tab; st.page = 0; }
@@ -468,7 +476,9 @@ export function openShop(game, tab = null, onClose = null) {
     const pages = Math.max(1, Math.ceil(list.length / PER));
     st.page = Math.min(st.page, pages - 1);
     const shown = list.slice(st.page * PER, st.page * PER + PER);
-    const tabs = shop.catOrder.map((c) => `<button class="tab ${c === st.tab ? 'on' : ''}" data-tab="${c}">${shop.cats[c].icon} ${esc(shop.cats[c].name)}</button>`).join('');
+    // på telefon: korta namn så att alla kategorier syns i två rader (rapporten 17 dec, u3); en kategori med något som en kund väntar på får en prick
+    const vantar = vantarPa(game), catVantar = new Set([...vantar].map((id) => shop.part[id]?.cat));
+    const tabs = shop.catOrder.map((c) => `<button class="tab ${c === st.tab ? 'on' : ''}${catVantar.has(c) ? ' cat-vantar' : ''}" data-tab="${c}">${shop.cats[c].icon} <span class="ct-lang">${esc(shop.cats[c].name)}</span><span class="ct-kort">${esc(KAT_KORT[c] || shop.cats[c].name)}</span></button>`).join('');
     let rows = '';
     for (const p of shown) {
       const sale = game.onSale(p), lock = sale && !game.canSell(p);
@@ -478,7 +488,7 @@ export function openShop(game, tab = null, onClose = null) {
           ? `<button class="btn btn-small btn-gold" data-buy="${p.id}" ${game.costOf(p) > game.money ? 'disabled' : ''}>${$t`Köp ${$kr(game.costOf(p))}`}${game.costOf(p) !== p.cost ? ` <small title="${game.costOf(p) > p.cost ? $t('händelse: dyrare än vanligt') : $t('händelse: billigare än vanligt')}">${game.costOf(p) > p.cost ? '📈' : '📉'}</small>` : ''}</button>`
           : `<button class="btn btn-small" disabled>${p.year > y ? `📅 ${p.year}` : $t('Utgången')}</button>`;
       rows += `<div class="prow shoprow ${lock ? 'locked' : ''}" style="${sale ? '' : 'opacity:.55'}"><span data-icon="${p.id}"></span>
-        <div><div class="nm">${esc(p.name)}</div><div class="sp">${esc(shop.specLine(p))} · ${p.year}${lock ? ` · <b class="lock-need">🔒 ${esc(game.needFor(p))}</b>` : ''}</div></div>
+        <div><div class="nm">${esc(p.name)}${vantar.has(p.id) ? ` <b class="kund-vantar">${$t('kunden väntar')}</b>` : ''}</div><div class="sp">${esc(shop.specLine(p))} · ${p.year}${lock ? ` · <b class="lock-need">🔒 ${esc(game.needFor(p))}</b>` : ''}</div></div>
         <div class="own">${$t`i lager<br><b>${game.stockFree(p.id)}</b>`}${game.incoming(p.id) ? ` <small title="på väg">+${game.incoming(p.id)}🚚</small>` : ''}</div>${btn}</div>`;
     }
     if (!shown.length) rows = `<p style="font-size:19px">${$t`Inga delar matchar.${st.filter === 'sale' ? $t(' Prova filtret "Kommande".') : ''}`}</p>`;
@@ -488,12 +498,12 @@ export function openShop(game, tab = null, onClose = null) {
     const kitBox = kit.length && game.tutorialStep < (shop.tutorialCount || 0)
       ? `<div class="kit"><div>${$t`<b>📦 Startpaket</b><small>${kit.reduce((s, [, n]) => s + n, 0)}`} ${esc(game.shop.text?.kitDesc || $t('delar till dina första kunders datorer – allt i en låda.'))}</small></div><button class="btn btn-gold" data-kit ${kitCost > game.money ? 'disabled' : ''}>${$t`Köp ${$kr(kitCost)}`}</button></div>` : '';
     const pending = game.deliveries.filter((d) => d.state === 'coming');
-    const body = `${kitBox}${pending.length ? `<div class="sp" style="margin:0 0 8px">${$t`🚚 ${pending.reduce((s, d) => s + Object.values(d.items).reduce((a, n) => a + n, 0), 0)} delar på väg – de kommer i en låda till butiken.`}</div>` : ''}<div class="tabs">${tabs}</div>
+    const body = `${kitBox}${pending.length ? `<div class="sp" style="margin:0 0 8px">${$t`🚚 ${pending.reduce((s, d) => s + Object.values(d.items).reduce((a, n) => a + n, 0), 0)} delar på väg – de kommer i en låda till butiken.`}</div>` : ''}<div class="tabs cat-tabs">${tabs}</div>
       <div class="shopbar">
         <input id="shop-q" type="search" placeholder="${esc(game.shop.text?.searchHint || $t('Sök märke, modell, sockel …'))}" value="${esc(st.q)}">
         ${chip('sale', $t`Till salu ${y} (${counts.sale})`)}${chip('soon', $t`Kommande (${counts.soon})`)}${chip('own', $t`I lager (${counts.own})`)}${chip('all', $t('Alla'))}
         <select id="shop-sort"><option value="new">${$t`Nyast`}</option><option value="cheap">${$t`Billigast`}</option><option value="dear">${$t`Dyrast`}</option><option value="name">${$t`Namn`}</option></select>
-        ${shop.suppliers ? `<button class="btn btn-small" data-avtal title="${$t`Grossist och märkesprogram`}">🤝 ${esc(game.supplierInfo.name)}${game.partners?.length ? ` +${game.partners.length}` : ''}</button>` : ''}
+        ${shop.suppliers ? `<button class="btn btn-small" data-avtal title="${$t`Grossist och märkesprogram`}">🤝 <span class="avtal-namn">${esc(game.supplierInfo.name)}</span>${game.partners?.length ? ` +${game.partners.length}` : ''}</button>` : ''}
       </div>
       <div class="plist">${rows}</div>
       <div class="pager"><button class="btn btn-small" data-page="-1" ${st.page ? '' : 'disabled'}>${$t`← Föregående`}</button><span>${$t`Sida ${st.page + 1} av ${pages} · ${list.length} delar`}</span><button class="btn btn-small" data-page="1" ${st.page < pages - 1 ? '' : 'disabled'}>${$t`Nästa →`}</button></div>`;
