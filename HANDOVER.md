@@ -68,6 +68,21 @@ Släpp den inte före godkännandet, för då hämtar 1.0-appen ett 1.1-paket. S
 | E3/E4: Mästarpokalen, lagerkrans/guldjacka, Utmaningspaketet + Legendpaketet (39 kr) | se `git log` | kop-test, kop-bilder (10 köp), `tools/out/utmaning-pokal.png` |
 | E5/E6: 5 Game Center-prestationer + topplistan Utmaningsstjärnor, notis 105, djuplänk `utmaningar`, serverns nyhetspush för flera versioner | se `git log` | `node tools/nyhet-test.mjs` 8 OK, app-test |
 
+## Läget 17 dec kväll (apprapportens val, se BESLUT.md)
+
+- 1.1 är ute. 1.1.1 (ljudet), 1.1.2 och 1.1.3 (apprapportens UX, animationer, köpen där de behövs) har släppts
+  över nätet från grenen `app-1.1.x` (= main, tagg v1.1.3). PPO-testet är startat (`asc-ppo.mjs starta`).
+- **Ta 1.2 från grenen `app-1.2-med-113` (pushad), inte från `app`.** Grenen är `app` + main (1.1.3) sammanslagna
+  (bara versionsfilerna krockade, `app`:s versioner behölls) + **Dagens bygge** (s2, `js/core/dagens.js`) + rättningen
+  av «Topplistan». Testat: app-test, utmaning 33, kop-test, e2e, framtid 48, ljud 54, karriar 95, i18n.
+  Gör `git switch app && git merge --ff-only origin/app-1.2-med-113` när du tar upp 1.2.
+- **Lägg till topplistan för Dagens bygge** i `app/tools/asc-gamecenter.mjs` innan `skapa`:
+  - id `cst.lb.dagens`, med namnet «Dagens bygge» på svenska och «Daily Build» på engelska;
+  - `defaultFormatter: 'ELAPSED_TIME_CENTISECOND'` och `scoreSortType: 'ASC'` (lägst vinner);
+  - återkommande varje dag (`recurrenceStartDate`, `recurrenceDuration: 'P1D'`).
+  Spelet skickar hundradelar (`gamecenter.js dagensTid`), bara från byggen utan hjälp. Den här sessionen har inte rört
+  `asc-gamecenter.mjs`, eftersom filen har ocommittade ändringar från en annan session.
+
 ## Väntar på
 
 - **Apple:** granskningen av 1.1. Tornet väcker när läget ändras.
