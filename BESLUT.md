@@ -75,3 +75,36 @@
   - **Släpp:** **1.0.5 «Nya ljud» över nätet** till 1.0-appen (920d166 på main, tagg v1.0.5). Pages säger 1.0.5, och releasens sha256 5cc144b4… stämmer med zip-filen. **1.1.1** på `app-1.1.x` (c0ec975, main sammanfogad) har samma ljud och släpps som förut när 1.1 är godkänd. `app` har ljuden (0591caf) och main sammanfogad (af04db9).
   - Bevis: `tools/ljud-test.mjs` 46 OK på 1.0.5 och 1.1.1, 54 OK på `app` (nya avsnitt: sur och inte last när kunden går, kund_ja, personal_klar, modem, varianter, miljöljud med egen knapp). `app-test` ALLT GRÖNT på alla tre. `i18n-test` ALLT GRÖNT.
   - Inte gjort: lyssnat på en riktig iPhone.
+- 2026-12-17 09:30 · **Apprapport** (Kontrolltornet, Carl 17 dec «samma rapporter för alla tycoon spel»), fem flikar på https://kingensdator.taildec823.ts.net/rapport/pixelverkstan/ (källa `kontrolltorn/app/rapporter/pixelverkstan/`), granskad på 1.0.5. Ingen kod ändrad. Störst: knapptexterna klipps på riktig iPhone när notchen dras av (6 av 10), och guiden pekar inte på lådan eller kunden (mål 2–3). 0 köp, 1 nedladdning, 11 % öppnar App Store-sidan, och ingen av 9 installationer har sålt första datorn. Spelet mäter inget före första försäljningen. 34 förslag, 30 går som självuppdatering (4 kräver App Store Connect eller nytt bygge). Ingen artefakt, bara tornlänken (rapport.md 17 dec).
+- 2026-12-17 11:00 · **Apple har godkänt 1.1** (READY_FOR_SALE). **1.1.1 «Ljudet spelas nu på iPhone»** släppt över nätet enligt HANDOVER (app-1.1.x c0ec975 → main, tagg v1.1.1, sha256 4261e05f… stämmer). Proven: ljud-test 46 OK och app-test ALLT GRÖNT. **PPO-testet** «Framtiden och bygget först» är inskickat för granskning (a880f7a0, WAITING_FOR_REVIEW) och startar när Apple godkänt det (Carls val 22).
+- 2026-12-17 12:30 · **1.1.2 «Lättare att komma igång»** släppt över nätet (23199ff på main och app-1.1.x, tagg v1.1.2, sha256 40839bb7… stämmer). Carls val ur apprapporten:
+  - u1: ikonen står ovanför texten när högerkolumnen är smal.
+  - u2/a7: guiden visar en ring och en text på golvet vid lådan och kunden, och tryckytan är 44 pt.
+  - m3/a1: första lådan kommer på 3 s, med nedräkning vid dörren.
+  - m4: tipset pekar på «Packa upp och ställ ut», och förrådet ger en varning.
+  - m5: kortet är hopfällt medan kunden går in.
+  - a2: kortet blinkar inte, och ✓-kortet är mindre och visas i 1,5 s.
+  - a3/m11: mål 4 räknas som klart när datorn levereras.
+  - u3: Grossistens kategorier ligger i två rader, och delar som saknas får märket «kunden väntar».
+  - u4/m12: «Köp in det som saknas» är huvudknappen, och beställningen öppnas igen efter lådan.
+  - u5: platserna kommer först, med ⓘ, och en grå Anställ-knapp förklarar varför.
+  - u6: låsta startår visar «Alla startår · 39 kr».
+  - m14: guidemålet för att anställa nämner Gatuplan och lönen.
+  - Rekommenderade val: a1 blev en nedräkning vid dörren i stället för en bil i fönstret, eftersom Källarhålan saknar fönster. «Köp in och ta emot» blev köp → lådan → beställningen öppnas igen, eftersom en order inte kan tas emot innan delarna finns.
+  - Ingen 1.0.6: 1.1 kom ut medan arbetet pågick, och 1.0-appen hämtar också 1.1.x-paketen.
+  - Bevis på 1.1.2: i18n-test, ljud-test 46 OK, kop-test, app-test, e2e och framtid 48 OK. Egna prov av guiden, Grossisten, beställningen, Butiken och startåren gjordes vid 844 och 932 med notch.
+  - Avstår: p7 belöningsvideo (rapporten rekommenderar nej).
+- 2026-12-17 15:40 · **1.1.3 «Animationer och köpen där de behövs»** släppt över nätet (10c2563 på main och app-1.1.x, tagg v1.1.3, sha256 0af165b5… stämmer, Pages 1.1.3). Carls val ur apprapporten:
+  - m16: «Nytt år» går först i belöningskön, och butiksnivå och omsprungen kommer efter, en i taget. Lapparna väntar tills rutan stängts.
+  - a4: konfettin faller bakom rutan, så att bokslutet går att läsa.
+  - a5: delarna hoppar ur lådan och landar i sina montrar.
+  - a6: mynten flyger till pengarutan, som räknar upp och studsar.
+  - a8: verkstaden zoomar fram ur dörren VERKSTAD, och butiken zoomar tillbaka.
+  - p1: engångshändelser `forsta_mal1_kop` … `forsta_mal9_karriar`, `forsta_bygget_start`, `forsta_extra` och `forsta_erbj_startpaket`.
+  - p4: Välkomstpaketet visas en gång på resultatrutan efter tredje sålda datorn.
+  - p5: startkapitalet syns vid en flytt man inte har råd med, och Proffsverkstaden efter ett bygge över 150 s (högst var tredje dag). «Alla startår» på låsta kort kom redan i u6.
+  - Rekommenderade val:
+    - p1 skickar inte vilket köp som gjordes. Då behöver App Privacy inte ändras.
+    - p4 visas utan nedräkning och «72 timmar», eftersom priset är detsamma som i Extra. En tidsgräns utan rabatt vore missvisande.
+    - a8 blev en zoom i steg från dörren och ingen gångsekvens, eftersom bygget öppnas direkt (testerna och tryck mitt i övergången fungerar).
+  - Bevis på 1.1.3: app-test, e2e, i18n-test, ljud-test 46 OK, kop-test, framtid 48 OK och karriar 95 OK. Egna prov av köordningen, konfettin i rutan, delarnas och myntens flykt, uppräkningen 40 000 → 45 000, övergången och erbjudandena gjordes på svenska och engelska vid 844×390 med notch.
