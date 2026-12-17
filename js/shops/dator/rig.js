@@ -26,7 +26,7 @@ export function rigFor(order) {
 function orderParts(order) {
   const out = {};
   for (const it of order.items) {
-    const p = it.part ? DB.part[it.part] : null;
+    const id = it.part || it.trasig, p = id ? DB.part[id] : null;   // trasig: platsen byggs efter den gamla delen (faults.js)
     (out[it.cat] ||= []).push(p || { cat: it.cat, choice: true });
   }
   return out;

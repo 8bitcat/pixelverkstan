@@ -75,7 +75,7 @@ export function renderSheet(view) {
   else h += `<div class="sheet-h">${$t`Delar`}</div>`;
   if (!own) o.items.forEach((it, i) => {
     const pp = it.part ? view.shop.part[it.part] : null, tag = pp ? view.shop.partTag?.(pp) : '';
-    const name = pp ? pp.name + (tag ? ` · ${tag}` : '') : (o.chosen[it.cat] ? view.shop.part[o.chosen[it.cat]].name + $t(' (ditt val)') : $t`Valfri: ${view.shop.cats[it.cat].name.toLowerCase()}`);
+    const name = pp ? pp.name + (tag ? ` · ${tag}` : '') : (o.chosen[it.cat] ? view.shop.part[o.chosen[it.cat]].name + $t(' (ditt val)') : it.trasig ? $t`Ny: ${view.shop.cats[it.cat].name.toLowerCase()} ur lagret` : $t`Valfri: ${view.shop.cats[it.cat].name.toLowerCase()}`);
     h += step(placed[i], false, esc(name));
   });
   if (own) { /* stegen står redan i checklistan */ }

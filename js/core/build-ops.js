@@ -45,6 +45,12 @@ export function applyBuildOp(shop, order, op) {
     case 'remove': {
       const slot = L.SLOT?.[op.slot];
       if (!b.placed[op.slot]) break;
+      // Felsökningsdisken (shops/dator/faults.js): den trasiga delen slängs och platsen tar en ny ur lagret (it.choice)
+      if (b.trasig === op.slot && !b.trasigUt) {
+        b.trasigUt = true;
+        const it = order.items.find((x) => x.part === b.placed[op.slot].id);
+        if (it) { it.trasig = it.part; delete it.part; it.choice = true; }
+      }
       delete b.placed[op.slot];
       if (b.placedAt) delete b.placedAt[op.slot];
       if (slot && L.onRemove) L.onRemove(slot, b);
@@ -83,6 +89,7 @@ export function serializeBuild(b) {
     errors: b.errors, time: b.time, help: b.help, phase: b.phase,
     desk: b.desk ? { plugs: { ...b.desk.plugs }, psuOn: b.desk.psuOn, attempts: { ...b.desk.attempts }, success: b.desk.success } : null,
     kon: b.kon ? JSON.parse(JSON.stringify(b.kon)) : null,
+    ...(b.trasig ? { trasig: b.trasig, trasigPart: b.trasigPart, trasigUt: !!b.trasigUt } : {}),
   };
 }
 export function deserializeBuild(data, shop) {
@@ -95,6 +102,7 @@ export function deserializeBuild(data, shop) {
   b.actAt = JSON.parse(JSON.stringify(data.actAt || {})); b.placedAt = { ...(data.placedAt || {}) };
   Object.assign(b, { errors: data.errors || 0, time: data.time || 0, help: data.help ?? null, phase: data.phase || 'build' });
   if (data.kon) b.kon = JSON.parse(JSON.stringify(data.kon));
+  if (data.trasig) Object.assign(b, { trasig: data.trasig, trasigPart: data.trasigPart, trasigUt: !!data.trasigUt });
   if (data.desk) b.desk = { plugs: { ...data.desk.plugs }, psuOn: !!data.desk.psuOn, attempts: { ...data.desk.attempts }, success: !!data.desk.success };
   return b;
 }

@@ -156,7 +156,9 @@ export class BuildView {
     });
     for (const it of o.items) {
       if (!it.choice || Object.values(b.placed).some((p) => p.cat === it.cat)) continue;
-      for (const id of Object.keys(this.game.stock)) { const p = this.shop.part[id]; if (p && p.cat === it.cat && this.game.stockFree(p.id) > 0) out.push({ key: `c${p.id}`, kind: 'part', part: p, name: p.name, choice: true, count: this.game.stockFree(p.id) }); }
+      // en ny del för en trasig (Felsökningsdisken): bara de som passar platsen visas
+      const passar = (p) => { if (!it.trasig) return true; const s = this.L.slotsFor(p).find((x) => !b.placed[x.id]); return !!s && this.L.canPlace(s, p, b).ok; };
+      for (const id of Object.keys(this.game.stock)) { const p = this.shop.part[id]; if (p && p.cat === it.cat && this.game.stockFree(p.id) > 0 && passar(p)) out.push({ key: `c${p.id}`, kind: 'part', part: p, name: p.name, choice: true, count: this.game.stockFree(p.id) }); }
     }
     return out;
   }
@@ -178,6 +180,8 @@ export class BuildView {
   }
   trayEmptyText() {
     if (this.phase === 'desk') return this.finale?.emptyText?.() || this.T.finaleEmpty;
+    const tr = this.order.items.find((it) => it.trasig && !Object.values(this.b.placed).some((p) => p.cat === it.cat));
+    if (tr) return $t`Du har ingen ${esc(this.shop.cats[tr.cat]?.name?.toLowerCase() || tr.cat)} i lagret som passar. Köp en hos 🛒 Grossisten och kom tillbaka.`;
     return this.isBuilt() ? this.T.builtHint : this.T.emptyTray;
   }
 
@@ -268,9 +272,11 @@ export class BuildView {
     const res = this.L.canRemove(slot, b);
     if (!res.ok) return this.say(res.msg, 'err');
     if (this.order.chosen[part.cat] === part.id && !this.order.items.some((it) => it.part === part.id)) this.act('unchoose', { orderId: this.order.id, id: part.id });
+    const trasig = this.b.trasig === slot.id && !this.b.trasigUt;
     this.op({ t: 'remove', slot: slot.id });
     this.dirty = true; this.cablesDirty = true;
-    this.say($t`${esc(part.name)} ligger i lådan igen.`, 'info');
+    if (trasig) this.say($t`${esc(part.name)} är trasig och slängs. Ta en ny ur lagret i lådan – kunden betalar för den.`, 'info');
+    else this.say($t`${esc(part.name)} ligger i lådan igen.`, 'info');
     this.refresh();
   }
   doAction(a, i, part = null) {
