@@ -177,7 +177,8 @@ export async function openExtra(markera = null, { onBack = null } = {}) {
     </div>`;
   };
   const rita = () => {
-    const las = KOP.PRODUKTER.filter((p) => !KOP.forbruk(p)), pengar = KOP.PRODUKTER.filter(KOP.forbruk);
+    const syns = (p) => !p.vantaPris || KOP.prisFor(p) || KOP.kopt(p.id);   // ett nytt köp visas när Apple har priset
+    const las = KOP.PRODUKTER.filter((p) => !KOP.forbruk(p) && syns(p)), pengar = KOP.PRODUKTER.filter(KOP.forbruk);
     return `<p class="app-intro">${T.extraIntro}</p>
       <div class="extra-lista">${las.map(rad).join('')}</div>
       <div class="extra-lista">${pengar.map(rad).join('')}</div>

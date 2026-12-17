@@ -1125,4 +1125,7 @@ export default {
   "👥 {0} kommer från din kompis {1}!": "👥 {0} is coming from your friend {1}!",
   "👥 Skicka till en kompis": "👥 Send to a friend",
   "{0} vill ha en dator: {1}. Skicka kunden till en kompis – kompisen bygger den och får betalt, och du får {2} när den är klar.": "{0} wants a computer: {1}. Send the customer to a friend – your friend builds it and gets paid, and you get {2} when it is done.",
+  // Tidsmaskinen (p6, 1.1.8)
+  "Tidsmaskinen": "Time Machine",
+  "Dubbelt så mycket erfarenhet för varje dator du bygger, lagar och säljer – i alla startår och i varje nytt spel. Nå nästa nivå och nya verktyg dubbelt så fort.": "Double the experience for every computer you build, repair and sell – in every start year and every new game. Reach the next level and new tools twice as fast.",
 };

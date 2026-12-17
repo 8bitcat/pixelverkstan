@@ -58,6 +58,7 @@ export const T = {
     // 1.2 Utmaningarna (docs/UTMANINGAR.md, E4)
     utmaningspaket: { namn: $t('Utmaningspaketet'), text: $t('Alla tolv utmaningar öppna direkt, och 20 % längre tid på varje utmaning.') },
     legendpaket: { namn: $t('Legendpaketet'), text: $t('Lödar-Lena, Kassa-Kalle och Doktor Diod kan anställas direkt i alla spel, och legenderna kostar 30 % mindre i lön.') },
+    tidsmaskin: { namn: $t('Tidsmaskinen'), text: $t('Dubbelt så mycket erfarenhet för varje dator du bygger, lagar och säljer – i alla startår och i varje nytt spel. Nå nästa nivå och nya verktyg dubbelt så fort.') },
     startpaket: { namn: $t('Välkomstpaketet'), text: $t('Startkapital i kassan nu och i början av varje nytt spel du startar – året och butiken styr beloppet.') },
   },
   nytt: $t('NYTT'),

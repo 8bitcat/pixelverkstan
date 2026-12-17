@@ -585,7 +585,7 @@ export class Game {
     return { lokal: this.lokal, bygg: this.career?.skills?.bygg || 1, staff: staff.length, chef: staff.filter((s) => (s.level || 1) >= 2).length + (this.filialer || []).length, filialer: (this.filialer || []).length };
   }
   // erfarenheten ett jobb ger: shop.xpScale jämnar ut tempot (ungefär lika många jobb per år i alla epoker, tools/balans.mjs)
-  xpOf(raw, order = null, result = null) { return this.shop.xpScale ? this.shop.xpScale(raw, order, result) : raw; }
+  xpOf(raw, order = null, result = null) { const xp = this.shop.xpScale ? this.shop.xpScale(raw, order, result) : raw; return this.xpMul > 1 ? Math.round(xp * this.xpMul) : xp; }
   // hur många jobb butiken kan ha på gång: verkstadsavdelningen i Varuhuset och uppåt har fler bänkar
   get maxOrders() { return this.shop.fit?.ORDERS_PER_LOKAL?.[this.lokal] || MAX_ORDERS; }
 
