@@ -17,7 +17,7 @@ export const T = {
   nextHow: $t('Så går du om dem:'),
   first: $t('👑 Du är störst i staden! Håll ställningarna – nya kedjor öppnar med åren.'),
   how: $t('Andelen räknas om varje kvartal: ditt rykte, din lokal, skyltningen, personalen, egna modeller och nöjda kunder mot konkurrenternas styrka. Den du har gått om länge kan gå i konkurs.'),
-  top: 'Topplistan',
+  top: $t('Topplistan'),
   passed: (y) => $t`✓ omsprungen ${y}`,
   closedTitle: $t('Utslagna och nedlagda'),
   konkurs: (y) => $t`konkurs ${y}`, nedlagd: (y) => $t`lade ner ${y}`,
