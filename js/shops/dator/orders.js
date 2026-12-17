@@ -409,7 +409,9 @@ export function priceFor(order, chosen = {}) {
   if (order.model) return order.price || 0;   // egen modell: fast pris
   if (order.fardig && order.price) return order.price;   // färdigbyggd: grossistpris + butikens lilla påslag
   if (order.product) { const p = DB.part[order.product]; return p ? Math.round(retail(p) * valueAt(p, order.year || p.year) / 10) * 10 : 0; }
-  if (order.repair || order.consoleRepair) return feeFor(order);   // delarna är kundens egna; diagnosavgiften betalades vid inlämningen
+  if (order.consoleRepair) return feeFor(order);
+  // delarna är kundens egna; diagnosavgiften betalades vid inlämningen. En ny del för en trasig (faults.js) betalar kunden.
+  if (order.repair) return feeFor(order) + Object.values(chosen || {}).reduce((s, id) => s + (DB.part[id] ? retail(DB.part[id]) : 0), 0);
   let sum = feeFor(order);
   for (const it of order.items) {
     const id = it.part || chosen[it.cat];

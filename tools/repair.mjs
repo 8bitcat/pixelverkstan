@@ -13,7 +13,9 @@ let n = 0, bad = 0;
 const byFault = {};
 for (let y = 1983; y <= LAST_YEAR; y++) {
   for (let i = 0; i < N; i++) {
-    const g = { year: y, shop, shownFree: () => 0, stockFree: () => 0 };
+    // varannan butik har allt i lagret, så att trasiga delar (Felsökningsdisken) också kommer in
+    const stock = i % 2 ? Object.fromEntries(shop.parts.map((p) => [p.id, 1])) : {};
+    const g = { year: y, shop, stock, shownFree: () => 0, stockFree: (id) => stock[id] || 0 };
     const o = F.repairOrder(g, names);
     if (!o) { console.log('FEL', y, 'ingen reparation kunde skapas'); bad++; continue; }
     const f = F.FAULT[o.repair.fault], L = rigFor(o);
@@ -30,6 +32,12 @@ for (let y = 1983; y <= LAST_YEAR; y++) {
     else if (f.kind === 'act') b.acts.set(f.act, full.acts.get(f.act));
     else if (f.kind === 'part') b.placed[f.slot] = full.placed[f.slot];
     else if (f.kind === 'swap') for (const id of f.cables) b.cables.set(id, full.cables.get(id));
+    else if (f.kind === 'trasig') {
+      const ny = F.ersattare(g, o, b, f)[0];
+      if (!ny) { console.log('FEL', y, f.id, 'ingen ny del i lagret'); bad++; continue; }
+      if (!L.slotsFor(ny).some((s) => s.id === b.trasig)) { console.log('FEL', y, f.id, ny.id, 'passar inte platsen', b.trasig); bad++; }
+      b.trasigUt = true; b.placed[b.trasig] = ny;
+    }
     if (!F.faultFixed(o, b, f) || L.standCheck(b).length) { console.log('FEL', y, f.id, 'gick inte att laga'); bad++; }
     n++;
   }

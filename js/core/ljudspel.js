@@ -107,7 +107,8 @@ export function byggOp(view, op) {
         const run = view.finale?.run, k = run?.kind;
         if (!k) return;
         const crt = ar < 2004;
-        if (k === 'beep' || k === 'smoke') senare(650, () => Ljud.spela('felpip'));
+        if (run.pip) for (const [ms, fart] of run.pip) senare(ms, () => Ljud.spela('post', { fart }));   // pipkod för en trasig del (desk.js PIP)
+        else if (k === 'beep' || k === 'smoke') senare(650, () => Ljud.spela('felpip'));
         if (['ok', 'nomouse', 'post', 'overheat'].includes(k)) {
           if (crt) senare(600, () => Ljud.spela('bildror'));
           senare(750, () => Ljud.spela('post'));

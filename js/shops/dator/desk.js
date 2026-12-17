@@ -15,6 +15,8 @@ import { $t } from '../../core/i18n.js';
 const DV = { w: 840, h: 612, k: 18, hz: 14, ox: 256, oy: 200 };
 const CASE_AT = [20, 2.5, 6];
 const ID_CASE = 7, ID_MONITOR = 8;   // i klickbufferten: sladdar göms bakom datorn och skärmen
+// pipkoder för trasiga delar (Felsökningsdisken): [ms efter starten, fart] – POST-pipet långsamt = långt pip (core/ljudspel.js)
+const PIP = { minne: [[650, 0.45], [1450, 0.45], [2250, 0.45]], grafik: [[650, 0.45], [1400, 1], [1700, 1], [2000, 1]] };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export class Desk {
@@ -238,6 +240,9 @@ export class Desk {
     const dead = $t('Ingenting händer när du trycker på startknappen.');
     if (!d.plugs.pc_power) return fail('dead', dead, $t('Datorns strömkabel är inte inkopplad i nätagget på baksidan.'), 'outside');
     if (!d.psuOn) return fail('dead', dead, $t('Nätaggets strömbrytare står på O (av).'), 'outside');
+    // Felsökningsdisken (faults.js, kind 'trasig'): en del är sönder – symptom och pipkod pekar ut vilken
+    const tr = b.trasig && !b.trasigUt && p[b.trasig] ? b.trasig : null, byt = $t('Ta ur delen och sätt i en ny ur lagret. Kunden betalar för den nya delen.');
+    if (tr === 'psu') return fail('dead', $t('Ingenting händer – inte ens fläkten i nätagget snurrar, fast allt är inkopplat.'), $t`Nätagget är trasigt. ${byt}`, 'inside');
     if (L.profile === 'AT') {
       if (!b.cables.has('p8') || !b.cables.has('p9')) return fail('dead', dead, $t`${!b.cables.has('p8') ? 'P8' : 'P9'}-kontakten från nätagget sitter inte i moderkortet.`, 'inside');
       if (!ok('p8') || !ok('p9')) return fail('smoke', $t('Det small till och luktar bränt ur datorn!'), $t('P8 och P9 sitter omvända – de svarta sladdarna ska sitta mot varandra i mitten. Tur att kortet klarade sig!'), 'inside');
@@ -249,9 +254,11 @@ export class Desk {
     if (p.psu.watt < need) return fail('blip', $t('Fläktarna snurrar en halv sekund – sen stängs datorn av.'), $t`Nätagget ger ${p.psu.watt} W, men delarna behöver runt ${need} W.`, 'inside');
     if (L.CABLE.cpu_pwr && !ok('cpu_pwr')) return fail('black', $t('Fläktarna snurrar, men skärmen förblir svart.'), $t`${L.PORTS.CPU_PWR?.label || 'CPU'}-strömmen saknas – processorn startar inte.`, 'inside');
     if (!p.ram) return fail('beep', $t('Datorn piper – ett långt och två korta – och skärmen är svart.'), $t('Det sitter inget minne i moderkortet.'), 'inside');
+    if (tr === 'ram') return { ...fail('beep', $t('Datorn piper långa pip, om och om igen, och skärmen är svart.'), $t`Långa pip om och om igen betyder minnesfel: minnet är trasigt. ${byt}`, 'inside'), pip: PIP.minne };
     if (L.ACTION.jumpers && !L.actDone(b, 'jumpers')) return fail('black', $t('Hårddisken surrar, men skärmen förblir svart.'), L.mb.form === 'XT' ? $t('DIP-switcharna på kortet är inte inställda – datorn vet inte hur mycket minne och vilket grafikkort den har.') : $t('Jumprarna på moderkortet är inte inställda för processorn (klockfrekvens och spänning).'), 'inside');
     if (!p.gpu && era.needsGpu) return fail('nosignal', $t('Skärmen får ingen bild.'), $t('Moderkortet har ingen inbyggd grafik – datorn behöver ett grafikkort.'), 'inside');
     if (p.gpu?.pwr && !ok('gpu_pwr')) return fail('nosignal', $t('Fläktarna snurrar, men skärmen får ingen bild.'), $t('Grafikkortet saknar sin strömkabel från nätagget.'), 'inside');
+    if (tr === 'gpu') return { ...fail('beep', $t('Datorn piper ett långt och tre korta, och skärmen får ingen bild.'), $t`Ett långt och tre korta pip betyder grafikfel: grafikkortet är trasigt. ${byt}`, 'inside'), pip: PIP.grafik };
     if (!d.plugs.mon_power) return fail('monoff', $t('Datorn låter som att den är igång, men skärmen är helt släckt.'), $t('Skärmens strömkabel sitter inte i grenuttaget.'), 'outside');
     if (!d.plugs.video) return fail('nosignal', $t('Skärmen får ingen bild.'), $t('Skärmkabeln är inte inkopplad i datorn.'), 'outside');
     const vport = this.ports().find((q) => q.key === d.plugs.video);
@@ -268,6 +275,7 @@ export class Desk {
       const right = L.CABLE.bay_data.wants.map(L.portLabel).join(' / ');
       return post($t`Skärmen visar "${bootErr}".`, $t`Hårddisken hittas inte – ${what} saknas eller sitter fel (datakabeln ska till ${right}).`, 'inside', bootErr);
     }
+    if (tr === 'bay' || tr === 'm2') return post($t`Det klickar inne i datorn, och skärmen visar "${bootErr}".`, $t`Kablarna sitter rätt, men disken klickar: den är trasig. ${byt}`, 'inside', bootErr);
     if (p.cooler && p.cooler.maxW < p.cpu.watt) return fail('overheat', $t('Datorn börjar ladda – men stängs plötsligt av!'), $t`Processorn blev för varm: ${p.cooler.name} klarar ${p.cooler.maxW} W men ${p.cpu.name} blir ${p.cpu.watt} W varm.`, 'inside');
     if (this.PLUGS.mouse && !d.plugs.mouse) return fail('nomouse', $t('Datorn startar, men muspekaren syns inte och rör sig inte.'), $t('Musen är inte inkopplad.'), 'outside');
     const warnings = [];

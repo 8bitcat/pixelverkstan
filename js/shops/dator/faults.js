@@ -11,6 +11,7 @@ import { CAT_ORDER } from './catalog.js';
 import { $t } from '../../core/i18n.js';
 
 // kind: cable = kabeln är urdragen · act = ett handgrepp är ogjort · part = delen sitter inte i · swap = två kablar bytta
+//       trasig = delen är sönder: ta ur den (den slängs) och sätt i en ny ur lagret, som kunden betalar (Felsökningsdisken, s5)
 export const FAULTS = [
   { id: 'main_pwr', kind: 'cable', cable: 'main_pwr', stars: 1, name: $t('Moderkortets strömkabel sitter löst'), msgs: [$t('Den bara dog i natt.'), $t('Ingenting händer när jag trycker på knappen.'), $t('Det är helt dött. Kan det vara säkringen?')] },
   { id: 'fpanel', kind: 'cable', cable: 'fpanel', stars: 3, name: $t('Frontpanelens kabel sitter fel'), msgs: [$t('Startknappen gör ingenting – men lampan på nätagget lyser.'), $t('Min kusin "servade" den. Nu startar den inte.')] },
@@ -22,6 +23,10 @@ export const FAULTS = [
   { id: 'jumpers', kind: 'act', act: 'jumpers', stars: 3, name: $t('Byglarna på moderkortet står fel'), msgs: [$t('Efter att grannen satte i mer minne tutar den bara.'), $t('Vi bytte processor och nu startar den inte.')] },
   { id: 'ctrl_card', kind: 'act', act: 'ctrl_card', stars: 3, name: $t('Kontrollerkortet har glappat ur'), msgs: [$t('Den funkade innan vi flyttade.'), $t('Det står controller failure.')] },
   { id: 'ram', kind: 'part', slot: 'ram', stars: 2, name: $t('Minnet sitter inte i'), msgs: [$t('Den piper och piper!'), $t('Den tutar och vägrar.'), $t('Barnen har pillat i den. Nu piper den bara.')] },
+  { id: 'trasig_ram', kind: 'trasig', slot: 'ram', stars: 2, name: $t('Minnet är trasigt'), msgs: [$t('Den piper långa pip om och om igen.'), $t('Den piper och piper, och skärmen är svart. Minnet sitter i, det har jag kollat.'), $t('Den började krångla i julas och nu piper den bara.')] },
+  { id: 'trasig_gpu', kind: 'trasig', slot: 'gpu', stars: 3, name: $t('Grafikkortet är trasigt'), msgs: [$t('Den piper ett långt och tre korta. Vad betyder det?'), $t('Det luktade lite bränt från baksidan, och nu får skärmen ingen bild.')] },
+  { id: 'trasig_disk', kind: 'trasig', slot: 'storage', stars: 3, name: $t('Hårddisken är trasig'), msgs: [$t('Den klickar konstigt och hittar inte Windows.'), $t('Det låter som en klocka inne i datorn, tick tick tick.')] },
+  { id: 'trasig_psu', kind: 'trasig', slot: 'psu', stars: 4, name: $t('Nätagget är trasigt'), msgs: [$t('Det small till under åskvädret, och sen var den död.'), $t('Allt är inkopplat men ingenting händer. Inte ens fläkten.')] },
   { id: 'p8p9', kind: 'swap', cables: ['p8', 'p9'], stars: 4, name: $t('P8 och P9 sitter omvända'), msgs: [$t('Grannen bytte nätagg – nu luktar det bränt när jag startar.'), $t('Det small till och luktade!')] },
 ];
 export const FAULT = Object.fromEntries(FAULTS.map((f) => [f.id, f]));
@@ -58,6 +63,7 @@ export function applicableFaults(order, b) {
     if (f.kind === 'act') return !!L.ACTION[f.act] && L.actDone(b, f.act);
     if (f.kind === 'part') return !!b.placed[f.slot];
     if (f.kind === 'swap') return f.cables.every((id) => b.cables.has(id));
+    if (f.kind === 'trasig') return !!trasigSlot(b, f);
     return false;
   });
 }
@@ -65,6 +71,7 @@ export function applyFault(order, b, f) {
   if (f.kind === 'cable') b.cables.delete(f.cable);
   else if (f.kind === 'act') b.acts.delete(f.act);
   else if (f.kind === 'part') delete b.placed[f.slot];
+  else if (f.kind === 'trasig') { const slot = trasigSlot(b, f); if (slot) { b.trasig = slot; b.trasigPart = b.placed[slot].id; b.trasigUt = false; } }
   else if (f.kind === 'swap') { const [a, c] = f.cables, pa = b.cables.get(a), pc = b.cables.get(c); b.cables.set(a, pc); b.cables.set(c, pa); }
   return b;
 }
@@ -75,7 +82,24 @@ export function faultFixed(order, b, f) {
   if (f.kind === 'act') return L.actDone(b, f.act);
   if (f.kind === 'part') return !!b.placed[f.slot];
   if (f.kind === 'swap') return f.cables.every((id) => L.cableOk(b, id));
+  if (f.kind === 'trasig') return !!b.trasigUt && !!b.placed[b.trasig];
   return false;
+}
+
+// trasig del: vilken plats felet sitter på (lagringen kan sitta i hårddiskburen eller i M.2-platsen)
+export function trasigSlot(b, f) {
+  if (f.slot === 'storage') return b.placed.bay ? 'bay' : b.placed.m2 ? 'm2' : null;
+  return b.placed[f.slot] ? f.slot : null;
+}
+// delar i lagret som kan ersätta den trasiga: samma sort, passar resten av datorn och samma plats i riggen
+export function ersattare(game, order, b, f) {
+  const slot = trasigSlot(b, f), gammal = slot && b.placed[slot];
+  if (!gammal) return [];
+  const others = order.items.map((it) => it.part && DB.part[it.part]).filter((p) => p && p.id !== gammal.id);
+  return Object.keys(game.stock || {}).map((id) => DB.part[id]).filter((p) => p && p.cat === gammal.cat && game.stockFree(p.id) > 0
+    && (p.cat !== 'gpu' || p.bus === gammal.bus)
+    && (p.cat !== 'storage' || (p.iface === gammal.iface && (p.kind === 'nvme') === (gammal.kind === 'nvme')))
+    && (!game.shop.fitsWith || game.shop.fitsWith(p, others, order.year || game.year)));
 }
 
 // Bygget som kunden lämnar in: färdigt, med felet inlagt, och det står på bänken
@@ -104,7 +128,9 @@ export function repairOrder(game, names) {
     const full = completeBuild(order);
     // Verkstadsbrevet (core/karriar.js): Felsökning-nivån avgör hur svåra fel som kommer in
     const any = applicableFaults(order, full), cap = game.careerRepairCap ?? 9;
-    const easy = any.filter((f) => f.stars <= cap), cands = easy.length ? easy : any;
+    // en trasig del kommer bara in när det finns en ny i lagret som passar (annars går den inte att laga i dag)
+    const ok = any.filter((f) => f.kind !== 'trasig' || ersattare(game, order, full, f).length);
+    const easy = ok.filter((f) => f.stars <= cap), cands = easy.length ? easy : ok;
     if (!cands.length) continue;
     const f = rnd(cands);
     order.repair = { fault: f.id, stars: f.stars, name: f.name };
