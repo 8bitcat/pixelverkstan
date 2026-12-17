@@ -151,3 +151,10 @@
   - Fel på vägen: index.js skickade inte `/order-*` vidare (servern svarade «adress»). Rättat i 507b495, och `tools/kompisorder-test.mjs` kontrollerar nu att alla vägar finns i index.js.
   - Bevis: `tools/kompisorder-test.mjs` (servern, 16 OK), `tools/kompisorder.mjs` (två spelare i appen mot servern i minnet: knappen, valet, kunden hos kompisen, betalt åt båda), app-test, e2e, i18n-test, ljud-test 46 OK, kop-test, framtid 48 OK, karriar 95 OK, laga, relay-test 70 OK, nyhet-test 8 OK.
   - Sammanslagen in i `app-1.2-med-113` (8b88ebf; kompisorder, utmaning 33, i18n och e2e gröna).
+- 2026-12-17 14:52 · **1.1.8 «Tidsmaskinen»** (p6) släppt över nätet, och köpet är inskickat till Apple för sig. Detaljer:
+  - Släppet: 0503259 på main och app-1.1.x, tagg v1.1.8, sha256 b4fc159d… stämmer, Pages 1.1.8.
+  - Köpet: nytt engångsköp Tidsmaskinen (`…computerstoretycoon.tidsmaskin`, id 6848671217), 39 kr som de andra paketen, sv + en, 174 länder utan Kina, granskningsbild `app/iap/tidsmaskin.jpg`. Skickat med `asc-iap.mjs skicka tidsmaskin` (nytt kommando, `inAppPurchaseSubmissions`) → WAITING_FOR_REVIEW. Ingen ny binär behövs: appen hämtar köpen ur listan i `js/core/kop.js`.
+  - Det köpet ger: dubbelt så mycket erfarenhet för allt man bygger, lagar och säljer, i alla startår (`game.xpMul`, `game.js xpOf`). Timglaset ritat som pixelikon (⏳).
+  - Rekommenderade val: köpet syns i Extra först när Apple har ett pris för det, så att ingen ser en knapp som inte går att trycka på medan det granskas. Priset 39 kr (samma som Framtids- och Robotpaketet), inget befintligt pris ändrat.
+  - Bevis: kop-test med två nya avsnitt (dold utan pris; pris, pixelikon och xpMul 2 efter köpet), kop-bilder ALLT GRÖNT, app-test, e2e, i18n-test, karriar 95 OK, framtid 48 OK.
+  - Sammanslagen in i `app-1.2-med-113` (890b30f; kop-test, kop-bilder med 11 köp, i18n, e2e och utmaning 33 gröna). 1.2-sessionen behöver översätta texterna från 1.1.5–1.1.8 till de övriga språken, även Tidsmaskinens namn och beskrivning i `app/iap/sprak.json`.
