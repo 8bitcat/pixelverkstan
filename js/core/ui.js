@@ -392,8 +392,12 @@ export function openDelivery(game, box, onClose) {
       <p class="sp" style="color:var(--muted);margin-top:8px">${coming ? $t('🚚 Lådan är fortfarande på väg.') : $t('Kunderna ser bara det som står framme i butiken. Det du lägger i förrådet kan du ställa ut senare under 📦 Lager.')}</p>`;
     const dlg = openModal($t`📦 Låda från grossisten`, body, [
       { label: $t('Stäng'), onClick: () => { closeModal(); onClose?.(); } },
-      { label: $t('Lägg i förrådet'), hidden: coming, onClick: () => { act('unpack', { box: d.id, show: false }); closeModal(); onClose?.(); } },
-      { label: $t('🏛️ Packa upp och ställ ut'), cls: 'btn-go', hidden: coming, onClick: () => { act('unpack', { box: d.id, show: true }); closeModal(); onClose?.(); } },
+      { id: 'unpack-store', label: $t('Lägg i förrådet'), hidden: coming, onClick: () => {
+        act('unpack', { box: d.id, show: false }); closeModal(); onClose?.();
+        // guiden: tomma montrar = inga kunder (rapporten 17 dec, m4)
+        if (game.lara && !game.lara.klar && !Object.values(game.shown || {}).some((n) => n > 0)) game.emit('toast', { text: $t('Delarna ligger i förrådet. Kunderna köper bara det som står framme – ställ ut dem under 📦 Lager.'), kind: 'bad' });
+      } },
+      { id: 'unpack-show', label: $t('🏛️ Packa upp och ställ ut'), cls: 'btn-go', hidden: coming, onClick: () => { act('unpack', { box: d.id, show: true }); closeModal(); onClose?.(); } },
     ]);
     dlg.querySelectorAll('[data-icon]').forEach((el) => el.replaceWith(shop.icon(shop.part[el.dataset.icon], 44, 38)));
     live(render);

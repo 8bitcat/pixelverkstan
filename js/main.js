@@ -803,6 +803,15 @@ const laraUi = {
   golv: () => { const r = $('#floor').getBoundingClientRect(); return { x: r.left + floor.offX, y: r.top + floor.offY, w: 512 * floor.scale, h: 480 * floor.scale }; },
   dialog: () => (screen === 'shop' && UI.modalOpen() && !is3d() ? document.querySelector('#modal .dlg') : null),
   oppna: (m) => { if (m.mal === 'fit' && m.flik) UI.openFittings(game, m.flik); else hudHandlers[m.mal]?.(); },
+  // det guiden pekar på golvet (lådan vid dörren, kunden vid BESTÄLL) i skärmens koordinater, annars null
+  golvMal: (id) => {
+    if (!floor || !game) return null;
+    const r = $('#floor').getBoundingClientRect(), s = floor.scale;
+    const ut = (x, y) => ({ x: r.left + floor.offX + x * s, y: r.top + floor.offY + y * s });
+    if (id === 'packa') { if (!game.deliveries.length) return null; const [x, y] = floor.boxPos(0); return ut(x, y - 11); }   // på väg: där lådan ställs
+    if (id === 'kund') { const c = game.queue()[0]; return c && c.y >= 0 ? ut(c.x, c.y - 22) : null; }   // följer kunden in till BESTÄLL
+    return null;
+  },
 };
 
 // ---------- Loop ----------

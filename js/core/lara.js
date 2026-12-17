@@ -33,16 +33,23 @@ export const MAL = [
     text: (g) => (g.deliveries.some((d) => d.state === 'arrived')
       ? $t('Lådan står vid dörren. Tryck på den, så packas delarna upp och ställs ut i montrarna.')
       : $t('Budbilen är på väg med lådan. Den ställs vid dörren om en stund.')),
+    golv: (g) => {   // på väg: nedräkning vid dörren (rapporten 17 dec, a1)
+      if (g.deliveries.some((d) => d.state === 'arrived')) return $t('Tryck på lådan');
+      const d = g.deliveries.find((x) => x.state === 'coming');
+      return d ? $t`🚚 Lådan kommer om ${Math.max(1, Math.ceil(d.eta - g.time))} s` : '';
+    },
+    inne: (d) => tryck(d, '[data-btn="unpack-show"]', $t('Tryck här! Delarna ställs ut i montrarna, och då kommer kunderna.')),
     klar: (g) => !g.deliveries.length && (harLager(g) || g.stats.served > 0) },
   { id: 'kund', ikon: '😊', mal: null, belon: 300,
     titel: () => $t('Ta emot din första kund'),
     text: () => $t('När en kund står vid BESTÄLL med ett ❗ – tryck på kunden och ta emot beställningen.'),
+    golv: (g) => (g.queue()[0]?.phase === 'queue' ? $t('Tryck på kunden') : $t('En kund kommer in!')),
     inne: (d) => tryck(d, '[data-btn="accept"]', $t('Tryck här och ta emot beställningen. Sedan bygger du datorn.')),
     klar: (g) => g.orders.length > 0 || g.stats.served > 0 },
   { id: 'bygg', ikon: '🔧', mal: 'order', belon: 600,
     titel: () => $t('Bygg din första dator'),
     text: () => $t('Tryck på Bygg på beställningen. Sätt i delarna, koppla kablarna och starta datorn vid skrivbordet.'),
-    klar: (g) => g.stats.served >= 1 },
+    klar: (g) => g.stats.served >= 1 || (g.customers || []).some((c) => c.phase === 'ready') },
   { id: 'tre', ikon: '⭐', mal: null, belon: 1000,
     titel: () => $t('Sälj tre datorer'),
     text: () => $t('Fler kunder kommer. Saknas en del köper du in den hos Grossisten – den kommer i en låda.'),
@@ -93,14 +100,14 @@ let fira = null;   // { mal, belon, t } – ✓-kortet efter ett klart mål
 export function tick(game, dt, ui) {
   if (AV || !game || game.mirror || !game.lara || game.shop?.id !== 'dator') { tipsDolj(); return gom(); }   // målen gäller datorbutiken
   const L = game.lara;
-  if (fira) { fira.t -= dt; if (fira.t <= 0) fira = null; }
+  if (fira && (!ui?.synlig || ui.synlig())) { fira.t -= dt; if (fira.t <= 0) fira = null; }
   if (!L.klar && !L.igen) {   // igen = genomgången från Inställningar: stegas med Nästa, utan belöningar
     const m = MAL[L.i];
     if (!m) L.klar = true;
     else if (m.klar(game)) {
       if (m.belon) { game.money += m.belon; game.emit('toast', { text: $t`🎯 Mål klart: ${m.titel(game)} +${$kr(m.belon)}`, kind: 'good' }); }
       try { Ljud.spela('belonning'); } catch { /* inget ljud */ }
-      fira = { mal: m, belon: m.belon, t: 2.2 };
+      fira = { mal: m, belon: m.belon, t: 1.5 };
       L.i++;
       if (L.i >= MAL.length) L.klar = true;
       game.save(); game.emit('change');
@@ -137,7 +144,24 @@ function el() {
   return rot;
 }
 export const dolj = () => { tipsDolj(); gom(); };
+
+// ---------- ringen på golvet (rapporten 17 dec, u2/a7): pulserande gul ring och en pil med text vid lådan/kunden ----------
+let ringEl = null;
+function golvRing(p, text) {
+  if (!WEB) return;
+  if (!p) { if (ringEl && ringEl.style.display !== 'none') ringEl.style.display = 'none'; return; }
+  if (!ringEl) {
+    ringEl = document.createElement('div'); ringEl.id = 'lara-golv';
+    ringEl.innerHTML = '<div class="lg-ring"></div><div class="lg-pil"></div><div class="lg-txt"></div>';
+    document.body.append(ringEl);
+  }
+  if (ringEl.style.display === 'none') ringEl.style.display = '';
+  const t = ringEl.querySelector('.lg-txt');
+  if (t.textContent !== text) t.textContent = text;
+  ringEl.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px)`;
+}
 function gom() {
+  golvRing(null);
   if (WEB && document.body.classList.contains('lara-aktiv') && !(rot?._game?.lara && !rot._game.lara.klar)) document.body.classList.remove('lara-aktiv'); if (rot && rot.style.display !== 'none') { rot.style.display = 'none'; sig = ''; } markera(null); }
 
 // pekar ut knappen: gul ram och en studsande pil (css/pixel.css .lara-mal)
@@ -157,13 +181,21 @@ function rita(game, ui) {
   if (!synlig || (L.klar && !fira)) return gom();
   const g = ui?.golv ? ui.golv() : { x: 0, y: 0, w: innerWidth, h: innerHeight };
   const m = fira ? null : MAL[L.i];
-  const stor = !!fira || L.visad !== L.i;
+  // det målet pekar på golvet (lådan, kunden): ring + kort text där, och kortet fälls ihop så att golvet syns
+  const gm = !fira && m?.golv && ui?.golvMal ? ui.golvMal(m.id) : null;
+  golvRing(gm, gm ? m.golv(game) : '');
+  const stor = !!fira || (L.visad !== L.i && !gm);
   const text = m ? m.text(game) : '';
-  const nySig = [stor, fira ? 'f' + fira.mal.id : m.id, text, Math.round(g.x), Math.round(g.y), Math.round(g.w), Math.round(g.h)].join('|');
+  const nySig = [stor, fira ? 'f' + fira.mal.id : m.id, Math.round(g.x), Math.round(g.y), Math.round(g.w), Math.round(g.h)].join('|');
   if (r.style.display === 'none') r.style.display = '';
   markera(!fira && m?.mal ? (m.mal === 'order' ? '#orders .ocard .btn-go' : `#hud [data-h="${m.mal}"]`) : null);
-  if (nySig === sig) return;
-  sig = nySig;
+  if (nySig === sig) {
+    // samma kort, ny text (budbilen → lådan står vid dörren): byt bara texten, kortet ska inte blinka
+    const p = stor && !fira && text !== r._text ? r.querySelector('.lara-txt > p:not(.lara-belon)') : null;
+    if (p) { p.innerHTML = text; pixlaEmoji(p); r._text = text; }
+    return;
+  }
+  sig = nySig; r._text = text;
   const steg = (n) => `<div class="lara-steg">${MAL.map((x, i) => `<i class="${i < n ? 'ok' : i === n ? 'nu' : ''}"></i>`).join('')}</div>`;
   if (fira) {
     r.className = 'lara-stor lara-fira';
@@ -189,7 +221,7 @@ function rita(game, ui) {
   }
   pixlaEmoji(r);
   // placering
-  const kw = Math.min(stor ? Math.max(380, Math.round(g.w * 0.62)) : Math.max(330, Math.round(g.w * 0.55)), g.w - 16);   // växer med golvet (iPad, dator)
+  const kw = Math.min(fira ? 300 : stor ? Math.max(380, Math.round(g.w * 0.62)) : Math.max(330, Math.round(g.w * 0.55)), g.w - 16);   // växer med golvet (iPad, dator); ✓-kortet är litet
   r.style.width = kw + 'px';
   r.style.left = Math.round(g.x + (g.w - kw) / 2) + 'px';
   // båda förankras i golvets nederkant: disken, dörren och kön (överst på golvet) ska alltid gå att trycka på

@@ -1055,4 +1055,10 @@ export default {
   "Guiden finns kvar under ⚙️ Inställningar → Visa guiden igen.": "You can find the guide again under ⚙️ Settings → Show the guide again.",
   "🎯 Visa guiden igen": "🎯 Show the guide again",
   "{0} av {1}": "{0} of {1}",
+  "Tryck på lådan": "Tap the box",
+  "🚚 Lådan kommer om {0} s": "🚚 The box arrives in {0} s",
+  "Tryck här! Delarna ställs ut i montrarna, och då kommer kunderna.": "Tap here! The parts go out on display, and then the customers come.",
+  "En kund kommer in!": "A customer is coming in!",
+  "Tryck på kunden": "Tap the customer",
+  "Delarna ligger i förrådet. Kunderna köper bara det som står framme – ställ ut dem under 📦 Lager.": "The parts are in the storeroom. Customers only buy what's on display – put them out under 📦 Stock.",
 };
