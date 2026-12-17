@@ -118,3 +118,15 @@
     - Topplistan `cst.lb.dagens` tar bara tider utan hjälp, och lägst tid vinner.
     - Dela skickar år, stjärnor, tid och misstag, men inga delar (inget facit).
     - Topplistan skapas av 1.2-sessionen i `asc-gamecenter.mjs`, som har ocommittade ändringar från en annan session.
+- 2026-12-17 18:40 · **1.1.4 «Månadens händelse»** (s3) släppt över nätet. Detaljer:
+  - Släppet: fbd311b på main och app-1.1.x, tagg v1.1.4, sha256 78437b6c… stämmer, Pages 1.1.4.
+  - Händelserna följer kalendern i verkligheten och gäller alla butiker, oavsett spelår:
+    - LAN-partyt 27 dec–6 jan: grafikkortsbyggen ×2,2, +300 kr per bygge, 15 % fler kunder, och varannan passande kund säger något om LAN:et.
+    - Y2K-paniken 25 jan–7 feb: 45 % trasiga datorer och felsökning ×1,5.
+  - En ruta visas första gången, men inte mitt i guiden. Chippet och rutan Händelser visar händelsen. Mätpunkt: `manadens_<id>`.
+  - App Store-händelsen `lan`:
+    - SPECIAL_EVENT, syns från 20 dec och pågår 27 dec–6 jan, med kort och detaljsida på sv och en-US (`event-snap-lan.mjs`);
+    - inskickad till App Review (eb8a268f), läget WAITING_FOR_REVIEW.
+  - Rekommenderade val: två händelser i stället för en, så att januari också har en. Y2K-händelsen får en egen In-App Event först efter LAN-partyt, eftersom Apple tar högst 31 dagar per händelse och den ska skickas in i god tid före 25 jan.
+  - Bevis: app-test, e2e, i18n-test, ljud-test 46 OK, kop-test, framtid 48 OK och karriar 95 OK. Eget prov med låtsat datum gav ×2,2 för grafikkort, bonus 300 och 63 specialkunder av 200 beställningar.
+  - 1.1.4 är också sammanslagen in i `app-1.2-med-113` (app-test, utmaning 33, i18n och framtid 48 gröna).
