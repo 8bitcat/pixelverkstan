@@ -245,6 +245,24 @@ export const IKONER = {
     '...kkkk...kkkk..',
     '................',
   ],
+  album: [
+    '................',
+    '................',
+    '.kkkkkkk.kkkkkk.',
+    'kWWWWWWWkWWWWWWk',
+    'kWbbWccWkWrrWyyk',
+    'kWbBWcCWkWrRWyYk',
+    'kWbbWccWkWrrWyyk',
+    'kWWWWWWWkWWWWWWk',
+    'kWggWppWkWddWWWk',
+    'kWgGWpPWkWdeWWWk',
+    'kWggWppWkWddWWWk',
+    'kWWWWWWWkWWWWWWk',
+    'kNNNNNNNkNNNNNNk',
+    '.kkkkkkkkkkkkkk.',
+    '................',
+    '................',
+  ],
   lager: [
     '................',
     '......kkkk......',
@@ -810,7 +828,7 @@ for (const k in IKONER) IKONER[k] = IKONER[k].map((r) => r.replace(/ /g, '.').pa
 
 // emoji → ikon (bara de som finns ovan; resten får stå kvar)
 export const EMOJI = {
-  '💰': 'pengar', '📅': 'kalender', '🎯': 'mal', '😊': 'kund', '🪧': 'skylt', '⭐': 'stjarna', '🏙': 'staden', '🏙️': 'staden',
+  '📔': 'album', '💰': 'pengar', '📅': 'kalender', '🎯': 'mal', '😊': 'kund', '🪧': 'skylt', '⭐': 'stjarna', '🏙': 'staden', '🏙️': 'staden',
   '🏆': 'karriar', '🎁': 'gava', '💎': 'extra', '🏪': 'butik', '🧩': 'modeller', '👥': 'personal', '📦': 'lager', '🛒': 'grossist',
   '☰': 'meny', '🧊': 'kub', '🕹️': 'arkad', '🕹': 'arkad', '📰': 'nyheter', '🔒': 'las', '🏗️': 'bygg', '🏗': 'bygg', '🚚': 'bil', '💬': 'chatt', '🔧': 'verktyg', '🛠️': 'verktyg', '🏬': 'butik', '🗄️': 'lager', '🗄': 'lager',
   '🎮': 'spel', '⚙️': 'kugge', '⚙': 'kugge', '🔥': 'eld', '▶️': 'play', '▶': 'play', '🌐': 'jordglob', '🎵': 'musik', '🎶': 'musik', '🔊': 'ljud', '🔔': 'klocka',
