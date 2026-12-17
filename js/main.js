@@ -41,6 +41,7 @@ import * as FR from './core/snabbfraser.js';
 import * as BL from './core/blockera.js';
 import * as Lara from './core/lara.js';
 import * as Flyg from './core/flyg.js';
+import * as MAN from './core/manadens.js';
 import { $t, $kr, LANG, VALBARA, setLang, translateDom } from './core/i18n.js';   // i18n-ok: Pixel | verkstan | English | Svenska
 // språket (js/core/i18n.js, docs/SPRAK.md): den statiska texten i index.html översätts en gång här
 translateDom(document.body);
@@ -391,6 +392,7 @@ function setupGame(shopModule, opts) {
   UTUI.koppla(game, utmApi);   // utmaningarna (1.2): målraden och resultatrutan
   floor.onBoxClick = (d) => { if (!UI.modalOpen()) UI.openDelivery(game, d); };
   floor.onCoins = (pos, n) => Flyg.mynt(game, pos, n);   // a6
+  kalender(true);
   // Källarhålans avspärrade del: skylten «BYGG UT HÄR» (floor.drawExpand) visar nästa lokal och öppnar Butiken → Lokalen
   if (game.shop.fit) {
     floor.onExpandClick = () => { if (!UI.modalOpen()) UI.openFittings(game, 'lokal'); };
@@ -847,6 +849,25 @@ const laraUi = {
   },
 };
 
+// ---------- 📅 Månadens händelse (s3, core/manadens.js): följer kalendern, gäller alla butiker ----------
+let kalenderT = 0;
+function kalender(nu = false) {
+  if (!game || (!nu && performance.now() - kalenderT < 30000)) return;
+  kalenderT = performance.now();
+  const fore = (game.kalender || []).map((m) => m.id).join();
+  game.kalender = MAN.aktiva();
+  game.kalenderKund = MAN.kund;
+  if (game.kalender.map((m) => m.id).join() !== fore) hudDirty = true;
+  // första gången händelsen syns: en ruta i belöningskön (en gång per händelse och installation)
+  for (const m of game.kalender) {
+    const k = 'pixelverkstan_manadens_' + m.id;
+    if (store.get(k) || game.mirror || (game.lara && !game.lara.klar)) continue;   // inte mitt i guiden
+    store.set(k, '1');
+    KUI.koa({ kind: 'box', title: `${m.icon} ${m.title}`, text: `${m.text} ${m.effekt}.`, spr: 'stjarna' });
+    Matt.h('manadens_' + m.id);   // 📊
+  }
+}
+
 // ---------- Loop ----------
 let last = performance.now(), ordersTimer = 0, friendsTimer = 0;
 function loop(now) {
@@ -860,6 +881,7 @@ function loop(now) {
     // beställningen försvann (kunden gav upp eller en kompis levererade)
     if (screen === 'build' && build.order && !game.orders.includes(build.order)) { build.order = null; leaveWorkshop(); show('shop'); }
     if (screen === 'shop') {
+      kalender();
       if (is3d()) { view3d.update(dt); view3d.render(); } else floor.draw();
       ordersTimer -= dt;
       if (hudDirty) { UI.renderHud(game, hudHandlers, coop ? { code: net.code, count: (coop instanceof CoopHost ? coop.players.size + 1 : coop.list.length) } : null); hudDirty = false; hudHojd(); }

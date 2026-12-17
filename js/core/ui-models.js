@@ -5,6 +5,7 @@ import { fmt } from './game.js';
 import { stageFor, bars } from './rival.js';
 import { cityNewsHtml, mountCityNews } from './ui-staden.js';
 import { $t, $kr } from './i18n.js';
+import { datumText } from './manadens.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const W = { wiz: null };
@@ -164,7 +165,8 @@ export function openNews(game) {
   const st = stageFor(game.year), rv = game.rival;
   const rival = game.city ? cityNewsHtml(game) : rv ? `<div class="news">${$t`<b>🏬 Konkurrent: ${esc(st.name)}</b> <small>(${esc($t(st.kind))})</small><i>${esc(st.desc)}</i><i>Styrka ${bars(rv.strength)} – sjunker med ditt rykte, din dragningskraft och din personal. Ju starkare, desto fler kunder går över gatan.</i>`}</div>` : '';
   const awards = (game.awards || []).length ? `<h3>${$t`Priser`}</h3><div class="plist">${game.awards.map((a) => row('🏆', `${a.year} · ${esc(a.title)}`, a.medals.map((m) => `${m.medal} ${esc(m.name)}`).join(' · '))).join('')}</div>` : '';
-  const body = `${rival}${awards}<h3>${$t`Pågår`}</h3>${active.length ? `<div class="plist">${active.map((a) => row(a.ev.icon, esc(a.ev.title), $t`${esc(a.ev.choices.find((c) => c.id === a.choice)?.label || '')} · till och med ${a.until}`)).join('')}</div>` : `<p class="sp" style="font-size:17px">${$t`Inget särskilt just nu.`}</p>`}
+  const kal = (game.kalender || []).length ? `<h3>${$t`Månadens händelse`}</h3><div class="plist">${game.kalender.map((m) => row(m.icon, `${esc(m.title)} <small>${esc(datumText(m))}</small>`, `${esc(m.text)}<br><b>${esc(m.effekt)}</b>`)).join('')}</div>` : '';
+  const body = `${kal}${rival}${awards}<h3>${$t`Pågår`}</h3>${active.length ? `<div class="plist">${active.map((a) => row(a.ev.icon, esc(a.ev.title), $t`${esc(a.ev.choices.find((c) => c.id === a.choice)?.label || '')} · till och med ${a.until}`)).join('')}</div>` : `<p class="sp" style="font-size:17px">${$t`Inget särskilt just nu.`}</p>`}
     ${game.bulk?.length ? `<h3>${$t`Avtal`}</h3><div class="plist">${game.bulk.map((b) => row('🏢', esc(b.name), $t`${b.left} st ${esc(game.shop.models?.useName(b.use) || b.use)} kvar att leverera · senast ${b.until}`)).join('')}</div>` : ''}
     <h3>${$t`Tidigare`}</h3>${seen.length ? `<div class="plist">${seen.map((e) => row(e.icon, `${e.year} · ${esc(e.title)}`, '')).join('')}</div>` : `<p class="sp" style="font-size:17px">${$t`Inget än.`}</p>`}`;
   const dlg = openModal($t('📰 Händelser'), body, [{ label: $t('Stäng'), onClick: closeModal }]);

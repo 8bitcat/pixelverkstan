@@ -461,7 +461,7 @@ export class Game {
   // faktor för en nyckel ('spawn', 'price' + kategori, 'sales' + användning …) över alla pågående händelser
   eventMul(key, sub = null) {
     let f = 1;
-    for (const a of this.events?.active || []) {
+    for (const a of [...(this.events?.active || []), ...(this.kalender || [])]) {   // kalender = månadens händelse (core/manadens.js)
       const e = a.effect || {}, v = sub === null ? e[key] : e[key] && (e[key][sub] ?? e[key].all);
       if (typeof v === 'number') f *= v;
     }
@@ -470,7 +470,7 @@ export class Game {
   // 'repair' = största andelen, 'bonus' = summan; null om ingen händelse säger något
   eventVal(key) {
     let sum = 0, max = null;
-    for (const a of this.events?.active || []) { const v = a.effect?.[key]; if (typeof v !== 'number') continue; sum += v; max = max === null ? v : Math.max(max, v); }
+    for (const a of [...(this.events?.active || []), ...(this.kalender || [])]) { const v = a.effect?.[key]; if (typeof v !== 'number') continue; sum += v; max = max === null ? v : Math.max(max, v); }
     return key === 'bonus' ? (max === null ? null : sum) : max;
   }
   eventCheck() {
@@ -850,7 +850,8 @@ export class Game {
         // en större restaurang rymmer fler gäster på en gång (de som äter tar ingen plats i kön)
         const room = this.shop.dineIn && this.seatInfo ? Math.max(7, 3 + this.seatInfo().total) : 4 + this.maxOrders;
         if (this.queue().length < this.maxQueue && this.orders.length < this.maxOrders && this.customers.length < room && (!empty || this.queue().length === 0)) {
-          this.spawn(this.shop.generateOrder(this, FIRST_NAMES));
+          const o = this.shop.generateOrder(this, FIRST_NAMES);
+          this.spawn(this.kalenderKund ? this.kalenderKund(o, this) : o);   // månadens händelse: specialkundens hälsning (main.js)
         }
         // fler tekniker i verkstaden = kortare väntan = fler kunder (shop.staffDrag per tekniker, tools/balans.mjs: utan det
         // tog personalen bara jobben från spelaren och lönen åt upp vinsten)
