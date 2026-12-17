@@ -27,6 +27,8 @@ export const PRODUKTER = [
   // 1.1 Framtiden (docs/FRAMTIDEN.md, E4): priserna som spelets butik (39/39/29 kr), de gamla köpen är orörda
   { id: 'framtidspaket', sku: SKU + 'framtidspaket', ikon: '🛸', typ: 'las', ny: true },
   { id: 'robotpaket', sku: SKU + 'robotpaket', ikon: '🤖', typ: 'las', ny: true },
+  // 1.1.8 (rapporten p6): Tidsmaskinen – syns i Extra först när Apple har ett pris för den (köpet granskas för sig)
+  { id: 'tidsmaskin', sku: SKU + 'tidsmaskin', ikon: '⏳', typ: 'las', ny: true, vantaPris: true },
   { id: 'startpaket', sku: SKU + 'startpaket', ikon: '🎒', typ: 'las', ny: true, bas: 8000 },
   { id: 'startkapital-liten', sku: SKU + 'startkapital.liten', ikon: '💰', typ: 'pengar', bas: 8000 },
   { id: 'startkapital-stor', sku: SKU + 'startkapital.stor', ikon: '🏦', typ: 'pengar', bas: 40000 },
@@ -97,6 +99,7 @@ export function vidSpel(game) {
   game.budbilMul = har('proffsverkstad') ? PROFFS_BUDBIL : 1;
   // 1.1: Robotpaketet (core/staff.js robotkandidaterna), Framtidspaketet (prototyper + Holoskylten), Startpaketet
   game.robotPaket = har('robotpaket');
+  game.xpMul = har('tidsmaskin') ? 2 : 1;   // 1.1.8 Tidsmaskinen: dubbel erfarenhet (game.js xpOf)
   if (har('framtidspaket')) {
     for (const id of FR.FRAMTIDSPAKET_PROT) if (FR.gePrototyp(game, id, { tyst: true })) andrat = true;
     if (game.fit?.items && !game.fit.items.holoskylt) { game.fit.items.holoskylt = 1; andrat = true; }

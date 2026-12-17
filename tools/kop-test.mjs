@@ -40,9 +40,10 @@ function lasLage(agt) {
     },
   };
 }
-async function nySida(agt, url = `${BAS}/index.html?applage=app`) {
+async function nySida(agt, url = `${BAS}/index.html?applage=app`, fore = null) {
   const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   if (agt !== null) await ctx.addInitScript(lasLage, agt);
+  if (fore) await ctx.addInitScript(fore);
   const page = await ctx.newPage();
   page.fel = [];
   page.stats = [];
@@ -160,6 +161,37 @@ const kopKnapp = async (page, id) => { await page.click(`[data-kop="${id}"]`); a
   await page.waitForTimeout(500);
   ok(await page.$('[data-h="extra"]') === null, 'webben: ingen 💎-knapp i HUD:en');
   ok(await page.evaluate(() => !PV.game.fit.items.skruvdragare && (PV.game.budbilMul || 1) === 1), 'webben: inga köpta saker i spelet');
+  ok(!page.fel.length, 'inga sidfel' + (page.fel.length ? ': ' + page.fel.join(' | ') : ''));
+  await ctx.close();
+}
+
+// ---------- 7. Tidsmaskinen (1.1.8): syns först när Apple har priset, köpet dubblar erfarenheten ----------
+{
+  // Apple har inget pris än (köpet granskas): raden syns inte
+  const { ctx, page } = await nySida([], undefined, () => { const g = window.__test.plugg.getProducts; window.__test.plugg.getProducts = async (a) => { const r = await g(a); return { products: r.products.filter((p) => !/tidsmaskin/.test(p.identifier)) }; }; });
+  await page.waitForFunction(() => window.PV?.game, null, { timeout: 30000 });
+  await page.evaluate(() => import('./js/core/ui-app.js').then((m) => m.openExtra()));
+  await vantaPa(page, '.extra-dlg');
+  await page.waitForFunction(() => /39,00/.test(document.querySelector('[data-kop="robotpaket"]')?.textContent || ''), null, { timeout: 5000 }).catch(() => {});
+  ok(await page.$('[data-rad="tidsmaskin"]') === null, 'utan pris från Apple: Tidsmaskinen syns inte i Extra');
+  ok(!page.fel.length, 'inga sidfel' + (page.fel.length ? ': ' + page.fel.join(' | ') : ''));
+  await ctx.close();
+}
+{
+  const { ctx, page } = await nySida([]);
+  await page.waitForFunction(() => window.PV?.game, null, { timeout: 30000 });
+  await page.evaluate(() => import('./js/core/ui-app.js').then((m) => m.openExtra()));
+  await vantaPa(page, '[data-rad="tidsmaskin"]');
+  await page.waitForFunction(() => /39,00/.test(document.querySelector('[data-kop="tidsmaskin"]')?.textContent || ''), null, { timeout: 5000 }).catch(() => {});
+  ok(/39,00/.test(await page.textContent('[data-kop="tidsmaskin"]')), 'med pris: Tidsmaskinen i Extra med Apples pris');
+  ok(await page.$('[data-rad="tidsmaskin"] .extra-ikon img.pxi, [data-rad="tidsmaskin"] img.pxi') !== null, 'Tidsmaskinen har pixelikonen (timglaset)');
+  await page.evaluate(() => document.querySelector('[data-rad="tidsmaskin"]').scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(OUT, 'kop-tidsmaskin-844x390.png') });
+  const fore = await page.evaluate(() => ({ mul: PV.game.xpMul || 1, xp: PV.game.xpOf(10) }));
+  await kopKnapp(page, 'tidsmaskin');
+  const efter = await page.evaluate(() => ({ mul: PV.game.xpMul, xp: PV.game.xpOf(10) }));
+  ok(fore.mul === 1 && efter.mul === 2 && Math.abs(efter.xp - fore.xp * 2) <= 1, `Tidsmaskinen: dubbel erfarenhet (xpOf(10) ${fore.xp} → ${efter.xp})`);
   ok(!page.fel.length, 'inga sidfel' + (page.fel.length ? ': ' + page.fel.join(' | ') : ''));
   await ctx.close();
 }

@@ -55,6 +55,7 @@ export const T = {
     // 1.1 Framtiden (docs/FRAMTIDEN.md, E4)
     framtidspaket: { namn: $t('Framtidspaketet'), text: $t('Starta direkt i Framtiden 2027, Holoskylten i skyltfönstret (+2 dragningskraft) och tre prototyper till samlingen i varje spel.') },
     robotpaket: { namn: $t('Robotpaketet'), text: $t('Byggroboten Skruvis T-1 kan anställas redan från första året, och alla robotkollegor kostar 30 % mindre i lön.') },
+    tidsmaskin: { namn: $t('Tidsmaskinen'), text: $t('Dubbelt så mycket erfarenhet för varje dator du bygger, lagar och säljer – i alla startår och i varje nytt spel. Nå nästa nivå och nya verktyg dubbelt så fort.') },
     startpaket: { namn: $t('Välkomstpaketet'), text: $t('Startkapital i kassan nu och i början av varje nytt spel du startar – året och butiken styr beloppet.') },
   },
   nytt: $t('NYTT'),
