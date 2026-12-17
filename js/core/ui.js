@@ -182,7 +182,7 @@ export function renderHud(game, h, room = null) {
     ${(game.activeEvents || []).length ? `<button class="chip news-chip" data-h="news" title="${$t`Pågående händelser`}">📰 ${esc(game.activeEvents[0].ev.title)}${game.activeEvents.length > 1 ? ` +${game.activeEvents.length - 1}` : ''}</button>` : ''}
     ${room ? `<button class="chip room-chip" data-h="room" title="${$t`Rummet – koden och spelarna`}">👥 ${esc(room.code)} · ${room.count}</button><button class="btn" data-h="chat" title="${$t`Chatta (Enter)`}">💬</button>` : ''}
     </div><div class="hud-spacer"></div><div class="hud-r">
-    ${game.city && h.city ? (() => { const b = h.cityBoard?.(game); return b ? `<button class="chip city-chip" data-h="city" title="${$t`Staden – konkurrenterna och din marknadsandel (${b.me.pct} %)`}">🏙 ${b.me.rank}/${b.of}${kb('city')}</button>` : ''; })() : ''}
+    ${game.city && h.city ? (() => { const b = h.cityBoard?.(game); return b ? `<button class="chip city-chip" data-h="city" title="${$t`Staden – konkurrenterna och din marknadsandel (${b.me.pct} %)`}">🏙 ${$t`${$ord(b.me.rank)} av ${b.of}`}${kb('city')}</button>` : ''; })() : ''}
     ${h.karriarBtns ? h.karriarBtns(game, kb) : ''}
     ${h.appBtns ? h.appBtns(game) : ''}
     ${game.shop.fit ? `<button class="btn" data-h="fit" title="${$t`Bås, hyllor, inredning och lokal`}">${$t`🏪 Butiken`}` + kb('fit') + '</button>' : ''}
@@ -810,5 +810,5 @@ import { openSuppliers } from './ui-avtal.js';
 export { openSuppliers };
 // staden: konkurrenterna (ui-staden.js)
 import { bokslutCityRows } from './ui-staden.js';
-import { $t, $kr } from './i18n.js';
+import { $t, $kr, $ord } from './i18n.js';
 export { openCity } from './ui-staden.js';

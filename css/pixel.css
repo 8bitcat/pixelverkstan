@@ -64,6 +64,17 @@
   #hud .hud-r > :last-child:nth-child(odd) { justify-content: center; }
   #hud .hud-l .chip .pxi { width: 32px; height: 32px; }
   #hud .hud-l .fit-chip .pxi { width: 16px; height: 16px; }
+  /* smal kolumn (riktig iPhone: notchen/Dynamic Island dras av, knapparna blir ~77 pt): ikonen ovanför ordet,
+     annars klipps «Karriär», «Belöning», «Grossist» … (rapporten 17 dec, u1) */
+  #hud .hud-r { container-type: inline-size; }
+  @container (max-width: 186px) {
+    #hud .hud-r .btn, #hud .hud-r .chip { flex-direction: column; justify-content: center; align-items: center; gap: 0; padding: 2px 1px 1px; min-height: 54px; text-align: center; }
+    #hud .hud-r .pxi { width: 28px; height: 28px; }
+    #hud .hud-r .hl, #hud .hud-r .hl-kort { font-size: 15px; max-width: 100%; }
+    #hud .hud-r .city-chip { flex-wrap: nowrap; font-size: 15px; }
+    #hud .hud-r .city-chip .hl-kort { flex-basis: auto; padding-left: 0; margin-top: 0; }
+    #hud .hud-r > :last-child:nth-child(odd) { flex-direction: row; gap: 4px; min-height: 44px; }
+  }
 }
 
 /* ---------- Lärlingsmålen (js/core/lara.js): kortet mitt på golvet, raden överst, pilen på knappen ---------- */

@@ -1054,4 +1054,5 @@ export default {
   "Hoppa över guiden": "Skip the guide",
   "Guiden finns kvar under ⚙️ Inställningar → Visa guiden igen.": "You can find the guide again under ⚙️ Settings → Show the guide again.",
   "🎯 Visa guiden igen": "🎯 Show the guide again",
+  "{0} av {1}": "{0} of {1}",
 };
