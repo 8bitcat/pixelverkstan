@@ -1062,6 +1062,8 @@ export default {
   "En kund kommer in!": "A customer is coming in!",
   "Tryck på kunden": "Tap the customer",
   "kunden väntar": "customer waiting",
+  "Personal kräver Gatuplan. Flytta först under Butiken → Lokalen{0}, sedan kan du anställa.": "Staff needs Street Level. Move first under Store → Premises{0}, then you can hire.",
+  "Lönen dras varje månad – från {0}.": "Salaries are paid every month – from {0}.",
   "🔓 Alla startår · {0}": "🔓 All start years · {0}",
   "🔓 Alla startår": "🔓 All start years",
   "ⓘ Hur fungerar personalen?": "ⓘ How does staff work?",

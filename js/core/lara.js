@@ -72,7 +72,12 @@ export const MAL = [
     klar: (g) => g.lokal >= 2 },
   { id: 'anstall', ikon: '👥', mal: 'staff', belon: 2000,
     titel: () => $t('Anställ din första medarbetare'),
-    text: () => $t('En tekniker bygger datorer åt dig medan du tar hand om kunderna. Tryck på Personal.'),
+    // rapporten 17 dec, m14: säg vad som krävs (Gatuplan) och vad lönen kostar
+    text: (g) => {
+      if ((g.lokal || 1) < 2) { const it = g.shop.fit?.ITEMS?.find((x) => x.id === 'lokal2'); return $t`Personal kräver Gatuplan. Flytta först under Butiken → Lokalen${it ? ` (${$kr(g.shop.fit.priceFor(it.cost, g.year))})` : ''}, sedan kan du anställa.`; }
+      const lon = Math.min(...((g.staffing?.cands || []).map((s) => s.lon).filter(Boolean)), Infinity);
+      return $t('En tekniker bygger datorer åt dig medan du tar hand om kunderna. Tryck på Personal.') + (Number.isFinite(lon) ? ' ' + $t`Lönen dras varje månad – från ${$kr(lon)}.` : '');
+    },
     inne: (d) => tryck(d, '[data-hire]', $t('Välj en tekniker och tryck på Anställ.'))
       || tryck(d, '[data-tab="sokande"]:not(.on)', $t('Tryck på Sökande.'))
       || tryck(d, '[data-hire]', $t('Lönen kostar varje månad – spara ihop lite mer först, eller flytta till en större lokal.'), true),
