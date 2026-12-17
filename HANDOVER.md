@@ -82,6 +82,18 @@ Släpp den inte före godkännandet, för då hämtar 1.0-appen ett 1.1-paket. S
   - återkommande varje dag (`recurrenceStartDate`, `recurrenceDuration: 'P1D'`).
   Spelet skickar hundradelar (`gamecenter.js dagensTid`), bara från byggen utan hjälp. Den här sessionen har inte rört
   `asc-gamecenter.mjs`, eftersom filen har ocommittade ändringar från en annan session.
+- **Senare samma dag släpptes 1.1.4–1.1.8 över nätet** (main = `app-1.1.x`, tagg v1.1.8). Det var Månadens händelse,
+  Samlaralbumet, Felsökningsdisken, Kompisbeställningar (servern driftsatt) och köpet Tidsmaskinen. Allt är sammanslaget
+  in i `app-1.2-med-113` (ccfdd27) och testat där.
+- **Översätt också 1.1.4–1.1.8 till de 13 språken.** De nya texterna finns bara på svenska och engelska
+  (`js/i18n/en/karna.js`, `butik.js`). Tidsmaskinens namn och beskrivning ska också in i `app/iap/sprak.json`.
+- **Tidsmaskinen** (`…computerstoretycoon.tidsmaskin`, 39 kr) är inskickad för sig (WAITING_FOR_REVIEW). Den syns i
+  Extra först när Apple har ett pris för den. Det behövs inget för 1.2, bara `asc-iap.mjs lista` för att se läget.
+- **Ikontest efter 1.2 (rapporten p3):** `app/store/ikon/ikon-bygget-1024.png` (`app/tools/ikon-bygget.mjs`) ska med
+  i 1.2-bygget som alternativ ikon (CFBundleAlternateIcons) och testas mot den nuvarande i ett nytt PPO-test när 1.2 är
+  ute. Byt inte huvudikonen utan testdata. Går inte alternativa ikoner att få in med xtool: skriv det i BESLUT och
+  hoppa över testet.
+- Kampanjtexten pekar på decembers nyheter (`asc-app.mjs promo`, går att byta utan granskning). Skriv en ny till 1.2.
 
 ## Väntar på
 

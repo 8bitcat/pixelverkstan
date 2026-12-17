@@ -158,3 +158,8 @@
   - Rekommenderade val: köpet syns i Extra först när Apple har ett pris för det, så att ingen ser en knapp som inte går att trycka på medan det granskas. Priset 39 kr (samma som Framtids- och Robotpaketet), inget befintligt pris ändrat.
   - Bevis: kop-test med två nya avsnitt (dold utan pris; pris, pixelikon och xpMul 2 efter köpet), kop-bilder ALLT GRÖNT, app-test, e2e, i18n-test, karriar 95 OK, framtid 48 OK.
   - Sammanslagen in i `app-1.2-med-113` (890b30f; kop-test, kop-bilder med 11 köp, i18n, e2e och utmaning 33 gröna). 1.2-sessionen behöver översätta texterna från 1.1.5–1.1.8 till de övriga språken, även Tidsmaskinens namn och beskrivning i `app/iap/sprak.json`.
+- 2026-12-17 15:20 · **App Store-sidan** (p3). Detaljer:
+  - Kampanjtexten är bytt på sv och en-US. Den går att byta utan granskning och pekar nu på decembers nyheter (kompisbeställningar, felsökningsdisken, samlaralbumet, månadens händelse). Nytt kommando: `asc-app.mjs promo`.
+  - PPO-testet «Framtiden och bygget först» är inskickat och väntar på Apple. Variant B har redan bygget i närbild som första bild.
+  - Rekommenderat val: **huvudikonen byts inte utan testdata.** En ny ikon, «Bygget i närbild» (öppen datorlåda med fläktar, minne och grafikkort, ritad i kod), ligger på 1.2-grenen (6c525b3). Den ska med som alternativ ikon i 1.2-bygget och testas mot den nuvarande i ett PPO-test. En ikon kräver en ny binär, så den kan inte testas förrän 1.2 är ute.
+  - Apple Search Ads startas inte, eftersom det är en ny kostnad som kräver Carls ja.
