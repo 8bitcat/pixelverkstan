@@ -45,6 +45,16 @@ export const EVENTS = {
       en: ['The Future Opens', 'Ten new years, robot colleagues and prototypes', 'Run your store from 2027 to 2036: AI assistants, holo rigs, robots that never tire and twelve prototypes to collect.'],
     },
   },
+  // månadens händelse (apprapporten 17 dec, s3, js/core/manadens.js id 'lan'): jullovets LAN-party 27 dec–6 jan.
+  // Bilderna: node app/tools/event-snap-lan.mjs → app/store/event/lan/<locale>/.
+  lan: {
+    ref: 'LAN-partyt jullovet 2026', lank: 'computerstoretycoon://spela', badge: 'SPECIAL_EVENT', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'NORMAL',
+    publish: '2026-12-20T08:00:00Z', start: '2026-12-27T07:00:00Z', slut: '2027-01-06T22:00:00Z',
+    text: {
+      sv: ['LAN-partyt', 'Speldatorer till jullovets LAN-party', 'Kunderna ska på LAN över jullovet. Bygg speldatorer med grafikkort och få 300 kr extra per bygge.'],
+      en: ['The LAN Party', 'Gaming PCs for the holiday LAN party', 'Customers are off to a LAN over the holidays. Build gaming PCs and earn 300 kr extra per build.'],
+    },
+  },
 };
 // inga emojier (Apple) och högst 31 dagar
 for (const [id, E] of Object.entries(EVENTS)) {
