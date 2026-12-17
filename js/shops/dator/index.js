@@ -129,6 +129,7 @@ export default {
   tutorialOrder: orders.tutorialOrder,
   tutorialCount: orders.TUTORIAL_COUNT,
   generateOrder: orders.generateOrder,
+  kompisOrder: orders.kompisOrder,   // kompisbeställningar (core/kompisorder.js)
   replacementFor: orders.replacementFor,
   fixOrder: orders.fixOrder,
   fitsWith: orders.fitsWith,

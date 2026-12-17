@@ -335,6 +335,8 @@ export function openOrderDialog(game, c, h) {
       { label: $t`🛒 Köp in det som saknas (${$kr(buyCost)})`, id: 'buymissing', cls: toBuy.length && !gone && !locked.length && buyCost <= game.money ? 'btn-go' : 'btn-gold', hidden: !toBuy.length, disabled: buyCost > game.money,
         onClick: () => { if (act('buyMissing', { customerId: c.id }) !== false) c._kopt = true; render(); } },
       { label: $t('🛒 Till grossisten'), hidden: !missChoice.length, onClick: () => h.onShop(missChoice[0], () => openOrderDialog(game, c, h)) },
+      // kompisbeställning (core/kompisorder.js): skicka kunden till en kompis butik – bara i appen och med kompisar
+      { label: $t('👥 Skicka till en kompis'), id: 'kompis', hidden: !h.kanKompis?.(o), onClick: () => h.onKompis(c, () => openOrderDialog(game, c, h)) },
       { hidden: !!toBuy.length && !gone && !locked.length, label: gone ? $t('🛑 Går inte att bygga') : locked.length ? $t('🔒 Får inte säljas') : waiting ? $t('🚚 Väntar på lådan …') : prod ? $t`💰 Sälj för ${$kr(price)}` : svc ? (canSvc ? $t('🛠️ Ta emot jobbet') : $t('🔒 Saknar utrustning')) : repair ? (kr ? (krNeed ? $t('🔒 Saknar utrustning') : KT.acceptBtn) : $t('🔧 Ta emot jobbet')) : full ? $t('🪑 Inget ledigt bord') : $t('✓ Ta emot beställningen'), id: 'accept', cls: 'btn-go', disabled: miss.length || missChoice.length || (svc && !canSvc) || full || !!krNeed, onClick: () => { closeModal(); h.onAccept(c); } },
     ];
     const dlg = openModal($t`Ny kund: ${esc(c.name)}`, body, buttons);

@@ -14,6 +14,10 @@ export const TEXTER = {
     sidaOkand: 'Den här kompiskoden finns inte (längre).',   // i18n-ok
     nyVarldRubrik: '🛸 Ny värld öppen!',   // i18n-ok
     nyVarld: 'Framtiden 2027–2036 har kommit till Computer Store Tycoon: robotkollegor, prototyper och delar som inte finns än.',   // i18n-ok
+    nyUtmRubrik: '🏁 Nya utmaningar!',   // i18n-ok
+    order: '{namn} skickade en kund till din butik – öppna spelet så kommer kunden in',   // i18n-ok
+    orderKlar: '{namn} har byggt datorn åt kunden du skickade – hämta din del i butiken',   // i18n-ok
+    nyUtm: 'Tolv utmaningar har kommit till Computer Store Tycoon: medaljer på tid, en mästarpokal och tre legender att anställa.',   // i18n-ok
   },
   en: {
     spelar: '{namn} is playing Computer Store Tycoon now – help out in the store',
@@ -24,6 +28,10 @@ export const TEXTER = {
     sidaOkand: 'This friend code does not exist (anymore).',
     nyVarldRubrik: '🛸 A new world is open!',
     nyVarld: 'The Future 2027–2036 has arrived in Computer Store Tycoon: robot coworkers, prototypes and parts that don\'t exist yet.',
+    nyUtmRubrik: '🏁 New challenges!',
+    order: '{namn} sent a customer to your store – open the game and they will walk in',
+    orderKlar: '{namn} built the computer for the customer you sent – collect your share in the store',
+    nyUtm: 'Twelve challenges have arrived in Computer Store Tycoon: medals against the clock, a master trophy and three legends to hire.',
   },
 };
 export const SPRAKEN = ['sv', 'en', 'da', 'nb', 'de', 'nl', 'fr', 'es', 'it', 'pt', 'pl', 'tr', 'id', 'vi', 'ar'];
