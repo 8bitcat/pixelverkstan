@@ -18,7 +18,7 @@ Build PCs from 1983 to today
 
 **Promotional Text** (max 170)
 ```
-New: The Future 2027–2036! Robot colleagues, prototypes to collect, AI assistants and holo rigs. Build PCs from 1983 and grow from the basement to an empire.
+New in December: send customers to friends, swap broken parts at the repair desk, fill your collector album and beat the event of the month. Build PCs from 1983 to 2036!
 ```
 
 **Description** (max 4,000)
