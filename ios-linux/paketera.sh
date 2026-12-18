@@ -26,7 +26,7 @@ KAT="$UT/tmp/Assets.xcassets"
 cp -a "$REPO/app/ios/App/App/Assets.xcassets" "$KAT"
 cp -a "$HAR/mall/LaunchBackground.colorset" "$KAT/"
 accord --compile "$APP" --platform iphoneos --minimum-deployment-target 15.0 \
-  --app-icon AppIcon --target-device iphone --target-device ipad \
+  --app-icon AppIcon --alternate-app-icon AppIconBygget --include-all-app-icons --target-device iphone --target-device ipad \
   --output-partial-info-plist "$UT/tmp/partial.plist" "$KAT" > "$UT/tmp/accord-resultat.plist"
 ls -la "$APP" | grep -E 'Assets.car|AppIcon' || true
 
@@ -55,7 +55,8 @@ info.update({
 })
 plistlib.dump(info, open(info_p, 'wb'), fmt=plistlib.FMT_XML)
 print('Info.plist:', {k: info[k] for k in ['CFBundleIdentifier', 'CFBundleShortVersionString', 'CFBundleVersion', 'DTXcode', 'DTXcodeBuild', 'DTSDKName']},
-      'ikon:', info['CFBundleIcons']['CFBundlePrimaryIcon']['CFBundleIconName'])
+      'ikon:', info['CFBundleIcons']['CFBundlePrimaryIcon']['CFBundleIconName'],
+      'extraikoner:', list(info['CFBundleIcons'].get('CFBundleAlternateIcons', {}).keys()))
 PY
 
 # 2b. lld skriver minos (15.0) som SDK-version i LC_BUILD_VERSION → ITMS-90725. Sätt SDK:ts version (före signering).
