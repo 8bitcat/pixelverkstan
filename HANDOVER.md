@@ -101,8 +101,9 @@ Släpp den inte före godkännandet, för då hämtar 1.0-appen ett 1.1-paket. S
   1. Merga `app-1.2-med-113` till `app` och till main, och pusha. Webben och självuppdateringen får då 1.2.0. Släpp inte paketet till main innan 1.2 är ute, eftersom 1.1-appen saknar Utmaningarna och PurchaseIntent.
   2. Skapa In-App Event «Utmaningarna» (CHALLENGE) med `app/tools/asc-event.mjs`.
   3. Starta PPO-ikontestet med AppIconBygget mot den nuvarande ikonen.
-  4. Driftsätt servern (`server/`, wrangler deploy) med 1.2-nyheten.
-  5. Ta bort worktrees `-11` och `-12` när allt är mergat.
+  4. Driftsätt servern (bara om det inte kostar något, annars säg till Carl först – App Store-läget 18 dec) (`server/`, wrangler deploy) med 1.2-nyheten.
+  5. Skicka en rad till sessionen «App Store-läget» när 1.2 är ute.
+  6. Ta bort worktrees `-11` och `-12` när allt är mergat.
 
 - **Apple:** granskningen av 1.1. Tornet väcker när läget ändras.
 - **Kontots veckogräns** (nollställs 18 dec kl. 22 Stockholm): översättningen av 13 språk med agenter.
