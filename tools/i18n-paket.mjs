@@ -29,6 +29,13 @@ if (!['ut', 'in', 'kolla', 'prova'].includes(lage) || !NYA.includes(lang)) {
   process.exit(2);
 }
 const I18N = path.join(ROOT, 'tools', 'i18n');
+// en ut-fil kan ha radnumren ur paketets .tsv som nycklar ({ "12": "…" }) i stället för de svenska nycklarna
+const tolka = (d, paket) => {
+  const nycklar = Object.keys(d);
+  if (!nycklar.length || !nycklar.every((k) => /^\d+$/.test(k))) return d;
+  const del = JSON.parse(fs.readFileSync(path.join(I18N, 'del', lang, paket + '.json'), 'utf8'));
+  return Object.fromEntries(nycklar.filter((k) => del[+k]).map((k) => [del[+k].k, d[k]]));
+};
 
 // ---------- nycklarna som koden använder, per grupp (samma som tools/i18n-lista.mjs)
 const scan = scanAll();
@@ -81,7 +88,11 @@ if (lage === 'ut') {
   // kärnan: korta texter ur karna (HUD, menyer, knappar, begrepp) – ger ordlistan
   const karna = saknas.filter((k) => grupp.get(k) === 'karna' && k.length <= 40 && !/[.!?]\s*$/.test(k.replace(/\{\w+\}/g, '')));
   const rest = saknas.filter((k) => !karna.includes(k)).sort((a, b) => forst.get(a).localeCompare(forst.get(b)));
-  const skriv = (namn, lista) => { fs.writeFileSync(path.join(dir, namn + '.json'), JSON.stringify(lista.map((k) => ({ k, en: enAlla[k] })), null, 1)); return namn; };
+  const skriv = (namn, lista) => {
+    fs.writeFileSync(path.join(dir, namn + '.json'), JSON.stringify(lista.map((k) => ({ k, en: enAlla[k] })), null, 1));
+    fs.writeFileSync(path.join(dir, namn + '.tsv'), 'nr\tsvenska\tengelska\n' + lista.map((k, i) => `${i}\t${JSON.stringify(k)}\t${JSON.stringify(enAlla[k])}`).join('\n') + '\n');
+    return namn;
+  };
   const ut = [];
   ut.push([skriv('karna-00', karna), karna]);
   for (const g of GROUP_IDS) {
@@ -99,14 +110,15 @@ if (lage === 'prova') {
   const paket = process.argv[4];
   const del = JSON.parse(fs.readFileSync(path.join(I18N, 'del', lang, paket + '.json'), 'utf8'));
   let d;
-  try { d = JSON.parse(fs.readFileSync(path.join(I18N, 'ut', lang, paket + '.json'), 'utf8')); } catch (e) { console.log(`FEL  inte giltig JSON eller saknas: ${e.message}`); process.exit(1); }
+  try { d = tolka(JSON.parse(fs.readFileSync(path.join(I18N, 'ut', lang, paket + '.json'), 'utf8')), paket); } catch (e) { console.log(`FEL  inte giltig JSON eller saknas: ${e.message}`); process.exit(1); }
   let nFel = 0, nSaknas = 0;
-  for (const { k } of del) {
-    if (!(k in d)) { nSaknas++; if (nSaknas <= 30) console.log(`SAKNAS  ${JSON.stringify(k).slice(0, 90)}`); continue; }
+  for (const [i, { k }] of del.entries()) {
+    if (!(k in d)) { nSaknas++; if (nSaknas <= 30) console.log(`SAKNAS nr ${i}  ${JSON.stringify(k).slice(0, 90)}`); continue; }
     const e = fel(k, d[k]);
-    if (e) { nFel++; if (nFel <= 60) console.log(`FEL  ${JSON.stringify(k).slice(0, 90)} – ${e}`); }
+    if (e) { nFel++; if (nFel <= 60) console.log(`FEL nr ${i}  ${JSON.stringify(k).slice(0, 90)} – ${e}`); }
   }
-  const okand = Object.keys(d).filter((k) => !del.some((x) => x.k === k)).length;
+  const iDel = new Set(del.map((x) => x.k));
+  const okand = Object.keys(d).filter((k) => !iDel.has(k)).length;
   console.log(`${lang}/${paket}: ${del.length - nSaknas - nFel} av ${del.length} godkända, ${nFel} fel, ${nSaknas} saknas, ${okand} okända nycklar`);
   process.exit(nFel || nSaknas ? 1 : 0);
 }
@@ -118,7 +130,7 @@ if (lage === 'in') {
   let ok = 0, felaktiga = 0, okanda = 0;
   for (const f of filer) {
     let d;
-    try { d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch (e) { console.log(`FEL  ${f}: inte giltig JSON (${e.message})`); felaktiga++; continue; }
+    try { d = tolka(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), f.replace(/\.json$/, '')); } catch (e) { console.log(`FEL  ${f}: inte giltig JSON (${e.message})`); felaktiga++; continue; }
     for (const [k, v] of Object.entries(d)) {
       if (!grupp.has(k)) { okanda++; continue; }
       const e = fel(k, v);
