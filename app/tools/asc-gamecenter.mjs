@@ -73,7 +73,7 @@ export const TOPPLISTOR = [
   { id: 'cst.lb.artal', ref: 'Längst i tiden (år)', text: { sv: ['Längst i tiden', undefined, undefined], en: ['Furthest in Time', undefined, undefined] } },
   { id: 'cst.lb.utmaning', ref: 'Utmaningsstjärnor', text: { sv: ['Utmaningsstjärnor', ' stjärnor', ' stjärna'], en: ['Challenge Stars', ' stars', ' star'] } },
   // 1.2 Dagens bygge (s2): tiden i hundradelar, lägst vinner, ny lista varje dygn
-  { id: 'cst.lb.dagens', ref: 'Dagens bygge (tid)', attrs: { defaultFormatter: 'ELAPSED_TIME_CENTISECOND', scoreSortType: 'ASC', recurrenceStartDate: '2026-12-19T00:00:00Z', recurrenceDuration: 'P1D', recurrenceRule: 'FREQ=DAILY;INTERVAL=1' }, text: { sv: ['Dagens bygge'], en: ['Daily Build'] } },
+  { id: 'cst.lb.dagens', ref: 'Dagens bygge (tid)', attrs: { defaultFormatter: 'ELAPSED_TIME_CENTISECOND', scoreSortType: 'ASC', recurrenceStartDate: '2026-12-19T00:00:00Z', recurrenceDuration: 'PT24H', recurrenceRule: 'FREQ=DAILY;INTERVAL=1' }, text: { sv: ['Dagens bygge'], en: ['Daily Build'] } },
 ];
 
 // de 13 andra språken (1.2): app/store/gamecenter-sprak.json = { "<App Store-locale>": { "<id>": [titel, beskrivning] eller [namn, ändelse, ändelse en] } }
@@ -146,7 +146,10 @@ if (cmd === 'skapa') {
   }
   if (!d) throw new Error('inget gameCenterDetail');
   const harLb = await alla(`/v1/gameCenterDetails/${d.id}/gameCenterLeaderboards?limit=200`);
+  // GC_BARA=cst.lb.dagens,… begränsar skapa till de id:na (annars tar en körning ~10 min)
+  const BARA = process.env.GC_BARA ? new Set(process.env.GC_BARA.split(',')) : null;
   for (const t of TOPPLISTOR) {
+    if (BARA && !BARA.has(t.id)) continue;
     let lb = harLb.find((x) => x.attributes.vendorIdentifier === t.id);
     const attrs = { referenceName: t.ref, defaultFormatter: 'INTEGER', submissionType: 'BEST_SCORE', scoreSortType: 'DESC', ...t.attrs };
     await steg(`topplista ${t.id}`, async () => {
@@ -168,6 +171,7 @@ if (cmd === 'skapa') {
   }
   const harA = await alla(`/v1/gameCenterDetails/${d.id}/gameCenterAchievements?limit=200`);
   for (const p of PRESTATIONER) {
+    if (BARA && !BARA.has(p.id)) continue;
     let a = harA.find((x) => x.attributes.vendorIdentifier === p.id);
     await steg(`prestation ${p.id}`, async () => {
       if (a) { await call('PATCH', `/v1/gameCenterAchievements/${a.id}`, { data: { type: 'gameCenterAchievements', id: a.id, attributes: { referenceName: p.ref, points: p.poang, showBeforeEarned: true, repeatable: false } } }); return 'finns'; }
