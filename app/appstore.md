@@ -16,7 +16,7 @@ Bygg datorer från 1983 till nu
 
 **Promotional Text** (högst 170)
 ```
-Nytt i december: skicka kunder till kompisar, laga trasiga delar vid felsökningsdisken, fyll samlaralbumet och klara månadens händelse. Bygg datorer från 1983 till 2036!
+Nytt: tolv utmaningar med medaljer och stjärnor, legender att anställa och Dagens bygge mot kompisarna – och spelet finns på 15 språk. Bygg datorer från 1983 till 2036!
 ```
 
 **Description** (högst 4 000)
@@ -50,10 +50,13 @@ Tydliga mål för varje årtionde från 80-talet till 30-talet, prestationer och
 NYTT: FRAMTIDEN 2027–2036
 Tidsmaskinen går tio år längre. Delar som inte finns än, kunder som vill ha egna AI-assistenter, holoriggar och servrar till robothushållet, fyra nya konsoler att laga och nya konkurrenter som Drönarlagret. Anställ robotkollegor som aldrig blir trötta, samla tolv prototyper och tänd Holoskylten i skyltfönstret.
 
+NYTT: TOLV UTMANINGAR
+Tolv banor från 1983 till 2027 med egna mål och tidsgräns. Ta brons, silver eller guld, samla tre stjärnor på varje och anställ legenderna Lödar-Lena, Kassa-Kalle och Doktor Diod. Varje dag finns också Dagens bygge: samma dator för alla, på tid.
+
 SPELA MED EN KOMPIS
 Bjud in en kompis med din kod och driv samma butik tillsammans: ta emot beställningar, bygg datorer sida vid sida och se varandras muspekare direkt. Kompislistan visar vem som spelar just nu.
 
-Handritad pixelgrafik, ingen reklam och inget konto. Köp i appen om du vill: startkapital, Proffsverkstaden, alla startår, Supporter, Framtidspaketet, Robotpaketet och Välkomstpaketet.
+Handritad pixelgrafik på 15 språk, ingen reklam och inget konto. Köp i appen om du vill: startkapital, Proffsverkstaden, alla startår, Supporter, Framtidspaketet, Robotpaketet, Välkomstpaketet, Utmaningspaketet, Legendpaketet och Tidsmaskinen.
 ```
 
 **What's New** (högst 4 000)
@@ -63,6 +66,7 @@ TOLV UTMANINGAR – och spelet på 15 språk
 • Legenderna: Lödar-Lena, Kassa-Kalle och Doktor Diod kan anställas i alla dina spel när du samlat tillräckligt med stjärnor.
 • Mästarpokalen: alla tolv medaljer ställer pokalen i skyltfönstret i alla dina butiker.
 • Ny avatarklädsel: lagerkrans och guldjacka.
+• Dagens bygge: samma dator för alla varje dag. Bygg på tid och jämför med kompisarna.
 • Game Center: fem nya prestationer och topplistan Utmaningsstjärnor.
 • Nu på 15 språk.
 ```

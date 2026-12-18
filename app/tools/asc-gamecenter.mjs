@@ -74,6 +74,16 @@ export const TOPPLISTOR = [
   { id: 'cst.lb.utmaning', ref: 'Utmaningsstjärnor', text: { sv: ['Utmaningsstjärnor', ' stjärnor', ' stjärna'], en: ['Challenge Stars', ' stars', ' star'] } },
 ];
 
+// de 13 andra språken (1.2): app/store/gamecenter-sprak.json = { "<App Store-locale>": { "<id>": [titel, beskrivning] eller [namn, ändelse, ändelse en] } }
+{
+  const f = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'store', 'gamecenter-sprak.json');
+  if (fs.existsSync(f)) {
+    for (const [locale, texter] of Object.entries(JSON.parse(fs.readFileSync(f, 'utf8')))) {
+      LOC[locale] = locale;
+      for (const p of [...PRESTATIONER, ...TOPPLISTOR]) if (texter[p.id]) p.text[locale] = texter[p.id];
+    }
+  }
+}
 // kontroller: alla språk, inga emojier, högst 100 poäng var och 1000 totalt
 {
   let summa = 0;
@@ -85,7 +95,7 @@ export const TOPPLISTOR = [
   }
   if (summa > 1000) throw new Error(`prestationerna har ${summa} poäng (högst 1000)`);
 }
-const texterPa = (p) => Object.entries(LOC).map(([k, locale]) => [locale, p.text[k === 'mx' ? 'es' : k]]);
+const texterPa = (p) => Object.entries(LOC).map(([k, locale]) => [locale, p.text[k === 'mx' ? 'es' : k]]).filter(([, t]) => t);
 
 async function detalj() {
   try { return (await get(`/v1/apps/${APP}/gameCenterDetail`)).data; } catch (e) { if (e.status === 404) return null; throw e; }

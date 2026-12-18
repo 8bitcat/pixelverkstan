@@ -61,17 +61,27 @@ function lasTexter(fil) {
     namn: block('Name'), undertitel: block('Subtitle'),
     promo: block('Promotional Text'), beskrivning: block('Description'), nyckelord: block('Keywords'), nytt: block("What's New", false),
     support: block('Support URL', false), marknad: block('Marketing URL', false), noter: block('Notes', false), copyright: block('Copyright', false),
+    locale: (MD.match(/^Locale:\s*(\S+)/m) || [])[1], id: fil === 'appstore.md' ? 'sv' : fil.slice(9, -3),
   };
 }
+// en-US (huvudspråk) och sv, sedan de 13 andra språken (1.2): app/appstore-<id>.md med raden «Locale: xx» (som Imperium)
 const SPRAK = { 'en-US': lasTexter('appstore-en.md'), sv: lasTexter('appstore.md') };
+for (const f of fs.readdirSync(APP).filter((f) => /^appstore-[a-z]{2}\.md$/.test(f) && f !== 'appstore-en.md').sort()) {
+  const T = lasTexter(f);
+  if (!T.locale) throw new Error(`${f} saknar raden «Locale: xx»`);
+  SPRAK[T.locale] = T;
+}
 for (const T of Object.values(SPRAK)) { T.support ||= SPRAK['en-US'].support; T.marknad ||= SPRAK['en-US'].marknad; }
 // skärmbilderna per App Store-språk: app/store/skarmbilder/<mapp>/
+// språk utan egen mapp får inga egna bilder – App Store visar då huvudspråkets
 const BILDSPRAK = { 'en-US': 'en', sv: 'sv' };
+for (const [loc, T] of Object.entries(SPRAK)) if (!BILDSPRAK[loc] && fs.existsSync(path.join(APP, 'store', 'skarmbilder', T.id))) BILDSPRAK[loc] = T.id;
 const TEXT = { integritet: 'https://8bitcat.github.io/pixelverkstan/integritet.html', copyright: SPRAK['en-US'].copyright || '2026 8bitcat Productions', noter: SPRAK['en-US'].noter };
 const granser = [['namn', 30], ['undertitel', 30], ['promo', 170], ['beskrivning', 4000], ['nyckelord', 100], ['noter', 4000], ['nytt', 4000]];
 for (const [loc, T] of Object.entries(SPRAK)) for (const [k, max] of granser) if (T[k] && T[k].length > max) throw new Error(`${loc} ${k} är ${T[k].length} tecken (högst ${max})`);
 if (!TEXT.noter) throw new Error('**Notes** saknas i app/appstore-en.md');
-const lokal = (lista, loc) => lista.find((l) => l.attributes.locale === loc);
+// exakt språk först; samma språk i en annan variant bara om den varianten inte har en egen fil (es-MX får aldrig es-ES:s rad)
+const lokal = (lista, loc) => lista.find((l) => l.attributes.locale === loc) || lista.find((l) => l.attributes.locale.split('-')[0] === loc.split('-')[0] && !SPRAK[l.attributes.locale]);
 
 // ---------- appen, info, version ----------
 async function appen() {
@@ -223,6 +233,7 @@ async function bilder() {
   for (const loc of Object.keys(SPRAK)) {
     const l = lokal(lok, loc);
     if (!l) { console.log(`✗ ingen lokalisering ${loc} – kör version först`); continue; }
+    if (!BILDSPRAK[loc]) { console.log(`- ${loc}: inga egna bilder (App Store visar huvudspråkets)`); continue; }
     const mapp = path.join(APP, 'store', 'skarmbilder', BILDSPRAK[loc]);
     if (!fs.existsSync(mapp)) { console.log(`✗ ${mapp} saknas – skärmbilderna är inte tagna än`); continue; }
     console.log(`${loc}:`);

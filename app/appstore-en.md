@@ -18,7 +18,7 @@ Build PCs from 1983 to today
 
 **Promotional Text** (max 170)
 ```
-New in December: send customers to friends, swap broken parts at the repair desk, fill your collector album and beat the event of the month. Build PCs from 1983 to 2036!
+New: twelve challenges with medals and stars, legends to hire and a Daily Build to race your friends – and the game now speaks 15 languages. Build PCs from 1983 to 2036!
 ```
 
 **Description** (max 4,000)
@@ -52,10 +52,13 @@ Clear goals for every decade from the 1980s to the 2030s, Game Center achievemen
 NEW: THE FUTURE 2027–2036
 The time machine goes ten years further. Parts that don't exist yet, customers who want their own AI assistants, holo rigs and servers for the robot household, four new consoles to repair and new rivals like DroneDepot. Hire robot colleagues who never get tired, collect twelve prototypes and light up the Holo Sign in your shop window.
 
+NEW: TWELVE CHALLENGES
+Twelve stages from 1983 to 2027, each with its own goals and time limit. Win bronze, silver or gold, collect three stars on each and hire the legends Lödar-Lena, Kassa-Kalle and Doktor Diod. Every day there is also a Daily Build: the same computer for everyone, against the clock.
+
 PLAY WITH A FRIEND
 Invite a friend with your code and run the same store together: take orders, build computers side by side and see each other's cursor in real time. Your friends list shows who is playing right now.
 
-Hand-drawn pixel art, no ads and no account needed. Optional purchases: starting capital, the Pro Workshop, all starting years, Supporter, the Future Pack, the Robot Pack and the Welcome Pack.
+Hand-drawn pixel art in 15 languages, no ads and no account needed. Optional purchases: starting capital, the Pro Workshop, all starting years, Supporter, the Future Pack, the Robot Pack, the Welcome Pack, the Challenge Pack, the Legend Pack and the Time Machine.
 ```
 
 **What's New** (max 4,000)
@@ -65,6 +68,7 @@ TWELVE CHALLENGES – and the game in 15 languages
 • Legends: Lödar-Lena, Kassa-Kalle and Doktor Diod can be hired in all your games once you have collected enough stars.
 • The Master Trophy: all twelve medals put the trophy in the window of every store you run.
 • New avatar gear: laurel wreath and gold jacket.
+• Daily Build: the same computer for everyone each day. Build it against the clock and compare times with your friends.
 • Game Center: five new achievements and the Challenge Stars leaderboard.
 • Now in 15 languages.
 ```
@@ -98,9 +102,9 @@ Attached: a physical iPhone on the latest iOS, from app launch through a first b
 A pixel-art business simulation (single player, optional co-op) for all ages. You run a computer store from 1983 to 2036 (1.1 adds "The Future": fictional parts and robot colleagues): build PCs part by part, troubleshoot faults, repair consoles, buy stock and grow from a basement to a megastore while rival stores compete.
 
 3. HOW TO USE IT
-No login, account or setup. The interface is English (Swedish on a Swedish device).
+No login, account or setup. The interface follows the device language (15 languages: English, Swedish, Spanish, German, French, Italian, Portuguese, Polish, Dutch, Norwegian, Danish, Turkish, Indonesian, Vietnamese, Japanese; English otherwise).
 - "Play" opens the store in 1983; a short guide walks you through the first customers: tap a customer, accept, build the PC by dragging parts and cables, test it at the desk.
-- In-app purchases: the "Extras" tile on the start screen, or the diamond button in the in-game top bar. Starting capital / Big starting capital (consumables) add in-game money; Pro Workshop unlocks workshop tools and faster deliveries; All start years unlocks 1991/1999/2008/2021/2027; Supporter adds gold sign and clothes. New in 1.1 (non-consumables): Future Pack = start year 2027, Holo Sign, three prototypes; Robot Pack = first robot from year one, robots 30% cheaper; Welcome Pack = starting cash in every new game. "Restore purchases" is in Extras and Settings. Nothing is random; everything can be reached without paying.
+- In-app purchases: the "Extras" tile on the start screen, or the diamond button in the in-game top bar. Starting capital / Big starting capital (consumables) add in-game money; Pro Workshop unlocks workshop tools and faster deliveries; All start years unlocks 1991/1999/2008/2021/2027; Supporter adds gold sign and clothes. New in 1.1 (non-consumables): Future Pack = start year 2027, Holo Sign, three prototypes; Robot Pack = first robot from year one, robots 30% cheaper; Welcome Pack = starting cash in every new game. New in 1.2 (non-consumables): Challenge Pack = all twelve challenges unlocked and 20% more time; Legend Pack = all three legends at once at lower wages; Time Machine = double experience (XP) in every game. Challenges: "Challenges" on the start screen. "Restore purchases" is in Extras and Settings. Nothing is random; everything can be reached without paying.
 - Friends: "Friends" shows a six-character friend code; "Invite" shares https://pixelverkstan.8bitcat.io/k/CODE. Each friend has "Remove and block". "Start a room" opens the store for co-op with a four-letter room code; another device joins with that code.
 - Co-op communication is only predefined quick phrases ("Hi!", "Good job!" …) and eight pixel emoji. There is NO free-text chat: only a phrase key is sent. Player names: max 12 letters/digits/spaces, filtered for offensive words. Every player in a room can be blocked (the host's block removes them).
 - Notifications are optional: the game asks in its own dialog after the first successful build (or when a friend is added), and only a "yes" shows the iOS prompt. Local reminders (daily reward, 3 and 7 days). Push is only used for "your friend is playing now", never for ads.
