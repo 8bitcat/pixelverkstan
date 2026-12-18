@@ -1,0 +1,155 @@
+{
+  "locale": "it",
+  "iap": {
+    "startkapital.liten": [
+      "Capitale iniziale",
+      "Contanti dritti nella cassa del negozio."
+    ],
+    "startkapital.stor": [
+      "Grande capitale iniziale",
+      "Tanti contanti direttamente in cassa."
+    ],
+    "proffsverkstad": [
+      "Officina Pro",
+      "Tutti gli strumenti e consegne più rapide."
+    ],
+    "allastartar": [
+      "Tutti gli anni di partenza",
+      "Parti nel 1991, 1999, 2008 o 2021."
+    ],
+    "supporter": [
+      "Supporter",
+      "Insegna dorata, abiti dorati e grazie."
+    ],
+    "framtidspaket": [
+      "Pacchetto Futuro",
+      "Parti nel 2027, Insegna olo, 3 prototipi."
+    ],
+    "robotpaket": [
+      "Pacchetto Robot",
+      "Robot dal primo anno, robot più economici."
+    ],
+    "utmaningspaket": [
+      "Pacchetto Sfide",
+      "Dodici sfide e il 20% di tempo in più."
+    ],
+    "legendpaket": [
+      "Pacchetto Leggende",
+      "Le tre leggende subito, paga ridotta."
+    ],
+    "tidsmaskin": [
+      "Macchina del tempo",
+      "Esperienza doppia in ogni anno di partenza."
+    ],
+    "startpaket": [
+      "Pacchetto Benvenuto",
+      "Contanti all'inizio di ogni nuova partita."
+    ]
+  },
+  "gc": {
+    "cst.ach.forsta_kunden": [
+      "Primo cliente",
+      "Aiuta il tuo primo cliente nel negozio."
+    ],
+    "cst.ach.kunder_100": [
+      "I clienti fissi",
+      "Aiuta 100 clienti nello stesso negozio."
+    ],
+    "cst.ach.kunder_1000": [
+      "Tutta la città compra qui",
+      "Aiuta 1.000 clienti nello stesso negozio."
+    ],
+    "cst.ach.ur_kallaren": [
+      "Fuori dalla cantina",
+      "Passa dalla cantina al piano strada."
+    ],
+    "cst.ach.megastore": [
+      "Megastore",
+      "Trasforma il negozio in un Megastore."
+    ],
+    "cst.ach.imperiet": [
+      "L'Impero",
+      "Amplia il negozio fino all'Impero."
+    ],
+    "cst.ach.artionde": [
+      "Un intero decennio",
+      "Completa tutti gli obiettivi di un decennio."
+    ],
+    "cst.ach.alla_artionden": [
+      "Tutti i decenni",
+      "Completa tutti e sei i decenni, dagli anni 80 al 2030."
+    ],
+    "cst.ach.ar_2000": [
+      "Il baco del millennio",
+      "Tieni aperto il negozio fino al 2000."
+    ],
+    "cst.ach.framtiden": [
+      "Verso il futuro",
+      "Raggiungi il 2027 e i componenti del futuro."
+    ],
+    "cst.ach.ar_2036": [
+      "Il limite della macchina",
+      "Tieni aperto il negozio fino al 2036."
+    ],
+    "cst.ach.robot": [
+      "Collega robot",
+      "Assumi il tuo primo robot."
+    ],
+    "cst.ach.samlingen": [
+      "Collezionista del futuro",
+      "Raccogli tutti e dodici i prototipi."
+    ],
+    "cst.ach.legend": [
+      "Negozio leggendario",
+      "Diventa una leggenda quando il tempo finisce."
+    ],
+    "cst.ach.miljonar": [
+      "Il milionario",
+      "Metti un milione in cassa."
+    ],
+    "cst.ach.svit_7": [
+      "Una settimana di fila",
+      "Apri il negozio sette giorni di fila."
+    ],
+    "cst.ach.utm_forsta": [
+      "Prima sfida",
+      "Supera la tua prima sfida."
+    ],
+    "cst.ach.utm_guld": [
+      "Medaglia d'oro",
+      "Ottieni tre stelle in una sfida."
+    ],
+    "cst.ach.utm_alla": [
+      "Il Maestro",
+      "Supera tutte e dodici le sfide."
+    ],
+    "cst.ach.utm_36": [
+      "Tutte le stelle",
+      "Ottieni tutte le 36 stelle delle sfide."
+    ],
+    "cst.ach.utm_legend": [
+      "Una leggenda in negozio",
+      "Assumi una delle leggende."
+    ],
+    "cst.lb.intjanat": [
+      "Più guadagnato",
+      " kr",
+      " kr"
+    ],
+    "cst.lb.kunder": [
+      "Più clienti",
+      " clienti",
+      " cliente"
+    ],
+    "cst.lb.artal": [
+      "Più avanti nel tempo",
+      null,
+      null
+    ],
+    "cst.lb.utmaning": [
+      "Stelle delle sfide",
+      " stelle",
+      " stella"
+    ]
+  }
+}

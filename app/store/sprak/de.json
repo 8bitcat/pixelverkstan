@@ -1,0 +1,155 @@
+{
+  "locale": "de-DE",
+  "iap": {
+    "startkapital.liten": [
+      "Startkapital",
+      "Bargeld direkt in die Kasse deines Ladens."
+    ],
+    "startkapital.stor": [
+      "Großes Startkapital",
+      "Viel Bargeld direkt in die Kasse."
+    ],
+    "proffsverkstad": [
+      "Profi-Werkstatt",
+      "Alle Werkzeuge und schnellere Lieferung."
+    ],
+    "allastartar": [
+      "Alle Startjahre",
+      "Starte 1991, 1999, 2008 oder 2021."
+    ],
+    "supporter": [
+      "Supporter",
+      "Goldschild, goldene Kleidung und Dank."
+    ],
+    "framtidspaket": [
+      "Zukunftspaket",
+      "Start 2027, Holo-Schild, drei Prototypen."
+    ],
+    "robotpaket": [
+      "Roboterpaket",
+      "Bauroboter ab Tag eins, günstigere Roboter."
+    ],
+    "utmaningspaket": [
+      "Challenge-Paket",
+      "Alle zwölf Challenges und 20 % mehr Zeit."
+    ],
+    "legendpaket": [
+      "Legendenpaket",
+      "Alle drei Legenden sofort, niedrigerer Lohn."
+    ],
+    "tidsmaskin": [
+      "Zeitmaschine",
+      "Doppelte Erfahrung in jedem Startjahr."
+    ],
+    "startpaket": [
+      "Willkommenspaket",
+      "Startgeld zu Beginn jedes neuen Spiels."
+    ]
+  },
+  "gc": {
+    "cst.ach.forsta_kunden": [
+      "Erster Kunde",
+      "Hilf deinem ersten Kunden im Laden."
+    ],
+    "cst.ach.kunder_100": [
+      "Die Stammkunden",
+      "Hilf 100 Kunden im selben Laden."
+    ],
+    "cst.ach.kunder_1000": [
+      "Die ganze Stadt kauft hier",
+      "Hilf 1.000 Kunden im selben Laden."
+    ],
+    "cst.ach.ur_kallaren": [
+      "Raus aus dem Keller",
+      "Zieh vom Keller ins Erdgeschoss."
+    ],
+    "cst.ach.megastore": [
+      "Megastore",
+      "Bau den Laden zum Megastore aus."
+    ],
+    "cst.ach.imperiet": [
+      "Das Imperium",
+      "Bau den Laden bis zum Imperium aus."
+    ],
+    "cst.ach.artionde": [
+      "Ein ganzes Jahrzehnt",
+      "Erfülle alle Ziele eines Jahrzehnts."
+    ],
+    "cst.ach.alla_artionden": [
+      "Alle Jahrzehnte",
+      "Schaffe alle sechs Jahrzehnte, 80er bis 2030er."
+    ],
+    "cst.ach.ar_2000": [
+      "Der Jahrtausendfehler",
+      "Halte den Laden bis zum Jahr 2000 offen."
+    ],
+    "cst.ach.framtiden": [
+      "In die Zukunft",
+      "Erreiche 2027 und die Teile der Zukunft."
+    ],
+    "cst.ach.ar_2036": [
+      "Grenze der Zeitmaschine",
+      "Halte den Laden bis 2036 offen."
+    ],
+    "cst.ach.robot": [
+      "Der Roboterkollege",
+      "Heuere deinen ersten Roboter an."
+    ],
+    "cst.ach.samlingen": [
+      "Sammler der Zukunft",
+      "Sammle alle zwölf Prototypen."
+    ],
+    "cst.ach.legend": [
+      "Legendärer Laden",
+      "Werde eine Legende, wenn die Zeit abläuft."
+    ],
+    "cst.ach.miljonar": [
+      "Der Millionär",
+      "Hab eine Million in der Kasse."
+    ],
+    "cst.ach.svit_7": [
+      "Eine Woche am Stück",
+      "Öffne den Laden sieben Tage in Folge."
+    ],
+    "cst.ach.utm_forsta": [
+      "Erste Challenge",
+      "Schaffe deine erste Challenge."
+    ],
+    "cst.ach.utm_guld": [
+      "Goldmedaille",
+      "Hol drei Sterne in einer Challenge."
+    ],
+    "cst.ach.utm_alla": [
+      "Der Meister",
+      "Schaffe alle zwölf Challenges."
+    ],
+    "cst.ach.utm_36": [
+      "Alle Sterne",
+      "Hol alle 36 Sterne der Challenges."
+    ],
+    "cst.ach.utm_legend": [
+      "Eine Legende im Laden",
+      "Heuere eine der Legenden an."
+    ],
+    "cst.lb.intjanat": [
+      "Am meisten verdient",
+      " kr",
+      " kr"
+    ],
+    "cst.lb.kunder": [
+      "Meiste Kunden",
+      " Kunden",
+      " Kunde"
+    ],
+    "cst.lb.artal": [
+      "Am weitesten in der Zeit",
+      null,
+      null
+    ],
+    "cst.lb.utmaning": [
+      "Challenge-Sterne",
+      " Sterne",
+      " Stern"
+    ]
+  }
+}

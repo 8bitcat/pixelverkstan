@@ -96,20 +96,20 @@ https://8bitcat.github.io/pixelverkstan/
 **Notes** (App Review, English, max 4,000 – the six points from APPSTORE-AUTOMATION.md)
 ```
 1. SCREEN RECORDING
-Attached: a physical iPhone on the latest iOS, from app launch through a first build, the purchases and Friends.
+Attached: a physical iPhone, from launch through a first build, the purchases and Friends.
 
 2. PURPOSE AND AUDIENCE
-A pixel-art business simulation (single player, optional co-op) for all ages. You run a computer store from 1983 to 2036 (1.1 adds "The Future": fictional parts and robot colleagues): build PCs part by part, troubleshoot faults, repair consoles, buy stock and grow from a basement to a megastore while rival stores compete.
+A pixel-art business simulation (single player, optional co-op) for all ages. You run a computer store from 1983 to 2036: build PCs part by part, troubleshoot faults, repair consoles, buy stock and grow from a basement to a megastore while rival stores compete.
 
 3. HOW TO USE IT
-No login, account or setup. The interface follows the device language (15 languages: English, Swedish, Spanish, German, French, Italian, Portuguese, Polish, Dutch, Norwegian, Danish, Turkish, Indonesian, Vietnamese, Japanese; English otherwise).
+No login, account or setup. The interface follows the device language (15 languages, English otherwise).
 - "Play" opens the store in 1983; a short guide walks you through the first customers: tap a customer, accept, build the PC by dragging parts and cables, test it at the desk.
-- In-app purchases: the "Extras" tile on the start screen, or the diamond button in the in-game top bar. Starting capital / Big starting capital (consumables) add in-game money; Pro Workshop unlocks workshop tools and faster deliveries; All start years unlocks 1991/1999/2008/2021/2027; Supporter adds gold sign and clothes. New in 1.1 (non-consumables): Future Pack = start year 2027, Holo Sign, three prototypes; Robot Pack = first robot from year one, robots 30% cheaper; Welcome Pack = starting cash in every new game. New in 1.2 (non-consumables): Challenge Pack = all twelve challenges unlocked and 20% more time; Legend Pack = all three legends at once at lower wages; Time Machine = double experience (XP) in every game. Challenges: "Challenges" on the start screen. "Restore purchases" is in Extras and Settings. Nothing is random; everything can be reached without paying.
+- In-app purchases: the "Extras" tile on the start screen, or the diamond button in the top bar. Starting capital / Big starting capital (consumables) add in-game money. Non-consumables: Pro Workshop = workshop tools, faster deliveries; All start years = 1991-2027; Supporter = gold sign and clothes; Future Pack = start 2027, Holo Sign, three prototypes; Robot Pack = robot from year one, robots 30% cheaper; Welcome Pack = starting cash each game; Challenge Pack (1.2) = all twelve challenges, 20% more time; Legend Pack (1.2) = all three legends, lower wages; Time Machine = double XP. "Restore purchases" is in Extras and Settings. Nothing is random; everything can be reached without paying.
 - Friends: "Friends" shows a six-character friend code; "Invite" shares https://pixelverkstan.8bitcat.io/k/CODE. Each friend has "Remove and block". "Start a room" opens the store for co-op with a four-letter room code; another device joins with that code.
 - Co-op communication is only predefined quick phrases ("Hi!", "Good job!" …) and eight pixel emoji. There is NO free-text chat: only a phrase key is sent. Player names: max 12 letters/digits/spaces, filtered for offensive words. Every player in a room can be blocked (the host's block removes them).
 - Notifications are optional: the game asks in its own dialog after the first successful build (or when a friend is added), and only a "yes" shows the iOS prompt. Local reminders (daily reward, 3 and 7 days). Push is only used for "your friend is playing now", never for ads.
-- Game Center (new in 1.1): silent sign-in at launch; achievements and three leaderboards are reported in the background; the start screen button opens Apple's Game Center view. Nothing requires Game Center.
-- The rating prompt uses SKStoreReviewController after a happy moment (new year, new premises), never for a new player and at most once every 120 days.
+- Game Center: silent sign-in at launch; achievements and three leaderboards are reported in the background; the start screen button opens Apple's Game Center view. Nothing requires Game Center.
+- The rating prompt (SKStoreReviewController) comes after a happy moment, never for a new player, at most once every 120 days.
 
 4. EXTERNAL SERVICES
 - Apple StoreKit for the in-app purchases.

@@ -1,0 +1,1486 @@
+{
+ "da": {
+  "cst.ach.forsta_kunden": [
+   "Første kunde",
+   "Hjælp din første kunde i butikken."
+  ],
+  "cst.ach.kunder_100": [
+   "Stamkunderne",
+   "Hjælp 100 kunder i samme butik."
+  ],
+  "cst.ach.kunder_1000": [
+   "Hele byen handler her",
+   "Hjælp 1.000 kunder i samme butik."
+  ],
+  "cst.ach.ur_kallaren": [
+   "Op af kælderen",
+   "Flyt fra kælderen til gadeplan."
+  ],
+  "cst.ach.megastore": [
+   "Megastore",
+   "Byg butikken ud til et megastore."
+  ],
+  "cst.ach.imperiet": [
+   "Imperiet",
+   "Byg butikken ud helt til Imperiet."
+  ],
+  "cst.ach.artionde": [
+   "Et helt årti",
+   "Klar alle mål i ét årti."
+  ],
+  "cst.ach.alla_artionden": [
+   "Alle årtier",
+   "Klar alle seks årtier fra 80'erne til 30'erne."
+  ],
+  "cst.ach.ar_2000": [
+   "Årtusindfejlen",
+   "Hold butikken åben til år 2000."
+  ],
+  "cst.ach.framtiden": [
+   "Ind i fremtiden",
+   "Nå år 2027 og fremtidens dele."
+  ],
+  "cst.ach.ar_2036": [
+   "Tidsmaskinens grænse",
+   "Hold butikken åben til år 2036."
+  ],
+  "cst.ach.robot": [
+   "Robotkollegaen",
+   "Ansæt din første robot."
+  ],
+  "cst.ach.samlingen": [
+   "Fremtidens samler",
+   "Saml alle tolv prototyper."
+  ],
+  "cst.ach.legend": [
+   "Legendarisk butik",
+   "Bliv en legende, når tiden er gået."
+  ],
+  "cst.ach.miljonar": [
+   "Millionæren",
+   "Hav en million i kassen."
+  ],
+  "cst.ach.svit_7": [
+   "En uge i træk",
+   "Åbn butikken syv dage i træk."
+  ],
+  "cst.ach.utm_forsta": [
+   "Første udfordring",
+   "Klar din første udfordring."
+  ],
+  "cst.ach.utm_guld": [
+   "Guldmedaljen",
+   "Tag tre stjerner på en udfordring."
+  ],
+  "cst.ach.utm_alla": [
+   "Mesteren",
+   "Klar alle tolv udfordringer."
+  ],
+  "cst.ach.utm_36": [
+   "Alle stjernerne",
+   "Tag alle 36 stjerner i Udfordringerne."
+  ],
+  "cst.ach.utm_legend": [
+   "En legende i butikken",
+   "Ansæt en af legenderne."
+  ],
+  "cst.lb.intjanat": [
+   "Mest tjent",
+   " kr",
+   " kr"
+  ],
+  "cst.lb.kunder": [
+   "Flest kunder",
+   " kunder",
+   " kunde"
+  ],
+  "cst.lb.artal": [
+   "Længst i tiden",
+   null,
+   null
+  ],
+  "cst.lb.utmaning": [
+   "Udfordringsstjerner",
+   " stjerner",
+   " stjerne"
+  ]
+ },
+ "de-DE": {
+  "cst.ach.forsta_kunden": [
+   "Erster Kunde",
+   "Hilf deinem ersten Kunden im Laden."
+  ],
+  "cst.ach.kunder_100": [
+   "Die Stammkunden",
+   "Hilf 100 Kunden im selben Laden."
+  ],
+  "cst.ach.kunder_1000": [
+   "Die ganze Stadt kauft hier",
+   "Hilf 1.000 Kunden im selben Laden."
+  ],
+  "cst.ach.ur_kallaren": [
+   "Raus aus dem Keller",
+   "Zieh vom Keller ins Erdgeschoss."
+  ],
+  "cst.ach.megastore": [
+   "Megastore",
+   "Bau den Laden zum Megastore aus."
+  ],
+  "cst.ach.imperiet": [
+   "Das Imperium",
+   "Bau den Laden bis zum Imperium aus."
+  ],
+  "cst.ach.artionde": [
+   "Ein ganzes Jahrzehnt",
+   "Erfülle alle Ziele eines Jahrzehnts."
+  ],
+  "cst.ach.alla_artionden": [
+   "Alle Jahrzehnte",
+   "Schaffe alle sechs Jahrzehnte, 80er bis 2030er."
+  ],
+  "cst.ach.ar_2000": [
+   "Der Jahrtausendfehler",
+   "Halte den Laden bis zum Jahr 2000 offen."
+  ],
+  "cst.ach.framtiden": [
+   "In die Zukunft",
+   "Erreiche 2027 und die Teile der Zukunft."
+  ],
+  "cst.ach.ar_2036": [
+   "Grenze der Zeitmaschine",
+   "Halte den Laden bis 2036 offen."
+  ],
+  "cst.ach.robot": [
+   "Der Roboterkollege",
+   "Heuere deinen ersten Roboter an."
+  ],
+  "cst.ach.samlingen": [
+   "Sammler der Zukunft",
+   "Sammle alle zwölf Prototypen."
+  ],
+  "cst.ach.legend": [
+   "Legendärer Laden",
+   "Werde eine Legende, wenn die Zeit abläuft."
+  ],
+  "cst.ach.miljonar": [
+   "Der Millionär",
+   "Hab eine Million in der Kasse."
+  ],
+  "cst.ach.svit_7": [
+   "Eine Woche am Stück",
+   "Öffne den Laden sieben Tage in Folge."
+  ],
+  "cst.ach.utm_forsta": [
+   "Erste Challenge",
+   "Schaffe deine erste Challenge."
+  ],
+  "cst.ach.utm_guld": [
+   "Goldmedaille",
+   "Hol drei Sterne in einer Challenge."
+  ],
+  "cst.ach.utm_alla": [
+   "Der Meister",
+   "Schaffe alle zwölf Challenges."
+  ],
+  "cst.ach.utm_36": [
+   "Alle Sterne",
+   "Hol alle 36 Sterne der Challenges."
+  ],
+  "cst.ach.utm_legend": [
+   "Eine Legende im Laden",
+   "Heuere eine der Legenden an."
+  ],
+  "cst.lb.intjanat": [
+   "Am meisten verdient",
+   " kr",
+   " kr"
+  ],
+  "cst.lb.kunder": [
+   "Meiste Kunden",
+   " Kunden",
+   " Kunde"
+  ],
+  "cst.lb.artal": [
+   "Am weitesten in der Zeit",
+   null,
+   null
+  ],
+  "cst.lb.utmaning": [
+   "Challenge-Sterne",
+   " Sterne",
+   " Stern"
+  ]
+ },
+ "es-ES": {
+  "cst.ach.forsta_kunden": [
+   "Primer cliente",
+   "Atiende a tu primer cliente en la tienda."
+  ],
+  "cst.ach.kunder_100": [
+   "Los habituales",
+   "Atiende a 100 clientes en una misma tienda."
+  ],
+  "cst.ach.kunder_1000": [
+   "Todo el pueblo compra aquí",
+   "Atiende a 1000 clientes en una tienda."
+  ],
+  "cst.ach.ur_kallaren": [
+   "Fuera del sótano",
+   "Pasa del sótano a la planta calle."
+  ],
+  "cst.ach.megastore": [
+   "Megastore",
+   "Convierte tu tienda en un Megastore."
+  ],
+  "cst.ach.imperiet": [
+   "El Imperio",
+   "Amplía la tienda hasta el Imperio."
+  ],
+  "cst.ach.artionde": [
+   "Toda una década",
+   "Cumple todos los objetivos de una década."
+  ],
+  "cst.ach.alla_artionden": [
+   "Todas las décadas",
+   "Completa las seis décadas, de los 80 a los 2030."
+  ],
+  "cst.ach.ar_2000": [
+   "El error del milenio",
+   "Mantén la tienda abierta hasta el año 2000."
+  ],
+  "cst.ach.framtiden": [
+   "Hacia el futuro",
+   "Llega a 2027 y a las piezas del futuro."
+  ],
+  "cst.ach.ar_2036": [
+   "El límite de la máquina",
+   "Mantén la tienda abierta hasta 2036."
+  ],
+  "cst.ach.robot": [
+   "Compañero robot",
+   "Contrata a tu primer robot."
+  ],
+  "cst.ach.samlingen": [
+   "Coleccionista del futuro",
+   "Reúne los doce prototipos."
+  ],
+  "cst.ach.legend": [
+   "Tienda legendaria",
+   "Conviértete en leyenda al acabarse el tiempo."
+  ],
+  "cst.ach.miljonar": [
+   "El millonario",
+   "Ten un millón en la caja."
+  ],
+  "cst.ach.svit_7": [
+   "Una semana seguida",
+   "Abre la tienda siete días seguidos."
+  ],
+  "cst.ach.utm_forsta": [
+   "Primer desafío",
+   "Supera tu primer desafío."
+  ],
+  "cst.ach.utm_guld": [
+   "Medalla de oro",
+   "Consigue tres estrellas en un desafío."
+  ],
+  "cst.ach.utm_alla": [
+   "El Maestro",
+   "Supera los doce desafíos."
+  ],
+  "cst.ach.utm_36": [
+   "Todas las estrellas",
+   "Consigue las 36 estrellas de los desafíos."
+  ],
+  "cst.ach.utm_legend": [
+   "Una leyenda en plantilla",
+   "Contrata a una de las leyendas."
+  ],
+  "cst.lb.intjanat": [
+   "Más ganado",
+   " kr",
+   " kr"
+  ],
+  "cst.lb.kunder": [
+   "Más clientes",
+   " clientes",
+   " cliente"
+  ],
+  "cst.lb.artal": [
+   "Más lejos en el tiempo",
+   null,
+   null
+  ],
+  "cst.lb.utmaning": [
+   "Estrellas de desafío",
+   " estrellas",
+   " estrella"
+  ]
+ },
+ "fr-FR": {
+  "cst.ach.forsta_kunden": [
+   "Premier client",
+   "Aidez votre premier client au magasin."
+  ],
+  "cst.ach.kunder_100": [
+   "Les habitués",
+   "Aidez 100 clients dans un même magasin."
+  ],
+  "cst.ach.kunder_1000": [
+   "Toute la ville y achète",
+   "Aidez 1 000 clients dans un même magasin."
+  ],
+  "cst.ach.ur_kallaren": [
+   "Hors de la cave",
+   "Passez de la cave au rez-de-chaussée."
+  ],
+  "cst.ach.megastore": [
+   "Mégastore",
+   "Agrandissez le magasin en Mégastore."
+  ],
+  "cst.ach.imperiet": [
+   "L'Empire",
+   "Agrandissez le magasin jusqu'à l'Empire."
+  ],
+  "cst.ach.artionde": [
+   "Toute une décennie",
+   "Atteignez tous les objectifs d'une décennie."
+  ],
+  "cst.ach.alla_artionden": [
+   "Toutes les décennies",
+   "Terminez les six décennies, des années 80 aux 2030."
+  ],
+  "cst.ach.ar_2000": [
+   "Le bug de l'an 2000",
+   "Gardez le magasin ouvert jusqu'en 2000."
+  ],
+  "cst.ach.framtiden": [
+   "Vers le futur",
+   "Atteignez 2027 et les pièces du futur."
+  ],
+  "cst.ach.ar_2036": [
+   "Limite de la machine",
+   "Gardez le magasin ouvert jusqu'en 2036."
+  ],
+  "cst.ach.robot": [
+   "Collègue robot",
+   "Recrutez votre premier robot."
+  ],
+  "cst.ach.samlingen": [
+   "Collectionneur du futur",
+   "Collectez les douze prototypes."
+  ],
+  "cst.ach.legend": [
+   "Magasin légendaire",
+   "Devenez une légende quand le temps est écoulé."
+  ],
+  "cst.ach.miljonar": [
+   "Le millionnaire",
+   "Ayez un million dans la caisse."
+  ],
+  "cst.ach.svit_7": [
+   "Une semaine de suite",
+   "Ouvrez le magasin sept jours de suite."
+  ],
+  "cst.ach.utm_forsta": [
+   "Premier défi",
+   "Réussissez votre premier défi."
+  ],
+  "cst.ach.utm_guld": [
+   "Médaille d'or",
+   "Décrochez trois étoiles sur un défi."
+  ],
+  "cst.ach.utm_alla": [
+   "Le Maître",
+   "Réussissez les douze défis."
+  ],
+  "cst.ach.utm_36": [
+   "Toutes les étoiles",
+   "Décrochez les 36 étoiles des défis."
+  ],
+  "cst.ach.utm_legend": [
+   "Une légende au magasin",
+   "Recrutez l'une des légendes."
+  ],
+  "cst.lb.intjanat": [
+   "Plus gros gains",
+   " kr",
+   " kr"
+  ],
+  "cst.lb.kunder": [
+   "Plus de clients",
+   " clients",
+   " client"
+  ],
+  "cst.lb.artal": [
+   "Le plus loin dans le temps",
+   null,
+   null
+  ],
+  "cst.lb.utmaning": [
+   "Étoiles des défis",
+   " étoiles",
+   " étoile"
+  ]
+ },
+ "id": {
+  "cst.ach.forsta_kunden": [
+   "Pelanggan Pertama",
+   "Layani pelanggan pertamamu di toko."
+  ],
+  "cst.ach.kunder_100": [
+   "Pelanggan Tetap",
+   "Layani 100 pelanggan di satu toko."
+  ],
+  "cst.ach.kunder_1000": [
+   "Seluruh Kota Belanja Di Sini",
+   "Layani 1.000 pelanggan di satu toko."
+  ],
+  "cst.ach.ur_kallaren": [
+   "Keluar dari Basemen",
+   "Pindah dari basemen ke Lantai Dasar."
+  ],
+  "cst.ach.megastore": [
+   "Megastore",
+   "Kembangkan tokomu menjadi megastore."
+  ],
+  "cst.ach.imperiet": [
+   "Kekaisaran",
+   "Kembangkan tokomu hingga jadi Kekaisaran."
+  ],
+  "cst.ach.artionde": [
+   "Satu Dekade Penuh",
+   "Selesaikan semua misi satu dekade."
+  ],
+  "cst.ach.alla_artionden": [
+   "Semua Dekade",
+   "Selesaikan keenam dekade dari 80-an hingga 2030-an."
+  ],
+  "cst.ach.ar_2000": [
+   "Bug Milenium",
+   "Pertahankan tokomu buka hingga tahun 2000."
+  ],
+  "cst.ach.framtiden": [
+   "Menuju Masa Depan",
+   "Capai 2027 dan komponen masa depan."
+  ],
+  "cst.ach.ar_2036": [
+   "Batas Mesin Waktu",
+   "Pertahankan tokomu buka hingga 2036."
+  ],
+  "cst.ach.robot": [
+   "Rekan Kerja Robot",
+   "Rekrut robot pertamamu."
+  ],
+  "cst.ach.samlingen": [
+   "Kolektor Masa Depan",
+   "Kumpulkan kedua belas prototipe."
+  ],
+  "cst.ach.legend": [
+   "Toko Legendaris",
+   "Jadilah legenda saat waktu habis."
+  ],
+  "cst.ach.miljonar": [
+   "Sang Jutawan",
+   "Miliki satu juta kronor di kas."
+  ],
+  "cst.ach.svit_7": [
+   "Seminggu Berturut-turut",
+   "Buka toko tujuh hari berturut-turut."
+  ],
+  "cst.ach.utm_forsta": [
+   "Tantangan Pertama",
+   "Selesaikan tantangan pertamamu."
+  ],
+  "cst.ach.utm_guld": [
+   "Medali Emas",
+   "Raih tiga bintang di satu tantangan."
+  ],
+  "cst.ach.utm_alla": [
+   "Sang Juara",
+   "Selesaikan semua dua belas tantangan."
+  ],
+  "cst.ach.utm_36": [
+   "Semua Bintang",
+   "Raih semua 36 bintang di Tantangan."
+  ],
+  "cst.ach.utm_legend": [
+   "Legenda di Tokomu",
+   "Rekrut salah satu legenda."
+  ],
+  "cst.lb.intjanat": [
+   "Penghasilan Terbanyak",
+   " kr",
+   " kr"
+  ],
+  "cst.lb.kunder": [
+   "Pelanggan Terbanyak",
+   " pelanggan",
+   " pelanggan"
+  ],
+  "cst.lb.artal": [
+   "Terjauh dalam Waktu",
+   null,
+   null
+  ],
+  "cst.lb.utmaning": [
+   "Bintang Tantangan",
+   " bintang",
+   " bintang"
+  ]
+ },
+ "it": {
+  "cst.ach.forsta_kunden": [
+   "Primo cliente",
+   "Aiuta il tuo primo cliente nel negozio."
+  ],
+  "cst.ach.kunder_100": [
+   "I clienti fissi",
+   "Aiuta 100 clienti nello stesso negozio."
+  ],
+  "cst.ach.kunder_1000": [
+   "Tutta la città compra qui",
+   "Aiuta 1.000 clienti nello stesso negozio."
+  ],
+  "cst.ach.ur_kallaren": [
+   "Fuori dalla cantina",
+   "Passa dalla cantina al piano strada."
+  ],
+  "cst.ach.megastore": [
+   "Megastore",
+   "Trasforma il negozio in un Megastore."
+  ],
+  "cst.ach.imperiet": [
+   "L'Impero",
+   "Amplia il negozio fino all'Impero."
+  ],
+  "cst.ach.artionde": [
+   "Un intero decennio",
+   "Completa tutti gli obiettivi di un decennio."
+  ],
+  "cst.ach.alla_artionden": [
+   "Tutti i decenni",
+   "Completa tutti e sei i decenni, dagli anni 80 al 2030."
+  ],
+  "cst.ach.ar_2000": [
+   "Il baco del millennio",
+   "Tieni aperto il negozio fino al 2000."
+  ],
+  "cst.ach.framtiden": [
+   "Verso il futuro",
+   "Raggiungi il 2027 e i componenti del futuro."
+  ],
+  "cst.ach.ar_2036": [
+   "Il limite della macchina",
+   "Tieni aperto il negozio fino al 2036."
+  ],
+  "cst.ach.robot": [
+   "Collega robot",
+   "Assumi il tuo primo robot."
+  ],
+  "cst.ach.samlingen": [
+   "Collezionista del futuro",
+   "Raccogli tutti e dodici i prototipi."
+  ],
+  "cst.ach.legend": [
+   "Negozio leggendario",
+   "Diventa una leggenda quando il tempo finisce."
+  ],
+  "cst.ach.miljonar": [
+   "Il milionario",
+   "Metti un milione in cassa."
+  ],
+  "cst.ach.svit_7": [
+   "Una settimana di fila",
+   "Apri il negozio sette giorni di fila."
+  ],
+  "cst.ach.utm_forsta": [
+   "Prima sfida",
+   "Supera la tua prima sfida."
+  ],
+  "cst.ach.utm_guld": [
+   "Medaglia d'oro",
+   "Ottieni tre stelle in una sfida."
+  ],
+  "cst.ach.utm_alla": [
+   "Il Maestro",
+   "Supera tutte e dodici le sfide."
+  ],
+  "cst.ach.utm_36": [
+   "Tutte le stelle",
+   "Ottieni tutte le 36 stelle delle sfide."
+  ],
+  "cst.ach.utm_legend": [
+   "Una leggenda in negozio",
+   "Assumi una delle leggende."
+  ],
+  "cst.lb.intjanat": [
+   "Più guadagnato",
+   " kr",
+   " kr"
+  ],
+  "cst.lb.kunder": [
+   "Più clienti",
+   " clienti",
+   " cliente"
+  ],
+  "cst.lb.artal": [
+   "Più avanti nel tempo",
+   null,
+   null
+  ],
+  "cst.lb.utmaning": [
+   "Stelle delle sfide",
+   " stelle",
+   " stella"
+  ]
+ },
+ "ja": {
+  "cst.ach.forsta_kunden": [
+   "最初のお客さん",
+   "お店で最初のお客さんを接客する。"
+  ],
+  "cst.ach.kunder_100": [
+   "常連さん",
+   "同じお店で100人のお客さんを接客する。"
+  ],
+  "cst.ach.kunder_1000": [
+   "町じゅうが買いに来る",
+   "同じお店で1,000人のお客さんを接客する。"
+  ],
+  "cst.ach.ur_kallaren": [
+   "地下から脱出",
+   "地下の穴ぐらから路面店へ引っ越す。"
+  ],
+  "cst.ach.megastore": [
+   "メガストア",
+   "お店をメガストアに育てる。"
+  ],
+  "cst.ach.imperiet": [
+   "帝国",
+   "お店を帝国まで育て上げる。"
+  ],
+  "cst.ach.artionde": [
+   "丸ごと1つの年代",
+   "1つの年代の目標をすべて達成する。"
+  ],
+  "cst.ach.alla_artionden": [
+   "すべての年代",
+   "80年代から2030年代の6年代をすべて達成する。"
+  ],
+  "cst.ach.ar_2000": [
+   "ミレニアムバグ",
+   "2000年までお店を続ける。"
+  ],
+  "cst.ach.framtiden": [
+   "未来へ",
+   "2027年に到達し、未来のパーツを手に入れる。"
+  ],
+  "cst.ach.ar_2036": [
+   "タイムマシンの限界",
+   "2036年までお店を続ける。"
+  ],
+  "cst.ach.robot": [
+   "ロボット同僚",
+   "最初のロボットを雇う。"
+  ],
+  "cst.ach.samlingen": [
+   "未来のコレクター",
+   "12個の試作品をすべて集める。"
+  ],
+  "cst.ach.legend": [
+   "伝説のお店",
+   "時間切れのとき、伝説になる。"
+  ],
+  "cst.ach.miljonar": [
+   "ミリオネア",
+   "レジに100万クローナを貯める。"
+  ],
+  "cst.ach.svit_7": [
+   "1週間連続",
+   "お店を7日連続で開ける。"
+  ],
+  "cst.ach.utm_forsta": [
+   "最初のチャレンジ",
+   "最初のチャレンジをクリアする。"
+  ],
+  "cst.ach.utm_guld": [
+   "金メダル",
+   "1つのチャレンジで星を3つ獲得する。"
+  ],
+  "cst.ach.utm_alla": [
+   "マスター",
+   "12のチャレンジをすべてクリアする。"
+  ],
+  "cst.ach.utm_36": [
+   "すべての星",
+   "チャレンジの星36個をすべて獲得する。"
+  ],
+  "cst.ach.utm_legend": [
+   "お店に伝説の人物",
+   "伝説の人物の1人を雇う。"
+  ],
+  "cst.lb.intjanat": [
+   "最高収入",
+   " kr",
+   " kr"
+  ],
+  "cst.lb.kunder": [
+   "最多のお客さん",
+   "人",
+   "人"
+  ],
+  "cst.lb.artal": [
+   "最も遠い未来",
+   null,
+   null
+  ],
+  "cst.lb.utmaning": [
+   "チャレンジの星",
+   "個",
+   "個"
+  ]
+ },
+ "es-MX": {
+  "cst.ach.forsta_kunden": [
+   "Primer cliente",
+   "Atiende a tu primer cliente en la tienda."
+  ],
+  "cst.ach.kunder_100": [
+   "Los habituales",
+   "Atiende a 100 clientes en una misma tienda."
+  ],
+  "cst.ach.kunder_1000": [
+   "Todo el pueblo compra aquí",
+   "Atiende a 1000 clientes en una tienda."
+  ],
+  "cst.ach.ur_kallaren": [
+   "Fuera del sótano",
+   "Pasa del sótano a la planta calle."
+  ],
+  "cst.ach.megastore": [
+   "Megastore",
+   "Convierte tu tienda en un Megastore."
+  ],
+  "cst.ach.imperiet": [
+   "El Imperio",
+   "Amplía la tienda hasta el Imperio."
+  ],
+  "cst.ach.artionde": [
+   "Toda una década",
+   "Cumple todos los objetivos de una década."
+  ],
+  "cst.ach.alla_artionden": [
+   "Todas las décadas",
+   "Completa las seis décadas, de los 80 a los 2030."
+  ],
+  "cst.ach.ar_2000": [
+   "El error del milenio",
+   "Mantén la tienda abierta hasta el año 2000."
+  ],
+  "cst.ach.framtiden": [
+   "Hacia el futuro",
+   "Llega a 2027 y a las piezas del futuro."
+  ],
+  "cst.ach.ar_2036": [
+   "El límite de la máquina",
+   "Mantén la tienda abierta hasta 2036."
+  ],
+  "cst.ach.robot": [
+   "Compañero robot",
+   "Contrata a tu primer robot."
+  ],
+  "cst.ach.samlingen": [
+   "Coleccionista del futuro",
+   "Reúne los doce prototipos."
+  ],
+  "cst.ach.legend": [
+   "Tienda legendaria",
+   "Conviértete en leyenda al acabarse el tiempo."
+  ],
+  "cst.ach.miljonar": [
+   "El millonario",
+   "Ten un millón en la caja."
+  ],
+  "cst.ach.svit_7": [
+   "Una semana seguida",
+   "Abre la tienda siete días seguidos."
+  ],
+  "cst.ach.utm_forsta": [
+   "Primer desafío",
+   "Supera tu primer desafío."
+  ],
+  "cst.ach.utm_guld": [
+   "Medalla de oro",
+   "Consigue tres estrellas en un desafío."
+  ],
+  "cst.ach.utm_alla": [
+   "El Maestro",
+   "Supera los doce desafíos."
+  ],
+  "cst.ach.utm_36": [
+   "Todas las estrellas",
+   "Consigue las 36 estrellas de los desafíos."
+  ],
+  "cst.ach.utm_legend": [
+   "Una leyenda en plantilla",
+   "Contrata a una de las leyendas."
+  ],
+  "cst.lb.intjanat": [
+   "Más ganado",
+   " kr",
+   " kr"
+  ],
+  "cst.lb.kunder": [
+   "Más clientes",
+   " clientes",
+   " cliente"
+  ],
+  "cst.lb.artal": [
+   "Más lejos en el tiempo",
+   null,
+   null
+  ],
+  "cst.lb.utmaning": [
+   "Estrellas de desafío",
+   " estrellas",
+   " estrella"
+  ]
+ },
+ "no": {
+  "cst.ach.forsta_kunden": [
+   "Første kunde",
+   "Hjelp din første kunde i butikken."
+  ],
+  "cst.ach.kunder_100": [
+   "Faste kunder",
+   "Hjelp 100 kunder i samme butikk."
+  ],
+  "cst.ach.kunder_1000": [
+   "Hele byen handler her",
+   "Hjelp 1000 kunder i samme butikk."
+  ],
+  "cst.ach.ur_kallaren": [
+   "Opp av kjelleren",
+   "Flytt fra kjelleren til gateplan."
+  ],
+  "cst.ach.megastore": [
+   "Megastore",
+   "Bygg ut butikken til et megastore."
+  ],
+  "cst.ach.imperiet": [
+   "Imperiet",
+   "Bygg ut butikken helt til Imperiet."
+  ],
+  "cst.ach.artionde": [
+   "Et helt tiår",
+   "Klar alle målene i ett tiår."
+  ],
+  "cst.ach.alla_artionden": [
+   "Alle tiår",
+   "Klar alle seks tiårene fra 80-tallet til 30-tallet."
+  ],
+  "cst.ach.ar_2000": [
+   "Tusenårsfeilen",
+   "Hold butikken åpen til år 2000."
+  ],
+  "cst.ach.framtiden": [
+   "Inn i fremtiden",
+   "Nå år 2027 og fremtidens deler."
+  ],
+  "cst.ach.ar_2036": [
+   "Tidsmaskinens grense",
+   "Hold butikken åpen til år 2036."
+  ],
+  "cst.ach.robot": [
+   "Robotkollegaen",
+   "Ansett din første robot."
+  ],
+  "cst.ach.samlingen": [
+   "Fremtidens samler",
+   "Samle alle tolv prototypene."
+  ],
+  "cst.ach.legend": [
+   "Legendarisk butikk",
+   "Bli en legende når tiden er ute."
+  ],
+  "cst.ach.miljonar": [
+   "Millionæren",
+   "Ha en million i kassen."
+  ],
+  "cst.ach.svit_7": [
+   "En uke på rad",
+   "Åpne butikken sju dager på rad."
+  ],
+  "cst.ach.utm_forsta": [
+   "Første utfordring",
+   "Klar din første utfordring."
+  ],
+  "cst.ach.utm_guld": [
+   "Gullmedaljen",
+   "Ta tre stjerner på en utfordring."
+  ],
+  "cst.ach.utm_alla": [
+   "Mesteren",
+   "Klar alle tolv utfordringene."
+  ],
+  "cst.ach.utm_36": [
+   "Alle stjernene",
+   "Ta alle 36 stjernene i Utfordringene."
+  ],
+  "cst.ach.utm_legend": [
+   "En legende i butikken",
+   "Ansett en av legendene."
+  ],
+  "cst.lb.intjanat": [
+   "Mest tjent",
+   " kr",
+   " kr"
+  ],
+  "cst.lb.kunder": [
+   "Flest kunder",
+   " kunder",
+   " kunde"
+  ],
+  "cst.lb.artal": [
+   "Lengst i tid",
+   null,
+   null
+  ],
+  "cst.lb.utmaning": [
+   "Utfordringsstjerner",
+   " stjerner",
+   " stjerne"
+  ]
+ },
+ "nl-NL": {
+  "cst.ach.forsta_kunden": [
+   "Eerste klant",
+   "Help je eerste klant in de winkel."
+  ],
+  "cst.ach.kunder_100": [
+   "De vaste klanten",
+   "Help 100 klanten in één winkel."
+  ],
+  "cst.ach.kunder_1000": [
+   "De hele stad winkelt hier",
+   "Help 1.000 klanten in één winkel."
+  ],
+  "cst.ach.ur_kallaren": [
+   "Uit de kelder",
+   "Verhuis van de kelder naar straatniveau."
+  ],
+  "cst.ach.megastore": [
+   "Megastore",
+   "Bouw de winkel uit tot een megastore."
+  ],
+  "cst.ach.imperiet": [
+   "Het Imperium",
+   "Bouw de winkel uit tot het Imperium."
+  ],
+  "cst.ach.artionde": [
+   "Een heel decennium",
+   "Haal alle doelen van één decennium."
+  ],
+  "cst.ach.alla_artionden": [
+   "Alle decennia",
+   "Haal alle zes decennia, van de jaren 80 tot 30."
+  ],
+  "cst.ach.ar_2000": [
+   "Millenniumbug",
+   "Houd de winkel open tot het jaar 2000."
+  ],
+  "cst.ach.framtiden": [
+   "De toekomst in",
+   "Bereik 2027 en de onderdelen van de toekomst."
+  ],
+  "cst.ach.ar_2036": [
+   "Grens van de tijdmachine",
+   "Houd de winkel open tot 2036."
+  ],
+  "cst.ach.robot": [
+   "Robotcollega",
+   "Neem je eerste robot aan."
+  ],
+  "cst.ach.samlingen": [
+   "Verzamelaar van de toekomst",
+   "Verzamel alle twaalf prototypes."
+  ],
+  "cst.ach.legend": [
+   "Legendarische winkel",
+   "Word een legende als de tijd om is."
+  ],
+  "cst.ach.miljonar": [
+   "De miljonair",
+   "Heb een miljoen in de kas."
+  ],
+  "cst.ach.svit_7": [
+   "Een week op rij",
+   "Open de winkel zeven dagen op rij."
+  ],
+  "cst.ach.utm_forsta": [
+   "Eerste uitdaging",
+   "Win je eerste uitdaging."
+  ],
+  "cst.ach.utm_guld": [
+   "Gouden medaille",
+   "Haal drie sterren in een uitdaging."
+  ],
+  "cst.ach.utm_alla": [
+   "De Meester",
+   "Win alle twaalf uitdagingen."
+  ],
+  "cst.ach.utm_36": [
+   "Alle sterren",
+   "Haal alle 36 sterren in de Uitdagingen."
+  ],
+  "cst.ach.utm_legend": [
+   "Een legende in dienst",
+   "Neem een van de legendes aan."
+  ],
+  "cst.lb.intjanat": [
+   "Meest verdiend",
+   " kr",
+   " kr"
+  ],
+  "cst.lb.kunder": [
+   "Meeste klanten",
+   " klanten",
+   " klant"
+  ],
+  "cst.lb.artal": [
+   "Verst in de tijd",
+   null,
+   null
+  ],
+  "cst.lb.utmaning": [
+   "Uitdagingssterren",
+   " sterren",
+   " ster"
+  ]
+ },
+ "pl": {
+  "cst.ach.forsta_kunden": [
+   "Pierwszy klient",
+   "Obsłuż pierwszego klienta w sklepie."
+  ],
+  "cst.ach.kunder_100": [
+   "Stali klienci",
+   "Obsłuż 100 klientów w jednym sklepie."
+  ],
+  "cst.ach.kunder_1000": [
+   "Całe miasto tu kupuje",
+   "Obsłuż 1000 klientów w jednym sklepie."
+  ],
+  "cst.ach.ur_kallaren": [
+   "Z piwnicy",
+   "Przenieś się z piwnicy na parter."
+  ],
+  "cst.ach.megastore": [
+   "Megastore",
+   "Rozbuduj sklep do megastore."
+  ],
+  "cst.ach.imperiet": [
+   "Imperium",
+   "Rozbuduj sklep aż do Imperium."
+  ],
+  "cst.ach.artionde": [
+   "Cała dekada",
+   "Zrealizuj wszystkie cele jednej dekady."
+  ],
+  "cst.ach.alla_artionden": [
+   "Wszystkie dekady",
+   "Przejdź wszystkie sześć dekad, od lat 80. do 30."
+  ],
+  "cst.ach.ar_2000": [
+   "Pluskwa milenijna",
+   "Utrzymaj sklep otwarty do roku 2000."
+  ],
+  "cst.ach.framtiden": [
+   "W przyszłość",
+   "Dotrwaj do 2027 i części z przyszłości."
+  ],
+  "cst.ach.ar_2036": [
+   "Granica wehikułu czasu",
+   "Utrzymaj sklep otwarty do 2036."
+  ],
+  "cst.ach.robot": [
+   "Kolega robot",
+   "Zatrudnij pierwszego robota."
+  ],
+  "cst.ach.samlingen": [
+   "Kolekcjoner przyszłości",
+   "Zbierz wszystkie dwanaście prototypów."
+  ],
+  "cst.ach.legend": [
+   "Legendarny sklep",
+   "Zostań legendą, gdy skończy się czas."
+  ],
+  "cst.ach.miljonar": [
+   "Milioner",
+   "Miej w kasie milion."
+  ],
+  "cst.ach.svit_7": [
+   "Tydzień z rzędu",
+   "Otwórz sklep siedem dni z rzędu."
+  ],
+  "cst.ach.utm_forsta": [
+   "Pierwsze wyzwanie",
+   "Ukończ swoje pierwsze wyzwanie."
+  ],
+  "cst.ach.utm_guld": [
+   "Złoty medal",
+   "Zdobądź trzy gwiazdki w wyzwaniu."
+  ],
+  "cst.ach.utm_alla": [
+   "Mistrz",
+   "Ukończ wszystkie dwanaście wyzwań."
+  ],
+  "cst.ach.utm_36": [
+   "Wszystkie gwiazdki",
+   "Zdobądź wszystkie 36 gwiazdek w Wyzwaniach."
+  ],
+  "cst.ach.utm_legend": [
+   "Legenda w sklepie",
+   "Zatrudnij jedną z legend."
+  ],
+  "cst.lb.intjanat": [
+   "Najwięcej zarobiono",
+   " kr",
+   " kr"
+  ],
+  "cst.lb.kunder": [
+   "Najwięcej klientów",
+   " klientów",
+   " klient"
+  ],
+  "cst.lb.artal": [
+   "Najdalej w czasie",
+   null,
+   null
+  ],
+  "cst.lb.utmaning": [
+   "Gwiazdki wyzwań",
+   " gwiazdek",
+   " gwiazdka"
+  ]
+ },
+ "pt-BR": {
+  "cst.ach.forsta_kunden": [
+   "Primeiro cliente",
+   "Atenda seu primeiro cliente na loja."
+  ],
+  "cst.ach.kunder_100": [
+   "Clientes fiéis",
+   "Atenda 100 clientes na mesma loja."
+  ],
+  "cst.ach.kunder_1000": [
+   "A cidade toda compra aqui",
+   "Atenda 1.000 clientes na mesma loja."
+  ],
+  "cst.ach.ur_kallaren": [
+   "Fora do porão",
+   "Suba do porão para o térreo."
+  ],
+  "cst.ach.megastore": [
+   "Megastore",
+   "Expanda a loja até um megastore."
+  ],
+  "cst.ach.imperiet": [
+   "O Império",
+   "Expanda a loja até o Império."
+  ],
+  "cst.ach.artionde": [
+   "Uma década inteira",
+   "Cumpra todas as metas de uma década."
+  ],
+  "cst.ach.alla_artionden": [
+   "Todas as décadas",
+   "Cumpra as seis décadas, dos anos 80 aos 30."
+  ],
+  "cst.ach.ar_2000": [
+   "Bug do milênio",
+   "Mantenha a loja aberta até o ano 2000."
+  ],
+  "cst.ach.framtiden": [
+   "Rumo ao futuro",
+   "Chegue a 2027 e às peças do futuro."
+  ],
+  "cst.ach.ar_2036": [
+   "Limite da máquina do tempo",
+   "Mantenha a loja aberta até 2036."
+  ],
+  "cst.ach.robot": [
+   "Colega robô",
+   "Contrate seu primeiro robô."
+  ],
+  "cst.ach.samlingen": [
+   "Colecionador do futuro",
+   "Reúna os doze protótipos."
+  ],
+  "cst.ach.legend": [
+   "Loja lendária",
+   "Torne-se uma lenda quando o tempo acabar."
+  ],
+  "cst.ach.miljonar": [
+   "O milionário",
+   "Tenha um milhão no caixa."
+  ],
+  "cst.ach.svit_7": [
+   "Uma semana seguida",
+   "Abra a loja sete dias seguidos."
+  ],
+  "cst.ach.utm_forsta": [
+   "Primeiro desafio",
+   "Vença seu primeiro desafio."
+  ],
+  "cst.ach.utm_guld": [
+   "Medalha de ouro",
+   "Ganhe três estrelas em um desafio."
+  ],
+  "cst.ach.utm_alla": [
+   "O Mestre",
+   "Vença os doze desafios."
+  ],
+  "cst.ach.utm_36": [
+   "Todas as estrelas",
+   "Ganhe as 36 estrelas dos Desafios."
+  ],
+  "cst.ach.utm_legend": [
+   "Uma lenda na equipe",
+   "Contrate uma das lendas."
+  ],
+  "cst.lb.intjanat": [
+   "Maior ganho",
+   " kr",
+   " kr"
+  ],
+  "cst.lb.kunder": [
+   "Mais clientes",
+   " clientes",
+   " cliente"
+  ],
+  "cst.lb.artal": [
+   "Mais longe no tempo",
+   null,
+   null
+  ],
+  "cst.lb.utmaning": [
+   "Estrelas dos Desafios",
+   " estrelas",
+   " estrela"
+  ]
+ },
+ "tr": {
+  "cst.ach.forsta_kunden": [
+   "İlk Müşteri",
+   "Mağazadaki ilk müşterine yardım et."
+  ],
+  "cst.ach.kunder_100": [
+   "Müdavimler",
+   "Aynı mağazada 100 müşteriye yardım et."
+  ],
+  "cst.ach.kunder_1000": [
+   "Şehir Burada Alışveriş Yapıyor",
+   "Aynı mağazada 1.000 müşteriye yardım et."
+  ],
+  "cst.ach.ur_kallaren": [
+   "Bodrumdan Çıkış",
+   "Bodrumdan Sokak Katına taşın."
+  ],
+  "cst.ach.megastore": [
+   "Megastore",
+   "Mağazanı bir megastore'a dönüştür."
+  ],
+  "cst.ach.imperiet": [
+   "İmparatorluk",
+   "Mağazanı İmparatorluğa kadar büyüt."
+  ],
+  "cst.ach.artionde": [
+   "Koca Bir Onyıl",
+   "Bir onyılın tüm hedeflerini tamamla."
+  ],
+  "cst.ach.alla_artionden": [
+   "Tüm Onyıllar",
+   "80'lerden 2030'lara altı onyılın hepsini tamamla."
+  ],
+  "cst.ach.ar_2000": [
+   "Milenyum Hatası",
+   "Mağazayı 2000 yılına kadar açık tut."
+  ],
+  "cst.ach.framtiden": [
+   "Geleceğe Adım",
+   "2027'ye ve geleceğin parçalarına ulaş."
+  ],
+  "cst.ach.ar_2036": [
+   "Zaman Makinesinin Sınırı",
+   "Mağazayı 2036 yılına kadar açık tut."
+  ],
+  "cst.ach.robot": [
+   "Robot Meslektaş",
+   "İlk robotunu işe al."
+  ],
+  "cst.ach.samlingen": [
+   "Geleceğin Koleksiyoncusu",
+   "On iki prototipin hepsini topla."
+  ],
+  "cst.ach.legend": [
+   "Efsanevi Mağaza",
+   "Süre dolduğunda bir efsane ol."
+  ],
+  "cst.ach.miljonar": [
+   "Milyoner",
+   "Kasada bir milyon kron biriktir."
+  ],
+  "cst.ach.svit_7": [
+   "Üst Üste Bir Hafta",
+   "Mağazayı yedi gün üst üste aç."
+  ],
+  "cst.ach.utm_forsta": [
+   "İlk Meydan Okuma",
+   "İlk meydan okumanı tamamla."
+  ],
+  "cst.ach.utm_guld": [
+   "Altın Madalya",
+   "Bir meydan okumada üç yıldız al."
+  ],
+  "cst.ach.utm_alla": [
+   "Usta",
+   "On iki meydan okumanın hepsini tamamla."
+  ],
+  "cst.ach.utm_36": [
+   "Tüm Yıldızlar",
+   "Meydan okumalardaki 36 yıldızın hepsini al."
+  ],
+  "cst.ach.utm_legend": [
+   "Kadroda Bir Efsane",
+   "Efsanelerden birini işe al."
+  ],
+  "cst.lb.intjanat": [
+   "En Çok Kazanan",
+   " kr",
+   " kr"
+  ],
+  "cst.lb.kunder": [
+   "En Çok Müşteri",
+   " müşteri",
+   " müşteri"
+  ],
+  "cst.lb.artal": [
+   "Zamanda En İleri",
+   null,
+   null
+  ],
+  "cst.lb.utmaning": [
+   "Meydan Okuma Yıldızları",
+   " yıldız",
+   " yıldız"
+  ]
+ },
+ "vi": {
+  "cst.ach.forsta_kunden": [
+   "Vị Khách Đầu Tiên",
+   "Phục vụ vị khách đầu tiên trong cửa hàng."
+  ],
+  "cst.ach.kunder_100": [
+   "Khách Quen",
+   "Phục vụ 100 khách trong cùng một cửa hàng."
+  ],
+  "cst.ach.kunder_1000": [
+   "Cả Thành Phố Mua Sắm Ở Đây",
+   "Phục vụ 1.000 khách trong một cửa hàng."
+  ],
+  "cst.ach.ur_kallaren": [
+   "Ra Khỏi Căn Hầm",
+   "Chuyển từ căn hầm lên Tầng Trệt."
+  ],
+  "cst.ach.megastore": [
+   "Megastore",
+   "Nâng cửa hàng lên thành megastore."
+  ],
+  "cst.ach.imperiet": [
+   "Đế Chế",
+   "Phát triển cửa hàng đến tận Đế Chế."
+  ],
+  "cst.ach.artionde": [
+   "Trọn Một Thập Niên",
+   "Hoàn thành mọi mục tiêu của một thập niên."
+  ],
+  "cst.ach.alla_artionden": [
+   "Mọi Thập Niên",
+   "Hoàn thành cả sáu thập niên từ thập niên 80 đến 2030."
+  ],
+  "cst.ach.ar_2000": [
+   "Bọ Thiên Niên Kỷ",
+   "Giữ cửa hàng mở cửa đến năm 2000."
+  ],
+  "cst.ach.framtiden": [
+   "Bước Vào Tương Lai",
+   "Đến năm 2027 và các linh kiện tương lai."
+  ],
+  "cst.ach.ar_2036": [
+   "Giới Hạn Cỗ Máy Thời Gian",
+   "Giữ cửa hàng mở cửa đến năm 2036."
+  ],
+  "cst.ach.robot": [
+   "Đồng Nghiệp Robot",
+   "Thuê robot đầu tiên của bạn."
+  ],
+  "cst.ach.samlingen": [
+   "Nhà Sưu Tầm Tương Lai",
+   "Sưu tầm đủ mười hai mẫu thử."
+  ],
+  "cst.ach.legend": [
+   "Cửa Hàng Huyền Thoại",
+   "Trở thành huyền thoại khi hết thời gian."
+  ],
+  "cst.ach.miljonar": [
+   "Triệu Phú",
+   "Có một triệu curon trong két."
+  ],
+  "cst.ach.svit_7": [
+   "Một Tuần Liên Tiếp",
+   "Mở cửa hàng bảy ngày liên tiếp."
+  ],
+  "cst.ach.utm_forsta": [
+   "Thử Thách Đầu Tiên",
+   "Vượt qua thử thách đầu tiên của bạn."
+  ],
+  "cst.ach.utm_guld": [
+   "Huy Chương Vàng",
+   "Đạt ba sao ở một thử thách."
+  ],
+  "cst.ach.utm_alla": [
+   "Bậc Thầy",
+   "Vượt qua cả mười hai thử thách."
+  ],
+  "cst.ach.utm_36": [
+   "Mọi Ngôi Sao",
+   "Thu đủ 36 sao trong các Thử thách."
+  ],
+  "cst.ach.utm_legend": [
+   "Huyền Thoại Trong Tiệm",
+   "Thuê một trong các huyền thoại."
+  ],
+  "cst.lb.intjanat": [
+   "Kiếm Nhiều Nhất",
+   " kr",
+   " kr"
+  ],
+  "cst.lb.kunder": [
+   "Nhiều Khách Nhất",
+   " khách",
+   " khách"
+  ],
+  "cst.lb.artal": [
+   "Đi Xa Nhất Trong Thời Gian",
+   null,
+   null
+  ],
+  "cst.lb.utmaning": [
+   "Sao Thử Thách",
+   " sao",
+   " sao"
+  ]
+ }
+}

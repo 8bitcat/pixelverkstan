@@ -1,0 +1,646 @@
+{
+ "da": {
+  "startkapital.liten": [
+   "Startkapital",
+   "Penge direkte i kassen i din butik."
+  ],
+  "startkapital.stor": [
+   "Stort startkapital",
+   "Mange penge direkte i butikkens kasse."
+  ],
+  "proffsverkstad": [
+   "Proffværkstedet",
+   "Alle værktøjer og hurtigere leveringer."
+  ],
+  "allastartar": [
+   "Alle startår",
+   "Start i 1991, 1999, 2008 eller 2021."
+  ],
+  "supporter": [
+   "Supporter",
+   "Guldskilt, guldtøj og en stor tak."
+  ],
+  "framtidspaket": [
+   "Fremtidspakken",
+   "Start i 2027, Holoskilt og tre prototyper."
+  ],
+  "robotpaket": [
+   "Robotpakken",
+   "Byggerobot med det samme, billigere robotter."
+  ],
+  "utmaningspaket": [
+   "Udfordringspakken",
+   "Alle tolv udfordringer og 20 % mere tid."
+  ],
+  "legendpaket": [
+   "Legendepakken",
+   "Alle tre legender med det samme, lavere løn."
+  ],
+  "tidsmaskin": [
+   "Tidsmaskinen",
+   "Dobbelt erfaring i alle startår."
+  ],
+  "startpaket": [
+   "Velkomstpakken",
+   "Startpenge i begyndelsen af hvert spil."
+  ]
+ },
+ "de-DE": {
+  "startkapital.liten": [
+   "Startkapital",
+   "Bargeld direkt in die Kasse deines Ladens."
+  ],
+  "startkapital.stor": [
+   "Großes Startkapital",
+   "Viel Bargeld direkt in die Kasse."
+  ],
+  "proffsverkstad": [
+   "Profi-Werkstatt",
+   "Alle Werkzeuge und schnellere Lieferung."
+  ],
+  "allastartar": [
+   "Alle Startjahre",
+   "Starte 1991, 1999, 2008 oder 2021."
+  ],
+  "supporter": [
+   "Supporter",
+   "Goldschild, goldene Kleidung und Dank."
+  ],
+  "framtidspaket": [
+   "Zukunftspaket",
+   "Start 2027, Holo-Schild, drei Prototypen."
+  ],
+  "robotpaket": [
+   "Roboterpaket",
+   "Bauroboter ab Tag eins, günstigere Roboter."
+  ],
+  "utmaningspaket": [
+   "Challenge-Paket",
+   "Alle zwölf Challenges und 20 % mehr Zeit."
+  ],
+  "legendpaket": [
+   "Legendenpaket",
+   "Alle drei Legenden sofort, niedrigerer Lohn."
+  ],
+  "tidsmaskin": [
+   "Zeitmaschine",
+   "Doppelte Erfahrung in jedem Startjahr."
+  ],
+  "startpaket": [
+   "Willkommenspaket",
+   "Startgeld zu Beginn jedes neuen Spiels."
+  ]
+ },
+ "es-ES": {
+  "startkapital.liten": [
+   "Capital inicial",
+   "Dinero directo a la caja de tu tienda."
+  ],
+  "startkapital.stor": [
+   "Gran capital inicial",
+   "Mucho dinero directo a la caja."
+  ],
+  "proffsverkstad": [
+   "Taller profesional",
+   "Todas las herramientas y envíos rápidos."
+  ],
+  "allastartar": [
+   "Todos los años de inicio",
+   "Empieza en 1991, 1999, 2008 o 2021."
+  ],
+  "supporter": [
+   "Supporter",
+   "Cartel dorado, ropa dorada y gracias."
+  ],
+  "framtidspaket": [
+   "Pack Futuro",
+   "Empieza en 2027, Holocartel y 3 prototipos."
+  ],
+  "robotpaket": [
+   "Pack Robot",
+   "Robot desde el inicio y robots más baratos."
+  ],
+  "utmaningspaket": [
+   "Pack Desafíos",
+   "Los doce desafíos y un 20 % más de tiempo."
+  ],
+  "legendpaket": [
+   "Pack Leyendas",
+   "Las tres leyendas ya, con sueldos menores."
+  ],
+  "tidsmaskin": [
+   "Máquina del tiempo",
+   "Doble experiencia en cada año de inicio."
+  ],
+  "startpaket": [
+   "Pack de bienvenida",
+   "Dinero al empezar cada partida nueva."
+  ]
+ },
+ "fr-FR": {
+  "startkapital.liten": [
+   "Capital de départ",
+   "De l'argent direct dans la caisse du magasin."
+  ],
+  "startkapital.stor": [
+   "Gros capital de départ",
+   "Beaucoup d'argent direct dans la caisse."
+  ],
+  "proffsverkstad": [
+   "Atelier Pro",
+   "Tous les outils et des livraisons rapides."
+  ],
+  "allastartar": [
+   "Toutes les années",
+   "Démarrez en 1991, 1999, 2008 ou 2021."
+  ],
+  "supporter": [
+   "Supporter",
+   "Enseigne dorée, tenue dorée et merci."
+  ],
+  "framtidspaket": [
+   "Pack Futur",
+   "Départ en 2027, Enseigne holo, 3 prototypes."
+  ],
+  "robotpaket": [
+   "Pack Robot",
+   "Robot dès le début, robots moins chers."
+  ],
+  "utmaningspaket": [
+   "Pack Défis",
+   "Les douze défis et 20 % de temps en plus."
+  ],
+  "legendpaket": [
+   "Pack Légendes",
+   "Les trois légendes, salaire réduit."
+  ],
+  "tidsmaskin": [
+   "Machine à remonter le temps",
+   "Expérience doublée chaque année de départ."
+  ],
+  "startpaket": [
+   "Pack de bienvenue",
+   "Du cash au début de chaque nouvelle partie."
+  ]
+ },
+ "id": {
+  "startkapital.liten": [
+   "Modal Awal",
+   "Uang tunai langsung ke kas tokomu."
+  ],
+  "startkapital.stor": [
+   "Modal Awal Besar",
+   "Banyak uang tunai langsung ke kas tokomu."
+  ],
+  "proffsverkstad": [
+   "Bengkel Pro",
+   "Semua alat bengkel dan pengiriman cepat."
+  ],
+  "allastartar": [
+   "Semua Tahun Mulai",
+   "Mulai di 1991, 1999, 2008 atau 2021."
+  ],
+  "supporter": [
+   "Supporter",
+   "Papan toko emas, baju emas, dan terima kasih."
+  ],
+  "framtidspaket": [
+   "Paket Masa Depan",
+   "Mulai 2027, Papan Holo, tiga prototipe."
+  ],
+  "robotpaket": [
+   "Paket Robot",
+   "Robot sejak hari pertama, robot lebih murah."
+  ],
+  "utmaningspaket": [
+   "Paket Tantangan",
+   "12 tantangan terbuka, waktu 20% lebih lama."
+  ],
+  "legendpaket": [
+   "Paket Legenda",
+   "Tiga legenda langsung, gaji lebih rendah."
+  ],
+  "tidsmaskin": [
+   "Mesin Waktu",
+   "Pengalaman ganda di setiap tahun mulai."
+  ],
+  "startpaket": [
+   "Paket Selamat Datang",
+   "Uang awal di setiap awal game baru."
+  ]
+ },
+ "it": {
+  "startkapital.liten": [
+   "Capitale iniziale",
+   "Contanti dritti nella cassa del negozio."
+  ],
+  "startkapital.stor": [
+   "Grande capitale iniziale",
+   "Tanti contanti direttamente in cassa."
+  ],
+  "proffsverkstad": [
+   "Officina Pro",
+   "Tutti gli strumenti e consegne più rapide."
+  ],
+  "allastartar": [
+   "Tutti gli anni di partenza",
+   "Parti nel 1991, 1999, 2008 o 2021."
+  ],
+  "supporter": [
+   "Supporter",
+   "Insegna dorata, abiti dorati e grazie."
+  ],
+  "framtidspaket": [
+   "Pacchetto Futuro",
+   "Parti nel 2027, Insegna olo, 3 prototipi."
+  ],
+  "robotpaket": [
+   "Pacchetto Robot",
+   "Robot dal primo anno, robot più economici."
+  ],
+  "utmaningspaket": [
+   "Pacchetto Sfide",
+   "Dodici sfide e il 20% di tempo in più."
+  ],
+  "legendpaket": [
+   "Pacchetto Leggende",
+   "Le tre leggende subito, paga ridotta."
+  ],
+  "tidsmaskin": [
+   "Macchina del tempo",
+   "Esperienza doppia in ogni anno di partenza."
+  ],
+  "startpaket": [
+   "Pacchetto Benvenuto",
+   "Contanti all'inizio di ogni nuova partita."
+  ]
+ },
+ "ja": {
+  "startkapital.liten": [
+   "スタート資金",
+   "パソコンショップのレジに現金を追加。"
+  ],
+  "startkapital.stor": [
+   "大きなスタート資金",
+   "お店のレジにたっぷり現金を追加。"
+  ],
+  "proffsverkstad": [
+   "プロ工房",
+   "工房の全ツールと、より速い配達。"
+  ],
+  "allastartar": [
+   "すべてのスタート年",
+   "1991、1999、2008、2021年から開始。"
+  ],
+  "supporter": [
+   "サポーター",
+   "金の看板、金の服、そして感謝。"
+  ],
+  "framtidspaket": [
+   "未来パック",
+   "2027年開始、ホロ看板、試作品3つ。"
+  ],
+  "robotpaket": [
+   "ロボットパック",
+   "初年からロボット、ロボットが割安に。"
+  ],
+  "utmaningspaket": [
+   "チャレンジパック",
+   "12チャレンジ解放、制限時間20%増。"
+  ],
+  "legendpaket": [
+   "レジェンドパック",
+   "伝説の3人をすぐ雇える、給料も安く。"
+  ],
+  "tidsmaskin": [
+   "タイムマシン",
+   "どのスタート年でも経験が2倍。"
+  ],
+  "startpaket": [
+   "ウェルカムパック",
+   "新しいゲームのたびにスタート資金。"
+  ]
+ },
+ "es-MX": {
+  "startkapital.liten": [
+   "Capital inicial",
+   "Dinero directo a la caja de tu tienda."
+  ],
+  "startkapital.stor": [
+   "Gran capital inicial",
+   "Mucho dinero directo a la caja."
+  ],
+  "proffsverkstad": [
+   "Taller profesional",
+   "Todas las herramientas y envíos rápidos."
+  ],
+  "allastartar": [
+   "Todos los años de inicio",
+   "Empieza en 1991, 1999, 2008 o 2021."
+  ],
+  "supporter": [
+   "Supporter",
+   "Cartel dorado, ropa dorada y gracias."
+  ],
+  "framtidspaket": [
+   "Pack Futuro",
+   "Empieza en 2027, Holocartel y 3 prototipos."
+  ],
+  "robotpaket": [
+   "Pack Robot",
+   "Robot desde el inicio y robots más baratos."
+  ],
+  "utmaningspaket": [
+   "Pack Desafíos",
+   "Los doce desafíos y un 20 % más de tiempo."
+  ],
+  "legendpaket": [
+   "Pack Leyendas",
+   "Las tres leyendas ya, con sueldos menores."
+  ],
+  "tidsmaskin": [
+   "Máquina del tiempo",
+   "Doble experiencia en cada año de inicio."
+  ],
+  "startpaket": [
+   "Pack de bienvenida",
+   "Dinero al empezar cada partida nueva."
+  ]
+ },
+ "no": {
+  "startkapital.liten": [
+   "Startkapital",
+   "Penger rett i kassen i databutikken."
+  ],
+  "startkapital.stor": [
+   "Stort startkapital",
+   "Mange penger rett i kassen i butikken."
+  ],
+  "proffsverkstad": [
+   "Proffverkstedet",
+   "Alle verktøy og raskere leveranser."
+  ],
+  "allastartar": [
+   "Alle startår",
+   "Start i 1991, 1999, 2008 eller 2021."
+  ],
+  "supporter": [
+   "Supporter",
+   "Gullskilt, gullklær og en stor takk."
+  ],
+  "framtidspaket": [
+   "Fremtidspakken",
+   "Start i 2027, Holoskilt og tre prototyper."
+  ],
+  "robotpaket": [
+   "Robotpakken",
+   "Byggerobot med en gang, billigere roboter."
+  ],
+  "utmaningspaket": [
+   "Utfordringspakken",
+   "Alle tolv utfordringer og 20 % mer tid."
+  ],
+  "legendpaket": [
+   "Legendepakken",
+   "Alle tre legender med en gang, lavere lønn."
+  ],
+  "tidsmaskin": [
+   "Tidsmaskinen",
+   "Dobbel erfaring i alle startår."
+  ],
+  "startpaket": [
+   "Velkomstpakken",
+   "Startpenger i begynnelsen av hvert spill."
+  ]
+ },
+ "nl-NL": {
+  "startkapital.liten": [
+   "Startkapitaal",
+   "Contant geld rechtstreeks in de kas."
+  ],
+  "startkapital.stor": [
+   "Groot startkapitaal",
+   "Veel geld rechtstreeks in de kas."
+  ],
+  "proffsverkstad": [
+   "Pro-werkplaats",
+   "Alle gereedschap en snellere leveringen."
+  ],
+  "allastartar": [
+   "Alle startjaren",
+   "Start in 1991, 1999, 2008 of 2021."
+  ],
+  "supporter": [
+   "Supporter",
+   "Gouden bord, gouden kleding en dank."
+  ],
+  "framtidspaket": [
+   "Toekomstpakket",
+   "Start in 2027, Holobord en 3 prototypes."
+  ],
+  "robotpaket": [
+   "Robotpakket",
+   "Bouwrobot meteen en goedkopere robots."
+  ],
+  "utmaningspaket": [
+   "Uitdagingspakket",
+   "Alle twaalf uitdagingen en 20% meer tijd."
+  ],
+  "legendpaket": [
+   "Legendepakket",
+   "Alle drie de legendes en lagere lonen."
+  ],
+  "tidsmaskin": [
+   "Tijdmachine",
+   "Dubbele ervaring in elk startjaar."
+  ],
+  "startpaket": [
+   "Welkomstpakket",
+   "Startgeld aan het begin van elk spel."
+  ]
+ },
+ "pl": {
+  "startkapital.liten": [
+   "Kapitał startowy",
+   "Gotówka prosto do kasy twojego sklepu."
+  ],
+  "startkapital.stor": [
+   "Duży kapitał startowy",
+   "Dużo gotówki prosto do kasy sklepu."
+  ],
+  "proffsverkstad": [
+   "Warsztat Pro",
+   "Wszystkie narzędzia i szybsze dostawy."
+  ],
+  "allastartar": [
+   "Wszystkie lata startowe",
+   "Zacznij w 1991, 1999, 2008 lub 2021."
+  ],
+  "supporter": [
+   "Supporter",
+   "Złoty szyld, złote ubranie i podziękowanie."
+  ],
+  "framtidspaket": [
+   "Pakiet Przyszłości",
+   "Start w 2027, Holoszyld i 3 prototypy."
+  ],
+  "robotpaket": [
+   "Pakiet Robotów",
+   "Robot od początku i tańsze roboty."
+  ],
+  "utmaningspaket": [
+   "Pakiet Wyzwań",
+   "Wszystkie 12 wyzwań i 20% więcej czasu."
+  ],
+  "legendpaket": [
+   "Pakiet Legend",
+   "Wszystkie trzy legendy i niższe pensje."
+  ],
+  "tidsmaskin": [
+   "Wehikuł Czasu",
+   "Podwójne doświadczenie w każdym roku."
+  ],
+  "startpaket": [
+   "Pakiet Powitalny",
+   "Gotówka na początku każdej nowej gry."
+  ]
+ },
+ "pt-BR": {
+  "startkapital.liten": [
+   "Capital inicial",
+   "Dinheiro direto no caixa da sua loja."
+  ],
+  "startkapital.stor": [
+   "Grande capital inicial",
+   "Muito dinheiro direto no caixa da loja."
+  ],
+  "proffsverkstad": [
+   "Oficina Pro",
+   "Todas as ferramentas e entregas rápidas."
+  ],
+  "allastartar": [
+   "Todos os anos iniciais",
+   "Comece em 1991, 1999, 2008 ou 2021."
+  ],
+  "supporter": [
+   "Supporter",
+   "Placa dourada, roupa dourada e obrigado."
+  ],
+  "framtidspaket": [
+   "Pacote Futuro",
+   "Comece em 2027, Holoplaca e 3 protótipos."
+  ],
+  "robotpaket": [
+   "Pacote Robô",
+   "Robô montador de início, robôs mais baratos."
+  ],
+  "utmaningspaket": [
+   "Pacote Desafios",
+   "Os doze desafios e 20% mais tempo."
+  ],
+  "legendpaket": [
+   "Pacote Lendas",
+   "As três lendas já e salários menores."
+  ],
+  "tidsmaskin": [
+   "Máquina do Tempo",
+   "Experiência em dobro em todo ano inicial."
+  ],
+  "startpaket": [
+   "Pacote Boas-vindas",
+   "Dinheiro no início de cada novo jogo."
+  ]
+ },
+ "tr": {
+  "startkapital.liten": [
+   "Başlangıç Sermayesi",
+   "Bilgisayar mağazanın kasasına nakit."
+  ],
+  "startkapital.stor": [
+   "Büyük Başlangıç Sermayesi",
+   "Mağazanın kasasına bir sürü nakit."
+  ],
+  "proffsverkstad": [
+   "Pro Atölye",
+   "Atölyedeki tüm aletler ve hızlı teslimat."
+  ],
+  "allastartar": [
+   "Tüm Başlangıç Yılları",
+   "1991, 1999, 2008 veya 2021'de başla."
+  ],
+  "supporter": [
+   "Destekçi",
+   "Altın tabela, altın kıyafet ve teşekkürler."
+  ],
+  "framtidspaket": [
+   "Gelecek Paketi",
+   "2027'de başla, Holo Tabela, üç prototip."
+  ],
+  "robotpaket": [
+   "Robot Paketi",
+   "İlk günden robot, daha ucuz robotlar."
+  ],
+  "utmaningspaket": [
+   "Meydan Okuma Paketi",
+   "On iki meydan okuma açık, %20 daha çok süre."
+  ],
+  "legendpaket": [
+   "Efsane Paketi",
+   "Üç efsane hemen, daha düşük maaşla."
+  ],
+  "tidsmaskin": [
+   "Zaman Makinesi",
+   "Her başlangıç yılında çift deneyim."
+  ],
+  "startpaket": [
+   "Hoş Geldin Paketi",
+   "Her yeni oyunun başında başlangıç parası."
+  ]
+ },
+ "vi": {
+  "startkapital.liten": [
+   "Vốn Khởi Đầu",
+   "Tiền mặt vào thẳng két cửa hàng bạn."
+  ],
+  "startkapital.stor": [
+   "Vốn Khởi Đầu Lớn",
+   "Rất nhiều tiền mặt vào thẳng két."
+  ],
+  "proffsverkstad": [
+   "Xưởng Pro",
+   "Mọi dụng cụ trong xưởng, giao hàng nhanh."
+  ],
+  "allastartar": [
+   "Mọi Năm Khởi Đầu",
+   "Bắt đầu năm 1991, 1999, 2008 hoặc 2021."
+  ],
+  "supporter": [
+   "Supporter",
+   "Biển hiệu vàng, đồ vàng và lời cảm ơn."
+  ],
+  "framtidspaket": [
+   "Gói Tương Lai",
+   "Bắt đầu 2027, Biển Holo, ba mẫu thử."
+  ],
+  "robotpaket": [
+   "Gói Robot",
+   "Có robot từ năm đầu, robot rẻ hơn."
+  ],
+  "utmaningspaket": [
+   "Gói Thử Thách",
+   "Mở 12 thử thách, thêm 20% thời gian."
+  ],
+  "legendpaket": [
+   "Gói Huyền Thoại",
+   "Cả ba huyền thoại ngay, lương thấp hơn."
+  ],
+  "tidsmaskin": [
+   "Cỗ Máy Thời Gian",
+   "Gấp đôi kinh nghiệm ở mọi năm khởi đầu."
+  ],
+  "startpaket": [
+   "Gói Chào Mừng",
+   "Tiền khởi đầu cho mỗi ván chơi mới."
+  ]
+ }
+}

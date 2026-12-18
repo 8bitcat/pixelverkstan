@@ -58,7 +58,7 @@ function lasTexter(fil) {
   const MD = fs.readFileSync(path.join(APP, fil), 'utf8').replace(/\r\n/g, '\n');   // git på Windows kan ge CRLF
   const block = (rubrik, maste = true) => { const m = MD.match(new RegExp(`\\*\\*${rubrik}\\*\\*[^\\n]*\\n\`\`\`\\n([\\s\\S]*?)\\n\`\`\``)); if (!m && maste) throw new Error(`hittar inte kodblocket efter **${rubrik}** i ${fil}`); return m ? m[1].trim() : null; };
   return {
-    namn: block('Name'), undertitel: block('Subtitle'),
+    namn: block('Name', false), undertitel: block('Subtitle'),
     promo: block('Promotional Text'), beskrivning: block('Description'), nyckelord: block('Keywords'), nytt: block("What's New", false),
     support: block('Support URL', false), marknad: block('Marketing URL', false), noter: block('Notes', false), copyright: block('Copyright', false),
     locale: (MD.match(/^Locale:\s*(\S+)/m) || [])[1], id: fil === 'appstore.md' ? 'sv' : fil.slice(9, -3),
@@ -71,7 +71,7 @@ for (const f of fs.readdirSync(APP).filter((f) => /^appstore-[a-z]{2}\.md$/.test
   if (!T.locale) throw new Error(`${f} saknar raden «Locale: xx»`);
   SPRAK[T.locale] = T;
 }
-for (const T of Object.values(SPRAK)) { T.support ||= SPRAK['en-US'].support; T.marknad ||= SPRAK['en-US'].marknad; }
+for (const T of Object.values(SPRAK)) { T.namn ||= SPRAK['en-US'].namn; T.support ||= SPRAK['en-US'].support; T.marknad ||= SPRAK['en-US'].marknad; }
 // skärmbilderna per App Store-språk: app/store/skarmbilder/<mapp>/
 // språk utan egen mapp får inga egna bilder – App Store visar då huvudspråkets
 const BILDSPRAK = { 'en-US': 'en', sv: 'sv' };

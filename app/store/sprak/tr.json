@@ -1,0 +1,43 @@
+{
+  "locale": "tr",
+  "iap": {
+    "startkapital.liten": ["Başlangıç Sermayesi", "Bilgisayar mağazanın kasasına nakit."],
+    "startkapital.stor": ["Büyük Başlangıç Sermayesi", "Mağazanın kasasına bir sürü nakit."],
+    "proffsverkstad": ["Pro Atölye", "Atölyedeki tüm aletler ve hızlı teslimat."],
+    "allastartar": ["Tüm Başlangıç Yılları", "1991, 1999, 2008 veya 2021'de başla."],
+    "supporter": ["Destekçi", "Altın tabela, altın kıyafet ve teşekkürler."],
+    "framtidspaket": ["Gelecek Paketi", "2027'de başla, Holo Tabela, üç prototip."],
+    "robotpaket": ["Robot Paketi", "İlk günden robot, daha ucuz robotlar."],
+    "utmaningspaket": ["Meydan Okuma Paketi", "On iki meydan okuma açık, %20 daha çok süre."],
+    "legendpaket": ["Efsane Paketi", "Üç efsane hemen, daha düşük maaşla."],
+    "tidsmaskin": ["Zaman Makinesi", "Her başlangıç yılında çift deneyim."],
+    "startpaket": ["Hoş Geldin Paketi", "Her yeni oyunun başında başlangıç parası."]
+  },
+  "gc": {
+    "cst.ach.forsta_kunden": ["İlk Müşteri", "Mağazadaki ilk müşterine yardım et."],
+    "cst.ach.kunder_100": ["Müdavimler", "Aynı mağazada 100 müşteriye yardım et."],
+    "cst.ach.kunder_1000": ["Şehir Burada Alışveriş Yapıyor", "Aynı mağazada 1.000 müşteriye yardım et."],
+    "cst.ach.ur_kallaren": ["Bodrumdan Çıkış", "Bodrumdan Sokak Katına taşın."],
+    "cst.ach.megastore": ["Megastore", "Mağazanı bir megastore'a dönüştür."],
+    "cst.ach.imperiet": ["İmparatorluk", "Mağazanı İmparatorluğa kadar büyüt."],
+    "cst.ach.artionde": ["Koca Bir Onyıl", "Bir onyılın tüm hedeflerini tamamla."],
+    "cst.ach.alla_artionden": ["Tüm Onyıllar", "80'lerden 2030'lara altı onyılın hepsini tamamla."],
+    "cst.ach.ar_2000": ["Milenyum Hatası", "Mağazayı 2000 yılına kadar açık tut."],
+    "cst.ach.framtiden": ["Geleceğe Adım", "2027'ye ve geleceğin parçalarına ulaş."],
+    "cst.ach.ar_2036": ["Zaman Makinesinin Sınırı", "Mağazayı 2036 yılına kadar açık tut."],
+    "cst.ach.robot": ["Robot Meslektaş", "İlk robotunu işe al."],
+    "cst.ach.samlingen": ["Geleceğin Koleksiyoncusu", "On iki prototipin hepsini topla."],
+    "cst.ach.legend": ["Efsanevi Mağaza", "Süre dolduğunda bir efsane ol."],
+    "cst.ach.miljonar": ["Milyoner", "Kasada bir milyon kron biriktir."],
+    "cst.ach.svit_7": ["Üst Üste Bir Hafta", "Mağazayı yedi gün üst üste aç."],
+    "cst.ach.utm_forsta": ["İlk Meydan Okuma", "İlk meydan okumanı tamamla."],
+    "cst.ach.utm_guld": ["Altın Madalya", "Bir meydan okumada üç yıldız al."],
+    "cst.ach.utm_alla": ["Usta", "On iki meydan okumanın hepsini tamamla."],
+    "cst.ach.utm_36": ["Tüm Yıldızlar", "Meydan okumalardaki 36 yıldızın hepsini al."],
+    "cst.ach.utm_legend": ["Kadroda Bir Efsane", "Efsanelerden birini işe al."],
+    "cst.lb.intjanat": ["En Çok Kazanan", " kr", " kr"],
+    "cst.lb.kunder": ["En Çok Müşteri", " müşteri", " müşteri"],
+    "cst.lb.artal": ["Zamanda En İleri", null, null],
+    "cst.lb.utmaning": ["Meydan Okuma Yıldızları", " yıldız", " yıldız"]
+  }
+}

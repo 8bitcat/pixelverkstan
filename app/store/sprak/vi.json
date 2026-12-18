@@ -1,0 +1,43 @@
+{
+  "locale": "vi",
+  "iap": {
+    "startkapital.liten": ["Vốn Khởi Đầu", "Tiền mặt vào thẳng két cửa hàng bạn."],
+    "startkapital.stor": ["Vốn Khởi Đầu Lớn", "Rất nhiều tiền mặt vào thẳng két."],
+    "proffsverkstad": ["Xưởng Pro", "Mọi dụng cụ trong xưởng, giao hàng nhanh."],
+    "allastartar": ["Mọi Năm Khởi Đầu", "Bắt đầu năm 1991, 1999, 2008 hoặc 2021."],
+    "supporter": ["Supporter", "Biển hiệu vàng, đồ vàng và lời cảm ơn."],
+    "framtidspaket": ["Gói Tương Lai", "Bắt đầu 2027, Biển Holo, ba mẫu thử."],
+    "robotpaket": ["Gói Robot", "Có robot từ năm đầu, robot rẻ hơn."],
+    "utmaningspaket": ["Gói Thử Thách", "Mở 12 thử thách, thêm 20% thời gian."],
+    "legendpaket": ["Gói Huyền Thoại", "Cả ba huyền thoại ngay, lương thấp hơn."],
+    "tidsmaskin": ["Cỗ Máy Thời Gian", "Gấp đôi kinh nghiệm ở mọi năm khởi đầu."],
+    "startpaket": ["Gói Chào Mừng", "Tiền khởi đầu cho mỗi ván chơi mới."]
+  },
+  "gc": {
+    "cst.ach.forsta_kunden": ["Vị Khách Đầu Tiên", "Phục vụ vị khách đầu tiên trong cửa hàng."],
+    "cst.ach.kunder_100": ["Khách Quen", "Phục vụ 100 khách trong cùng một cửa hàng."],
+    "cst.ach.kunder_1000": ["Cả Thành Phố Mua Sắm Ở Đây", "Phục vụ 1.000 khách trong một cửa hàng."],
+    "cst.ach.ur_kallaren": ["Ra Khỏi Căn Hầm", "Chuyển từ căn hầm lên Tầng Trệt."],
+    "cst.ach.megastore": ["Megastore", "Nâng cửa hàng lên thành megastore."],
+    "cst.ach.imperiet": ["Đế Chế", "Phát triển cửa hàng đến tận Đế Chế."],
+    "cst.ach.artionde": ["Trọn Một Thập Niên", "Hoàn thành mọi mục tiêu của một thập niên."],
+    "cst.ach.alla_artionden": ["Mọi Thập Niên", "Hoàn thành cả sáu thập niên từ thập niên 80 đến 2030."],
+    "cst.ach.ar_2000": ["Bọ Thiên Niên Kỷ", "Giữ cửa hàng mở cửa đến năm 2000."],
+    "cst.ach.framtiden": ["Bước Vào Tương Lai", "Đến năm 2027 và các linh kiện tương lai."],
+    "cst.ach.ar_2036": ["Giới Hạn Cỗ Máy Thời Gian", "Giữ cửa hàng mở cửa đến năm 2036."],
+    "cst.ach.robot": ["Đồng Nghiệp Robot", "Thuê robot đầu tiên của bạn."],
+    "cst.ach.samlingen": ["Nhà Sưu Tầm Tương Lai", "Sưu tầm đủ mười hai mẫu thử."],
+    "cst.ach.legend": ["Cửa Hàng Huyền Thoại", "Trở thành huyền thoại khi hết thời gian."],
+    "cst.ach.miljonar": ["Triệu Phú", "Có một triệu curon trong két."],
+    "cst.ach.svit_7": ["Một Tuần Liên Tiếp", "Mở cửa hàng bảy ngày liên tiếp."],
+    "cst.ach.utm_forsta": ["Thử Thách Đầu Tiên", "Vượt qua thử thách đầu tiên của bạn."],
+    "cst.ach.utm_guld": ["Huy Chương Vàng", "Đạt ba sao ở một thử thách."],
+    "cst.ach.utm_alla": ["Bậc Thầy", "Vượt qua cả mười hai thử thách."],
+    "cst.ach.utm_36": ["Mọi Ngôi Sao", "Thu đủ 36 sao trong các Thử thách."],
+    "cst.ach.utm_legend": ["Huyền Thoại Trong Tiệm", "Thuê một trong các huyền thoại."],
+    "cst.lb.intjanat": ["Kiếm Nhiều Nhất", " kr", " kr"],
+    "cst.lb.kunder": ["Nhiều Khách Nhất", " khách", " khách"],
+    "cst.lb.artal": ["Đi Xa Nhất Trong Thời Gian", null, null],
+    "cst.lb.utmaning": ["Sao Thử Thách", " sao", " sao"]
+  }
+}

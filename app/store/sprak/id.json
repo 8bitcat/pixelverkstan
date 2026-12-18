@@ -1,0 +1,43 @@
+{
+  "locale": "id",
+  "iap": {
+    "startkapital.liten": ["Modal Awal", "Uang tunai langsung ke kas tokomu."],
+    "startkapital.stor": ["Modal Awal Besar", "Banyak uang tunai langsung ke kas tokomu."],
+    "proffsverkstad": ["Bengkel Pro", "Semua alat bengkel dan pengiriman cepat."],
+    "allastartar": ["Semua Tahun Mulai", "Mulai di 1991, 1999, 2008 atau 2021."],
+    "supporter": ["Supporter", "Papan toko emas, baju emas, dan terima kasih."],
+    "framtidspaket": ["Paket Masa Depan", "Mulai 2027, Papan Holo, tiga prototipe."],
+    "robotpaket": ["Paket Robot", "Robot sejak hari pertama, robot lebih murah."],
+    "utmaningspaket": ["Paket Tantangan", "12 tantangan terbuka, waktu 20% lebih lama."],
+    "legendpaket": ["Paket Legenda", "Tiga legenda langsung, gaji lebih rendah."],
+    "tidsmaskin": ["Mesin Waktu", "Pengalaman ganda di setiap tahun mulai."],
+    "startpaket": ["Paket Selamat Datang", "Uang awal di setiap awal game baru."]
+  },
+  "gc": {
+    "cst.ach.forsta_kunden": ["Pelanggan Pertama", "Layani pelanggan pertamamu di toko."],
+    "cst.ach.kunder_100": ["Pelanggan Tetap", "Layani 100 pelanggan di satu toko."],
+    "cst.ach.kunder_1000": ["Seluruh Kota Belanja Di Sini", "Layani 1.000 pelanggan di satu toko."],
+    "cst.ach.ur_kallaren": ["Keluar dari Basemen", "Pindah dari basemen ke Lantai Dasar."],
+    "cst.ach.megastore": ["Megastore", "Kembangkan tokomu menjadi megastore."],
+    "cst.ach.imperiet": ["Kekaisaran", "Kembangkan tokomu hingga jadi Kekaisaran."],
+    "cst.ach.artionde": ["Satu Dekade Penuh", "Selesaikan semua misi satu dekade."],
+    "cst.ach.alla_artionden": ["Semua Dekade", "Selesaikan keenam dekade dari 80-an hingga 2030-an."],
+    "cst.ach.ar_2000": ["Bug Milenium", "Pertahankan tokomu buka hingga tahun 2000."],
+    "cst.ach.framtiden": ["Menuju Masa Depan", "Capai 2027 dan komponen masa depan."],
+    "cst.ach.ar_2036": ["Batas Mesin Waktu", "Pertahankan tokomu buka hingga 2036."],
+    "cst.ach.robot": ["Rekan Kerja Robot", "Rekrut robot pertamamu."],
+    "cst.ach.samlingen": ["Kolektor Masa Depan", "Kumpulkan kedua belas prototipe."],
+    "cst.ach.legend": ["Toko Legendaris", "Jadilah legenda saat waktu habis."],
+    "cst.ach.miljonar": ["Sang Jutawan", "Miliki satu juta kronor di kas."],
+    "cst.ach.svit_7": ["Seminggu Berturut-turut", "Buka toko tujuh hari berturut-turut."],
+    "cst.ach.utm_forsta": ["Tantangan Pertama", "Selesaikan tantangan pertamamu."],
+    "cst.ach.utm_guld": ["Medali Emas", "Raih tiga bintang di satu tantangan."],
+    "cst.ach.utm_alla": ["Sang Juara", "Selesaikan semua dua belas tantangan."],
+    "cst.ach.utm_36": ["Semua Bintang", "Raih semua 36 bintang di Tantangan."],
+    "cst.ach.utm_legend": ["Legenda di Tokomu", "Rekrut salah satu legenda."],
+    "cst.lb.intjanat": ["Penghasilan Terbanyak", " kr", " kr"],
+    "cst.lb.kunder": ["Pelanggan Terbanyak", " pelanggan", " pelanggan"],
+    "cst.lb.artal": ["Terjauh dalam Waktu", null, null],
+    "cst.lb.utmaning": ["Bintang Tantangan", " bintang", " bintang"]
+  }
+}
