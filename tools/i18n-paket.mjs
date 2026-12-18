@@ -8,6 +8,8 @@
 //   node tools/i18n-paket.mjs in <språk>
 //       läser tools/i18n/ut/<språk>/*.json ({ "svensk nyckel": "översättning" }), kontrollerar varje rad och skriver in de
 //       godkända i js/i18n/<språk>/<grupp>.js. Rader med fel skrivs ut och lämnas utanför.
+//   node tools/i18n-paket.mjs prova <språk> <paket>
+//       kontrollerar tools/i18n/ut/<språk>/<paket>.json mot paketet utan att skriva något: fel rader och nycklar som saknas.
 //   node tools/i18n-paket.mjs kolla <språk>
 //       kontrollerar hela ordboken för språket och visar hur mycket som återstår. Slutkod 1 vid fel.
 //
@@ -22,8 +24,8 @@ const [lage, lang] = process.argv.slice(2);
 const mi = process.argv.indexOf('--max');
 const MAX = mi > 0 ? +process.argv[mi + 1] : 24000;
 const NYA = ['es', 'de', 'fr', 'it', 'pt', 'pl', 'nl', 'nb', 'da', 'tr', 'id', 'vi', 'ja'];
-if (!['ut', 'in', 'kolla'].includes(lage) || !NYA.includes(lang)) {
-  console.log('node tools/i18n-paket.mjs ut|in|kolla <språk>   språk: ' + NYA.join(' '));
+if (!['ut', 'in', 'kolla', 'prova'].includes(lage) || !NYA.includes(lang)) {
+  console.log('node tools/i18n-paket.mjs ut|in|kolla|prova <språk>   språk: ' + NYA.join(' '));
   process.exit(2);
 }
 const I18N = path.join(ROOT, 'tools', 'i18n');
@@ -44,7 +46,7 @@ const lasOrdbok = async (g) => {
   const p = path.join(ROOT, 'js/i18n', lang, `${g}.js`);
   return fs.existsSync(p) ? (await import(pathToFileURL(p).href + '?' + Date.now())).default || {} : {};
 };
-const egna = Object.assign({}, ...(await Promise.all(['karna', 'butik', 'delar', 'framtid-delar', 'framtid-innehall', 'framtid-mal'].map(lasOrdbok))));
+const egna = Object.assign({}, ...(await Promise.all(['karna', 'butik', 'delar', 'framtid-delar', 'framtid-innehall', 'framtid-mal', 'utmaning'].map(lasOrdbok))));
 
 // ---------- kontrollen av en rad
 const MARKEN = /PlayStation|Xbox|Nintendo|Game ?Boy|GameCube|Sega |Dreamcast|Google Play|Fortnite|Victory Royale|Minecraft|Roblox|Pok[eé]mon|Steam Deck|Switch OLED|Grinch|Disney|Marvel|Mario|Zelda|Sonic the/;
@@ -91,6 +93,22 @@ if (lage === 'ut') {
   for (const [namn, l] of ut) console.log(`${namn}: ${l.length} texter, ${l.reduce((s, k) => s + k.length, 0)} tecken svenska`);
   console.log(`${lang}: ${saknas.length} av ${behovs.length} saknas, ${ut.length} paket i tools/i18n/del/${lang}/`);
   process.exit(0);
+}
+
+if (lage === 'prova') {
+  const paket = process.argv[4];
+  const del = JSON.parse(fs.readFileSync(path.join(I18N, 'del', lang, paket + '.json'), 'utf8'));
+  let d;
+  try { d = JSON.parse(fs.readFileSync(path.join(I18N, 'ut', lang, paket + '.json'), 'utf8')); } catch (e) { console.log(`FEL  inte giltig JSON eller saknas: ${e.message}`); process.exit(1); }
+  let nFel = 0, nSaknas = 0;
+  for (const { k } of del) {
+    if (!(k in d)) { nSaknas++; if (nSaknas <= 30) console.log(`SAKNAS  ${JSON.stringify(k).slice(0, 90)}`); continue; }
+    const e = fel(k, d[k]);
+    if (e) { nFel++; if (nFel <= 60) console.log(`FEL  ${JSON.stringify(k).slice(0, 90)} – ${e}`); }
+  }
+  const okand = Object.keys(d).filter((k) => !del.some((x) => x.k === k)).length;
+  console.log(`${lang}/${paket}: ${del.length - nSaknas - nFel} av ${del.length} godkända, ${nFel} fel, ${nSaknas} saknas, ${okand} okända nycklar`);
+  process.exit(nFel || nSaknas ? 1 : 0);
 }
 
 if (lage === 'in') {
