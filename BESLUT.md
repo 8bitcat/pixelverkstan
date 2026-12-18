@@ -163,3 +163,11 @@
   - PPO-testet «Framtiden och bygget först» är inskickat och väntar på Apple. Variant B har redan bygget i närbild som första bild.
   - Rekommenderat val: **huvudikonen byts inte utan testdata.** En ny ikon, «Bygget i närbild» (öppen datorlåda med fläktar, minne och grafikkort, ritad i kod), ligger på 1.2-grenen (6c525b3). Den ska med som alternativ ikon i 1.2-bygget och testas mot den nuvarande i ett PPO-test. En ikon kräver en ny binär, så den kan inte testas förrän 1.2 är ute.
   - Apple Search Ads startas inte, eftersom det är en ny kostnad som kräver Carls ja.
+- 2026-12-18 23:55 · **1.2 inskickad** (s1, Carl «starta nu istället»). Version 1.2, bygge 6, inskicket 62c21328, AFTER_APPROVAL. Grenen `app-1.2-med-113` (c091be7, pushad). Rekommenderade val:
+  - Spelet finns på 15 språk: es, de, fr, it, pt, pl, nl, nb, da, tr, id, vi och ja översattes av agenter. Alla har 3 672 av 3 672 rader och 0 fel, och sprak-prov är grönt.
+  - Två rättningar efter att jag tittat på skärmbilderna: på tyska blir «Großhandel» till «Händler» på knapparna (ß klipptes), och på japanska är golvskylten «SPOT».
+  - App Store-texterna finns på 16 språk (es-MX följer es). De 11 köpen och Game Center (21 prestationer med bilder, 5 topplistor) finns på alla språken. Skärmbilderna finns bara på sv och en-US, och de andra språken visar huvudspråkets.
+  - Topplistan **Dagens bygge** (cst.lb.dagens) är skapad: tid i hundradelar, lägst vinner, ny lista varje dygn från 19 dec kl. 01 svensk tid. Apple vill ha längden som PT24H, inte P1D.
+  - Den alternativa ikonen «Bygget i närbild» (AppIconBygget) finns i bygget och ska användas i ett PPO-ikontest efter godkännandet.
+  - De framhävda köpen är påslagna igen (`asc-ppo.mjs kop`), eftersom 1.2 hanterar PurchaseIntent. Utmaningspaketet och Legendpaketet följer med i samma inskick. Inga priser är ändrade.
+  - Kontroller: likhetskoll 0 % mot Burger och 2 % mot Cafe; inskickskoll 0 fel och 1 varning (iPad, och iPad 13"-bilderna finns); Kina är avstängt; inga Apple Ads; Carl är INSTALLED i TestFlight.
