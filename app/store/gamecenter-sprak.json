@@ -103,6 +103,9 @@
    "Udfordringsstjerner",
    " stjerner",
    " stjerne"
+  ],
+  "cst.lb.dagens": [
+   "Dagens build"
   ]
  },
  "de-DE": {
@@ -209,6 +212,9 @@
    "Challenge-Sterne",
    " Sterne",
    " Stern"
+  ],
+  "cst.lb.dagens": [
+   "Tagesbau"
   ]
  },
  "es-ES": {
@@ -315,6 +321,9 @@
    "Estrellas de desafío",
    " estrellas",
    " estrella"
+  ],
+  "cst.lb.dagens": [
+   "Armado diario"
   ]
  },
  "fr-FR": {
@@ -421,6 +430,9 @@
    "Étoiles des défis",
    " étoiles",
    " étoile"
+  ],
+  "cst.lb.dagens": [
+   "Assemblage du jour"
   ]
  },
  "id": {
@@ -527,6 +539,9 @@
    "Bintang Tantangan",
    " bintang",
    " bintang"
+  ],
+  "cst.lb.dagens": [
+   "Rakitan Harian"
   ]
  },
  "it": {
@@ -633,6 +648,9 @@
    "Stelle delle sfide",
    " stelle",
    " stella"
+  ],
+  "cst.lb.dagens": [
+   "Build del giorno"
   ]
  },
  "ja": {
@@ -739,6 +757,9 @@
    "チャレンジの星",
    "個",
    "個"
+  ],
+  "cst.lb.dagens": [
+   "デイリービルド"
   ]
  },
  "es-MX": {
@@ -845,6 +866,9 @@
    "Estrellas de desafío",
    " estrellas",
    " estrella"
+  ],
+  "cst.lb.dagens": [
+   "Armado diario"
   ]
  },
  "no": {
@@ -951,6 +975,9 @@
    "Utfordringsstjerner",
    " stjerner",
    " stjerne"
+  ],
+  "cst.lb.dagens": [
+   "Dagens bygg"
   ]
  },
  "nl-NL": {
@@ -1057,6 +1084,9 @@
    "Uitdagingssterren",
    " sterren",
    " ster"
+  ],
+  "cst.lb.dagens": [
+   "Dagelijkse build"
   ]
  },
  "pl": {
@@ -1163,6 +1193,9 @@
    "Gwiazdki wyzwań",
    " gwiazdek",
    " gwiazdka"
+  ],
+  "cst.lb.dagens": [
+   "Codzienny montaż"
   ]
  },
  "pt-BR": {
@@ -1269,6 +1302,9 @@
    "Estrelas dos Desafios",
    " estrelas",
    " estrela"
+  ],
+  "cst.lb.dagens": [
+   "Montagem do Dia"
   ]
  },
  "tr": {
@@ -1375,6 +1411,9 @@
    "Meydan Okuma Yıldızları",
    " yıldız",
    " yıldız"
+  ],
+  "cst.lb.dagens": [
+   "Günün Kurulumu"
   ]
  },
  "vi": {
@@ -1481,6 +1520,9 @@
    "Sao Thử Thách",
    " sao",
    " sao"
+  ],
+  "cst.lb.dagens": [
+   "Lắp ráp hằng ngày"
   ]
  }
 }
