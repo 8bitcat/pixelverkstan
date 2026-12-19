@@ -208,3 +208,35 @@ if (cmd === 'starta') {
     console.log(`✓ inskickat ${s.id}: ${r.data.attributes.state}`);
   }
 }
+
+// ---------- ikontestet (överlämningen 19 dec steg 4): AppIconBygget (alternativa ikonen i bygge 6, ios-linux/paketera.sh) mot
+// den nuvarande ikonen. Bara ikonen skiljer, skärmbilderna är originalets. Huvudikonen byts inte utan testdata.
+//   node app/tools/asc-ppo.mjs ikon        skapar testet och varianten (kan köras om). Apple kör ett test i taget och
+//                                          vägrar redan att SKAPA ett nytt medan ett annat pågår (409 «another experiment
+//                                          is running», 19 dec), så kör det först när skärmbildstestet är COMPLETED/STOPPED
+//   node app/tools/asc-ppo.mjs ikonstart   skickar ikontestet till App Review (startar när Apple godkänt)
+const IKONTEST = 'Ikon: Bygget mot nuvarande';
+if (cmd === 'ikon') {
+  let t = (await testen()).find((x) => x.attributes.name === IKONTEST);
+  if (!t) {
+    t = (await call('POST', '/v2/appStoreVersionExperiments', { data: { type: 'appStoreVersionExperiments', attributes: { name: IKONTEST, platform: 'IOS', trafficProportion: 50 }, relationships: { app: rel('apps', APP) } } })).data;
+    console.log(`+ test ${t.id}`);
+  } else console.log(`✓ test finns ${t.id} (${t.attributes.state})`);
+  const b = (await behandlingar(t.id)).find((x) => x.attributes.name === 'Bygget');
+  if (b) console.log(`✓ variant Bygget ${b.id} ikon=${b.attributes.appIconName}`);
+  else {
+    const n = (await call('POST', '/v1/appStoreVersionExperimentTreatments', { data: { type: 'appStoreVersionExperimentTreatments', attributes: { name: 'Bygget', appIconName: 'AppIconBygget' }, relationships: { appStoreVersionExperimentV2: rel('appStoreVersionExperiments', t.id) } } })).data;
+    console.log(`+ variant Bygget ${n.id} ikon=${n.attributes.appIconName}`);
+  }
+}
+if (cmd === 'ikonstart') {
+  const alla2 = await testen();
+  const igang = alla2.filter((x) => x.attributes.name !== IKONTEST && ['APPROVED', 'WAITING_FOR_REVIEW', 'IN_REVIEW', 'ACCEPTED'].includes(x.attributes.state));
+  if (igang.length) { console.log(`VANTAR: ett annat test pågår (${igang.map((x) => `${x.attributes.name} ${x.attributes.state}`).join(', ')})`); process.exit(0); }
+  const t = alla2.find((x) => x.attributes.name === IKONTEST);
+  if (!t) throw new Error('inget ikontest – kör ikon först');
+  const s = (await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: rel('apps', APP) } } })).data;
+  await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', s.id), appStoreVersionExperimentV2: rel('appStoreVersionExperiments', t.id) } } });
+  const r = await call('PATCH', `/v1/reviewSubmissions/${s.id}`, { data: { type: 'reviewSubmissions', id: s.id, attributes: { submitted: true } } });
+  console.log(`✓ ikontestet inskickat ${s.id}: ${r.data.attributes.state}`);
+}
