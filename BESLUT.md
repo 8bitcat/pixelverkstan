@@ -108,3 +108,66 @@
     - p4 visas utan nedräkning och «72 timmar», eftersom priset är detsamma som i Extra. En tidsgräns utan rabatt vore missvisande.
     - a8 blev en zoom i steg från dörren och ingen gångsekvens, eftersom bygget öppnas direkt (testerna och tryck mitt i övergången fungerar).
   - Bevis på 1.1.3: app-test, e2e, i18n-test, ljud-test 46 OK, kop-test, framtid 48 OK och karriar 95 OK. Egna prov av köordningen, konfettin i rutan, delarnas och myntens flykt, uppräkningen 40 000 → 45 000, övergången och erbjudandena gjordes på svenska och engelska vid 844×390 med notch.
+- 2026-12-17 17:10 · **s1 och s2** ur apprapporten:
+  - s1: 1.1.1 är ute och PPO-testet startat. 1.2 väntar på översättningarna, som kan köras först när kontots veckogräns släpper 18 dec kl. 22. Förberett: grenen `app-1.2-med-113` (= `app` + 1.1.3, testad och pushad), som 1.2 byggs från (HANDOVER.md).
+  - s2 **Dagens bygge** är byggt på `app-1.2-med-113` och följer med 1.2, eftersom topplistan kräver en ny version hos Apple. Rekommenderade val:
+    - Kortet ligger överst i Utmaningar, så att startskärmen inte blir trängre.
+    - Datumet väljer ett av karriärens startår, aldrig samma två dagar i rad.
+    - Beställningen byggs i ett neutralt spel, så att alla får samma dator. Bevisat med två webbläsare, en på svenska och en på engelska.
+    - Delarna ligger klara, och inga kunder kommer under tiden.
+    - Topplistan `cst.lb.dagens` tar bara tider utan hjälp, och lägst tid vinner.
+    - Dela skickar år, stjärnor, tid och misstag, men inga delar (inget facit).
+    - Topplistan skapas av 1.2-sessionen i `asc-gamecenter.mjs`, som har ocommittade ändringar från en annan session.
+- 2026-12-17 18:40 · **1.1.4 «Månadens händelse»** (s3) släppt över nätet. Detaljer:
+  - Släppet: fbd311b på main och app-1.1.x, tagg v1.1.4, sha256 78437b6c… stämmer, Pages 1.1.4.
+  - Händelserna följer kalendern i verkligheten och gäller alla butiker, oavsett spelår:
+    - LAN-partyt 27 dec–6 jan: grafikkortsbyggen ×2,2, +300 kr per bygge, 15 % fler kunder, och varannan passande kund säger något om LAN:et.
+    - Y2K-paniken 25 jan–7 feb: 45 % trasiga datorer och felsökning ×1,5.
+  - En ruta visas första gången, men inte mitt i guiden. Chippet och rutan Händelser visar händelsen. Mätpunkt: `manadens_<id>`.
+  - App Store-händelsen `lan`:
+    - SPECIAL_EVENT, syns från 20 dec och pågår 27 dec–6 jan, med kort och detaljsida på sv och en-US (`event-snap-lan.mjs`);
+    - inskickad till App Review (eb8a268f), läget WAITING_FOR_REVIEW.
+  - Rekommenderade val: två händelser i stället för en, så att januari också har en. Y2K-händelsen får en egen In-App Event först efter LAN-partyt, eftersom Apple tar högst 31 dagar per händelse och den ska skickas in i god tid före 25 jan.
+  - Bevis: app-test, e2e, i18n-test, ljud-test 46 OK, kop-test, framtid 48 OK och karriar 95 OK. Eget prov med låtsat datum gav ×2,2 för grafikkort, bonus 300 och 63 specialkunder av 200 beställningar.
+  - 1.1.4 är också sammanslagen in i `app-1.2-med-113` (app-test, utmaning 33, i18n och framtid 48 gröna).
+- 2026-12-17 19:45 · **1.1.5 «Samlaralbumet»** (s4) släppt över nätet. Detaljer:
+  - Släppet: 90e96b4 på main och app-1.1.x, tagg v1.1.5, sha256 e41b7ed2… stämmer, Pages 1.1.5.
+  - Varje del man bygger in första gången blir ett kort. En sida rymmer 8 kort av en sort från ett årtionde (80-talet till 2030-talet, 484 kort). En full sida ger 15 000 kr och ett helt årtionde 75 000 kr, skalat med butikens storlek. Fliken Album i Karriären visar sidorna per årtionde.
+  - Rekommenderade val: albumet följer bara nya byggen (inte service, reparationer eller produkter). Fliken och rutorna har en egen pixelikon (📔 → `album`), eftersom 🃏 redan är kontrollerkortet i bygget.
+  - Bevis: app-test, e2e, i18n-test, ljud-test 46 OK, kop-test, framtid 48 OK, karriar 95 OK och eget prov (11 kort, full sida +15 000 kr, rutan visas, byte av årtionde, inga sidfel).
+  - Sammanslagen in i `app-1.2-med-113` (c8b92f2; e2e, utmaning 33, i18n och karriar 95 gröna).
+- 2026-12-17 21:10 · **1.1.6 «Felsökningsdisken»** (s5) släppt över nätet. Detaljer:
+  - Släppet: 01b1fbb på main och app-1.1.x, tagg v1.1.6, sha256 d79713ed… stämmer, Pages 1.1.6.
+  - Nya reparationer där en del är sönder: minnet (2 ★, långa pip om och om igen), grafikkortet (3 ★, ett långt och tre korta), hårddisken (3 ★, klickar + diskfel på skärmen) och nätagget (4 ★, helt dött, inte ens fläkten). Pipkoderna spelas med POST-pipet (långsamt = långt pip).
+  - Man tar ur den trasiga delen (den slängs), lådan visar bara delar ur lagret som passar platsen, och kunden betalar butikspriset för den nya ovanpå lagningsavgiften. Checklistan visar «Ny: … ur lagret».
+  - Rekommenderade val: felet kommer bara in när det finns en passande del i lagret (annars går det inte att laga), och svårigheten följer Verkstadsbrevets Felsökning-nivå som de andra felen. Saknas delen ändå när man öppnar datorn säger lådan «Köp en hos Grossisten».
+  - Bevis: nytt test `tools/felsok.mjs` (alla fyra delarna: symptom, pipkod, slängd del, ny del ur lagret, fungerar, kunden betalar delen), `tools/repair.mjs` 162/0, laga, app-test, e2e, i18n-test, ljud-test 46 OK, kop-test, framtid 48 OK, karriar 95 OK.
+  - Sammanslagen in i `app-1.2-med-113` (d462e3d; utmaning 33, i18n och e2e gröna). De nya texterna i 1.1.5 och 1.1.6 finns på svenska och engelska; 1.2-sessionen behöver översätta dem till de övriga språken.
+- 2026-12-17 22:40 · **1.1.7 «Kompisbeställningar»** (s6) släppt över nätet, och servern är driftsatt. Detaljer:
+  - Släppet: e90d537 på main och app-1.1.x, tagg v1.1.7, sha256 074ce57a… stämmer, Pages 1.1.7. Servern: Cloudflare-version 9c566633, `/ordrar` svarar på pixelverkstan.8bitcat.io (provat med en tillfällig identitet som sedan glömdes).
+  - Kunddialogen har knappen «👥 Skicka till en kompis» för vanliga byggkunder, i appen och bara om man har kompisar. Kunden går glad (räknas inte som förlorad). Kompisen får kunden i kön inom en halv minut, med mallen byggd för sitt eget år, bygger och får betalt av kunden. Den som skickade får halva monteringsavgiften i sin egen butik (×0,8 vid två stjärnor, ×0,6 vid en) när datorn är byggd, med push åt båda hållen.
+  - Rekommenderade val: högst fem kunder ute och fem i en kompis inkorg; en kund som inte är klar på tre dygn räknas som utgången (den som skickade får veta det, inga pengar); en tagen kund som försvann när appen stängdes kommer tillbaka nästa gång. Ingen ny kostnad (Cloudflares gratisnivå).
+  - Servern tog samtidigt in 1.2-grenens nyhetslista (1.1 och 1.2). 1.2-nyheten väntar tills App Store visar 1.2, så servern är nu lika på main och `app-1.2-med-113`.
+  - Fel på vägen: index.js skickade inte `/order-*` vidare (servern svarade «adress»). Rättat i 507b495, och `tools/kompisorder-test.mjs` kontrollerar nu att alla vägar finns i index.js.
+  - Bevis: `tools/kompisorder-test.mjs` (servern, 16 OK), `tools/kompisorder.mjs` (två spelare i appen mot servern i minnet: knappen, valet, kunden hos kompisen, betalt åt båda), app-test, e2e, i18n-test, ljud-test 46 OK, kop-test, framtid 48 OK, karriar 95 OK, laga, relay-test 70 OK, nyhet-test 8 OK.
+  - Sammanslagen in i `app-1.2-med-113` (8b88ebf; kompisorder, utmaning 33, i18n och e2e gröna).
+- 2026-12-17 14:52 · **1.1.8 «Tidsmaskinen»** (p6) släppt över nätet, och köpet är inskickat till Apple för sig. Detaljer:
+  - Släppet: 0503259 på main och app-1.1.x, tagg v1.1.8, sha256 b4fc159d… stämmer, Pages 1.1.8.
+  - Köpet: nytt engångsköp Tidsmaskinen (`…computerstoretycoon.tidsmaskin`, id 6848671217), 39 kr som de andra paketen, sv + en, 174 länder utan Kina, granskningsbild `app/iap/tidsmaskin.jpg`. Skickat med `asc-iap.mjs skicka tidsmaskin` (nytt kommando, `inAppPurchaseSubmissions`) → WAITING_FOR_REVIEW. Ingen ny binär behövs: appen hämtar köpen ur listan i `js/core/kop.js`.
+  - Det köpet ger: dubbelt så mycket erfarenhet för allt man bygger, lagar och säljer, i alla startår (`game.xpMul`, `game.js xpOf`). Timglaset ritat som pixelikon (⏳).
+  - Rekommenderade val: köpet syns i Extra först när Apple har ett pris för det, så att ingen ser en knapp som inte går att trycka på medan det granskas. Priset 39 kr (samma som Framtids- och Robotpaketet), inget befintligt pris ändrat.
+  - Bevis: kop-test med två nya avsnitt (dold utan pris; pris, pixelikon och xpMul 2 efter köpet), kop-bilder ALLT GRÖNT, app-test, e2e, i18n-test, karriar 95 OK, framtid 48 OK.
+  - Sammanslagen in i `app-1.2-med-113` (890b30f; kop-test, kop-bilder med 11 köp, i18n, e2e och utmaning 33 gröna). 1.2-sessionen behöver översätta texterna från 1.1.5–1.1.8 till de övriga språken, även Tidsmaskinens namn och beskrivning i `app/iap/sprak.json`.
+- 2026-12-17 15:20 · **App Store-sidan** (p3). Detaljer:
+  - Kampanjtexten är bytt på sv och en-US. Den går att byta utan granskning och pekar nu på decembers nyheter (kompisbeställningar, felsökningsdisken, samlaralbumet, månadens händelse). Nytt kommando: `asc-app.mjs promo`.
+  - PPO-testet «Framtiden och bygget först» är inskickat och väntar på Apple. Variant B har redan bygget i närbild som första bild.
+  - Rekommenderat val: **huvudikonen byts inte utan testdata.** En ny ikon, «Bygget i närbild» (öppen datorlåda med fläktar, minne och grafikkort, ritad i kod), ligger på 1.2-grenen (6c525b3). Den ska med som alternativ ikon i 1.2-bygget och testas mot den nuvarande i ett PPO-test. En ikon kräver en ny binär, så den kan inte testas förrän 1.2 är ute.
+  - Apple Search Ads startas inte, eftersom det är en ny kostnad som kräver Carls ja.
+- 2026-12-18 23:55 · **1.2 inskickad** (s1, Carl «starta nu istället»). Version 1.2, bygge 6, inskicket 62c21328, AFTER_APPROVAL. Grenen `app-1.2-med-113` (c091be7, pushad). Rekommenderade val:
+  - Spelet finns på 15 språk: es, de, fr, it, pt, pl, nl, nb, da, tr, id, vi och ja översattes av agenter. Alla har 3 672 av 3 672 rader och 0 fel, och sprak-prov är grönt.
+  - Två rättningar efter att jag tittat på skärmbilderna: på tyska blir «Großhandel» till «Händler» på knapparna (ß klipptes), och på japanska är golvskylten «SPOT».
+  - App Store-texterna finns på 16 språk (es-MX följer es). De 11 köpen och Game Center (21 prestationer med bilder, 5 topplistor) finns på alla språken. Skärmbilderna finns bara på sv och en-US, och de andra språken visar huvudspråkets.
+  - Topplistan **Dagens bygge** (cst.lb.dagens) är skapad: tid i hundradelar, lägst vinner, ny lista varje dygn från 19 dec kl. 01 svensk tid. Apple vill ha längden som PT24H, inte P1D.
+  - Den alternativa ikonen «Bygget i närbild» (AppIconBygget) finns i bygget och ska användas i ett PPO-ikontest efter godkännandet.
+  - De framhävda köpen är påslagna igen (`asc-ppo.mjs kop`), eftersom 1.2 hanterar PurchaseIntent. Utmaningspaketet och Legendpaketet följer med i samma inskick. Inga priser är ändrade.
+  - Kontroller: likhetskoll 0 % mot Burger och 2 % mot Cafe; inskickskoll 0 fel och 1 varning (iPad, och iPad 13"-bilderna finns); Kina är avstängt; inga Apple Ads; Carl är INSTALLED i TestFlight.
