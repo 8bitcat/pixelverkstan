@@ -55,6 +55,17 @@ export const EVENTS = {
       en: ['The LAN Party', 'Gaming PCs for the holiday LAN party', 'Customers are off to a LAN over the holidays. Build gaming PCs and earn 300 kr extra per build.'],
     },
   },
+  // 1.2 = UTMANINGARNA (docs/UTMANINGAR.md, överlämningen 19 dec steg 3): tolv utmaningar på tid, medaljer och legender.
+  // Länken öppnar listan (computerstoretycoon://utmaningar, js/core/djuplank.js). Bilderna: node app/tools/event-snap-utm.mjs
+  // → app/store/event/utmaningar/<locale>/. Syns så snart Apple godkänt, pågår 20 dec–19 jan (30 dagar).
+  utmaningar: {
+    ref: 'Utmaningarna 1.2', lank: 'computerstoretycoon://utmaningar', badge: 'CHALLENGE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
+    publish: '2026-12-19T12:00:00Z', start: '2026-12-20T08:00:00Z', slut: '2027-01-19T08:00:00Z',
+    text: {
+      sv: ['Utmaningarna', 'Tolv utmaningar på tid, från 1983 till 2027', 'Nå målen innan tiden tar slut. Ju snabbare, desto fler stjärnor. Klara alla tolv och vinn Mästarpokalen.'],
+      en: ['The Challenges', 'Twelve timed challenges from 1983 to 2027', 'Reach the goals before time runs out. The faster you are, the more stars. Beat all twelve to win the Master Trophy.'],
+    },
+  },
 };
 // inga emojier (Apple) och högst 31 dagar
 for (const [id, E] of Object.entries(EVENTS)) {
