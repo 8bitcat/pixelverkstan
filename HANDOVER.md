@@ -1,4 +1,4 @@
-# Överlämning – Computer Store Tycoon (2026-12-19 02:50)
+# Överlämning – Computer Store Tycoon (2026-12-19 03:00, avslutande)
 
 Läs det här först. Mappen är ett eget git-repo.
 - App Store-id 6846566603, bundle-id `io.eightbitcat.computerstoretycoon`.
@@ -14,6 +14,12 @@ Läs det här först. Mappen är ett eget git-repo.
 - **Worktrees:** `-11` är borttagen. `-12` står kvar (grenen är = main). `app` i huvudmappen ligger efter main.
   - **Rör inte** de ocommittade ändringarna i `app/tools/asc-gamecenter.mjs` och `asc-iap.mjs` i huvudmappen. De är en annan sessions 429-försök. När de är borta: `git switch app && git merge --ff-only origin/main` där, och sedan `git worktree remove ../pixelverkstan-12`.
 - Inga jobb i byggkön eller på grafikkortet. Inga vakter eller loopar körs.
+
+## När tornet väcker mig
+
+- Eventet «Utmaningarna» godkänt: inget att göra. Avvisat: se punkt 2 nedan.
+- Skärmbildstestet slut (COMPLETED/STOPPED): punkt 1 nedan.
+- Inget väntar i byggkön eller på grafikkortet, och inga vakter, loopar eller bakgrundsskal körs.
 
 ## Kvar att göra
 
@@ -33,6 +39,8 @@ Läs det här först. Mappen är ett eget git-repo.
   - Topplistorna har inga egna bilder på de nya språken. Det är frivilligt hos Apple.
 
 ## Bevis
+
+- 19 dec: `asc-app.mjs koll` visade 1.2 READY_FOR_SALE och 11/11 köp APPROVED. `asc-event.mjs lage` visade Utmaningarna med bilderna COMPLETE (2 + 2). Apples 409 för ikontestet står i BESLUT.md 2026-12-19 02:50. Commits e432153 (eventet), 7e7920c (ikontestet), cc513c7 (beslut).
 
 - `BESLUT.md` 2026-12-18 23:55: alla kontroller.
   - likhetskoll 0 % / 2 %.
