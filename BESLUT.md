@@ -171,3 +171,10 @@
   - Den alternativa ikonen «Bygget i närbild» (AppIconBygget) finns i bygget och ska användas i ett PPO-ikontest efter godkännandet.
   - De framhävda köpen är påslagna igen (`asc-ppo.mjs kop`), eftersom 1.2 hanterar PurchaseIntent. Utmaningspaketet och Legendpaketet följer med i samma inskick. Inga priser är ändrade.
   - Kontroller: likhetskoll 0 % mot Burger och 2 % mot Cafe; inskickskoll 0 fel och 1 varning (iPad, och iPad 13"-bilderna finns); Kina är avstängt; inga Apple Ads; Carl är INSTALLED i TestFlight.
+- 2026-12-19 02:50 · **1.2 godkänd och ute** (READY_FOR_SALE, bygge 6, alla 11 köp APPROVED). Tornet väckte. Gjort, med rekommenderade val:
+  - Grenen `app-1.2-med-113` (med `app`:s beslut och överlämning) är snabbspolad till main och taggad **v1.2.0**. Spelpaketet `computerstoretycoon-1.2.0.zip` ligger på GitHub-releasen, och Pages-filen version.json säger 1.2.0. Appen 1.1 hämtar alltså 1.2-spelet själv vid nästa start.
+  - In-App Event **«Utmaningarna»** (CHALLENGE, id 6849397769, 20 dec–19 jan, sv + en-US) är inskickat till App Review (a3f0472b). Bilderna tas med `app/tools/event-snap-utm.mjs`. Länken öppnar listan med utmaningarna.
+  - **PPO-ikontestet väntar.** Skärmbildstestet «Framtiden och bygget först» pågår fortfarande (APPROVED, 66 %, till 17 mars). Släppet av 1.2 avslutade det inte, och Apple vägrar skapa ett nytt test medan ett annat pågår (409). Rekommenderat val: låt det löpa, eftersom ett stoppat test inte kan startas igen och dess data försvinner. Ikontestet finns färdigt i `asc-ppo.mjs ikon` + `ikonstart`. Huvudikonen är oförändrad.
+  - Servern behövde inget: 1.2-nyheten («Nya utmaningar!», länk `utmaningar`) har legat i den driftsatta servern sedan 17 dec och skickas 48 h efter att App Store visar 1.2. Ingen ny kostnad.
+  - Kampanjtexten för 1.2 finns redan på alla 15 språk, så den lämnades orörd. Namnet behålls (appen står inte i NAMNVAL). Inga Apple Ads och inga prisändringar.
+  - Worktreen `pixelverkstan-11` är borttagen. `-12` står kvar, eftersom den här sessionen körs där.

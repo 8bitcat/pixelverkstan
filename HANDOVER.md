@@ -1,4 +1,4 @@
-# Överlämning – Computer Store Tycoon (2026-12-19 00:15)
+# Överlämning – Computer Store Tycoon (2026-12-19 02:50)
 
 Läs det här först. Mappen är ett eget git-repo.
 - App Store-id 6846566603, bundle-id `io.eightbitcat.computerstoretycoon`.
@@ -6,51 +6,22 @@ Läs det här först. Mappen är ett eget git-repo.
 
 ## Läget nu
 
-- **1.2 väntar på App Review** (WAITING_FOR_REVIEW).
-  - Bygge 6, inskicket `62c21328`, inskickat 18 dec ca 23:50, AFTER_APPROVAL.
-  - Med i samma inskick:
-    - Utmaningspaketet och Legendpaketet (nya, 39 kr).
-    - Nya språkversioner av de 9 gamla köpen. Inga priser är ändrade.
-    - Game Center: 5 nya prestationer och topplistorna Utmaningsstjärnor och **Dagens bygge** (`cst.lb.dagens`, PT24H, lägst tid vinner).
-- **1.2 innehåller:**
-  - 15 språk (sv en es de fr it pt pl nl nb da tr id vi ja).
-  - Utmaningarna (12 banor, legender).
-  - Dagens bygge.
-  - De framhävda köpen (PurchaseIntent).
-  - Den alternativa ikonen AppIconBygget.
-  - Allt som släppts över nätet i 1.1.1–1.1.8.
-- **Ute hos spelarna:** appen 1.1 + självuppdateringen 1.1.8 (main = `app-1.1.x`, tagg v1.1.8). Ett PPO-test av produktsidan pågår.
-- **Koden för 1.2 ligger på grenen `app-1.2-med-113`** (c091be7, pushad). Worktreen är `C:\GamesProjects\pixelverkstan-12`.
-  - `app` (den här mappen) ligger efter.
-  - **Rör inte** de ocommittade ändringarna i `app/tools/asc-gamecenter.mjs` och `asc-iap.mjs` här. De är en annan sessions 429-försök. Samma sak finns redan i -12:s `asc-gamecenter.mjs`.
-- Apprapporten (pixelverkstan): 34/34 klara (p7 hoppades över). `framsteg.mjs` är uppdaterad och klart-notisen skickad.
+- **1.2 är ute** (READY_FOR_SALE sedan 19 dec, bygge 6). Alla 11 köp är APPROVED.
+  - main = `app-1.2-med-113` (tagg **v1.2.0**). Spelpaketet ligger på GitHub-releasen v1.2.0, och Pages version.json säger 1.2.0. Appen 1.1 hämtar 1.2-spelet själv.
+  - 1.2 innehåller 15 språk, Utmaningarna (12 banor, legender), Dagens bygge (topplistan `cst.lb.dagens`), de framhävda köpen (PurchaseIntent), alternativa ikonen AppIconBygget och allt från 1.1.1–1.1.8.
+- **In-App Event «Utmaningarna»** (CHALLENGE, id 6849397769, 20 dec–19 jan) väntar på App Review (inskick a3f0472b). Följ med `node app/tools/asc-event.mjs lage`. «LAN-partyt» (27 dec–6 jan) är APPROVED och «Framtiden öppnar» PUBLISHED.
+- **Servern:** inget att göra. 1.2-nyheten ligger i den driftsatta servern och skickas 48 h efter att App Store visar 1.2.
+- **Worktrees:** `-11` är borttagen. `-12` står kvar (grenen är = main). `app` i huvudmappen ligger efter main.
+  - **Rör inte** de ocommittade ändringarna i `app/tools/asc-gamecenter.mjs` och `asc-iap.mjs` i huvudmappen. De är en annan sessions 429-försök. När de är borta: `git switch app && git merge --ff-only origin/main` där, och sedan `git worktree remove ../pixelverkstan-12`.
 - Inga jobb i byggkön eller på grafikkortet. Inga vakter eller loopar körs.
 
-## När Apple har godkänt 1.2 (tornet väcker)
+## Kvar att göra
 
-1. Kolla läget: `node app/tools/asc-app.mjs koll` ska visa 1.2 READY_FOR_SALE (kör i `-12`).
-2. **Merga och släpp till main:**
-   - `git switch app && git merge --ff-only origin/app-1.2-med-113` (eller vanlig merge om `app` har egna commits; vid krock i `js/version.js`/`version.json` ta 1.2.0).
-   - Merga sedan in i main och pusha som 8bitcat:
-     `git -c credential.helper= -c 'credential.helper=!f(){ echo username=8bitcat; echo password=$(gh auth token --user 8bitcat); }; f' push origin app:main`.
-   - Tagga v1.2.0, pusha taggen och kör `GH_TOKEN=$(gh auth token --user 8bitcat) node app/paket.mjs`.
-   - Kolla att `https://8bitcat.github.io/pixelverkstan/version.json` säger 1.2.0.
-   - **Inte före godkännandet**, eftersom 1.1-appen saknar Utmaningarna och PurchaseIntent.
-3. **In-App Event «Utmaningarna»** (CHALLENGE) med `app/tools/asc-event.mjs`.
-4. **PPO-ikontest:** AppIconBygget mot den nuvarande ikonen (`app/tools/asc-ppo.mjs`).
-   - En ny version som släpps avslutar ett test som pågår, så det gamla produktsidetestet är troligen redan slut.
-   - Byt inte huvudikonen utan testdata.
-5. **Servern** (`server/`, Cloudflare Worker pixelverkstan.8bitcat.io, wrangler deploy) med 1.2-nyheten.
-   - **Bara om det inte kostar något.** Annars säg till Carl först (App Store-läget 18 dec).
-   - Gratisplanens fem cron-jobb är slut. Nyhetsnotisen körs av ett alarm i Durable Object.
-6. Skriv en ny kampanjtext för 1.2 om den behövs (`asc-app.mjs promo`). sv/en är redan skrivna för 1.2.
-7. **Skicka en rad till sessionen «App Store-läget»** när 1.2 är ute, och skriv en rad i BESLUT.md.
-8. Städa: `git worktree remove ../pixelverkstan-11` och `../pixelverkstan-12` när allt är mergat.
-
-**Om Apple avvisar 1.2:**
-- Läs skälet med `asc-app.mjs koll` / Resolution Center.
-- Rätta i `-12`, bygg om (`wsl.exe -d Ubuntu -- bash /mnt/c/GamesProjects/pixelverkstan-12/ios-linux/bygg.sh cst 1.2`, via byggkön).
-- Kör `asc-testflight.mjs --bundle io.eightbitcat.computerstoretycoon`, `asc-app.mjs bygge` och `skicka`.
+1. **PPO-ikontestet** (AppIconBygget mot nuvarande ikonen) när skärmbildstestet «Framtiden och bygget först» är slut.
+   - Det pågår fortfarande (APPROVED, 66 %, till 17 mars). Släppet av 1.2 avslutade det inte, och Apple vägrar skapa ett nytt test medan det pågår (409).
+   - När `node app/tools/asc-ppo.mjs lage` visar det som COMPLETED/STOPPED: `asc-ppo.mjs ikon` och sedan `asc-ppo.mjs ikonstart`.
+   - Stoppa inte skärmbildstestet för att komma åt ikontestet: data går förlorad och testet kan inte startas igen. Byt inte huvudikonen utan testdata.
+2. När eventet är godkänt behövs inget mer. Avvisas det: rätta texten eller bilderna (`event-snap-utm.mjs`), `asc-event.mjs skapa utmaningar`, `bilder utmaningar app/store/event/utmaningar` och `skicka utmaningar`.
 
 ## Öppna frågor
 
