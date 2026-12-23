@@ -350,7 +350,7 @@ const srv = http.createServer((req, res) => {
   fs.createReadStream(fil).pipe(res);
 });
 
-if (!BARA_RAM) console.log(execFileSync(process.execPath, [path.join(APP, 'build.mjs')], { encoding: 'utf8' }).trim().split('\n').at(-1));
+if (!BARA_RAM && !args.includes("--byggd")) console.log(execFileSync(process.execPath, [path.join(APP, "build.mjs")], { encoding: 'utf8' }).trim().split('\n').at(-1));
 await new Promise((r, j) => { srv.once('error', j); srv.listen(PORT, '127.0.0.1', r); });
 const BAS = `http://127.0.0.1:${PORT}`;
 const { chromium } = createRequire('D:/Qisy/QISYFrontend/QISYFrontend-1/package.json')('playwright');
