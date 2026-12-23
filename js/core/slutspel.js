@@ -133,7 +133,7 @@ export function museumIntakt(game) {
   if (!D) return 0;
   let sum = 0;
   for (const id of Object.keys(st(game).museum)) { const x = pjasInfo(game, id); if (x) sum += x.cost * D.MUSEUM_INTRAKT; }
-  return Math.round(sum / 10) * 10;
+  return Math.round(sum * (1 + (game.shop.fit?.hkVerkan?.(game.fit, 'butik') || 0) / 100) / 10) * 10;
 }
 
 // ---------- «Årets butik»-galan ----------
@@ -156,6 +156,7 @@ export function galaPoang(game) {
     filialer: filialer(game).reduce((n, f) => n + (filialNiva(f) - 1), 0) * P.niva,
     esport: s.esportSeason === season ? (D.ESPORT.find((e) => e.id === s.esport.at(-1)?.id)?.poang || 0) : 0,
     kampanj: s.kampanjSeason === season ? D.KAMPANJ.poang : 0,
+    kontor: game.shop.fit?.hkVerkan?.(game.fit, 'reklam') || 0,
   };
   return { delar, total: Object.values(delar).reduce((a, b) => a + b, 0) };
 }

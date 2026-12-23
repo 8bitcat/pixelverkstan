@@ -437,7 +437,7 @@ function setupGame(shopModule, opts) {
         if (id === 'sale') { UI.toast($t`💰 Sålt! ${cust.name} betalar vid utlämningen.`, 'good'); return; }
         const o = game.orders.find((x) => x.id === id);
         if (!o) return;
-        if (o.tutorial !== undefined) { openBuild(o); }
+        if (o.tutorial !== undefined && !Lara.monterForst(game)) { openBuild(o); }   // guiden ställer ut montern innan första bygget
         else if (o.consoleRepair) UI.toast(game.shop.konsol?.KTEXT.benchToast || $t('Konsolen ligger på konsolbänken – tryck på 🔍 Laga.'), 'good');
         else if (o.repair) UI.toast($t('Datorn står på bänken i verkstaden – tryck på 🔍 Laga.'), 'good');
         else UI.toast(game.shop.text?.acceptedToast || $t('Beställningen är mottagen – tryck på 🔧 Bygg när du är redo.'), 'good');

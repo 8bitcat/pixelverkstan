@@ -119,15 +119,31 @@ g.save();
   ok(COMMANDS.filialUpp(g5, { id: g5.filialer[0].id }) && COMMANDS.museumKop(g5, { id: 'k-c64' }) && COMMANDS.galaKampanj(g5, {}) && COMMANDS.esportSponsra(g5, { id: 'lan' }), 'co-op: kommandona filialUpp, museumKop, galaKampanj och esportSponsra');
   const t = KA.karriarText(g5, { typ: 'gala', ar: 2010, medalj: 'silver', poang: 80, ribba: 90, title: 'x', text: 'y' });
   ok(t.title !== 'x' && /2010/.test(t.title), `co-op: galans firande skrivs om hos gästen («${t.title}»)`); }
+// ---------- 8. Huvudkontoret ----------
+{ const F = shop.fit, h = fresh(2010, 'hk'); h.money = 9e8;
+  for (let n = 2; n <= 8; n++) { if (n === 7) for (let i = 0; i < 4; i++) chef(h); h.buyItem('lokal' + n); }
+  for (let i = 0; i < 2; i++) KE.openFilial(h, chef(h).id);
+  ok(!h.buyItem('hk-region-1') && F.hkNiva(h.fit, 'region') === 0, 'Huvudkontoret kräver Imperiet');
+  h.buyItem('lokal9'); SL.museumKop(h, 'k-c64');
+  ok(!h.buyItem('hk-region-2'), 'nivå 2 går inte före nivå 1');
+  const f = h.filialer[0], brutto = KE.filialBrutto(h, f), mus = SL.museumIntakt(h), gala = SL.galaPoang(h).total, m = h.money, pris = F.priceFor(F.itemInfo('hk-region-1').cost, h.year);
+  ok(COMMANDS.buyItem(h, { id: 'hk-region-1' }) !== false && F.hkNiva(h.fit, 'region') === 1 && m - h.money === pris, `nivå 1 köpt för ${pris} kr (co-op-kommandot)`);
+  for (const a of F.HK) for (let n = F.hkNiva(h.fit, a.id) + 1; n <= F.HK_NIVAER; n++) h.buyItem(`hk-${a.id}-${n}`);
+  ok(F.HK.every((a) => F.hkNiva(h.fit, a.id) === F.HK_NIVAER), `alla fyra avdelningar till nivå ${F.HK_NIVAER}`);
+  ok(Math.abs(KE.filialBrutto(h, f) / brutto - (1 + F.hkVerkan(h.fit, 'region') / 100)) < 0.03, `filialerna +${F.hkVerkan(h.fit, 'region')} % (${brutto} → ${KE.filialBrutto(h, f)})`);
+  ok(Math.abs(SL.museumIntakt(h) / mus - (1 + F.hkVerkan(h.fit, 'butik') / 100)) < 0.03, `museet +${F.hkVerkan(h.fit, 'butik')} % (${mus} → ${SL.museumIntakt(h)})`);
+  ok(SL.galaPoang(h).total - gala === F.hkVerkan(h.fit, 'reklam'), `galan +${F.hkVerkan(h.fit, 'reklam')} poäng`);
+  h.save(); const h2 = new Game(shop, { startYear: 2010, slot: 'hk' });
+  ok(F.HK.every((a) => F.hkNiva(h2.fit, a.id) === F.HK_NIVAER), 'Huvudkontoret sparas och laddas'); }
 console.log(`\nNode: ${oks} OK, ${fails} FEL`);
 
-// ---------- 8. webbläsaren ----------
+// ---------- 9. webbläsaren ----------
 const URL = process.argv[2] || 'http://127.0.0.1:8812/index.html';
 if (URL !== '-') {
   const { createRequire } = await import('module');
   const require = createRequire('D:/Qisy/QISYFrontend/QISYFrontend-1/package.json');
   const { chromium } = require('playwright');
-  const OUT = 'D:/GamesProjects/pixelverkstan/tools/out/';
+  const OUT = process.env.OUT || 'D:/GamesProjects/pixelverkstan/tools/out/';
   const browser = await chromium.launch();
   const SV = /\b(och|för|nivå|Bygg ut|Ställ ut|Sponsra|Pågår|mål|Kommer|kräver|filialer|stjärnor|Årets|Galan|ribba|poäng|Juryn|Museet)\b/;
   for (const [lang, q, w, h] of [['sv', '', 844, 390], ['en', 'lang=en', 844, 390], ['app-sv', 'applage=app', 844, 390], ['app-en', 'applage=app&lang=en', 844, 390], ['sv-dator', '', 1376, 900]]) {
@@ -170,7 +186,7 @@ if (URL !== '-') {
     });
     ok(r.tabs === 8 && r.on === 'imperiet', `${lang}: fliken 👑 Imperiet öppen (${r.tabs} flikar)`);
     ok(r.scroll <= 1 && r.docScroll <= 1, `${lang} ${w}×${h}: flikarna utan sidledsskroll (${r.scroll}, sidan ${r.docScroll})`);
-    ok(r.canvases === 4, `${lang}: fyra ritningar (stadsdelar, museum, pokalskåp, arkadrum) – ${r.canvases}`);
+    ok(r.canvases === 5, `${lang}: fem ritningar (stadsdelar, huvudkontor, museum, pokalskåp, arkadrum) – ${r.canvases}`);
     ok(r.knappar >= 6, `${lang}: knappar för utbyggnad, museet och e-sporten (${r.knappar})`);
     if (lang.endsWith('en')) { const m = r.text.match(SV); ok(!m, `${lang}: ingen svenska i fliken${m ? ` («${m[0]}» i «${r.text.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\n/g, ' ')}»)` : ''}`); }
     await snap('legend');

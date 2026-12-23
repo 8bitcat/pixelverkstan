@@ -790,6 +790,7 @@ kbd {
 .slut-legend .kar-mal b { color: #fff6d8; }
 .slut-legend .kar-mal.klar b { color: #8be36b; }
 .slut-legend .kar-mal small { color: #b9b2a6; }
+@media (max-width: 520px) { .kar-filial { grid-template-columns: 34px 1fr; } .kar-filial > .btn, .kar-filial > .kar-tag, .kar-filial > .kar-krav { grid-column: 1 / -1; justify-self: end; } }   /* stående: knappen under texten */
 .kar-filial-knappar { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; align-items: center; }
 .slut-salar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .slut-sal { background: #fff8ec; border: 2px solid var(--ink); padding: 4px 6px; }

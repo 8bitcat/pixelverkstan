@@ -164,9 +164,9 @@ export class Game {
       // slutspelet (äldre sparningar: inget utställt, ingen gala – säsongen börjar där man står)
       this.slut = null; ensureSlut(this, d.slut || null);
       // lärlingsmålen (core/lara.js): äldre sparningar som redan sålt tre datorer eller byggt ut behöver ingen guide
-      // o: 2 = ordningen från 1.2.2 (montern före «Sälj tre datorer»). En äldre sparning som stod på montern (mål 6) går till
-      // montern på dess nya plats; «Sälj tre» är redan gjort och bockas av direkt efteråt, så inget mål går förlorat.
-      const la = d.lara && typeof d.lara === 'object' && !d.lara.o && !d.lara.klar && !d.lara.igen && (d.lara.i | 0) === 5 ? { ...d.lara, i: 4, visad: -1 } : d.lara;
+      // o: 2 = ordningen från 1.2.2 (montern före «Bygg din första dator»). En äldre sparning som stod på «Sälj tre» eller
+      // montern (mål 5 och 6) går till montern på dess nya plats; det som redan är gjort bockas av direkt efteråt, så inget mål går förlorat.
+      const la = d.lara && typeof d.lara === 'object' && !d.lara.o && !d.lara.klar && !d.lara.igen && [4, 5].includes(d.lara.i | 0) ? { ...d.lara, i: 3, visad: -1 } : d.lara;
       this.lara = la && typeof la === 'object' ? { o: 2, i: Math.max(0, la.i | 0), visad: Number.isFinite(la.visad) ? la.visad : -1, karriar: !!la.karriar, klar: !!la.klar, igen: !!la.igen }
         : { o: 2, i: 0, visad: -1, karriar: false, klar: (this.stats?.served || 0) >= 3 || this.lokal >= 2 };
       return true;
@@ -680,7 +680,7 @@ export class Game {
     let box = this.deliveries.find((d) => d.state === 'coming' && d.packUntil > this.time);
     // första lådan i guiden (målet «Butiken är tom!») kommer på 3 s – annars står spelaren och väntar på ingenting (rapporten 17 dec, m3)
     const forsta = this.lara && !this.lara.klar && !this.lara.igen && this.lara.i === 0;
-    if (!box) { box = { id: this.nextId++, items: {}, state: 'coming', eta: this.time + (forsta ? FORSTA_LADAN : DELIVERY_TIME * (this.supplierInfo.time || 1) * (this.budbilMul || 1)), packUntil: this.time + (forsta ? 1 : PACK_WINDOW) }; this.deliveries.push(box); }
+    if (!box) { box = { id: this.nextId++, items: {}, state: 'coming', eta: this.time + (forsta ? FORSTA_LADAN : DELIVERY_TIME * (this.supplierInfo.time || 1) * (this.budbilMul || 1) / (1 + (this.shop.fit?.hkVerkan?.(this.fit, 'bud') || 0) / 100)), packUntil: this.time + (forsta ? 1 : PACK_WINDOW) }; this.deliveries.push(box); }
     box.items[id] = (box.items[id] || 0) + n;
     this.save(); this.emit('change');
     return true;

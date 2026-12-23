@@ -98,13 +98,18 @@ efter 2026 (eller tills Legend).
 
 Mätt med tre pass om dagen (`C:/GamesProjects/balansagenten/adaptrar/computerstoretycoon.mjs`, mål i `mal.json` där).
 
-- **Guiden:** «Ställ ut fler varor» (mål 5) kommer före «Sälj tre datorer» (mål 6), så att den första uppgraderingen kommer
-  direkt efter första sålda datorn. `game.lara.o = 2` märker den nya ordningen; äldre sparningar flyttas i `game.js load`.
-- **Årens takt 2000–2005** (`orders.XP_TEMPO`): personalens jobb och försäljningen över disk ger en tiondel av sin XP. Där finns
-  mest att köpa (Imperiet, filialnivåerna, museet). Det spelaren bygger själv ger lika mycket som förut. Utmaningarna och den som köpte
-  Tidsmaskinen före 1.2.2 har den gamla takten (`game.xpFull`).
-- **Varför inte långsammare:** efter 2005 köps mest galakampanjen och turneringen, en gång per år. Längre år ger då längre tid mellan
-  köpen (över 5 minuter), och före 2000 väntar spelaren redan på årtalet för nästa lokal. Mer än 19 dagar kräver nya saker att köpa.
+- **Guiden:** «Ställ ut fler varor» (mål 4) kommer före «Bygg din första dator» (mål 5), så att den första uppgraderingen kommer
+  inom en minut. När första beställningen är mottagen stannar spelaren i butiken tills montern är köpt (`lara.monterForst`, `main.js
+  onAccept`), och sedan pekar guiden på Bygg. Första kunden väntar hur länge som helst. `game.lara.o = 2` märker den nya ordningen;
+  äldre sparningar på mål 5 och 6 flyttas till montern i `game.js load`, så inget mål går förlorat.
+- **Huvudkontoret** (`dator/upgrades.js HK`, Karriären → 👑 Imperiet, kräver Imperiet): fyra avdelningar med 20 nivåer var, 80 saker att köpa.
+  Regionkontoret (filialerna +3 % per nivå, 60 000), Museibutiken (museets entré +10 %, 50 000), Reklambyrån (+1 poäng på galan,
+  70 000) och Budcentralen (lådorna 3 % fortare, 55 000). Grundpriserna är i 1990 års kronor och varje nivå kostar 13 % mer.
+  Prov: `tools/slutspel.mjs`.
+- **Årens takt** (`orders.XP_TEMPO`): personalens jobb och försäljningen över disk ger en tiondel av sin XP 2000–2005 och hälften
+  2006–2035. Efter 2005 fanns förut bara galakampanjen och turneringen att köpa, så längre år gav bara väntan. Nu fyller Huvudkontoret
+  dem. Det spelaren bygger själv ger lika mycket som förut. Utmaningarna och den som köpte Tidsmaskinen före 1.2.2 har den gamla
+  takten (`game.xpFull`).
 - **Erbjudanden:** Välkomstpaketet först, sedan Proffsverkstaden, minst tre timmar emellan. Startkapitalets knapp vid flytten visas när
   Välkomstpaketet har visats. Prov: `tools/erbj-test.mjs`.
 

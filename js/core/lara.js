@@ -1,7 +1,7 @@
 // Lärlingsmålen: guiden mitt på skärmen (Carl 2026-12-13: «hintet om att butiken är tom behöver komma upp mitt på
 // skärmen så man får en guide genom spelet, med olika mål för att lära sig»).
 //
-// Nio mål i ordning – köp in, packa upp, ta emot kunden, bygg, ny monter, sälj tre, bygg ut, anställ, Karriären.
+// Nio mål i ordning – köp in, packa upp, ta emot kunden, ny monter, bygg, sälj tre, bygg ut, anställ, Karriären.
 // Varje mål visas först som ett stort kort på golvet (nedre delen, så att disken och dörren syns) (Sune, förra ägaren, berättar vad man gör och pekar på
 // knappen). «Okej!» fäller ihop det till en smal rad längst ner på golvet; tryck på raden för att se kortet igen.
 // Ett klart mål ger en belöning och ett ✓-kort, sedan kommer nästa. Därefter tar Karriären över (årtiondenas mål).
@@ -47,10 +47,6 @@ export const MAL = [
     golv: (g) => (g.queue()[0]?.phase === 'queue' ? $t('Tryck på kunden') : $t('En kund kommer in!')),
     inne: (d) => tryck(d, '[data-btn="accept"]', $t('Tryck här och ta emot beställningen. Sedan bygger du datorn.')),
     klar: (g) => g.orders.length > 0 || g.stats.served > 0 },
-  { id: 'bygg', ikon: '🔧', mal: 'order', belon: 600,
-    titel: () => $t('Bygg din första dator'),
-    text: () => $t('Tryck på Bygg på beställningen. Sätt i delarna, koppla kablarna och starta datorn vid skrivbordet.'),
-    klar: (g) => g.stats.served >= 1 || (g.customers || []).some((c) => c.phase === 'ready') },
   { id: 'monter', ikon: '🏪', mal: 'fit', belon: 1500,
     titel: () => $t('Ställ ut fler varor'),
     text: () => $t('Kunderna köper det de ser. Tryck på Butiken och ställ en ny monter på en ledig plats.'),
@@ -59,6 +55,10 @@ export const MAL = [
       || tryck(d, '[data-opt^="cat:"]', $t('Välj en hylla och tryck på Köp. Den ställs ut direkt.'))
       || tryck(d, '[data-opt]', $t('Välj något att ställa ut och tryck på Köp.')),
     klar: (g) => fyllda(g) >= 4 || g.lokal >= 2 },
+  { id: 'bygg', ikon: '🔧', mal: 'order', belon: 600,
+    titel: () => $t('Bygg din första dator'),
+    text: () => $t('Tryck på Bygg på beställningen. Sätt i delarna, koppla kablarna och starta datorn vid skrivbordet.'),
+    klar: (g) => g.stats.served >= 1 || (g.customers || []).some((c) => c.phase === 'ready') },
   { id: 'tre', ikon: '⭐', mal: null, belon: 1000,
     titel: () => $t('Sälj tre datorer'),
     text: () => $t('Fler kunder kommer. Saknas en del köper du in den hos Grossisten – den kommer i en låda.'),
@@ -93,6 +93,12 @@ export const MAL = [
 function tryck(dlg, sel, text, ocksaAv = false) {
   for (const el of dlg.querySelectorAll(sel)) if ((ocksaAv || !el.disabled) && el.offsetParent) return { el, text };
   return null;
+}
+
+// montern kommer före första bygget i guiden: då stannar man i butiken när beställningen är mottagen (main.js onAccept)
+export function monterForst(g) {
+  const L = g.lara, n = MAL.findIndex((m) => m.id === 'monter');
+  return !AV && !g.mirror && g.shop?.id === 'dator' && !!L && !L.klar && !L.igen && L.i <= n && !MAL[n].klar(g);
 }
 
 export function ensureLara(game, sparad = null) {

@@ -188,3 +188,7 @@
   - Före och efter: https://kingensdator.taildec823.ts.net/rapport/pixelverkstan-omritning/
   - Inskick 2026-12-23: 1.2.1 med bygge 7, inskick 3ca49682, WAITING_FOR_REVIEW, AFTER_APPROVAL. inskickskoll 0 fel. TestFlight: IN_BETA_TESTING, Carl INSTALLED. 336 av 336 Game Center-bilder uppladdade.
 - 2026-12-23 · **Balansrundan – 1.2.2 (grenen balans).** Montern före «Sälj tre» i guiden, personalens och diskens XP en tiondel 2000–2005, Välkomstpaketet först och högst ett erbjudande per pass, balans8.js (nivå och speltid i grova steg). Detaljer: docs/BALANS.md.
+- 2026-12-24 · **Balansen, sista missarna (grenen balans).** Rekommenderade val:
+  - Huvudkontoret i Karriären → 👑 Imperiet: fyra avdelningar med 20 nivåer. Det ger något att köpa ända till 2036. Bilden är ritad i kod (`ui-slutspel.kontorCanvas`) i samma stil som stadsdelarna.
+  - Montern köps före första bygget i guiden. Spelaren stannar i butiken efter beställningen tills montern står på plats.
+  - Åren 2006–2035 går hälften så fort för personalens och diskens försäljning. Inga köp eller priser är ändrade. Detaljer: docs/BALANS.md.

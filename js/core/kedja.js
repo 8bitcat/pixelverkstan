@@ -44,7 +44,7 @@ export function filialBrutto(game, f) {
   const p = PLATSER.find((x) => x.id === f.plats) || PLATSER[1];
   const c = f.chef?.stats || { bygg: 2, service: 2, salj: 2 };
   const skill = 1 + 0.06 * ((c.salj || 0) + (c.service || 0) + (c.bygg || 0) - 6) + 0.08 * ((f.chef?.level || 2) - 2);
-  return r50(FILIAL_BASE * idx(game) * p.mul * skill * (1 + Math.min(20, game.rykte || 0) / 40) * nivaMul(game, f, 'FILIAL_NIVA_MUL'));
+  return r50(FILIAL_BASE * idx(game) * p.mul * skill * (1 + Math.min(20, game.rykte || 0) / 40) * nivaMul(game, f, 'FILIAL_NIVA_MUL') * (1 + (game.shop.fit?.hkVerkan?.(game.fit, 'region') || 0) / 100));
 }
 export const filialNetto = (game, f) => filialBrutto(game, f) - (f.chef?.lon || 0);
 export const kedjaNetto = (game) => filialer(game).reduce((s, f) => s + filialNetto(game, f), 0);

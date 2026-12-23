@@ -153,6 +153,26 @@ export const ITEMS = [
   { id: 'lager3', name: $t('Lagerhylla nivå 3'), icon: '🗄️', group: 'lager', year: 1983, cost: 12000, lager: 3, needs: 'lager2', desc: $t('Entusiastdelarna (tier 4).') },
   { id: 'lager4', name: $t('Proffslager'), icon: '🏭', group: 'lager', year: 1983, cost: 30000, lager: 4, needs: 'lager3', desc: $t('Allt går att ta hem – även toppmodellerna (tier 5).') },
 ];
+
+// ---------- Huvudkontoret (1.2.2, balansagenten): fyra avdelningar i Imperiet som byggs ut en nivå i taget ----------
+// Efter 2003 fanns bara galakampanjen och turneringen kvar att köpa och pengarna hopade sig (1 milj 2004, 8 milj 2036).
+// Varje nivå är en pryl (fit.items hk-<avdelning>-<nivå>) och köps med game.buyItem. del = vad en nivå ger, i procent
+// eller galapoäng. Verkan: kedja.js filialBrutto, slutspel.js museumIntakt och galaPoang, game.js leveranstiden.
+export const HK_NIVAER = 20;
+export const HK = [
+  { id: 'region', name: $t('Regionkontoret'), icon: '🏙️', del: 3, bas: 60000, verkan: (n) => $t`Filialerna tjänar ${n} % mer` },
+  { id: 'butik', name: $t('Museibutiken'), icon: '🏛️', del: 10, bas: 50000, verkan: (n) => $t`Museets entré ger ${n} % mer` },
+  { id: 'reklam', name: $t('Reklambyrån'), icon: '📣', del: 1, bas: 70000, verkan: (n) => $t`${n} poäng mer på galan` },
+  { id: 'bud', name: $t('Budcentralen'), icon: '🚚', del: 3, bas: 55000, verkan: (n) => $t`Lådorna kommer ${n} % fortare` },
+];
+const HK_FART = 1.13;   // så mycket dyrare blir varje nivå
+for (const a of HK) for (let n = 1; n <= HK_NIVAER; n++) {
+  ITEMS.push({ id: `hk-${a.id}-${n}`, name: $t`${a.name} nivå ${n}`, icon: a.icon, group: 'hk', year: 2000, cost: Math.round(a.bas * HK_FART ** (n - 1) / 1000) * 1000,
+    ...(n > 1 ? { needs: `hk-${a.id}-${n - 1}` } : {}), krav: { lokal: 9 }, desc: a.verkan(a.del * n) });
+}
+// avdelningens nivå (0 = inte byggd) och vad den ger tillsammans
+export function hkNiva(fit, id) { let n = 0; while (fit?.items?.[`hk-${id}-${n + 1}`]) n++; return n; }
+export const hkVerkan = (fit, id) => hkNiva(fit, id) * (HK.find((a) => a.id === id)?.del || 0);
 export const itemInfo = (id) => ITEMS.find((i) => i.id === id) || null;
 
 // Lokalerna: 1 Källarhålan (5 platser) → 2 Gatuplan (7) → 3 Kvartersbutiken (8) → 4 Hörnbutiken (9)

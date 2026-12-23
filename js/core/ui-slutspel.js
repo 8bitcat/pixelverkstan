@@ -20,7 +20,7 @@ const tag = (text, cls = '') => `<span class="kar-tag ${cls}">${esc(text)}</span
 export function imperietHtml(game) {
   if (!SL.harSlutspel(game)) return '';
   const T = D(game).ST;
-  return `<p class="kar-how">${esc(T.how)}</p>${legendHtml(game)}${filialerHtml(game)}${museumHtml(game)}${galaHtml(game)}${esportHtml(game)}`;
+  return `<p class="kar-how">${esc(T.how)}</p>${legendHtml(game)}${filialerHtml(game)}${kontorHtml(game)}${museumHtml(game)}${galaHtml(game)}${esportHtml(game)}`;
 }
 
 function legendHtml(game) {
@@ -48,6 +48,20 @@ export function uppKnapp(game, f) {
   if (n >= 3) return tag(`⭐ ${T.filMax}`, 'ok');
   if (why && (game.lokal || 1) < 9) return `<small class="kar-krav">🔒 ${esc(why)}</small>`;
   return btn(`⬆️ ${T.filUpp(n + 1)} · ${$kr(SL.filialUppCost(game, f))}`, `data-slut-upp="${f.id}"`, !why && !game.mirror);
+}
+
+// huvudkontoret: avdelningarna som byggs ut en nivå i taget (upgrades.js HK, köps som prylar med game.buyItem)
+function kontorHtml(game) {
+  const T = D(game).ST, F = game.shop.fit;
+  if (!F?.HK) return '';
+  const oppet = (game.lokal || 1) >= 9;
+  const rows = F.HK.map((a) => {
+    const n = F.hkNiva(game.fit, a.id), it = F.itemInfo(`hk-${a.id}-${n + 1}`), cost = it ? F.priceFor(it.cost, game.year) : 0;
+    const r = !it ? tag(T.hkMax, 'ok') : !oppet ? '' : btn(`⬆️ ${T.filUpp(n + 1)} · ${$kr(cost)}`, `data-slut-hk="${it.id}"`, cost <= game.money && !game.mirror);
+    return `<div class="kar-filial"><span class="kar-filial-ikon">${a.icon}</span><div><b>${esc(a.name)}</b><small>${esc(T.hkRad(n, F.HK_NIVAER, a.verkan(a.del * Math.max(1, n))))}</small></div>${r}</div>`;
+  }).join('');
+  return `<h3 class="kar-filial-rubrik">${T.hkTitle}</h3><p class="kar-how">${esc(T.hkHow)}${oppet ? '' : ` <b>${esc(T.hkLast(LN(game, 9)))}</b>`}</p>
+    <span data-slut-kontor></span><div class="kar-filialer">${rows}</div>`;
 }
 
 function museumHtml(game) {
@@ -105,9 +119,10 @@ export function mount(dlg, game, { act, redraw }) {
   if (!SL.harSlutspel(game)) return;
   dlg.querySelectorAll('[data-slut-krona]').forEach((el) => el.replaceWith(kronaCanvas(el.dataset.slutKrona === '1', !!el.dataset.stor)));
   const rep = (sel, fn) => { const el = dlg.querySelector(sel); if (el) el.replaceWith(fn(game)); };
-  rep('[data-slut-stad]', stadCanvas); rep('[data-slut-museum]', museumCanvas); rep('[data-slut-pokaler]', pokalCanvas); rep('[data-slut-arkad]', arkadCanvas);
+  rep('[data-slut-stad]', stadCanvas); rep('[data-slut-kontor]', kontorCanvas); rep('[data-slut-museum]', museumCanvas); rep('[data-slut-pokaler]', pokalCanvas); rep('[data-slut-arkad]', arkadCanvas);
   const go = (cmd, args, local) => { if (act) act(cmd, args); else local(); redraw(); };
   dlg.querySelectorAll('[data-slut-upp]').forEach((b) => (b.onclick = () => go('filialUpp', { id: +b.dataset.slutUpp }, () => SL.filialUpp(game, +b.dataset.slutUpp))));
+  dlg.querySelectorAll('[data-slut-hk]').forEach((b) => (b.onclick = () => go('buyItem', { id: b.dataset.slutHk }, () => game.buyItem(b.dataset.slutHk))));
   dlg.querySelectorAll('[data-slut-pjas]').forEach((b) => (b.onclick = () => go('museumKop', { id: b.dataset.slutPjas }, () => SL.museumKop(game, b.dataset.slutPjas))));
   dlg.querySelectorAll('[data-slut-kampanj]').forEach((b) => (b.onclick = () => go('galaKampanj', {}, () => SL.galaKampanj(game))));
   dlg.querySelectorAll('[data-slut-esport]').forEach((b) => (b.onclick = () => go('esportSponsra', { id: b.dataset.slutEsport }, () => SL.esportSponsra(game, b.dataset.slutEsport))));
@@ -173,6 +188,47 @@ function museumCanvas(game) {
     if (sal.klar) for (let k = 0; k < 5; k++) px(sx + 10 + k * 10, 12, 3, 3, 0xf5c542);
   });
   if (!oppet) { ctx.fillStyle = 'rgba(23,21,26,.55)'; ctx.fillRect(0, 0, W, H); }
+  return cv;
+}
+
+// huvudkontoret i genomskärning: en flygel per avdelning, varje nivå inreder ett rum (fyra rum per våning)
+function kontorCanvas(game) {
+  const W = 240, H = 84, G = 74, cv = canvas(W, H, 'slut-cv'), ctx = cv.getContext('2d'), px = pxf(ctx), F = game.shop.fit;
+  for (let y = 0; y < G; y++) px(0, y, W, 1, mix(0x1d2a52, 0xd87aa0, Math.floor((y / G) * 5) / 5));
+  for (let i = 0; i < 24; i++) px(Math.floor(hash(i, 4, 9) * W), Math.floor(hash(i, 8, 9) * 24), 1, 1, '#fff6d8');
+  for (let x = 0; x < W;) { const w = 7 + Math.floor(hash(x, 2, 5) * 10), h = 12 + Math.floor(hash(x, 5, 5) * 18); px(x, G - h, w, h, 0x2a2f52); x += w + 1; }
+  px(0, G, W, 3, 0x9a948c); px(0, G + 3, W, H - G - 3, 0x2a2730); for (let x = 3; x < W; x += 14) px(x, G + 6, 7, 1, 0xd8c650);
+  const FARG = { region: 0x46708f, butik: 0x8a4a5a, reklam: 0x8a6a2a, bud: 0x3f7a5a }, SKJORTA = [0xc9323a, 0x3a78d8, 0x45b964, 0xe8b230, 0xb05ad0];
+  F.HK.forEach((a, i) => {
+    const n = F.hkNiva(game.fit, a.id), vagg = FARG[a.id], x = i * 60 + 4, w = 52, van = Math.ceil(n / 4), top = G - van * 11;
+    if (!n) {   // tom tomt: gräs, staket och skylt
+      px(x, G - 3, w, 3, 0x3f7a3a); for (let k = 0; k < w; k += 4) px(x + k, G - 8, 1, 5, 0x8a6a4a); px(x, G - 7, w, 1, 0x8a6a4a);
+      px(x + 25, G - 16, 2, 13, 0x5a3a22); px(x + 18, G - 21, 16, 8, 0x2a1c1e); px(x + 19, G - 20, 14, 6, 0xf1ebe0); px(x + 21, G - 18, 10, 2, vagg);
+      return;
+    }
+    px(x - 1, top - 1, w + 2, G - top + 1, 0x2a1c1e); px(x, top, w, G - top, vagg); px(x + w - 2, top, 2, G - top, mul(vagg, 0.7));
+    for (let r = 0; r < van * 4; r++) {
+      const rx = x + 2 + (r % 4) * 12, ry = G - 10 - Math.floor(r / 4) * 11, klart = r < n;
+      px(rx, ry, 11, 9, klart ? 0xffe08a : 0x3a3440);
+      if (!klart) { px(rx, ry + 8, 11, 1, 0x4a4450); continue; }
+      px(rx, ry, 11, 1, 0xfff0c0); px(rx, ry + 8, 11, 1, 0x8a6a4a);
+      const m = SKJORTA[Math.floor(hash(r, i, 11) * 5)], v = r % 4;
+      if (v === 3) {   // avdelningens eget rum
+        if (a.id === 'region') { px(rx + 1, ry + 2, 9, 5, 0x3a78d8); px(rx + 2, ry + 3, 3, 2, 0x45b964); px(rx + 6, ry + 4, 3, 2, 0x45b964); }
+        else if (a.id === 'butik') { px(rx + 1, ry + 3, 9, 1, 0x8a6a4a); for (let k = 0; k < 4; k++) { px(rx + 1 + k * 2, ry + 1, 1, 2, SKJORTA[k]); px(rx + 1 + k * 2, ry + 5, 2, 3, SKJORTA[(k + 2) % 5]); } }
+        else if (a.id === 'reklam') { px(rx + 2, ry + 2, 7, 4, 0xf1ebe0); px(rx + 3, ry + 3, 3, 2, 0xe23b4a); px(rx + 3, ry + 6, 1, 2, 0x5a3a22); px(rx + 7, ry + 6, 1, 2, 0x5a3a22); }
+        else { px(rx + 1, ry + 4, 4, 4, 0xb8862a); px(rx + 6, ry + 4, 4, 4, 0xb8862a); px(rx + 3, ry + 1, 4, 3, 0xd8b24a); px(rx + 3, ry + 4, 1, 1, 0xf1ebe0); px(rx + 8, ry + 4, 1, 1, 0xf1ebe0); }
+      } else {   // skrivbord, skärm och en anställd
+        const s = v === 1 ? 6 : 1, b = v === 1 ? 1 : 5;
+        px(rx + s, ry + 2, 3, 2, 0xe0b090); px(rx + s, ry + 1, 3, 1, 0x5a3a22); px(rx + s, ry + 4, 3, 4, m);
+        px(rx + b, ry + 6, 5, 1, 0x5a3a22); px(rx + b, ry + 7, 1, 1, 0x5a3a22); px(rx + b + 4, ry + 7, 1, 1, 0x5a3a22); px(rx + b + 1, ry + 3, 3, 3, 0x2a1c1e); px(rx + b + 1, ry + 3, 2, 2, 0x7ee8fa);
+      }
+    }
+    // taket: avdelningens skylt, i guld när allt är utbyggt
+    const max = n >= F.HK_NIVAER; px(x - 1, top - 3, w + 2, 2, max ? 0xd8b24a : 0xb9b2a6);
+    const t = String(n), tw = textW(SMALL, t); px(x + 20, top - 12, 13, 9, 0x2a1c1e); px(x + 21, top - 11, 11, 7, max ? 0xf5c542 : 0xf1ebe0);
+    ctxText(ctx, SMALL, t, x + 26 - Math.floor(tw / 2), top - 10, '#2a1c1e');
+  });
   return cv;
 }
 

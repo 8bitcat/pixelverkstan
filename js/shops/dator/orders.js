@@ -417,11 +417,11 @@ export function xpScale(raw, order, result) {
   const xp = Math.max(2, Math.min(XP_TAK, Math.round(raw * XP_SKALA + XP_BAS + tidig)));
   return result?.staff ? Math.max(1, Math.round(xp * XP_PERSONAL)) : xp;
 }
-// Årens takt 2000–2005 (1.2.2, balansagenten): personalen och försäljningen över disk drev åren framåt av sig själva, och en
+// Årens takt 2000–2035 (1.2.2, balansagenten): personalen och försäljningen över disk drev åren framåt av sig själva, och en
 // vanlig spelare med tre pass om dagen var klar med 2036 och Imperiet efter två och en halv vecka. Där finns
-// mest att köpa (Imperiet, filialerna, museet), så där ger de nu en del av sin
-// erfarenhet (resten samlas upp, game.xpOf). Det spelaren bygger och lagar själv och alla andra år är oförändrat (docs/BALANS.md).
-export const XP_TEMPO = [[2000, 1], [2006, 0.1]];   // [före år, andel]
+// mest att köpa (Imperiet, filialerna, museet), så där ger de nu en tiondel av sin
+// erfarenhet, och 2006–2035 hälften, medan Huvudkontoret byggs ut (upgrades.js HK; resten samlas upp, game.xpOf). Det spelaren bygger och lagar själv och alla andra år är oförändrat (docs/BALANS.md).
+export const XP_TEMPO = [[2000, 1], [2006, 0.1], [2036, 0.5]];   // [före år, andel]
 export const xpTempo = (year) => XP_TEMPO.find(([fore]) => year < fore)?.[1] ?? 1;
 export function xpFor(order) { return order.consoleRepair ? konXp(order) : order.service ? 10 : order.model ? 18 : order.product ? ({ konsol: 6, fardig: 4 }[DB.part[order.product]?.cat] || 3) : order.repair ? 10 + 4 * (order.repair.stars || 1) : (TEMPLATE[order.template]?.xp || 14); }
 
