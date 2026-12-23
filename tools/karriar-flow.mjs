@@ -94,7 +94,8 @@ await page.evaluate(() => {
 });
 await page.evaluate(() => { for (let i = 0; i < 3; i++) PV.game.pay({ price: 3000, tip: 200, bonus: 0, total: 3200, xp: 0, stars: 3, kind: 'bygg', pro: false }); });
 await page.waitForTimeout(400);
-const toasts = await page.evaluate(() => [...document.querySelectorAll('#toasts .toast')].map((t) => t.textContent));
+// ✅ är en pixelikon i toasten sedan omritningen (js/core/pixikon.js) – tecknet står i bildens alt-text
+const toasts = await page.evaluate(() => [...document.querySelectorAll('#toasts .toast')].map((t) => { const k = t.cloneNode(true); for (const i of k.querySelectorAll('img.pxi')) i.replaceWith(i.alt); return k.textContent; }));
 ok(toasts.some((t) => /✅ Bygg 3 datorer/.test(t)), `toast när uppdraget är klart (${toasts.filter((t) => /✅/.test(t)).join(' | ')})`);
 ok(await page.evaluate(() => !!document.querySelector('#hud [data-h="karriar"] .kar-prick')), 'prick på 🏆 när en belöning väntar');
 // färdighetsrutan står i kö och visas en stund efter att förra dialogen stängts

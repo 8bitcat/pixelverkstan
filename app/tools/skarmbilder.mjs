@@ -423,25 +423,26 @@ const LAYOUT = {
         const x = c.getContext('2d');
         // bakgrund: natthimmel (ditherad övergång) med stjärnor, som spelets stad
         const P = L.P, BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-        const F = [[11, 14, 28], [16, 18, 44], [24, 20, 58], [34, 22, 62], [20, 16, 44]];
+        const F = [[60, 36, 80], [88, 46, 92], [128, 58, 100], [176, 84, 96], [232, 136, 92]];   // skymningen på startskärmen
         for (let py = 0; py < E.H; py += P) for (let px = 0; px < E.W; px += P) {
           const t = py / E.H, by = (BAY[(((py / P) & 3) << 2) | ((px / P) & 3)] + 0.5) / 16;
           x.fillStyle = `rgb(${F[Math.min(4, Math.floor(t * 4 + by * 0.9))]})`; x.fillRect(px, py, P, P);
         }
         let s = 11; const slump = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-        for (let n = 0; n < 90; n++) { const sx = Math.floor(slump() * E.W / P) * P, sy = Math.floor(slump() * E.H / P) * P; x.fillStyle = slump() > 0.7 ? '#ffffff' : '#6a7aa8'; x.fillRect(sx, sy, P / 2, P / 2); }
+        for (let n = 0; n < 90; n++) { const sx = Math.floor(slump() * E.W / P) * P, sy = Math.floor(slump() * E.H / P) * P; x.fillStyle = slump() > 0.7 ? '#fff0c8' : '#d8b0d8'; x.fillRect(sx, sy, P / 2, P / 2); }
         // spelbilden: så stor som får plats under rubriken, med pixelram och skugga
         const bandH = Math.round(E.H * L.band), ytaH = E.H - bandH - L.botten, ytaW = E.W - 2 * L.sida;
         const sk = Math.min(ytaH / im.height, ytaW / im.width), bw = Math.round(im.width * sk), bh = Math.round(im.height * sk);
         const bx = Math.round((E.W - bw) / 2), by = bandH + Math.round((ytaH - bh) / 2);
         const R = Math.max(6, Math.round(E.W / 300));
-        x.fillStyle = '#05060f'; x.fillRect(bx + 3 * R, by + 3 * R, bw, bh);
-        x.fillStyle = '#e8e3d6'; x.fillRect(bx - 2 * R, by - 2 * R, bw + 4 * R, bh + 4 * R);
-        x.fillStyle = '#2f3a62'; x.fillRect(bx - R / 2, by - R / 2, bw + R, bh + R);
+        x.fillStyle = '#2c1434'; x.fillRect(bx + 3 * R, by + 3 * R, bw, bh);
+        x.fillStyle = '#5c3228'; x.fillRect(bx - 2 * R, by - 2 * R, bw + 4 * R, bh + 4 * R);
+        x.fillStyle = '#e0a468'; x.fillRect(bx - 1.6 * R, by - 1.6 * R, bw + 3.2 * R, bh + 3.2 * R);
+        x.fillStyle = '#5c3228'; x.fillRect(bx - R / 2, by - R / 2, bw + R, bh + R);
         x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
         x.drawImage(im, bx, by, bw, bh);
-        // neonlinjer under rubriken
-        x.fillStyle = '#ff40c8'; x.fillRect(0, by - 2 * R - 5 * R, E.W, R); x.fillStyle = '#4ff0ff'; x.fillRect(0, by - 2 * R - 3 * R, E.W, R);
+        // markisens rand under rubriken
+        for (let k = 0, w = 6 * R; k * w < E.W; k++) { x.fillStyle = k % 2 ? '#fff8ec' : '#dc4840'; x.fillRect(k * w, by - 7 * R, w, 3 * R); x.fillStyle = k % 2 ? '#d8bc98' : '#982c38'; x.fillRect(k * w, by - 4 * R, w, R); }
         // rubriken: största heltalsskala som ryms på en rad (annars två), i guld med magenta skugga
         const textBild = (str, farg) => {
           const w = Math.max(1, FP.textW(FP.BIG, str, 1)), h = FP.BIG.h + 4;
@@ -463,7 +464,7 @@ const LAYOUT = {
         let ty = Math.round((plats - rader.length * radH) / 2) + 2 * K;
         x.imageSmoothingEnabled = false;
         for (const rd of rader) {
-          const guld = textBild(rd, '#ffd23f'), skugga = textBild(rd, '#a8307e');
+          const guld = textBild(rd, '#f8cc48'), skugga = textBild(rd, '#5c2030');
           const w = guld.width * K, tx0 = Math.round(E.W / 2 - w / 2);
           x.drawImage(skugga, tx0 + K, ty - 3 * K + K, w, guld.height * K);
           x.drawImage(guld, tx0, ty - 3 * K, w, guld.height * K);

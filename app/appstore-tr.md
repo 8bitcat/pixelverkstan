@@ -53,14 +53,12 @@ Kodunla bir arkadaşını davet et ve aynı mağazayı birlikte işlet: sipariş
 
 **What's New** (max 4,000)
 ```
-ON İKİ MEYDAN OKUMA – ve 15 dilde oyun
-• Meydan okumalar: 1983'ten 2027'ye on iki aşama, her birinin kendi hedefleri ve süre sınırları var. Bronz, gümüş veya altın ve her birinde üç yıldız.
-• Efsaneler: Lödar-Lena, Kassa-Kalle ve Doktor Diod, yeterli yıldız topladığında tüm oyunlarında işe alınabilir.
-• Usta Kupası: on iki madalyanın hepsi, işlettiğin her mağazanın vitrinine kupayı koyar.
-• Yeni avatar eşyaları: defne çelengi ve altın ceket.
-• Günün Kurulumu: her gün herkes için aynı bilgisayar. Zamana karşı kur ve sürelerini arkadaşlarınla karşılaştır.
-• Game Center: beş yeni başarım ve Meydan Okuma Yıldızları skor tablosu.
-• Artık 15 dilde.
+TÜM PİKSEL GRAFİKLER YENİDEN ÇİZİLDİ
+• Mağaza baştan aşağı yeni: her biri kendi zeminine sahip dokuz mekân, parçaların net göründüğü vitrinler, pencerelerin dışında bir sokak ve yeni müşteriler.
+• Atölye, masa, konsol tezgâhı, atari salonu ve Şehir artık kendi odalarına ve daha sıcak bir ışığa sahip.
+• Yeni menüler ve okunması daha kolay 70'ten fazla yeni piksel simge.
+• Yeni uygulama simgesi ve yeni Game Center görselleri.
+• Mağazan, paran ve madalyaların aynen duruyor.
 ```
 
 **Keywords** (max 100)

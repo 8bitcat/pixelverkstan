@@ -53,14 +53,12 @@ Pixel art gambar tangan dalam 15 bahasa, tanpa iklan, dan tanpa perlu akun. Pemb
 
 **What's New** (max 4,000)
 ```
-DUA BELAS TANTANGAN – dan game dalam 15 bahasa
-• Tantangan: dua belas tahap dari 1983 hingga 2027, masing-masing dengan misi dan batas waktu sendiri. Perunggu, perak, atau emas, dan tiga bintang di setiap tahap.
-• Legenda: Lödar-Lena, Kassa-Kalle, dan Doktor Diod bisa direkrut di semua gamemu setelah kamu mengumpulkan cukup bintang.
-• Piala Juara: kedua belas medali akan memajang piala di etalase setiap tokomu.
-• Perlengkapan avatar baru: mahkota daun salam dan jaket emas.
-• Rakitan Harian: komputer yang sama untuk semua orang setiap hari. Rakit melawan waktu dan bandingkan waktumu dengan teman.
-• Game Center: lima pencapaian baru dan papan peringkat Bintang Tantangan.
-• Kini dalam 15 bahasa.
+SEMUA PIXEL ART DIGAMBAR ULANG
+• Toko baru dari lantai sampai langit-langit: sembilan lokasi dengan lantai sendiri, etalase yang memperlihatkan komponen dengan jelas, jalan di luar jendela, dan pelanggan baru.
+• Bengkel, meja, meja konsol, ruang arkade, dan Kota punya ruangan sendiri dan cahaya yang lebih hangat.
+• Menu baru dan lebih dari 70 ikon piksel baru yang lebih mudah dibaca.
+• Ikon aplikasi baru dan gambar Game Center baru.
+• Toko, uang, dan medalimu tetap ada.
 ```
 
 **Keywords** (max 100)

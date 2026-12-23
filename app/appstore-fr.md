@@ -53,14 +53,12 @@ Pixel art dessiné à la main en 15 langues, sans publicité et sans compte. Ach
 
 **What's New** (max 4,000)
 ```
-DOUZE DÉFIS et le jeu en 15 langues
-• Défis : douze étapes de 1983 à 2027, chacune avec ses objectifs et ses limites de temps. Bronze, argent ou or, et trois étoiles sur chacune.
-• Légendes : Lödar-Lena, Kassa-Kalle et Doktor Diod se recrutent dans toutes vos parties dès que vous avez assez d'étoiles.
-• Le Trophée du Maître : avec les douze médailles, le trophée trône dans la vitrine de chaque magasin que vous dirigez.
-• Nouvel équipement d'avatar : couronne de laurier et veste dorée.
-• Assemblage du jour : le même ordinateur pour tous, chaque jour. Montez-le contre la montre et comparez vos temps avec vos amis.
-• Game Center : cinq nouveaux succès et le classement Étoiles des défis.
-• Désormais en 15 langues.
+TOUT LE PIXEL ART REDESSINÉ
+• La boutique est neuve du sol au plafond : neuf locaux avec leur propre sol, des vitrines où l'on voit bien les pièces, une rue derrière les fenêtres et de nouveaux clients.
+• L'atelier, le bureau, l'établi à consoles, la salle d'arcade et la Ville ont leur propre décor et une lumière plus chaude.
+• De nouveaux menus et plus de 70 nouvelles icônes en pixels, plus lisibles.
+• Une nouvelle icône d'app et de nouvelles images Game Center.
+• Ta boutique, ton argent et tes médailles sont toujours là.
 ```
 
 **Keywords** (max 100)

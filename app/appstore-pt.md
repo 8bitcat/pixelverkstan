@@ -53,14 +53,12 @@ Pixel art feita à mão em 15 idiomas, sem anúncios e sem precisar de conta. Co
 
 **What's New** (max 4,000)
 ```
-DOZE DESAFIOS – e o jogo em 15 idiomas
-• Desafios: doze fases de 1983 a 2027, cada uma com suas metas e limites de tempo. Bronze, prata ou ouro, e três estrelas em cada uma.
-• Lendas: Lödar-Lena, Kassa-Kalle e Doktor Diod podem ser contratados em todos os seus jogos quando você juntar estrelas suficientes.
-• O Troféu Mestre: com as doze medalhas, o troféu vai para a vitrine de todas as lojas que você administra.
-• Novos acessórios para o avatar: coroa de louros e jaqueta dourada.
-• Montagem do Dia: o mesmo computador para todos, todos os dias. Monte contra o relógio e compare os tempos com os amigos.
-• Game Center: cinco novas conquistas e o placar de Estrelas dos Desafios.
-• Agora em 15 idiomas.
+TODA A PIXEL ART REDESENHADA
+• A loja está nova do chão ao teto: nove pontos com piso próprio, vitrines onde dá para ver bem as peças, uma rua do lado de fora das janelas e novos clientes.
+• A oficina, a mesa, a bancada de consoles, o fliperama e a Cidade ganharam ambientes próprios e uma luz mais quente.
+• Novos menus e mais de 70 novos ícones em pixel, mais fáceis de ler.
+• Novo ícone do app e novas imagens do Game Center.
+• Sua loja, seu dinheiro e suas medalhas continuam lá.
 ```
 
 **Keywords** (max 100)

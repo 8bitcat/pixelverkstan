@@ -53,14 +53,12 @@ Handgetekende pixelart in 15 talen, zonder advertenties en zonder account. Optio
 
 **What's New** (max 4,000)
 ```
-TWAALF UITDAGINGEN – en de game in 15 talen
-• Uitdagingen: twaalf stages van 1983 tot 2027, elk met eigen doelen en tijdslimieten. Brons, zilver of goud, en drie sterren per stage.
-• Legendes: Lödar-Lena, Kassa-Kalle en Doktor Diod kun je in al je spellen aannemen zodra je genoeg sterren hebt verzameld.
-• De Meestertrofee: met alle twaalf medailles komt de trofee in de etalage van elke winkel die je runt.
-• Nieuwe avatarspullen: lauwerkrans en gouden jasje.
-• Dagelijkse build: elke dag dezelfde computer voor iedereen. Bouw hem tegen de klok en vergelijk je tijden met vrienden.
-• Game Center: vijf nieuwe prestaties en de ranglijst Uitdagingssterren.
-• Nu in 15 talen.
+ALLE PIXELART OPNIEUW GETEKEND
+• De winkel is nieuw van vloer tot plafond: negen panden met een eigen vloer, vitrines waarin je de onderdelen goed ziet, een straat achter de ramen en nieuwe klanten.
+• De werkplaats, het bureau, de consolebank, de arcadehal en de Stad hebben een eigen ruimte en warmer licht.
+• Nieuwe menu's en meer dan 70 nieuwe pixelpictogrammen die beter leesbaar zijn.
+• Een nieuw app-symbool en nieuwe Game Center-afbeeldingen.
+• Je winkel, je geld en je medailles zijn er gewoon nog.
 ```
 
 **Keywords** (max 100)

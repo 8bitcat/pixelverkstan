@@ -53,14 +53,12 @@ Håndtegnet pixelgrafik på 15 sprog, uden reklamer og uden konto. Valgfrie køb
 
 **What's New** (max 4,000)
 ```
-TOLV UDFORDRINGER – og spillet på 15 sprog
-• Udfordringer: tolv baner fra 1983 til 2027, hver med egne mål og tidsgrænser. Bronze, sølv eller guld og tre stjerner på hver.
-• Legender: Lödar-Lena, Kassa-Kalle og Doktor Diod kan ansættes i alle dine spil, når du har samlet nok stjerner.
-• Mestertrofæet: alle tolv medaljer sætter trofæet i vinduet i hver butik, du driver.
-• Nyt avatarudstyr: laurbærkrans og guldjakke.
-• Dagens build: samme computer til alle hver dag. Byg den mod uret og sammenlign tiderne med dine venner.
-• Game Center: fem nye præstationer og ranglisten Udfordringsstjerner.
-• Nu på 15 sprog.
+AL PIXELGRAFIK TEGNET PÅ NY
+• Butikken er ny fra gulv til loft: ni lokaler med egne gulve, montrer hvor du tydeligt kan se delene, en gade uden for vinduerne og nye kunder.
+• Værkstedet, skrivebordet, konsolbænken, arkaderummet og Byen har fået egne rum og varmere lys.
+• Nye menuer og over 70 nye pixelikoner, der er lettere at læse.
+• Nyt appikon og nye Game Center-billeder.
+• Din butik, dine penge og dine medaljer er der stadig.
 ```
 
 **Keywords** (max 100)

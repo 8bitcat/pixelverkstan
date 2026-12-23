@@ -53,14 +53,12 @@ Pixel art vẽ tay trong 15 ngôn ngữ, không quảng cáo và không cần t�
 
 **What's New** (max 4,000)
 ```
-MƯỜI HAI THỬ THÁCH – và game trong 15 ngôn ngữ
-• Thử thách: mười hai chặng từ 1983 đến 2027, mỗi chặng có mục tiêu và giới hạn thời gian riêng. Đồng, bạc hoặc vàng, và ba sao ở mỗi chặng.
-• Huyền thoại: Lödar-Lena, Kassa-Kalle và Doktor Diod có thể được thuê trong mọi ván chơi khi bạn thu đủ sao.
-• Cúp Vô địch: đủ mười hai huy chương sẽ đặt chiếc cúp vào cửa kính của mọi cửa hàng bạn điều hành.
-• Đồ nhân vật mới: vòng nguyệt quế và áo khoác vàng.
-• Lắp ráp hằng ngày: mỗi ngày cùng một chiếc máy cho mọi người. Lắp chạy đua với thời gian và so thành tích với bạn bè.
-• Game Center: năm thành tích mới và bảng xếp hạng Sao Thử Thách.
-• Nay có 15 ngôn ngữ.
+TOÀN BỘ ĐỒ HỌA PIXEL ĐƯỢC VẼ LẠI
+• Cửa hàng mới từ sàn đến trần: chín mặt bằng với sàn riêng, tủ kính nhìn rõ từng linh kiện, con phố ngoài cửa sổ và những khách hàng mới.
+• Xưởng, bàn làm việc, bàn sửa máy chơi game, phòng arcade và Thành phố có không gian riêng cùng ánh sáng ấm hơn.
+• Menu mới và hơn 70 biểu tượng pixel mới dễ đọc hơn.
+• Biểu tượng ứng dụng mới và hình Game Center mới.
+• Cửa hàng, tiền và huy chương của bạn vẫn còn nguyên.
 ```
 
 **Keywords** (max 100)

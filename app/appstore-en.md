@@ -63,14 +63,12 @@ Hand-drawn pixel art in 15 languages, no ads and no account needed. Optional pur
 
 **What's New** (max 4,000)
 ```
-TWELVE CHALLENGES – and the game in 15 languages
-• Challenges: twelve stages from 1983 to 2027, each with its own goals and time limits. Bronze, silver or gold, and three stars on each.
-• Legends: Lödar-Lena, Kassa-Kalle and Doktor Diod can be hired in all your games once you have collected enough stars.
-• The Master Trophy: all twelve medals put the trophy in the window of every store you run.
-• New avatar gear: laurel wreath and gold jacket.
-• Daily Build: the same computer for everyone each day. Build it against the clock and compare times with your friends.
-• Game Center: five new achievements and the Challenge Stars leaderboard.
-• Now in 15 languages.
+ALL PIXEL ART REDRAWN
+• The store is new from floor to ceiling: nine premises with their own floors, displays where you can really see the parts, a street outside the windows and new customers.
+• The workshop, the desk, the console bench, the arcade room and the City have their own rooms and warmer light.
+• New menus and more than 70 new pixel icons that are easier to read.
+• A new app icon and new Game Center images.
+• Your store, your money and your medals are all still there.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)

@@ -20,7 +20,7 @@ const fmt = (n) => $n(Math.round(n));
 const TX = (game) => game.shop.karriar.T;
 
 // ---------- pixelsprites (12×12, ritade för Pixelverkstan) ----------
-const PAL = { k: '#2a1c1e', y: '#f5c542', Y: '#b8862a', w: '#fff6d8', r: '#e23b4a', R: '#7a1a20', b: '#3d7bd9', B: '#23477e', g: '#45b964', G: '#2a6e3a', o: '#ff9a4d', c: '#7ee8fa', C: '#3aa7c2', s: '#b9b2a6', S: '#5a5560', n: '#b07a3e', N: '#6e4520', e: '#e3dac9', p: '#b58cff', P: '#6a3fb0' };
+const PAL = { k: '#2a1c1e', y: '#f5c542', Y: '#b8862a', w: '#fff6d8', r: '#e23b4a', R: '#7a1a20', b: '#3d7bd9', B: '#23477e', g: '#45b964', G: '#2a6e3a', o: '#ff9a4d', c: '#7ee8fa', C: '#3aa7c2', s: '#ecd4b4', S: '#5a5560', n: '#b07a3e', N: '#6e4520', e: '#e3dac9', p: '#b58cff', P: '#6a3fb0' };
 const SPR = {
   mynt: ['....kkkk....', '..kkyyyykk..', '.kyywyyyyYk.', '.kywyyyyyYk.', 'kyyyykkkyyYk', 'kyyykyyyyyYk', 'kyyyykkyyyYk', 'kyyyyyykyyYk', '.kyykkkyyYk.', '.kYyyyyyYYk.', '..kkYYYYkk..', '....kkkk....'],
   mynt2: ['..kkkkkk....', '.kyyyyyyk...', '.kYYYYYYk...', '.kkkkkkkkkk.', '.kyyyykyyyyk', 'kkkkkkkYYYYk', 'kyyyyyykkkkk', 'kYYYYYYkyyyk', 'kkkkkkkkYYYk', 'kyyyyyyykkkk', 'kYYYYYYYYk..', 'kkkkkkkkkk..'],
@@ -288,15 +288,15 @@ function nattCanvas(cv, game) {
   if (!cv) return;
   const W = 180, H = 64; cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d'), px = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
-  for (let y = 0; y < H; y++) px(0, y, W, 1, css(mix(0x101830, 0x2b2350, y / H)));
-  for (let i = 0; i < 30; i++) px(Math.floor(hash(i, 3) * W), Math.floor(hash(i, 5) * 30), 1, 1, hash(i, 7) > 0.5 ? '#fff6d8' : '#9fb0ff');
-  px(W - 26, 6, 8, 8, '#fff3c4'); px(W - 23, 7, 5, 6, '#2b2a4a');
-  px(0, 54, W, 10, '#2a2730'); px(0, 54, W, 1, '#4a4550');
+  for (let y = 0; y < H; y++) px(0, y, W, 1, css(mix(0x3c2450, 0xc4606c, y / H)));
+  for (let i = 0; i < 30; i++) px(Math.floor(hash(i, 3) * W), Math.floor(hash(i, 5) * 30), 1, 1, hash(i, 7) > 0.5 ? '#fff6d8' : '#d8b0d8');
+  px(W - 26, 6, 8, 8, '#fff3c4'); px(W - 23, 7, 5, 6, '#6c3460');
+  px(0, 54, W, 10, '#4a3c50'); px(0, 54, W, 1, '#b0988c');
   const x0 = 50, w = 80;
-  px(x0, 18, w, 36, '#3d5a80'); px(x0, 16, w, 3, '#2c4463'); px(x0 + w - 3, 18, 3, 36, '#2c4463');
-  px(x0 + 6, 28, 40, 20, '#ffe08a'); px(x0 + 6, 28, 40, 2, '#fff4c8'); px(x0 + 54, 30, 14, 24, '#5a3a22');
+  px(x0, 18, w, 36, '#4878b4'); px(x0, 16, w, 3, '#34507c'); px(x0 + w - 3, 18, 3, 36, '#34507c');
+  px(x0 + 6, 28, 40, 20, '#f8cc60'); px(x0 + 6, 28, 40, 2, '#fff4c8'); px(x0 + 54, 30, 14, 24, '#744830');
   const n = Math.min(4, (game.staff || []).length);
-  for (let i = 0; i < n; i++) { const sx = x0 + 10 + i * 9; px(sx, 37, 5, 11, '#3a2f2a'); px(sx + 1, 33, 3, 4, '#3a2f2a'); }
+  for (let i = 0; i < n; i++) { const sx = x0 + 10 + i * 9; px(sx, 37, 5, 11, '#4a2a26'); px(sx + 1, 33, 3, 4, '#4a2a26'); }
   const sign = (game.shop.sign || $t('BUTIKEN')).slice(0, 14);
   px(x0 + 4, 20, w - 8, 7, '#2a1c1e');
   ctxText(ctx, SMALL, sign, x0 + Math.round((w - textW(SMALL, sign)) / 2), 21, '#7ee8fa');
@@ -429,8 +429,8 @@ function tidslinjeCanvas(game) {
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.className = 'kar-tidslinje';
   cv.style.aspectRatio = `${W} / ${H}`;
   const ctx = cv.getContext('2d'), px = (x, y, w, h, c) => { ctx.fillStyle = typeof c === 'number' ? css(c) : c; ctx.fillRect(x, y, w, h); };
-  px(0, 0, W, H, 0x241f2c);
-  for (let i = 0; i < 26; i++) px(Math.floor(hash(i, 1, 9) * W), Math.floor(hash(i, 2, 9) * 18), 1, 1, '#4a4466');
+  px(0, 0, W, H, 0x4a2844);
+  for (let i = 0; i < 26; i++) px(Math.floor(hash(i, 1, 9) * W), Math.floor(hash(i, 2, 9) * 18), 1, 1, '#a06888');
   const y = game.year, start = game.startYear ?? first;
   const ERA_COL = [0x3d7bd9, 0x2c9a8a, 0x45b964, 0xc9a13a, 0xe0703a, 0xc9323a, 0xb05ad0, 0x6a6ae0, 0x3aa7c2, 0xe23b9a];
   let eraIdx = -1, prevTitle = null;
@@ -439,8 +439,8 @@ function tidslinjeCanvas(game) {
     if (t !== prevTitle) { eraIdx++; prevTitle = t; }
     const base = ERA_COL[eraIdx % ERA_COL.length];
     let c = base;
-    if (yy < start) c = mix(base, 0x241f2c, 0.75);
-    else if (yy > y) c = mix(base, 0x241f2c, yy <= y + 3 ? 0.45 : 0.7);
+    if (yy < start) c = mix(base, 0x4a2844, 0.75);
+    else if (yy > y) c = mix(base, 0x4a2844, yy <= y + 3 ? 0.45 : 0.7);
     px(x, ry, SEG - 1, 10, c);
     px(x, ry, SEG - 1, 1, mix(c, 0xffffff, 0.35));
     px(x, ry + 9, SEG - 1, 1, mul(c, 0.6));
@@ -448,8 +448,8 @@ function tidslinjeCanvas(game) {
     if (yy > y && yy <= y + 3) for (let k = 0; k < SEG - 1; k += 2) px(x + k, ry - 2, 1, 1, '#f5c542');   // det som kommer snart
     if (yy % 10 === 0 || yy === first || yy === last) {
       const s = String(yy), lx = Math.max(1, Math.min(W - textW(SMALL, s) - 1, x + 3 - Math.floor(textW(SMALL, s) / 2)));
-      px(x + 3, ry + 10, 1, 3, '#6d6660');
-      ctxText(ctx, SMALL, s, lx, ry + 15, '#b9b2a6');
+      px(x + 3, ry + 10, 1, 3, '#a07c80');
+      ctxText(ctx, SMALL, s, lx, ry + 15, '#ecd4b4');
     }
   }
   // startåret: en liten stolpe, nuvarande år: flagga med årtalet och XP-staplen i rutan
@@ -531,7 +531,7 @@ function pokalCanvas(color, st) {
   const rows = SPR.pokal, S = 3, cv = document.createElement('canvas'); cv.width = 12 * S + 8; cv.height = 12 * S + 4; cv.className = 'kar-pokal';
   const ctx = cv.getContext('2d'), dim = st !== 'klar';
   const pal = { ...PAL, n: css(color), N: css(mul(color, 0.6)) };
-  rows.forEach((r, y) => [...r].forEach((ch, x) => { let c = pal[ch]; if (!c) return; if (dim && ch !== 'k') c = css(mix(parseInt(c.slice(1), 16), 0x9a958c, st === 'aktiv' ? 0.55 : 0.8)); ctx.fillStyle = c; ctx.fillRect(4 + x * S, 2 + y * S, S, S); }));
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { let c = pal[ch]; if (!c) return; if (dim && ch !== 'k') c = css(mix(parseInt(c.slice(1), 16), 0xb8a08c, st === 'aktiv' ? 0.55 : 0.8)); ctx.fillStyle = c; ctx.fillRect(4 + x * S, 2 + y * S, S, S); }));
   if (st === 'stangd' || st === 'kommande') { const L = sprite('las', 1); ctx.drawImage(L, cv.width - 13, cv.height - 13); }
   if (st === 'fore') { ctx.fillStyle = 'rgba(23,21,26,.55)'; ctx.fillRect(0, cv.height / 2 - 1, cv.width, 2); }
   return cv;
@@ -541,25 +541,25 @@ function lokalCanvas(n, st) {
   const W = 56, H = 40, cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.className = 'kar-fasad';
   const ctx = cv.getContext('2d'), px = (x, y, w, h, c) => { ctx.fillStyle = typeof c === 'number' ? css(c) : c; ctx.fillRect(x, y, w, h); };
   const locked = st === 'last';
-  const g = (c) => (locked ? mix(c, 0x8a8478, 0.75) : c);
-  px(0, 0, W, H, g(st === 'nu' ? 0x3b3456 : 0x2b2738));
+  const g = (c) => (locked ? mix(c, 0xa88c7c, 0.75) : c);
+  px(0, 0, W, H, g(st === 'nu' ? 0x94486c : 0x5c3458));
   if (n >= 7) return storFasad(cv, ctx, px, g, n, st, W, H);
   const bw = 18 + n * 6, bh = 12 + n * 4, x = Math.floor((W - bw) / 2), y = H - 4 - bh;
-  const WALL = [0, 0x6e5a48, 0x8a6a4a, 0x3d5a80, 0x46708f, 0x2f3d58, 0xd8cfc0][Math.min(6, n)] ?? 0x2f3d58;
+  const WALL = [0, 0x6e5a48, 0x8a6a4a, 0x4878b4, 0x46708f, 0x2f3d58, 0xecd8b8][Math.min(6, n)] ?? 0x2f3d58;
   const AWN = [0, 0x6e6658, 0xb0453a, 0x2f8f46, 0xc9323a, 0x7ee8fa, 0xe8b230][Math.min(6, n)] ?? 0xe8b230;
-  px(0, H - 4, W, 4, g(0x5a5560));
+  px(0, H - 4, W, 4, g(0xb0988c));
   px(x, y, bw, bh, g(WALL)); px(x + bw - 2, y, 2, bh, g(mul(WALL, 0.75)));
   if (n >= 4) px(x, y - 2, bw, 2, g(mul(WALL, 0.6)));
   // markis med ränder
   for (let i = 0; i < bw; i++) px(x + i, y + 3, 1, 3, g(i % 4 < 2 ? AWN : 0xf1ebe0));
   // fönster (Källarhålan: brädor för)
   const wy = y + 8, ww = Math.max(6, Math.floor(bw / 2) - 3);
-  if (n === 1) { px(x + 2, wy, ww, 6, g(0x8a6a4a)); px(x + 2, wy + 2, ww, 1, g(0x5a3a22)); }
-  else { px(x + 2, wy, ww, Math.min(8, bh - 10), g(0xffe08a)); px(x + 2, wy, ww, 1, g(0xfff4c8)); }
-  if (n >= 3) px(x + bw - ww - 4, wy, ww - 2, Math.min(8, bh - 10), g(0xffe08a));
-  px(x + Math.floor(bw / 2) - 2, y + bh - 8, 5, 8, g(0x5a3a22));
+  if (n === 1) { px(x + 2, wy, ww, 6, g(0x8a6a4a)); px(x + 2, wy + 2, ww, 1, g(0x744830)); }
+  else { px(x + 2, wy, ww, Math.min(8, bh - 10), g(0xf8cc60)); px(x + 2, wy, ww, 1, g(0xfff4c8)); }
+  if (n >= 3) px(x + bw - ww - 4, wy, ww - 2, Math.min(8, bh - 10), g(0xf8cc60));
+  px(x + Math.floor(bw / 2) - 2, y + bh - 8, 5, 8, g(0x744830));
   // våningar ovanför (Datorhuset, Megastore)
-  for (let fy = y + 18; fy < y + bh - 12 && n >= 5; fy += 6) for (let fx = x + 3; fx < x + bw - 5; fx += 6) px(fx, fy, 3, 3, g(0xffe08a));
+  for (let fy = y + 18; fy < y + bh - 12 && n >= 5; fy += 6) for (let fx = x + 3; fx < x + bw - 5; fx += 6) px(fx, fy, 3, 3, g(0xf8cc60));
   if (n === 6) { px(x - 2, y - 4, bw + 4, 2, g(0xe8b230)); }
   if (locked) {
     const L = sprite('las', 2); ctx.drawImage(L, W - 26, 2);
@@ -570,29 +570,29 @@ function lokalCanvas(n, st) {
 
 // Varuhuset, Kedjan och Imperiet: större byggnader än vad 56×40 rymmer med samma recept
 function storFasad(cv, ctx, px, g, n, st, W, H) {
-  px(0, 0, W, H, g(st === 'nu' ? 0x3b3456 : 0x2b2738));
-  px(0, H - 4, W, 4, g(0x5a5560));
-  const win = (x0, y0, w, h, step = 5) => { for (let fy = y0; fy < y0 + h; fy += step) for (let fx = x0; fx < x0 + w - 2; fx += step) px(fx, fy, 3, 3, g(0xffe08a)); };
+  px(0, 0, W, H, g(st === 'nu' ? 0x94486c : 0x5c3458));
+  px(0, H - 4, W, 4, g(0xb0988c));
+  const win = (x0, y0, w, h, step = 5) => { for (let fy = y0; fy < y0 + h; fy += step) for (let fx = x0; fx < x0 + w - 2; fx += step) px(fx, fy, 3, 3, g(0xf8cc60)); };
   if (n === 7) {
     // Varuhuset: brett ljust hus i tre våningar med röd skyltlist och glasentré
     const x = 3, y = 4, bw = 50, bh = H - 8;
-    px(x, y, bw, bh, g(0xd8cfc0)); px(x + bw - 2, y, 2, bh, g(0xa8a090)); px(x, y - 2, bw, 2, g(0x8a8478));
+    px(x, y, bw, bh, g(0xecd8b8)); px(x + bw - 2, y, 2, bh, g(0xc09c80)); px(x, y - 2, bw, 2, g(0xa88c7c));
     px(x, y + 2, bw, 4, g(0xc9323a)); for (let i = x + 3; i < x + bw - 3; i += 6) px(i, y + 3, 3, 2, g(0xfff2a0));
     win(x + 3, y + 9, bw - 4, bh - 20);
     px(x + 17, y + bh - 9, 16, 9, g(0x7ab0e0)); px(x + 24, y + bh - 9, 1, 9, g(0x3a4050));
   } else if (n === 8) {
     // Kedjan: flaggskeppet i mitten och två små filialer med samma markis
     const x = 16, y = 3, bw = 24, bh = H - 7;
-    px(x, y, bw, bh, g(0x3d5a80)); px(x + bw - 2, y, 2, bh, g(0x2c4463)); px(x, y + 2, bw, 3, g(0x5a8ad8));
-    win(x + 3, y + 8, bw - 4, bh - 18); px(x + 9, y + bh - 8, 6, 8, g(0x5a3a22));
-    for (const fx of [2, 43]) { const fy = H - 18; px(fx, fy, 11, 14, g(0x3d5a80)); for (let i = 0; i < 11; i++) px(fx + i, fy + 2, 1, 2, g(i % 4 < 2 ? 0x5a8ad8 : 0xf1ebe0)); px(fx + 2, fy + 6, 7, 4, g(0xffe08a)); }
+    px(x, y, bw, bh, g(0x4878b4)); px(x + bw - 2, y, 2, bh, g(0x34507c)); px(x, y + 2, bw, 3, g(0x5a8ad8));
+    win(x + 3, y + 8, bw - 4, bh - 18); px(x + 9, y + bh - 8, 6, 8, g(0x744830));
+    for (const fx of [2, 43]) { const fy = H - 18; px(fx, fy, 11, 14, g(0x4878b4)); for (let i = 0; i < 11; i++) px(fx + i, fy + 2, 1, 2, g(i % 4 < 2 ? 0x5a8ad8 : 0xf1ebe0)); px(fx + 2, fy + 6, 7, 4, g(0xf8cc60)); }
     px(x + 4, 0, bw - 8, 3, g(0xf0b030));
   } else {
     // Imperiet: högt glastorn med guldkrona och två lägre flyglar
     const x = 18, y = 6, bw = 20, bh = H - 10;
-    for (const [fx, fw] of [[3, 14], [39, 14]]) { px(fx, H - 20, fw, 16, g(0xd8cfc0)); win(fx + 2, H - 17, fw - 2, 10); px(fx, H - 21, fw, 1, g(0xd8b24a)); }
-    px(x, y, bw, bh, g(0x2a3a5a)); for (let fy = y + 2; fy < y + bh - 2; fy += 3) px(x + 2, fy, bw - 4, 1, g(0x7ab0e0));
-    px(x + bw - 2, y, 2, bh, g(0x1a2438));
+    for (const [fx, fw] of [[3, 14], [39, 14]]) { px(fx, H - 20, fw, 16, g(0xecd8b8)); win(fx + 2, H - 17, fw - 2, 10); px(fx, H - 21, fw, 1, g(0xd8b24a)); }
+    px(x, y, bw, bh, g(0x34507c)); for (let fy = y + 2; fy < y + bh - 2; fy += 3) px(x + 2, fy, bw - 4, 1, g(0x7ab0e0));
+    px(x + bw - 2, y, 2, bh, g(0x243858));
     px(x - 1, y - 2, bw + 2, 2, g(0xd8b24a)); for (const dx of [1, 6, 10, 14, 19]) px(x + dx - 1, y - 5, 2, 3, g(0xe8c26a));
     px(x + 7, y + bh - 7, 6, 7, g(0xd8b24a));
   }

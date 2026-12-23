@@ -61,14 +61,12 @@ Handritad pixelgrafik på 15 språk, ingen reklam och inget konto. Köp i appen 
 
 **What's New** (högst 4 000)
 ```
-TOLV UTMANINGAR – och spelet på 15 språk
-• Utmaningarna: tolv banor från 1983 till 2027 med egna mål och tidsgränser. Brons, silver eller guld, och tre stjärnor på varje.
-• Legenderna: Lödar-Lena, Kassa-Kalle och Doktor Diod kan anställas i alla dina spel när du samlat tillräckligt med stjärnor.
-• Mästarpokalen: alla tolv medaljer ställer pokalen i skyltfönstret i alla dina butiker.
-• Ny avatarklädsel: lagerkrans och guldjacka.
-• Dagens bygge: samma dator för alla varje dag. Bygg på tid och jämför med kompisarna.
-• Game Center: fem nya prestationer och topplistan Utmaningsstjärnor.
-• Nu på 15 språk.
+HELT OMRITAD PIXELGRAFIK
+• Butiken är ny från golv till tak: nio lokaler med egna golv, montrar där varorna syns tydligt, en gata utanför fönstren och nya kunder.
+• Verkstaden, skrivbordet, konsolbänken, arkadrummet och Staden har fått egna rum och varmare ljus.
+• Nya menyer och över 70 nya pixelikoner som är lättare att läsa.
+• Ny appikon och nya Game Center-bilder.
+• Din butik, dina pengar och dina medaljer är kvar precis som förut.
 ```
 
 **Keywords** (högst 100, kommatecken utan mellanslag – orden i namn och undertitel söks ändå)

@@ -53,14 +53,12 @@ Pixel art dibujado a mano en 15 idiomas, sin anuncios y sin necesidad de cuenta.
 
 **What's New** (max 4,000)
 ```
-DOCE DESAFÍOS y el juego en 15 idiomas
-• Desafíos: doce etapas de 1983 a 2027, cada una con sus objetivos y límites de tiempo. Bronce, plata u oro, y tres estrellas en cada una.
-• Leyendas: Lödar-Lena, Kassa-Kalle y Doktor Diod se pueden contratar en todas tus partidas cuando hayas reunido suficientes estrellas.
-• El Trofeo Maestro: con las doce medallas, el trofeo luce en el escaparate de cada tienda que lleves.
-• Nuevo equipo para el avatar: corona de laurel y chaqueta dorada.
-• Armado diario: el mismo ordenador para todos cada día. Móntala contra el reloj y compara tiempos con tus amigos.
-• Game Center: cinco logros nuevos y la clasificación de Estrellas de desafío.
-• Ya disponible en 15 idiomas.
+TODO EL PIXEL ART REDIBUJADO
+• La tienda es nueva de arriba abajo: nueve locales con su propio suelo, vitrinas donde las piezas se ven bien, una calle tras los escaparates y clientes nuevos.
+• El taller, el escritorio, el banco de consolas, la sala recreativa y la Ciudad tienen sala propia y una luz más cálida.
+• Menús nuevos y más de 70 iconos de píxeles más fáciles de leer.
+• Nuevo icono de la app y nuevas imágenes de Game Center.
+• Tu tienda, tu dinero y tus medallas siguen ahí.
 ```
 
 **Keywords** (max 100)

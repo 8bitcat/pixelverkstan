@@ -53,14 +53,12 @@ Ręcznie rysowana pikselowa grafika w 15 językach, bez reklam i bez konta. Opcj
 
 **What's New** (max 4,000)
 ```
-DWANAŚCIE WYZWAŃ – i gra w 15 językach
-• Wyzwania: dwanaście etapów od 1983 do 2027, każdy z własnymi celami i limitami czasu. Brąz, srebro lub złoto i trzy gwiazdki w każdym.
-• Legendy: Lödar-Lena, Kassa-Kalle i Doktor Diod można zatrudnić we wszystkich swoich grach, gdy zbierzesz dość gwiazdek.
-• Puchar Mistrza: wszystkie dwanaście medali stawia puchar w witrynie każdego prowadzonego sklepu.
-• Nowe dodatki do awatara: wieniec laurowy i złota kurtka.
-• Codzienny montaż: ten sam komputer dla wszystkich każdego dnia. Zbuduj go na czas i porównaj wyniki ze znajomymi.
-• Game Center: pięć nowych osiągnięć i tabela Gwiazdki wyzwań.
-• Teraz w 15 językach.
+CAŁA GRAFIKA PIKSELOWA NARYSOWANA OD NOWA
+• Sklep jest nowy od podłogi po sufit: dziewięć lokali z własną podłogą, gabloty, w których dobrze widać części, ulica za oknami i nowi klienci.
+• Warsztat, biurko, stół do konsol, salon gier i Miasto mają własne wnętrza i cieplejsze światło.
+• Nowe menu i ponad 70 nowych, czytelniejszych ikon.
+• Nowa ikona aplikacji i nowe obrazki w Game Center.
+• Twój sklep, pieniądze i medale zostają bez zmian.
 ```
 
 **Keywords** (max 100)

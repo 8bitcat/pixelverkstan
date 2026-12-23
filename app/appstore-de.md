@@ -53,14 +53,12 @@ Handgezeichnete Pixelgrafik in 15 Sprachen, ohne Werbung und ohne Konto. Optiona
 
 **What's New** (max 4,000)
 ```
-ZWÖLF CHALLENGES – und das Spiel in 15 Sprachen
-• Challenges: zwölf Stufen von 1983 bis 2027, jede mit eigenen Zielen und Zeitlimits. Bronze, Silber oder Gold und drei Sterne pro Challenge.
-• Legenden: Lödar-Lena, Kassa-Kalle und Doktor Diod lassen sich in all deinen Spielen anheuern, sobald du genug Sterne gesammelt hast.
-• Der Meisterpokal: Mit allen zwölf Medaillen steht der Pokal im Schaufenster jedes Ladens, den du führst.
-• Neue Avatar-Ausstattung: Lorbeerkranz und goldene Jacke.
-• Tagesbau: jeden Tag derselbe Computer für alle. Bau ihn gegen die Uhr und vergleiche die Zeiten mit deinen Freunden.
-• Game Center: fünf neue Erfolge und die Bestenliste Challenge-Sterne.
-• Jetzt in 15 Sprachen.
+DIE GESAMTE PIXELGRAFIK NEU GEZEICHNET
+• Der Laden ist neu vom Boden bis zur Decke: neun Ladenlokale mit eigenen Böden, Vitrinen, in denen man die Teile gut sieht, eine Straße vor den Fenstern und neue Kunden.
+• Werkstatt, Schreibtisch, Konsolenbank, Spielhalle und Stadt haben eigene Räume und wärmeres Licht.
+• Neue Menüs und über 70 neue Pixelsymbole, die besser lesbar sind.
+• Neues App-Symbol und neue Game-Center-Bilder.
+• Dein Laden, dein Geld und deine Medaillen bleiben erhalten.
 ```
 
 **Keywords** (max 100)

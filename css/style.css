@@ -835,7 +835,7 @@ kbd {
 .fram-kort b { font: 15px var(--head); line-height: 1.05; margin-top: 4px; color: #e3dac9; }
 .fram-kort small { font-size: 13px; line-height: 1.05; margin-top: 3px; }
 .fram-kort em { font-style: normal; font-size: 12px; color: #7ee8fa; margin-top: auto; padding-top: 3px; }
-.fram-kort.har { background: #13202c; border-color: #3aa7c2; box-shadow: 2px 2px 0 var(--ink), inset 0 0 0 2px #1e3a4c; }
+.fram-kort.har { background: #3a2450; border-color: #3aa7c2; box-shadow: 2px 2px 0 var(--ink), inset 0 0 0 2px #5c3c78; }
 .fram-kort.har b { color: #7ee8fa; }
 .fram-kort:not(.har) canvas { opacity: .45; }
 .kar-tabs .tab, .tabs .tab { position: relative; }
@@ -853,7 +853,7 @@ kbd {
 .utm-legend.oppen { background: #fff4c2; color: #2a1c1e; }
 .utm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
 .utm-kort { position: relative; background: #3a2630; color: #c9c1b3; border: 3px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 2px; }
-.utm-kort.klar { background: #1f2a1c; border-color: #6aa84f; }
+.utm-kort.klar { background: #2c4a34; border-color: #6aa84f; }
 .utm-kort.last { opacity: .6; cursor: pointer; }
 .utm-kort b { font: 17px var(--head); color: #f6d03f; line-height: 1.05; }
 .utm-kort small { font-size: 13px; line-height: 1.1; }
