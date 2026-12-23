@@ -84,7 +84,7 @@ export class Floor {
     // konkurrentens skylt på huset mittemot (staden: filialen mitt emot eller den starkaste butiken på gatan)
     this.acrossSig = g.city?.across ?? null;
     { const rv = streetRival(this.game), sctx = this.street.getContext('2d'), label = rv.name.toUpperCase(), w = textW(SMALL, label) + 6, x = 146 - Math.round(w / 2), y = 41;
-      sctx.fillStyle = '#17151a'; sctx.fillRect(x - 1, y - 1, w + 2, 10); sctx.fillStyle = rv.color; sctx.fillRect(x, y, w, 8); ctxText(sctx, SMALL, label, x + 3, y + 2, '#17151a'); }
+      sctx.fillStyle = '#2a1c1e'; sctx.fillRect(x - 1, y - 1, w + 2, 10); sctx.fillStyle = rv.color; sctx.fillRect(x, y, w, 8); ctxText(sctx, SMALL, label, x + 3, y + 2, '#2a1c1e'); }
     this.clouds = SC.paintClouds();
     // stjärnobjektet
     const byCost = (a, b) => (b.cost || 0) - (a.cost || 0);
@@ -520,21 +520,21 @@ export class Floor {
     // två kedjor från taket och en skylt av plywood med bläckkontur och hårda skuggor
     for (const kx of [x0 + 18, x0 + w - 19]) for (let y = 100; y < y0; y += 4) { ctx.fillStyle = '#5a5f6a'; ctx.fillRect(kx, y, 2, 3); ctx.fillStyle = '#9aa0ac'; ctx.fillRect(kx, y, 1, 1); }
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x0 + 4, y0 + 4, w, h);
-    ctx.fillStyle = '#17151a'; ctx.fillRect(x0 - 2, y0 - 2, w + 4, h + 4);
+    ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x0 - 2, y0 - 2, w + 4, h + 4);
     ctx.fillStyle = '#d9b27a'; ctx.fillRect(x0, y0, w, h);
     for (let y = y0 + 9; y < y0 + h; y += 12) { ctx.fillStyle = '#c49a62'; ctx.fillRect(x0, y, w, 1); }
     ctx.fillStyle = '#f0d4a4'; ctx.fillRect(x0, y0, w, 2); ctx.fillRect(x0, y0, 2, h);
     ctx.fillStyle = '#9a7244'; ctx.fillRect(x0, y0 + h - 2, w, 2); ctx.fillRect(x0 + w - 2, y0, 2, h);
     // gul-svart avspärrningstejp överst
-    for (let x = x0; x < x0 + w; x++) { ctx.fillStyle = ((x - x0 + Math.floor(t * 12)) >> 3) & 1 ? '#17151a' : '#f6d03f'; ctx.fillRect(x, y0 + 4, 1, 6); }
+    for (let x = x0; x < x0 + w; x++) { ctx.fillStyle = ((x - x0 + Math.floor(t * 12)) >> 3) & 1 ? '#2a1c1e' : '#f6d03f'; ctx.fillRect(x, y0 + 4, 1, 6); }
     const mitt = (F, s, y, c, sc = 1) => ctxText(ctx, F, s, Math.round(cx - textW(F, s, sc) / 2), y, c, sc);
-    mitt(BIG, $t('BYGG UT HÄR'), y0 + 16, '#17151a', 2);
+    mitt(BIG, $t('BYGG UT HÄR'), y0 + 16, '#2a1c1e', 2);
     if (info) {
       mitt(SMALL, info.namn.toUpperCase(), y0 + 36, '#3a2a1a', 2);
       // priset på en grön (har råd) eller grå lapp, blinkar när man har råd
       const lapp = info.pris, lw = textW(SMALL, lapp, 2) + 12, lx = Math.round(cx - lw / 2), ly = y0 + 52;
       const blink = info.kan && Math.floor(t * 2) % 2 === 0;
-      ctx.fillStyle = '#17151a'; ctx.fillRect(lx - 2, ly - 2, lw + 4, 20);
+      ctx.fillStyle = '#2a1c1e'; ctx.fillRect(lx - 2, ly - 2, lw + 4, 20);
       ctx.fillStyle = info.kan ? (blink ? '#7fe08a' : '#4cb85f') : '#8a8f9c'; ctx.fillRect(lx, ly, lw, 16);
       ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(lx, ly, lw, 2);
       ctxText(ctx, SMALL, lapp, lx + 6, ly + 3, info.kan ? '#0e2a14' : '#2a2d33', 2);
@@ -542,7 +542,7 @@ export class Floor {
     // studsande pil mot skylten när man har råd
     if (info?.kan) {
       const py = y0 + h + 8 + (Math.floor(t * 3) % 2) * 3;
-      ctx.fillStyle = '#17151a'; ctx.fillRect(cx - 8, py, 16, 3); ctx.fillRect(cx - 4, py - 6, 8, 6);
+      ctx.fillStyle = '#2a1c1e'; ctx.fillRect(cx - 8, py, 16, 3); ctx.fillRect(cx - 4, py - 6, 8, 6);
       ctx.fillStyle = '#f6d03f'; ctx.fillRect(cx - 6, py + 1, 12, 1); ctx.fillRect(cx - 2, py - 5, 4, 6);
     }
   }
@@ -731,10 +731,10 @@ export class Floor {
     // ut till skärmen
     const out = this.canvas.getContext('2d');
     out.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    out.fillStyle = '#2a2433'; out.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    out.fillStyle = this.tapet ||= tapet(out); out.fillRect(0, 0, this.canvas.width, this.canvas.height);
     const W = FW * this.scale, H = FH * this.scale;
-    out.fillStyle = 'rgba(0,0,0,.35)'; out.fillRect(this.offX + 6, this.offY + 6, W, H);
-    out.fillStyle = '#17151a'; out.fillRect(this.offX - 3, this.offY - 3, W + 6, H + 6);
+    out.fillStyle = 'rgba(26,12,22,.45)'; out.fillRect(this.offX + 2, this.offY + 2, W + 8, H + 8);
+    for (const [k, c] of [[6, '#341e22'], [4, '#b87a50'], [2, '#6a3e2a']]) { out.fillStyle = c; out.fillRect(this.offX - k, this.offY - k, W + k * 2, H + k * 2); }
     out.imageSmoothingEnabled = false;
     out.drawImage(this.buf, this.offX, this.offY, W, H);
     this.drawSpeech(out);
@@ -761,14 +761,14 @@ export class Floor {
       const bx = Math.round(Math.max(4, Math.min(this.canvas.clientWidth - w - 4, sx - w / 2))), by = Math.round(sy - h - 10);
       const fade = Math.min(1, (pl.say.until - now) / 600);
       out.save(); out.globalAlpha = fade;
-      out.fillStyle = '#17151a'; out.fillRect(bx - 2, by - 2, w + 4, h + 4);
+      out.fillStyle = '#2a1c1e'; out.fillRect(bx - 2, by - 2, w + 4, h + 4);
       out.fillStyle = '#ffffff'; out.fillRect(bx, by, w, h);
       out.fillStyle = pl.color || '#7ee8fa'; out.fillRect(bx, by, 4, h);
       // pil ner mot avataren
       const tx = Math.round(Math.max(bx + 8, Math.min(bx + w - 8, sx)));
-      out.fillStyle = '#17151a'; out.fillRect(tx - 5, by + h, 10, 4); out.fillRect(tx - 3, by + h + 4, 6, 3); out.fillRect(tx - 1, by + h + 7, 2, 2);
+      out.fillStyle = '#2a1c1e'; out.fillRect(tx - 5, by + h, 10, 4); out.fillRect(tx - 3, by + h + 4, 6, 3); out.fillRect(tx - 1, by + h + 7, 2, 2);
       out.fillStyle = '#ffffff'; out.fillRect(tx - 3, by + h, 6, 3); out.fillRect(tx - 1, by + h + 3, 2, 3);
-      out.fillStyle = '#17151a'; out.textBaseline = 'top';
+      out.fillStyle = '#2a1c1e'; out.textBaseline = 'top';
       if (em) out.drawImage(em, bx + 8, by + 5);
       lines.forEach((l, i) => out.fillText(l, bx + 9, by + 5 + i * (fs + 1)));
       out.restore();
@@ -821,9 +821,9 @@ export class Floor {
       x.fillStyle = 'rgba(0,0,0,.4)'; x.fillRect(sp.x + 2, sp.y - 1, CONSOLE_BOX.w - 4, 2);
       x.drawImage(img, sp.x, sp.y - CONSOLE_BOX.h, CONSOLE_BOX.w, CONSOLE_BOX.h);
       const label = PLATE[p.look.shape] || p.name.toUpperCase().slice(0, 6), tw = textW(SMALL, label) + 4, tx = Math.round(sp.x + (CONSOLE_BOX.w - tw) / 2);
-      x.fillStyle = '#f4efe2'; x.fillRect(tx, sp.y, tw, 7); x.fillStyle = '#17151a'; x.fillRect(tx, sp.y + 7, tw, 1);
-      ctxText(x, SMALL, label, tx + 2, sp.y + 1, '#17151a');
-      const n = g.shownFree(p.id); if (n > 1) { const t = '×' + n; ctxText(x, SMALL, t, sp.x + CONSOLE_BOX.w - textW(SMALL, t) - 1, sp.y - CONSOLE_BOX.h + 1, '#f4efe2'); }
+      x.fillStyle = '#fff8ec'; x.fillRect(tx, sp.y, tw, 7); x.fillStyle = '#2a1c1e'; x.fillRect(tx, sp.y + 7, tw, 1);
+      ctxText(x, SMALL, label, tx + 2, sp.y + 1, '#2a1c1e');
+      const n = g.shownFree(p.id); if (n > 1) { const t = '×' + n; ctxText(x, SMALL, t, sp.x + CONSOLE_BOX.w - textW(SMALL, t) - 1, sp.y - CONSOLE_BOX.h + 1, '#fff8ec'); }
     });
     if (!cons.length) { const t = $t('INGA KONSOLER'); x.fillStyle = 'rgba(244,239,226,.85)'; x.fillRect(Math.round((f.W - textW(SMALL, t) - 8) / 2), f.cav.y + 6, textW(SMALL, t) + 8, 9); ctxText(x, SMALL, t, Math.round((f.W - textW(SMALL, t)) / 2), f.cav.y + 8, '#9e1b22'); }
     return c;
@@ -839,7 +839,7 @@ export class Floor {
       x.drawImage(fardigSprite(p, RES), sp.x, sp.y - FARDIG_BOX.h, FARDIG_BOX.w, FARDIG_BOX.h);
       const n = g.shownFree(p.id);
       for (let k = Math.min(2, n) - 1; k >= 0; k--) x.drawImage(kartongSprite(p, RES), bx.x + k * 3, bx.y - KARTONG_BOX.h - k, KARTONG_BOX.w, KARTONG_BOX.h);
-      if (n > 1) { const t = '×' + n, tw = textW(SMALL, t); x.fillStyle = '#17151a'; x.fillRect(bx.x + KARTONG_BOX.w - tw + 1, bx.y - KARTONG_BOX.h - 3, tw + 2, 7); ctxText(x, SMALL, t, bx.x + KARTONG_BOX.w - tw + 2, bx.y - KARTONG_BOX.h - 2, '#f4efe2'); }
+      if (n > 1) { const t = '×' + n, tw = textW(SMALL, t); x.fillStyle = '#2a1c1e'; x.fillRect(bx.x + KARTONG_BOX.w - tw + 1, bx.y - KARTONG_BOX.h - 3, tw + 2, 7); ctxText(x, SMALL, t, bx.x + KARTONG_BOX.w - tw + 2, bx.y - KARTONG_BOX.h - 2, '#fff8ec'); }
     });
     if (!list.length) { const t = $t('TOM MONTER'); x.fillStyle = 'rgba(244,239,226,.9)'; x.fillRect(Math.round((f.W - textW(SMALL, t) - 8) / 2), f.cav.y + 5, textW(SMALL, t) + 8, 9); ctxText(x, SMALL, t, Math.round((f.W - textW(SMALL, t)) / 2), f.cav.y + 7, '#2a4f8f'); }
     return c;
@@ -853,7 +853,7 @@ export class Floor {
     fronts.forEach((p, i) => {
       const px = 4 + i * 14, py = f.boards[0] - COVER_BOX.h;
       x.drawImage(coverSprite(p, RES), px, py, COVER_BOX.w, COVER_BOX.h);
-      const n = g.shownFree(p.id); if (n > 1) { x.fillStyle = '#17151a'; x.fillRect(px + 8, py - 1, 5, 6); ctxText(x, SMALL, String(Math.min(9, n)), px + 9, py, '#f4efe2'); }
+      const n = g.shownFree(p.id); if (n > 1) { x.fillStyle = '#2a1c1e'; x.fillRect(px + 8, py - 1, 5, 6); ctxText(x, SMALL, String(Math.min(9, n)), px + 9, py, '#fff8ec'); }
     });
     // två hyllplan med ryggar
     const rest = games.slice(f.fronts);
@@ -872,14 +872,14 @@ export class Floor {
       // datorlådan i chassits färg ovanpå bordet, till vänster om skärmen
       const col = parts.case.look?.color || '#d8d0b8', W = f.W;
       const bx = Math.round(W * 0.62) - 42, by = 38 - 22;
-      x.fillStyle = '#17151a'; x.fillRect(bx - 1, by - 1, 14, 23);
+      x.fillStyle = '#2a1c1e'; x.fillRect(bx - 1, by - 1, 14, 23);
       x.fillStyle = col; x.fillRect(bx, by, 12, 21);
       x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(bx, by, 12, 1); x.fillRect(bx, by, 1, 21);
       x.fillStyle = '#2a2d33'; x.fillRect(bx + 2, by + 3, 8, 2); x.fillRect(bx + 2, by + 7, 8, 1);
       x.fillStyle = Math.floor(this.t * 2) % 2 ? '#45e06a' : '#2f8f46'; x.fillRect(bx + 9, by + 16, 1, 1);
       if (parts.gpu?.rgb || parts.case.rgb) { x.fillStyle = css(hsl(this.t * 90, 0.9, 0.6)); x.fillRect(bx + 1, by + 11, 10, 1); }
       const label = $t('SPELDATOR'), tw = textW(SMALL, label) + 4;
-      x.fillStyle = '#f4efe2'; x.fillRect(bx - 4, by + 22, tw, 7); ctxText(x, SMALL, label, bx - 2, by + 23, '#17151a');
+      x.fillStyle = '#fff8ec'; x.fillRect(bx - 4, by + 22, tw, 7); ctxText(x, SMALL, label, bx - 2, by + 23, '#2a1c1e');
     }
     return c;
   }
@@ -907,8 +907,8 @@ export class Floor {
       x.fillStyle = 'rgba(8,4,14,.45)'; x.fillRect(Math.round(W / 2 - iw * 0.3), bottom - 2, Math.round(iw * 0.6), 2);
       x.drawImage(this.icon(p, iw * RES, ih * RES), Math.round((W - iw) / 2), bottom - ih, iw, ih);
       const label = '×' + g.shownFree(p.id), tw = textW(SMALL, label) + 3;
-      x.fillStyle = '#17151a'; x.fillRect(W - tw - 4, bottom - 7, tw + 2, 8); x.fillStyle = '#f4efe2'; x.fillRect(W - tw - 3, bottom - 6, tw, 6);
-      ctxText(x, SMALL, label, W - tw - 2, bottom - 6, '#17151a');
+      x.fillStyle = '#2a1c1e'; x.fillRect(W - tw - 4, bottom - 7, tw + 2, 8); x.fillStyle = '#fff8ec'; x.fillRect(W - tw - 3, bottom - 6, tw, 6);
+      ctxText(x, SMALL, label, W - tw - 2, bottom - 6, '#2a1c1e');
     });
     if (!parts.length) { x.fillStyle = 'rgba(244,239,226,.85)'; x.fillRect(4, frame.top + frame.shelfH + 4, W - 8, 9); ctxText(x, SMALL, $t('TOM'), Math.round((W - textW(SMALL, $t('TOM'))) / 2), frame.top + frame.shelfH + 6, '#9e1b22'); }
     x.drawImage(frame.over, 0, 0);
@@ -927,10 +927,10 @@ export class Floor {
       x.fillStyle = 'rgba(8,4,14,.35)'; x.fillRect(Math.round(cx - iw * 0.3), bottom - 1, Math.round(iw * 0.6), 1);
       x.drawImage(this.icon(p, iw * RES, ih * RES), Math.round(cx - iw / 2), bottom - ih, iw, ih);
       const label = '×' + g.shownFree(p.id), tw = textW(SMALL, label) + 3;
-      x.fillStyle = '#17151a'; x.fillRect(Math.round(cx + iw / 2) - tw - 1, bottom - 7, tw + 2, 8); x.fillStyle = '#f4efe2'; x.fillRect(Math.round(cx + iw / 2) - tw, bottom - 6, tw, 6);
-      ctxText(x, SMALL, label, Math.round(cx + iw / 2) - tw + 1, bottom - 6, '#17151a');
+      x.fillStyle = '#2a1c1e'; x.fillRect(Math.round(cx + iw / 2) - tw - 1, bottom - 7, tw + 2, 8); x.fillStyle = '#fff8ec'; x.fillRect(Math.round(cx + iw / 2) - tw, bottom - 6, tw, 6);
+      ctxText(x, SMALL, label, Math.round(cx + iw / 2) - tw + 1, bottom - 6, '#2a1c1e');
     });
-    if (!parts.length) { const t = this.shop.text?.emptyUnit || $t('TOM MONTER'), tw = textW(SMALL, t) + 8, tx = Math.round((W - tw) / 2), ty = G.top + Math.round(G.shelfH / 2); x.fillStyle = 'rgba(8,4,14,.35)'; x.fillRect(tx + 2, ty + 2, tw, 11); x.fillStyle = '#f4efe2'; x.fillRect(tx, ty, tw, 11); x.fillStyle = '#c9323a'; x.fillRect(tx, ty, tw, 1); x.fillRect(tx, ty + 10, tw, 1); ctxText(x, SMALL, t, tx + 4, ty + 3, '#9e1b22'); }
+    if (!parts.length) { const t = this.shop.text?.emptyUnit || $t('TOM MONTER'), tw = textW(SMALL, t) + 8, tx = Math.round((W - tw) / 2), ty = G.top + Math.round(G.shelfH / 2); x.fillStyle = 'rgba(8,4,14,.35)'; x.fillRect(tx + 2, ty + 2, tw, 11); x.fillStyle = '#fff8ec'; x.fillRect(tx, ty, tw, 11); x.fillStyle = '#c9323a'; x.fillRect(tx, ty, tw, 1); x.fillRect(tx, ty + 10, tw, 1); ctxText(x, SMALL, t, tx + 4, ty + 3, '#9e1b22'); }
     x.drawImage(frame.over, 0, 0);
     return c;
   }
@@ -960,14 +960,14 @@ export class Floor {
     for (const it of placed) {
       const label = '×' + g.shownFree(it.p.id), tw = textW(SMALL, label) + 3;
       const tx = Math.round(it.cx + iw * 0.18), ty = Math.round(it.bottom - 8);
-      x.fillStyle = '#17151a'; x.fillRect(tx - 1, ty - 1, tw + 2, 9);
-      x.fillStyle = '#f4efe2'; x.fillRect(tx, ty, tw, 7);
-      ctxText(x, SMALL, label, tx + 2, ty + 1, '#17151a');
+      x.fillStyle = '#2a1c1e'; x.fillRect(tx - 1, ty - 1, tw + 2, 9);
+      x.fillStyle = '#fff8ec'; x.fillRect(tx, ty, tw, 7);
+      ctxText(x, SMALL, label, tx + 2, ty + 1, '#2a1c1e');
     }
     if (!parts.length) {
       const label = this.shop.text?.emptyUnit || $t('TOM MONTER'), tw = textW(SMALL, label) + 8, tx = Math.round((W - tw) / 2), ty = GH + 12;
       x.fillStyle = 'rgba(8,4,14,.45)'; x.fillRect(tx + 2, ty + 2, tw, 11);
-      x.fillStyle = '#f4efe2'; x.fillRect(tx, ty, tw, 11);
+      x.fillStyle = '#fff8ec'; x.fillRect(tx, ty, tw, 11);
       x.fillStyle = '#c9323a'; x.fillRect(tx, ty, tw, 1); x.fillRect(tx, ty + 10, tw, 1);
       ctxText(x, SMALL, label, tx + 4, ty + 3, '#9e1b22');
     }
@@ -1054,7 +1054,7 @@ export class Floor {
         x.fillStyle = css(base); x.fillRect(bx, by, bw, bh);
         x.fillStyle = css(mix(base, 0xffffff, 0.35)); x.fillRect(bx, by, bw, 1); x.fillRect(bx, by, 1, bh);
         x.fillStyle = col; x.fillRect(bx, by + Math.round(bh * 0.55), bw, 2);
-        x.fillStyle = '#f4f1ea'; x.fillRect(bx + 2, by + 2, 2, 2);
+        x.fillStyle = '#fff8ec'; x.fillRect(bx + 2, by + 2, 2, 2);
         x.fillStyle = css(mul(base, 0.7)); x.fillRect(bx + bw - 1, by + 1, 1, bh - 1);
       });
     });
@@ -1083,10 +1083,10 @@ export class Floor {
       for (let i = 1; i <= len; i++) ctx.fillRect(Math.round(cx + Math.sin(ang) * i), Math.round(cy - Math.cos(ang) * i), 1, 1);
     };
     const mins = now.getMinutes() + now.getSeconds() / 60;
-    hand((now.getHours() % 12 + mins / 60) / 12 * Math.PI * 2, 4, '#17151a');
+    hand((now.getHours() % 12 + mins / 60) / 12 * Math.PI * 2, 4, '#2a1c1e');
     hand(mins / 60 * Math.PI * 2, 6, '#3a3d48');
     hand(now.getSeconds() / 60 * Math.PI * 2, 5, '#c9323a');
-    ctx.fillStyle = '#17151a'; ctx.fillRect(cx, cy, 1, 1);
+    ctx.fillStyle = '#2a1c1e'; ctx.fillRect(cx, cy, 1, 1);
     this.drawTv(ctx);
   }
 
@@ -1126,15 +1126,15 @@ export class Floor {
       ctx.fillStyle = 'rgba(214,236,255,.2)'; ctx.fillRect(px, y0, pw, y1 - y0);
       ctx.fillStyle = 'rgba(255,255,255,.28)';
       for (let y = y0; y < y1; y++) { const k = (y - y0) % 38; if (k < 14) ctx.fillRect(px + ((y * 1) % pw + (flipH ? 9 : 3)) % pw, y, k < 11 ? 2 : 1, 1); }
-      ctx.fillStyle = '#3b4150'; ctx.fillRect(px, y0, pw, 2); ctx.fillRect(px, y1 - 3, pw, 3); ctx.fillRect(px, y0, 2, y1 - y0); ctx.fillRect(px + pw - 2, y0, 2, y1 - y0);
-      ctx.fillStyle = '#6d7486'; ctx.fillRect(px, y0, pw, 1); ctx.fillRect(px, y0, 1, y1 - y0);
-      ctx.fillStyle = '#c8ccd6'; ctx.fillRect(flipH ? px + 4 : px + pw - 6, y0 + 22, 2, 14);
-      ctx.fillStyle = '#e8b230'; ctx.fillRect(px + 2, y0 + 38, pw - 4, 1);
+      ctx.fillStyle = '#70442e'; ctx.fillRect(px, y0, pw, 2); ctx.fillRect(px, y1 - 3, pw, 3); ctx.fillRect(px, y0, 2, y1 - y0); ctx.fillRect(px + pw - 2, y0, 2, y1 - y0);
+      ctx.fillStyle = '#c08c5c'; ctx.fillRect(px, y0, pw, 1); ctx.fillRect(px, y0, 1, y1 - y0);
+      ctx.fillStyle = '#f0c650'; ctx.fillRect(flipH ? px + 4 : px + pw - 6, y0 + 22, 2, 14);
+      ctx.fillStyle = '#f0c650'; ctx.fillRect(px + 2, y0 + 38, pw - 4, 1);
     };
     panel(x0 - open, false);
     panel(x0 + Math.floor(half) + open, true);
     // öppettider-dekal
-    ctx.fillStyle = '#f4f1ea'; ctx.fillRect(x0 - open + 6, y0 + 8, 11, 12);
+    ctx.fillStyle = '#fff8ec'; ctx.fillRect(x0 - open + 6, y0 + 8, 11, 12);
     ctx.fillStyle = '#9aa0aa'; for (let i = 0; i < 4; i++) ctx.fillRect(x0 - open + 8, y0 + 10 + i * 2, 7, 1);
     ctx.restore();
   }
@@ -1166,7 +1166,7 @@ export class Floor {
     for (let i = 0; i < Math.min(3, ready); i++) {
       const bx = LY.PICKUP[0][0] - 25 + i * 22, by = 98;
       if (this.art?.readyItem) { this.art.readyItem(ctx, i, bx, by, this.game.customers.filter((x) => x.phase === 'ready')[i]); continue; }
-      ctx.fillStyle = '#17151a'; ctx.fillRect(bx - 1, by - 1, 20, 25);
+      ctx.fillStyle = '#2a1c1e'; ctx.fillRect(bx - 1, by - 1, 20, 25);
       ctx.fillStyle = '#c9a36b'; ctx.fillRect(bx, by + 4, 18, 19);
       ctx.fillStyle = '#e0c08a'; ctx.fillRect(bx, by, 18, 4);
       ctx.fillStyle = '#9e7a48'; ctx.fillRect(bx + 16, by + 4, 2, 19);
@@ -1235,7 +1235,7 @@ export class Floor {
 
   // Kartong från grossisten med etikett: antal delar och kategoriernas färger
   drawBox(ctx, d, x, y) {
-    const shop = this.shop, INK = '#17151a';
+    const shop = this.shop, INK = '#2a1c1e';
     const x0 = Math.round(x - 12), y0 = Math.round(y - 20), w = 24, h = 20;
     ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x0 + 2, y0 + h - 2, w + 2, 4);
     ctx.fillStyle = INK; ctx.fillRect(x0 - 1, y0 - 1, w + 2, h + 2);
@@ -1246,7 +1246,7 @@ export class Floor {
     ctx.fillStyle = '#b89058'; ctx.fillRect(x0 + w / 2 - 2, y0 + 5, 4, 3);
     // etikett
     const items = Object.entries(d.items), count = items.reduce((s, [, n]) => s + n, 0);
-    ctx.fillStyle = '#f4f1ea'; ctx.fillRect(x0 + 3, y0 + 9, 16, 9);
+    ctx.fillStyle = '#fff8ec'; ctx.fillRect(x0 + 3, y0 + 9, 16, 9);
     ctx.fillStyle = '#c9c3b4'; ctx.fillRect(x0 + 3, y0 + 17, 16, 1);
     const cats = [...new Set(items.map(([id]) => shop.part[id]?.cat).filter(Boolean))].slice(0, 4);
     cats.forEach((cat, i) => { ctx.fillStyle = shop.cats?.[cat]?.color || '#888'; ctx.fillRect(x0 + 4 + i * 3, y0 + 10, 2, 2); });
@@ -1254,7 +1254,7 @@ export class Floor {
     if (Math.floor(this.t * 2) % 2 && this.hoverBox !== d.id) { ctx.fillStyle = '#e8b230'; ctx.fillRect(x0 + w - 5, y0 - 5, 4, 4); ctx.fillStyle = INK; ctx.fillRect(x0 + w - 4, y0 - 4, 2, 2); }
   }
   drawBoxTip(ctx, d, x, y) {
-    const shop = this.shop, INK = '#17151a';
+    const shop = this.shop, INK = '#2a1c1e';
     const lines = Object.entries(d.items).map(([id, n]) => `${n}× ${(shop.part[id]?.name || id).toUpperCase()}`.slice(0, 26));
     const shown = lines.slice(0, 6);
     if (lines.length > 6) shown.push($t`+${lines.length - 6} TILL`);
@@ -1262,7 +1262,7 @@ export class Floor {
     const w = Math.max(textW(SMALL, head), ...shown.map((l) => textW(SMALL, l))) + 8, h = 9 + shown.length * 7 + 4;
     const bx = Math.max(2, Math.min(FW - w - 2, Math.round(x - w / 2))), by = Math.max(LY.WALL_Y - 30, Math.round(y - 28 - h));
     ctx.fillStyle = INK; ctx.fillRect(bx - 1, by - 1, w + 2, h + 2);
-    ctx.fillStyle = '#f4efe2'; ctx.fillRect(bx, by, w, h);
+    ctx.fillStyle = '#fff8ec'; ctx.fillRect(bx, by, w, h);
     ctx.fillStyle = '#c9a36b'; ctx.fillRect(bx, by, w, 8);
     ctxText(ctx, SMALL, head, bx + 4, by + 2, INK);
     shown.forEach((l, i) => ctxText(ctx, SMALL, l, bx + 4, by + 11 + i * 7, INK));
@@ -1278,10 +1278,10 @@ export class Floor {
       if (s.course) continue;
       const p = this.staffPos(s), name = s.name.split(' ')[0].toUpperCase().slice(0, 10), w = textW(SMALL, name) + 4;
       const x = Math.round(p.x - w / 2), y = Math.round(p.y - 50);
-      ctx.fillStyle = '#17151a'; ctx.fillRect(x - 1, y - 1, w + 2, 9);
+      ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x - 1, y - 1, w + 2, 9);
       ctx.fillStyle = s.role === 'tekniker' ? '#f5a142' : '#8be36b'; ctx.fillRect(x, y, w, 7);
-      ctxText(ctx, SMALL, name, x + 2, y + 1, '#17151a');
-      if (s.job) { ctx.fillStyle = '#17151a'; ctx.fillRect(x - 1, y + 9, w + 2, 4); ctx.fillStyle = '#7ee8fa'; ctx.fillRect(x, y + 10, Math.round(w * Math.min(1, s.progress || 0)), 2); }
+      ctxText(ctx, SMALL, name, x + 2, y + 1, '#2a1c1e');
+      if (s.job) { ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x - 1, y + 9, w + 2, 4); ctx.fillStyle = '#7ee8fa'; ctx.fillRect(x, y + 10, Math.round(w * Math.min(1, s.progress || 0)), 2); }
     }
   }
   drawNameTags(ctx) {
@@ -1290,22 +1290,22 @@ export class Floor {
       if (pl.away) continue;
       const name = (pl.name || '?').toUpperCase().slice(0, 12), w = textW(SMALL, name) + 4;
       const x = Math.round(pl.x - w / 2), y = Math.round(pl.y - (pl.look?.kid ? 40 : 50));
-      ctx.fillStyle = '#17151a'; ctx.fillRect(x - 1, y - 1, w + 2, 9);
+      ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x - 1, y - 1, w + 2, 9);
       ctx.fillStyle = pl.color || '#7ee8fa'; ctx.fillRect(x, y, w, 7);
-      ctxText(ctx, SMALL, name, x + 2, y + 1, '#17151a');
+      ctxText(ctx, SMALL, name, x + 2, y + 1, '#2a1c1e');
     }
     // spelare i verkstaden: skylt vid dörren
     const away = this.players.filter((p) => p.away === 'workshop');
     away.forEach((pl, i) => {
       const x = 454 + i * 9, y = 88;
-      ctx.fillStyle = '#17151a'; ctx.fillRect(x - 1, y - 1, 8, 8);
+      ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x - 1, y - 1, 8, 8);
       ctx.fillStyle = pl.color || '#7ee8fa'; ctx.fillRect(x, y, 6, 6);
-      ctx.fillStyle = '#17151a'; ctx.fillRect(x + 2, y + 1, 2, 4); ctx.fillRect(x + 1, y + 1, 4, 1);
+      ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x + 2, y + 1, 2, 4); ctx.fillRect(x + 1, y + 1, 4, 1);
     });
   }
   drawVan(ctx, v) {
     const x = Math.round(v.x), y = 44;
-    ctx.fillStyle = '#17151a'; ctx.fillRect(x - 1, y - 1, 38, 18);
+    ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x - 1, y - 1, 38, 18);
     ctx.fillStyle = '#e8e3d6'; ctx.fillRect(x, y, 26, 14);
     ctx.fillStyle = '#c9323a'; ctx.fillRect(x, y + 7, 26, 3);
     ctx.fillStyle = '#e8e3d6'; ctx.fillRect(x + 26, y + 4, 10, 10);
@@ -1317,7 +1317,7 @@ export class Floor {
   drawBubble(ctx, c) {
     const t = this.t, x = Math.round(c.x), kid = c.look && c.look.kid;
     const head = Math.round(c.y) - (kid ? 29 : 38) + (c._sit ? 4 : 0);
-    const INK = '#17151a';
+    const INK = '#2a1c1e';
     if (this.clickable(c) && !c.moving) {
       const bob = Math.round(Math.sin(t * 6) * 1.5), by = head - 21 + bob;
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x - 7, by + 2, 17, 17);
@@ -1329,7 +1329,7 @@ export class Floor {
     } else if (c.phase === 'queue' && !c.moving) {
       const bx = x + 7, by = head - 4;
       ctx.fillStyle = INK; ctx.fillRect(bx, by, 17, 10); ctx.fillRect(bx - 2, by + 7, 3, 2);
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(bx + 1, by + 1, 15, 8); ctx.fillRect(bx - 1, by + 7, 2, 1);
+      ctx.fillStyle = '#fff8ec'; ctx.fillRect(bx + 1, by + 1, 15, 8); ctx.fillRect(bx - 1, by + 7, 2, 1);
       ctx.fillStyle = INK;
       for (let i = 0; i < 3; i++) if (Math.floor(t * 2.5 + c.id) % 4 > i) ctx.fillRect(bx + 3 + i * 4, by + 4, 2, 2);
     }
@@ -1338,7 +1338,7 @@ export class Floor {
       const p = c.order.product ? this.shop.part[c.order.product] : null, label = c.order.repair ? $t('LAGA?') : c.order.consoleRepair ? $t`LAGA ${PLATE[c.order.consoleRepair.console] || $t('KONSOL')}?` : (p ? (PLATE[p.look?.shape] || p.name.toUpperCase().slice(0, 9)) : '?') + '?';
       const w = textW(SMALL, label) + 6, bx = x - Math.round(w / 2), by = head - 18;
       ctx.fillStyle = INK; ctx.fillRect(bx - 1, by - 1, w + 2, 10); ctx.fillRect(x - 1, by + 9, 3, 2);
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, by, w, 8); ctx.fillRect(x, by + 8, 1, 2);
+      ctx.fillStyle = '#fff8ec'; ctx.fillRect(bx, by, w, 8); ctx.fillRect(x, by + 8, 1, 2);
       ctxText(ctx, SMALL, label, bx + 3, by + 2, INK);
     }
     if ((c.phase === 'queue' || c.phase === 'waiting') && isFinite(c.patienceMax) && !c.moving) {
@@ -1354,7 +1354,7 @@ export class Floor {
     if (c.phase === 'waiting' && !c.moving) {
       const bx = x - 7, by = head - 14 + Math.round(Math.sin(t * 2 + c.id) * 0.8);
       ctx.fillStyle = INK; ctx.fillRect(bx, by, 15, 12); ctx.fillRect(bx + 6, by + 12, 3, 2);
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(bx + 1, by + 1, 13, 10); ctx.fillRect(bx + 7, by + 11, 1, 2);
+      ctx.fillStyle = '#fff8ec'; ctx.fillRect(bx + 1, by + 1, 13, 10); ctx.fillRect(bx + 7, by + 11, 1, 2);
       ctx.fillStyle = '#3a3d48'; ctx.fillRect(bx + 3, by + 3, 9, 5); ctx.fillRect(bx + 6, by + 8, 3, 1);
       ctx.fillStyle = Math.floor(t * 2) % 2 ? '#7ee8fa' : '#45b964'; ctx.fillRect(bx + 4, by + 4, 7, 3);
     }
@@ -1362,7 +1362,7 @@ export class Floor {
     if (c.say && c.bubbleT > 0 && (c.phase === 'leaving' || c.phase === 'eating' || c._carry)) {
       const label = c.say.toUpperCase().slice(0, 12) + '!', w = textW(SMALL, label) + 6, bx = x - Math.round(w / 2), by = head - 20;
       ctx.fillStyle = INK; ctx.fillRect(bx - 1, by - 1, w + 2, 10); ctx.fillRect(x - 1, by + 9, 3, 2);
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, by, w, 8); ctx.fillRect(x, by + 8, 1, 2);
+      ctx.fillStyle = '#fff8ec'; ctx.fillRect(bx, by, w, 8); ctx.fillRect(x, by + 8, 1, 2);
       ctxText(ctx, SMALL, label, bx + 3, by + 2, INK);
     }
     if (c.mood && c.bubbleT > 0) {
@@ -1410,6 +1410,14 @@ function heroTitle(name) {
   if (model && model.length <= 12) return [model, brand.slice(0, 18)];
   if (brand.length <= 12) return [brand, model.slice(0, 18)];
   return [(keep.slice(-1)[0] || $t('STJÄRNAN')).slice(0, 12), brand.slice(0, 18)];
+}
+
+// tapeten runt golvet: plommonfärgade romber med en liten prick (2 skärmpixlar per bildpunkt)
+function tapet(ctx) {
+  const c = document.createElement('canvas'); c.width = c.height = 48;
+  const x = c.getContext('2d'); x.fillStyle = '#3a2630'; x.fillRect(0, 0, 48, 48);
+  for (let j = 0; j < 24; j++) for (let i = 0; i < 24; i++) { const d = Math.abs(i - 12) + Math.abs(j - 12); if (d === 12) { x.fillStyle = '#46303a'; x.fillRect(i * 2, j * 2, 2, 2); } else if (d < 2) { x.fillStyle = '#5a3e44'; x.fillRect(i * 2, j * 2, 2, 2); } }
+  return ctx.createPattern(c, 'repeat');
 }
 
 // neonrör: kärna + glöd, förrenderat

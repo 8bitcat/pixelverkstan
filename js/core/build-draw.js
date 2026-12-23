@@ -1,7 +1,8 @@
 // Byggvyns canvas-lager ovanpå pixelrastern: markeringar, handgrepp, uttagsetiketter
 // och etikettrutor (röda rutor som i referensbilden).
 
-const RED = '#9e1b22', INK = '#17151a', PAPER = '#f1ebe0';
+import { emojiBild } from './pixikon.js';
+const RED = '#a42c34', INK = '#2a1c1e', PAPER = '#fcf2de';
 export const FONT = '"VT323", "DotGothic16", ui-monospace, monospace';   // DotGothic16: japanskan (docs/SPRAK-1.2.md)
 export const HEAD = '"Jersey 10", "VT323", "DotGothic16", sans-serif';
 
@@ -54,13 +55,15 @@ export function drawHotspot(ctx, x, y, t, icon, label, small = false) {
   ctx.beginPath(); ctx.arc(x, y, r + 5 + Math.sin(t * 5) * 2, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#f5c542'; ctx.strokeStyle = INK; ctx.lineWidth = small ? 2 : 3;
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  if (icon) { ctx.font = `${small ? 12 : 17}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(icon, x, y + 1); }
+  const ib = icon && emojiBild(icon);
+  if (ib) { ctx.imageSmoothingEnabled = false; const q = small ? 16 : 24; ctx.drawImage(ib, Math.round(x - q / 2), Math.round(y - q / 2), q, q); }
+  else if (icon) { ctx.font = `${small ? 12 : 17}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(icon, x, y + 1); }
   if (label) {
     ctx.font = `17px ${FONT}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const w = ctx.measureText(label).width + 12;
     ctx.fillStyle = INK; ctx.fillRect(x - w / 2, y + r + 6, w, 20);
-    ctx.fillStyle = '#fff'; ctx.fillText(label, x, y + r + 16);
+    ctx.fillStyle = '#fff8ec'; ctx.fillText(label, x, y + r + 16);
   }
   ctx.restore();
 }
@@ -70,14 +73,12 @@ export function drawHand(ctx, x, y, t, label = '') {
   const dy = Math.sin(t * 4) * 3;
   ctx.save();
   ctx.font = `22px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
-  ctx.fillText('✋', x, y - 22 + dy);
-  ctx.shadowColor = 'transparent';
+  ctx.imageSmoothingEnabled = false; ctx.drawImage(emojiBild('✋'), Math.round(x - 16), Math.round(y - 40 + dy), 32, 32);
   if (label) {
     ctx.font = `17px ${FONT}`;
     const w = ctx.measureText(label).width + 12;
     ctx.fillStyle = INK; ctx.fillRect(x - w / 2, y - 48 + dy, w, 20);
-    ctx.fillStyle = '#fff'; ctx.fillText(label, x, y - 38 + dy);
+    ctx.fillStyle = '#fff8ec'; ctx.fillText(label, x, y - 38 + dy);
   }
   ctx.restore();
 }
@@ -88,9 +89,9 @@ export function drawScrewdriver(ctx, x, y, t) {
   ctx.translate(x, y);
   ctx.rotate(Math.sin(t * 30) * 0.5);
   ctx.fillStyle = INK; ctx.fillRect(-3, -34, 6, 22);
-  ctx.fillStyle = '#c9323a'; ctx.fillRect(-7, -58, 14, 26);
-  ctx.fillStyle = '#e8565e'; ctx.fillRect(-5, -56, 3, 22);
-  ctx.fillStyle = '#b9bdc2'; ctx.fillRect(-2, -14, 4, 12);
+  ctx.fillStyle = '#dc4840'; ctx.fillRect(-7, -58, 14, 26);
+  ctx.fillStyle = '#f48878'; ctx.fillRect(-5, -56, 3, 22);
+  ctx.fillStyle = '#dcd6d8'; ctx.fillRect(-2, -14, 4, 12);
   ctx.restore();
 }
 
@@ -108,9 +109,9 @@ export function drawPortTags(ctx, list, t) {
       ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
     }
     const w = ctx.measureText(p.label).width + 8;
-    ctx.fillStyle = p.want ? '#f5c542' : p.busy ? 'rgba(40,40,40,.75)' : 'rgba(23,21,26,.85)';
+    ctx.fillStyle = p.want ? '#f5c542' : p.busy ? 'rgba(40,40,40,.75)' : 'rgba(42,28,30,.85)';
     ctx.fillRect(x - w / 2, y - 24, w, 15);
-    ctx.fillStyle = p.want ? INK : '#fff';
+    ctx.fillStyle = p.want ? INK : '#fff8ec';
     ctx.fillText(p.label, x, y - 16);
   }
   ctx.restore();
@@ -153,7 +154,7 @@ export function drawLabels(ctx, view, labels, W, H) {
       ctx.fillStyle = l.dark ? RED : PAPER; ctx.fillRect(x, l.by, boxW, l.h);
       ctx.strokeStyle = l.dark ? INK : RED; ctx.lineWidth = 2; ctx.strokeRect(x + 1, l.by + 1, boxW - 2, l.h - 2);
       ctx.textBaseline = 'top'; ctx.textAlign = 'left';
-      ctx.font = `18px ${HEAD}`; ctx.fillStyle = l.dark ? '#fff' : RED;
+      ctx.font = `18px ${HEAD}`; ctx.fillStyle = l.dark ? '#fff8ec' : RED;
       l.tl.forEach((s, i) => ctx.fillText(s, x + 7, l.by + 6 + i * 17));
       ctx.font = `16px ${FONT}`; ctx.fillStyle = l.dark ? '#ffe9e9' : INK;
       l.bl.forEach((s, i) => ctx.fillText(s, x + 7, l.by + 6 + l.tl.length * 17 + i * 15));

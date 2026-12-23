@@ -3,11 +3,13 @@
 // en canvas → data-URL. pixlaEmoji(rot) byter de emoji vi har en ikon för mot <img class="pxi"> i textnoderna,
 // så att HUD:en, beställningarna, guiden och rutornas rubriker får samma pixelstil som golvet.
 // Ingen DOM i Node: ikonUrl() returnerar '' där (tools som kör i Node rör inte den här filen).
+import { FORMEMOJI, formIkoner } from './pixikon-form.js';
+import { blanda, selout } from './farg.js';
 const PAL = {
-  k: '#17151a', w: '#ffffff', W: '#f1ebe0', y: '#f6d03f', Y: '#c48a1c', o: '#f0902c', r: '#e2433f', R: '#9c2224',
-  g: '#56c25e', G: '#2a7a36', b: '#4a8ae0', B: '#24508e', c: '#7ee0f0', C: '#2a9ab0', s: '#f2c8a0', S: '#c98e62',
-  n: '#b07a44', N: '#6e4624', t: '#e8c890', l: '#d4d8e0', m: '#8a8f9c', d: '#4a4d56', p: '#a46ae0', P: '#5e2e96',
-  h: '#ffd9e0', e: '#3a3d46',
+  k: '#2a1c1e', w: '#fff8ec', W: '#f4e8d0', y: '#f8cc48', Y: '#c48428', o: '#f09044', r: '#dc4840', R: '#982c38',
+  g: '#68bc58', G: '#2e7844', b: '#5490dc', B: '#30548e', c: '#8ce4e8', C: '#329a9e', s: '#f6cca0', S: '#cc8e60',
+  n: '#b87a48', N: '#744830', t: '#ecca90', l: '#dcd6d8', m: '#94909e', d: '#585264', p: '#a878d8', P: '#643c98',
+  h: '#ffd4d4', e: '#40384a',
 };
 
 export const IKONER = {
@@ -841,6 +843,7 @@ export const IKONER = {
     '................',
   ],
 };
+Object.assign(IKONER, formIkoner());
 // mellanslag i en rad räknas som genomskinligt (lättare att rita i)
 for (const k in IKONER) IKONER[k] = IKONER[k].map((r) => r.replace(/ /g, '.').padEnd(16, '.').slice(0, 16));
 
@@ -853,6 +856,7 @@ export const EMOJI = {
   '🟩': 'moderkort', '🧠': 'cpu', '❄️': 'kylare', '❄': 'kylare', '📏': 'ram', '💾': 'diskett', '💿': 'cd', '📀': 'cd', '🔌': 'natagg',
   '🌀': 'flakt', '🖥️': 'skarm', '🖥': 'skarm', '👾': 'invader',
 };
+for (const [e, n] of Object.entries(FORMEMOJI)) { EMOJI[e] ??= n; EMOJI[e + '\ufe0f'] ??= n; }
 const WEB = typeof document !== 'undefined';
 const CACHE = new Map();
 export function ikonUrl(namn) {
@@ -860,7 +864,19 @@ export function ikonUrl(namn) {
   if (CACHE.has(namn)) return CACHE.get(namn);
   const c = document.createElement('canvas'); c.width = 16; c.height = 16;
   const x = c.getContext('2d');
-  IKONER[namn].forEach((rad, y) => { for (let i = 0; i < 16; i++) { const f = PAL[rad[i]]; if (f) { x.fillStyle = f; x.fillRect(i, y, 1, 1); } } });
+  // omritningen: ljus kant uppe och till vänster, skugga nere och till höger, och konturen i en mörkare ton av
+  // grannfärgen (sel-out) i stället för svart
+  const g = IKONER[namn], tal = (t) => parseInt(PAL[t].slice(1), 16), at = (i, y) => (PAL[g[y]?.[i]] ? g[y][i] : '.'), kant = (t) => t === 'k' || t === '.';
+  for (let y = 0; y < 16; y++) for (let i = 0; i < 16; i++) {
+    const t = at(i, y); if (t === '.') continue;
+    let f = tal(t);
+    if (t === 'k') { const n = [[i, y + 1], [i + 1, y], [i - 1, y], [i, y - 1]].map(([a, b]) => at(a, b)); if (n.includes('.') || i === 0 || y === 0 || i === 15 || y === 15) { const m = n.find((q) => !kant(q)); f = m ? selout(tal(m)) : f; } }
+    else {
+      const ljus = kant(at(i, y - 1)) || kant(at(i - 1, y)), mork = kant(at(i, y + 1)) || kant(at(i + 1, y));
+      if (ljus && !mork) f = blanda(f, 0xfff4d0, 0.42); else if (mork && !ljus) f = blanda(f, 0x6a2c50, 0.26);
+    }
+    x.fillStyle = '#' + f.toString(16).padStart(6, '0'); x.fillRect(i, y, 1, 1);
+  }
   const url = c.toDataURL('image/png');
   CACHE.set(namn, url);
   return url;
@@ -868,6 +884,7 @@ export function ikonUrl(namn) {
 export const ikonHtml = (namn, cls = '') => (IKONER[namn] ? `<img class="pxi ${cls}" src="${ikonUrl(namn)}" alt="" draggable="false">` : '');
 
 // längsta emoji först (🏙️ före 🏙), som ett reguljärt uttryck
+for (const [e, n] of [['🧑‍🔧', 'verktyg'], ['👨‍🔧', 'verktyg'], ['👩‍🔧', 'verktyg'], ['🧑‍🎓', 'examen'], ['🧑‍💼', 'person'], ['👨‍👩‍👧', 'personal']]) EMOJI[e] = n;
 const RE = new RegExp(Object.keys(EMOJI).sort((a, b) => b.length - a.length).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gu');
 // Byter emoji mot pixelikoner i alla textnoder under rot (hoppar över inmatningsfält och sådant som redan är bytt)
 export function pixlaEmoji(rot) {
@@ -911,7 +928,18 @@ if (WEB && typeof MutationObserver !== 'undefined') {
       else if (n.nodeType === 3 && n.parentElement) pixlaEmoji(n.parentElement);
     }
   });
-  const koppla = () => ['#modal', '#menu'].forEach((s) => { const e = document.querySelector(s); if (e) mo.observe(e, { childList: true, subtree: true }); });
+  const koppla = () => ['#modal', '#menu', '#toasts', '#orders', '#build', '#hud', '#desk', '#konsol'].forEach((s) => { const e = document.querySelector(s); if (e) mo.observe(e, { childList: true, subtree: true }); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', koppla); else koppla();
 }
 
+
+// ikonen som bild till en canvas (byggvyns knappar och händer); null om tecknet inte har någon ikon
+const BILDER = new Map();
+export function emojiBild(e) {
+  const n = EMOJI[e] || EMOJI[String(e).replace('\ufe0f', '')];
+  if (!n) return null;
+  if (!BILDER.has(n)) { const b = new Image(); b.src = ikonUrl(n); BILDER.set(n, b); }
+  const b = BILDER.get(n);
+  return b.complete && b.naturalWidth ? b : TOM;
+}
+const TOM = typeof document === 'undefined' ? null : Object.assign(document.createElement('canvas'), { width: 1, height: 1 });

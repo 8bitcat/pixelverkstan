@@ -115,7 +115,7 @@ export function mount(dlg, game, { act, redraw }) {
 
 // guldkronan (Legend) – grå när titeln inte är nådd
 const KRONA = ['.k...kk...k.', 'kwk.kyyk.kwk', 'kyykkyykkyyk', 'kyyyyyyyyyyk', 'kyyryyyyryyk', 'kyyyyccyyyyk', 'kyyyyyyyyyYk', 'kYYYYYYYYYYk', 'kkkkkkkkkkkk'];
-const KPAL = { k: '#17151a', y: '#f5c542', Y: '#b8862a', r: '#e23b4a', w: '#fff6d8', c: '#7ee8fa' };
+const KPAL = { k: '#2a1c1e', y: '#f5c542', Y: '#b8862a', r: '#e23b4a', w: '#fff6d8', c: '#7ee8fa' };
 function kronaCanvas(klar, stor = false) {
   const S = stor ? 4 : 3, W = 12 * S + 8, H = KRONA.length * S + 10;
   const cv = canvas(W, H, stor ? 'slut-krona' : 'slut-pokal'), ctx = cv.getContext('2d'), px = pxf(ctx);
@@ -163,7 +163,7 @@ function museumCanvas(game) {
     const sx = si * 64;
     px(sx + 4, 3, 56, 6, sal.color); px(sx + 4, 8, 56, 1, mul(sal.color, 0.6));
     const name = sal.name.toUpperCase(), tw = textW(SMALL, name);
-    if (tw <= 54) ctxText(ctx, SMALL, name, sx + 32 - Math.floor(tw / 2), 4, '#17151a');
+    if (tw <= 54) ctxText(ctx, SMALL, name, sx + 32 - Math.floor(tw / 2), 4, '#2a1c1e');
     sal.pjaser.forEach((x, i) => {
       const cx = sx + 8 + i * 14, by = 60;
       px(cx, by - 14, 12, 14, x.har ? 0xf1ebe0 : 0x6a6058); px(cx + 10, by - 14, 2, 14, 0xb9b2a6); px(cx - 1, by - 15, 14, 2, 0xd8b24a);
@@ -200,7 +200,7 @@ function arkadCanvas(game) {
   const W = 220, H = 64, cv = canvas(W, H, 'slut-cv'), ctx = cv.getContext('2d'), px = pxf(ctx), s = game.slut, last = s.esport.at(-1);
   px(0, 0, W, H, 0x1a1626);
   for (let x = 0; x < W; x += 20) px(x + 5, 2, 10, 2, hash(x, 1, 3) > 0.5 ? 0xff3aa0 : 0x3ad0ff);   // spotlights
-  px(60, 6, 100, 30, 0x17151a); px(62, 8, 96, 26, last ? 0x203a6a : 0x2a2a3a);   // storbilden
+  px(60, 6, 100, 30, 0x2a1c1e); px(62, 8, 96, 26, last ? 0x203a6a : 0x2a2a3a);   // storbilden
   if (last) {
     const t = String(last.vinnare).toUpperCase(), w = textW(SMALL, t);
     if (w <= 92) ctxText(ctx, SMALL, t, 110 - Math.floor(w / 2), 13, '#f5c542');

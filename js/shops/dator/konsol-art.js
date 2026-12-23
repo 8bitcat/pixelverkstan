@@ -13,8 +13,8 @@ const MAT_Y = 54;
 // ---------- Färgverktyg ----------
 const H = (c) => (typeof c === 'number' ? c : hex(c));
 const sh = (c, f) => css(mul(H(c), f));
-const lt = (c, t) => css(mix(H(c), 0xffffff, t));
-const dk = (c, t) => css(mix(H(c), 0x000000, t));
+const lt = (c, t) => css(mix(H(c), 0xfff0c8, t));
+const dk = (c, t) => css(mix(H(c), 0x3a1424, t));
 const pen = (g) => {
   const r = (x, y, w, h, c) => { if (w <= 0 || h <= 0) return; g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
   // fasad låda: ljus överkant/vänsterkant, mörk under/höger – aldrig en platt ruta
@@ -68,10 +68,11 @@ function screenRect(shape, b) {
 //       found: spot, glow: {spot: färg}, fixedSpots: Set, faultSpot, faultCue }
 export function drawBench(g, L, st) {
   const p = pen(g), t = st.t;
-  // vägg med verktygstavla
-  p.r(0, 0, LW, MAT_Y, '#6a5440');
-  for (let y = 2; y < MAT_Y - 4; y += 5) for (let x = 3; x < LW; x += 5) p.r(x, y, 1, 1, '#4a3a2c');
-  p.r(0, MAT_Y - 6, LW, 2, '#3a2e22'); p.r(0, MAT_Y - 4, LW, 4, '#8a7058');
+  // vägg med verktygstavla i en träram
+  p.r(0, 0, LW, MAT_Y, '#c08c5c');
+  for (let y = 3; y < MAT_Y - 6; y += 5) for (let x = 3; x < LW; x += 5) { p.r(x, y, 1, 1, '#7c4c34'); p.r(x, y + 1, 1, 1, '#dcac78'); }
+  p.r(0, 0, LW, 2, '#8a5438'); p.r(0, 2, LW, 1, '#a06a44');
+  p.r(0, MAT_Y - 7, LW, 1, '#e8bc84'); p.r(0, MAT_Y - 6, LW, 4, '#a0643e'); p.r(0, MAT_Y - 2, LW, 2, '#5a3228');
   // verktyg som hänger på tavlan (bakom TV:n syns de inte)
   const hang = [[118, '#c9323a', 'mejsel'], [130, '#3a78d8', 'mejsel'], [142, '#e0a02a', 'mejsel'], [160, '#5a5a62', 'tang'], [182, '#2c2c30', 'kolv'], [214, '#3fb04a', 'mejsel'], [228, '#7a5bc9', 'mejsel']];
   for (const [x, c, k] of hang) {
@@ -81,13 +82,14 @@ export function drawBench(g, L, st) {
     else { p.box(x - 1, 9, 6, 14, '#2c2c30'); p.r(x + 1, 23, 2, 10, '#b8bcc4'); p.r(x + 1, 33, 2, 3, '#d8b24a'); }
   }
   // lampa
-  p.r(244, 0, 2, 16, '#3a3a44'); p.box(236, 14, 18, 6, '#d8d0b8'); p.r(238, 20, 14, 1, '#fff4c0');
+  p.r(244, 0, 2, 13, '#5a3228'); p.box(238, 12, 14, 4, '#dc4840'); p.box(235, 16, 20, 4, '#dc4840'); p.r(237, 20, 16, 1, '#fff4c0'); for (let i = 0; i < 5; i++) p.r(233 - i * 3, 22 + i * 5, 24 + i * 6, 5, `rgba(255,236,170,${0.17 - i * 0.03})`);
   // ESD-matta med rutnät och linjal
-  p.r(0, MAT_Y, LW, LH - MAT_Y, '#3d5f6e');
-  for (let y = MAT_Y + 6; y < LH; y += 12) p.r(0, y, LW, 1, '#46697a');
-  for (let x = 6; x < LW; x += 12) p.r(x, MAT_Y, 1, LH - MAT_Y, '#46697a');
-  p.r(0, MAT_Y, LW, 1, '#5a7f90');
-  for (let x = 0; x < LW; x += 4) p.r(x, LH - 3, 1, x % 20 ? 1 : 3, '#8fb0bc');
+  p.r(0, MAT_Y, LW, LH - MAT_Y, '#a86c44');
+  p.r(3, MAT_Y + 3, LW - 6, LH - MAT_Y - 5, '#2c5a58'); p.r(3, MAT_Y + 2, LW - 6, LH - MAT_Y - 5, '#3a786e');
+  for (let y = MAT_Y + 8; y < LH - 4; y += 12) p.r(4, y, LW - 8, 1, '#46897c');
+  for (let x = 12; x < LW - 4; x += 12) p.r(x, MAT_Y + 3, 1, LH - MAT_Y - 7, '#46897c');
+  p.r(3, MAT_Y + 2, LW - 6, 1, '#7cc4a8'); p.r(3, MAT_Y + 2, 1, LH - MAT_Y - 5, '#5ca890');
+  for (let x = 6; x < LW - 6; x += 4) p.r(x, LH - 5, 1, x % 20 === 6 ? 2 : 1, '#e8d8a0');
   // skärmens ljus på mattan
   if (st.show && !L.hand) for (let i = 0; i < 18; i++) p.r(L.tv.x + 6 + i * 4, L.tv.y + L.tv.h + 10, 2, 1, 'rgba(160,200,255,0.10)');
 

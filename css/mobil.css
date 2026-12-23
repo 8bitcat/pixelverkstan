@@ -144,6 +144,7 @@
   #build-sheet .sheet-sum .btn { min-height: 44px; font-size: 17px; }
   #build-sheet .who { gap: 6px; font-size: 15px; line-height: 1; }
   #build-sheet .who b { font-size: 17px; }
+  #build-sheet .who { overflow-wrap: anywhere; } #build-sheet .who > * { min-width: 0; }
   #build-sheet .step { font-size: 16px; }
   #build-stage { grid-column: 2; grid-row: 2; min-height: 0; }
   #build-tray {

@@ -76,7 +76,7 @@ export function iconCanvas(part, W = 64, H = 54) {
     const pad = 4 + Math.ceil(2 * s / q);
     const R = new Raster(Math.ceil(bq.w * s / q) + pad * 2, Math.ceil(bq.h * s / q) + pad * 2);
     Object.assign(R, { k: VIEW.k * s, hz: VIEW.hz * s, edges: true, ox: pad - (bq.x - Rq.ox) * s / q, oy: pad - (bq.y - Rq.oy) * s / q });
-    R.clear(); drawIconPart(R, part, o); R.flush();
+    R.clear(); drawIconPart(R, part, o); R.kontur(); R.flush();
     const bb = bbox(R);
     const f = Math.min((W - 2) / bb.w, (H - 2) / bb.h);
     const up = f >= 2 ? Math.min(4, Math.floor(f)) : 1;

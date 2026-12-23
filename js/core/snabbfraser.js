@@ -27,7 +27,7 @@ export const FRASER = [
 ];
 
 // pixelemojis 9×9: . = genomskinlig, k = kontur, y = gul, d = mörkgul, w = vit, r = röd, s = silver, g = grön, b = blå, o = orange, p = rosa
-const F = { k: '#17151a', y: '#f5c542', d: '#c48a2a', w: '#ffffff', r: '#e23b4a', s: '#b8bec8', g: '#45b964', b: '#7ee8fa', o: '#ff9a4d', p: '#ff7ab6' };
+const F = { k: '#2a1c1e', y: '#f5c542', d: '#c48a2a', w: '#ffffff', r: '#e23b4a', s: '#b8bec8', g: '#45b964', b: '#7ee8fa', o: '#ff9a4d', p: '#ff7ab6' };
 export const EMOJI = [
   { k: 'tumme', e: '👍', px: ['...kk....', '..kyyk...', '..kyyk...', '.kkyykkk.', 'kyykyyyyk', 'kyykyyddk', 'kyykyyyyk', 'kyykyyddk', '.kkkkkkk.'] },
   { k: 'skratt', e: '😂', px: ['..kkkkk..', '.kyyyyyk.', 'kykykkyky', 'bkyyyyykb', 'kykkkkkyk', 'kykwwwkyk', 'bykrrrkyb', '.kykkkyk.', '..kkkkk..'] },

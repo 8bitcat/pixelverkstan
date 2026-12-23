@@ -5,15 +5,11 @@
 /* ---------- startskärmen (Carl 2026-12-13: «menyerna måste bli lika snygga som inne i spelet») ----------
    Samma formspråk som HUD:en: pixelramar (css/pixel.css), pixelikoner (js/core/pixikon.js) i en nedsänkt ruta,
    en färg per knapp. Bakgrunden: butikens kvällsfönster – rutmönster, ljusslinga högst upp och golvet längst ner. */
-#menu.app-meny {
-  background:
-    linear-gradient(#241f2c, rgba(36, 31, 44, 0) 30%),
-    repeating-conic-gradient(#2a2434 0 25%, #241f2c 0 50%) 0 0 / 16px 16px;
-}
+#menu.app-meny { background: #3c2450 center bottom / cover no-repeat; image-rendering: pixelated; }
 #menu.app-meny::before {   /* ljusslingan: tre färger som byter plats, steg för steg */
   content: ''; position: fixed; left: 0; right: 0; top: max(6px, env(safe-area-inset-top)); height: 14px; pointer-events: none;
   background:
-    linear-gradient(#17151a, #17151a) 0 3px / 100% 2px no-repeat,
+    linear-gradient(#2a1c1e, #2a1c1e) 0 3px / 100% 2px no-repeat,
     repeating-linear-gradient(90deg, transparent 0 18px, #f6d03f 18px 26px, transparent 26px 72px) 0 6px / 100% 8px no-repeat,
     repeating-linear-gradient(90deg, transparent 0 42px, #e2433f 42px 50px, transparent 50px 72px) 0 6px / 100% 8px no-repeat,
     repeating-linear-gradient(90deg, transparent 0 66px, #56c25e 66px 72px) 0 6px / 100% 8px no-repeat;
@@ -22,8 +18,8 @@
 @keyframes app-slinga { 50% { filter: hue-rotate(120deg) brightness(1.15); } }
 #menu.app-meny::after {    /* golvet */
   content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 26px; pointer-events: none;
-  border-top: 4px solid #17151a;
-  background: repeating-conic-gradient(#5a4632 0 25%, #4a3828 0 50%) 0 0 / 26px 26px;
+  border-top: 4px solid #2a1c1e;
+  background: repeating-conic-gradient(#a42c34 0 25%, #f4e8d0 0 50%) 0 0 / 26px 26px;
   box-shadow: inset 0 4px 0 rgba(255, 255, 255, .08);
 }
 #menu .app-start {
@@ -32,7 +28,7 @@
   width: min(1000px, 100%); padding: 14px env(safe-area-inset-right) 30px env(safe-area-inset-left);
 }
 .app-vanster { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
-.app-logga { width: 100%; max-width: 420px; height: auto; image-rendering: pixelated; align-self: center; filter: drop-shadow(4px 4px 0 #0e0c12); }
+.app-logga { width: 100%; max-width: 420px; height: auto; image-rendering: pixelated; align-self: center; filter: drop-shadow(4px 4px 0 #1e1018); }
 
 /* Spela: stor grön knapp, play-ikonen i en mörk ruta, året/lokalen/pengarna med ikoner under */
 .app-spela {
@@ -48,8 +44,8 @@
   border: 3px solid transparent; background-clip: padding-box; border-image: var(--px-ram-in) 2 3 3 2 / 6px 9px 9px 6px / 0 stretch; }
 .spela-ikon .pxi { width: 32px; height: 32px; }
 .spela-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.spela-txt b { font: 42px var(--head); font-weight: 400; line-height: .9; letter-spacing: 1px; text-shadow: 3px 3px 0 #17151a; }
-.spela-txt small { font: 19px var(--font); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 2px 2px 0 rgba(23, 21, 26, .55); }
+.spela-txt b { font: 42px var(--head); font-weight: 400; line-height: .9; letter-spacing: 1px; text-shadow: 3px 3px 0 #2a1c1e; }
+.spela-txt small { font: 19px var(--font); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 2px 2px 0 rgba(42, 28, 30, .55); }
 .spela-txt small .pxi { width: 16px; height: 16px; vertical-align: -2px; margin: 0 3px 0 0; }
 .app-ar { align-self: center; font-size: 18px; min-height: 44px; padding: 4px 14px; background-color: #d8d4cc; }
 .app-ar .pxi { width: 16px; height: 16px; vertical-align: -2px; margin-right: 4px; }
@@ -62,12 +58,12 @@
   background-image: linear-gradient(rgba(255, 255, 255, .22), rgba(255, 255, 255, .22)); background-size: 100% 6px; background-repeat: no-repeat;
 }
 .app-tile:hover { filter: brightness(1.05); }
-.tile-ikon { flex: none; width: 54px; height: 54px; display: grid; place-items: center; background: rgba(23, 21, 26, .14);
+.tile-ikon { flex: none; width: 54px; height: 54px; display: grid; place-items: center; background: rgba(42, 28, 30, .14);
   border: 3px solid transparent; background-clip: padding-box; border-image: var(--px-ram-in) 2 3 3 2 / 6px 9px 9px 6px / 0 stretch; }
 .tile-ikon .pxi { width: 32px; height: 32px; }
 .tile-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .tile-txt b { font: 25px var(--head); font-weight: 400; letter-spacing: .5px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tile-txt small { font: 17px var(--font); color: rgba(23, 21, 26, .72); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile-txt small { font: 17px var(--font); color: rgba(42, 28, 30, .72); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile-txt small .pxi { width: 16px; height: 16px; vertical-align: -3px; }
 #a-gava { --tf: #f7a88e; }
 #a-karriar { --tf: #f8de78; }
@@ -112,7 +108,7 @@
 /* Extra */
 .extra-dlg .dlg-head { background: #5b2a86; }
 .extra-lista { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-.extra-rad { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; background: #fff; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 8px 10px; }
+.extra-rad { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; background: #fff8ec; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 8px 10px; }
 .extra-rad b { display: block; font: 23px var(--head); font-weight: 400; line-height: 1; }
 .extra-rad small { display: block; font-size: 17px; color: var(--muted); line-height: 1.05; margin-top: 2px; }
 .extra-belopp { display: block; font-style: normal; font-size: 17px; color: var(--green); margin-top: 3px; }
@@ -125,7 +121,7 @@
 
 /* Inställningar */
 .inst { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-.inst-rad { display: flex; align-items: center; justify-content: space-between; background: #fff; border: 3px solid var(--ink); padding: 4px 6px 4px 12px; font: 22px var(--head); }
+.inst-rad { display: flex; align-items: center; justify-content: space-between; background: #fff8ec; border: 3px solid var(--ink); padding: 4px 6px 4px 12px; font: 22px var(--head); }
 /* 15 språk: knapparna radbryts */
 .inst-sprak { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; max-width: 70%; }
 .inst-vippa { min-width: 70px; min-height: 40px; font-size: 19px; background: var(--paper2); }
@@ -143,16 +139,16 @@
 /* Kompisar */
 .kompis-dlg .dlg-head { background: var(--green); }
 .kompis-topp { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.kompis-kod { background: #1c1a22; color: #8ee08a; border: 3px solid var(--ink); padding: 4px 12px; box-shadow: 3px 3px 0 var(--ink); }
+.kompis-kod { background: #2c1c24; color: #8ee08a; border: 3px solid var(--ink); padding: 4px 12px; box-shadow: 3px 3px 0 var(--ink); }
 .kompis-kod small { display: block; color: #b8b0a2; font-size: 15px; }
 .kompis-kod b { font: 34px var(--head); letter-spacing: 4px; }
 .kompis-topp .btn { min-height: 48px; }
 .kompis-lagg { display: flex; gap: 8px; }
-.kompis-lagg input { flex: 1; min-width: 0; font: 22px var(--font); border: 3px solid var(--ink); padding: 4px 8px; text-transform: uppercase; background: #fff; user-select: text; -webkit-user-select: text; min-height: 44px; }
+.kompis-lagg input { flex: 1; min-width: 0; font: 22px var(--font); border: 3px solid var(--ink); padding: 4px 8px; text-transform: uppercase; background: #fff8ec; user-select: text; -webkit-user-select: text; min-height: 44px; }
 .kompis-lagg .btn { min-height: 44px; }
 .kompis-fel { color: var(--red2); font-size: 18px; margin: 6px 0 0; }
 .kompis-lista { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
-.kompis-rad { display: flex; align-items: center; gap: 8px; background: #fff; border: 3px solid var(--ink); padding: 6px 8px; }
+.kompis-rad { display: flex; align-items: center; gap: 8px; background: #fff8ec; border: 3px solid var(--ink); padding: 6px 8px; }
 .kompis-rad > div { flex: 1; min-width: 0; }
 .kompis-rad b { display: block; font: 22px var(--head); font-weight: 400; }
 .kompis-rad small { font-size: 17px; color: var(--muted); }
@@ -169,7 +165,7 @@
 
 /* Fler spel */
 .flerspel { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
-.flerspel-app { display: flex; flex-direction: column; align-items: center; gap: 6px; background: #fff; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 8px 6px; cursor: pointer; min-height: 44px; }
+.flerspel-app { display: flex; flex-direction: column; align-items: center; gap: 6px; background: #fff8ec; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 8px 6px; cursor: pointer; min-height: 44px; }
 .flerspel-app img { width: 72px; height: 72px; border: 2px solid var(--ink); border-radius: 16px; image-rendering: auto; }
 .flerspel-app b { font: 17px var(--font); font-weight: 400; line-height: 1; text-align: center; color: var(--ink); }
 .flerspel-app:hover { background: #fffbe8; }

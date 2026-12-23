@@ -164,7 +164,7 @@ export function avatarColor(av) {
 export function avatarTagColors(av) {
   const bg = avatarColor(av), n = parseInt(bg.slice(1), 16);
   const lum = 0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255);
-  return { bg, fg: lum > 150 ? '#17151a' : '#ffffff', border: '#17151a' };
+  return { bg, fg: lum > 150 ? '#2a1c1e' : '#ffffff', border: '#2a1c1e' };
 }
 
 const hexMix = (a, b, t) => {

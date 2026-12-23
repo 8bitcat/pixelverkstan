@@ -209,7 +209,7 @@ function paintVaruhus(P, lokal) {
     P.rect(x0, y0 + h + 1, w, 7, M.svart[2]); const kt = $t('KEDJAN'); text(P, SMALL, kt, x0 + Math.round((w - textW(SMALL, kt)) / 2), y0 + h + 2, M.massing[1]);
   }
   if (lokal === 9) {
-    P.hl(250, 59, 256, M.massing[1]); P.hl(250, 60, 256, M.massing[3]);
+    
     // krona över ingången
     const cx = DOOR.cx, y = 1;
     P.rect(cx - 10, y + 4, 21, 6, M.massing[1]); P.hl(cx - 10, y + 4, 21, M.massing[0]); P.hl(cx - 10, y + 9, 21, M.massing[3]);
@@ -233,7 +233,7 @@ export function paintTrophies(P, list) {
 }
 // Megastore: mässingslister och en röd matta från dörren
 function paintLuxury(P) {
-  for (const [x, w] of [[6, 3], [90, 3], [174, 3], [237, 269]]) { P.hl(x, 54, w, M.massing[0]); P.rect(x, 55, w, 2, M.massing[1]); P.hl(x, 57, w, M.massing[3]); }
+  for (const [x, w] of [[6, 3], [90, 3], [174, 3], [237, 13]]) { P.hl(x, 54, w, M.massing[0]); P.rect(x, 55, w, 2, M.massing[1]); P.hl(x, 57, w, M.massing[3]); }
   lopare(P, WALL_Y + 16, WALL_Y + 92, M.rod);
 }
 

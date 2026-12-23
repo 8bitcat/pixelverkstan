@@ -215,7 +215,9 @@ export function renderHud(game, h, room = null) {
       if (!m) continue;
       const rest = n.splitText(m.index), efter = rest.splitText(m[0].length);
       const s = document.createElement('span'); s.className = 'hl'; s.textContent = rest.textContent;
-      rest.replaceWith(s); void efter;
+      const antal = b.dataset.h === 'staff' && efter.textContent.match(/^\s*\d+/);   // «Personal 4»: siffran hör till ordet och bryts med det
+      if (antal) { s.textContent += ' ' + antal[0].trim(); efter.textContent = efter.textContent.slice(antal[0].length); }
+      rest.replaceWith(s);
     }
   }
   pixlaEmoji($('#hud'));

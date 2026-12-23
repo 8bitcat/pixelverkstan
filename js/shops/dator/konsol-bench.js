@@ -6,6 +6,7 @@
 //
 // Stegen: testa på TV:n → skruva loss (rätt bits) → lyft av locket → titta/mät → laga
 // (rengör, löd, värm, sätt i eller byt reservdel) → lock och skruvar tillbaka → testa igen.
+import { arbetsbank } from '../../core/bakgrund.js';
 import * as K from './konsolrep.js';
 import { benchLayout, drawBench, benchIcon, LW, LH } from './konsol-art.js';
 import { telefon } from '../../core/mobil.js';
@@ -314,7 +315,7 @@ export class ConsoleFinale {
     const g = this.low.getContext('2d');
     g.clearRect(0, 0, LW, LH);
     drawBench(g, this.L, this.state());
-    ctx.fillStyle = '#231d18'; ctx.fillRect(0, 0, v.cw, v.ch);
+    arbetsbank(ctx, v.cw, v.ch); ctx.fillStyle = '#5a3228'; ctx.fillRect(this.ox - 3, this.oy - 3, LW * this.s + 6, LH * this.s + 6);
     const dx = this.shake > 0 ? Math.round(Math.sin(v.t * 70) * 3) : 0;
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.low, this.ox + dx, this.oy, LW * this.s, LH * this.s);

@@ -11,6 +11,7 @@ import { drawInternals, drawScreen, drawRear, switchRect, plugIcon, drawPlugHead
 import { Fx, heatShimmer } from '../../core/fx.js';
 import { telefon } from '../../core/mobil.js';
 import { $t } from '../../core/i18n.js';
+import { kontorsrum } from '../../core/bakgrund.js';
 
 const DV = { w: 840, h: 612, k: 18, hz: 14, ox: 256, oy: 200 };
 const CASE_AT = [20, 2.5, 6];
@@ -373,12 +374,14 @@ export class Desk {
       }
     } else {
       // bakgrund: vägg + golv
-      ctx.fillStyle = '#e9e1d2'; ctx.fillRect(0, 0, cw, ch);
-      ctx.fillStyle = '#d9cdb7'; ctx.fillRect(0, ch * 0.72, cw, ch);
+      kontorsrum(ctx, cw, ch, this.era?.year || 2020, ch * 0.62);
+      // bordets skugga på golvet
+      const sk = [[0, 0], [32, 0], [32, 13], [0, 13]].map(([u, w]) => this.proj(u, w, 0));
+      ctx.fillStyle = 'rgba(60,22,38,.34)'; ctx.beginPath(); sk.forEach(([x, y], i) => (i ? ctx.lineTo(x - 8, y + 9) : ctx.moveTo(x - 8, y + 9))); ctx.fill();
       // scenen i två lager: statiskt (bord, skärm, mugg) och rörligt (dator, tangentbord, mus)
       if (!this.Rs || this.staticKey !== staticKey) {
         this.Rs ||= Object.assign(new Raster(DV.w, DV.h), DV, { edges: true });
-        this.Rs.clear(); this.drawStatic(this.Rs); this.Rs.flush();
+        this.Rs.clear(); this.drawStatic(this.Rs); this.Rs.kontur(); this.Rs.flush();
         this.staticKey = staticKey;
       }
       this.redraw -= 1 / 60;
@@ -388,7 +391,7 @@ export class Desk {
         const o = { id: ID_CASE, t, spin: st.powered ? t * 14 : 0.3, powered: st.powered, lit: { ...st.lit, power: st.powered } };
         this.drawDynamic(R);
         drawCaseStanding(R, b.placed.case, o, CASE_AT);
-        R.flush();
+        R.kontur(); R.flush();
         this.dynKey = dynKey; this.redraw = 1 / 15;
       }
       ctx.imageSmoothingEnabled = this.s * v.dpr < 1;
@@ -420,24 +423,24 @@ export class Desk {
     const [bx, by] = this.powerButton();
     if (this.pressAnim > 0) { ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.arc(bx, by, 10, 0, Math.PI * 2); ctx.fill(); }
     // baksidan (på smal skärm: egen vy)
-    if (this.compact && this.showRear && !gl) { ctx.fillStyle = 'rgba(233,225,210,.96)'; ctx.fillRect(0, 0, cw, ch); }
+    if (this.compact && this.showRear && !gl) { kontorsrum(ctx, cw, ch, this.era?.year || 2020, ch * 0.8); ctx.fillStyle = 'rgba(48,20,34,.35)'; ctx.fillRect(0, 0, cw, ch); }
     if (!gl && (!this.compact || this.showRear)) this.drawInset(ctx);
     // hjälpmarkeringar
     if (v.help) this.drawHelp(ctx);
     if (this.toggleBtn) {
       const [tx, ty, tw, th] = this.toggleBtn;
       ctx.save();
-      ctx.fillStyle = '#17151a'; ctx.fillRect(tx + 3, ty + 3, tw, th);
+      ctx.fillStyle = '#2a1c1e'; ctx.fillRect(tx + 3, ty + 3, tw, th);
       ctx.fillStyle = '#f5c542'; ctx.fillRect(tx, ty, tw, th);
-      ctx.strokeStyle = '#17151a'; ctx.lineWidth = 3; ctx.strokeRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
-      ctx.font = '20px "Jersey 10", "DotGothic16", monospace'; ctx.fillStyle = '#17151a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(this.showRear ? $t('🖥️ Skrivbordet') : $t('🔌 Baksidan'), tx + tw / 2, ty + th / 2 + 1);
+      ctx.strokeStyle = '#2a1c1e'; ctx.lineWidth = 3; ctx.strokeRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+      ctx.font = '20px "Jersey 10", "DotGothic16", monospace'; ctx.fillStyle = '#2a1c1e'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText((this.showRear ? $t('🖥️ Skrivbordet') : $t('🔌 Baksidan')).replace(/^[^\p{L}]+/u, ''), tx + tw / 2, ty + th / 2 + 1);
       ctx.restore();
       // hint: nästa steg är bakom datorn men vi tittar på skrivbordet (eller tvärtom)
       const nx = this.nextStep(), wantRear = nx && (nx.kind === 'switch' || (nx.kind === 'plug' && this.PLUGS[nx.id]?.target === 'rear')), wantDesk = nx && (nx.kind === 'power' || (nx.kind === 'plug' && this.PLUGS[nx.id]?.target === 'strip'));
       if (v.help && this.gl && ((wantRear && !this.showRear) || (wantDesk && this.showRear))) {
         ctx.save(); ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]); ctx.lineDashOffset = -this.t * 30; ctx.strokeRect(tx - 5 - Math.sin(this.t * 5) * 2, ty - 5 - Math.sin(this.t * 5) * 2, tw + 10 + Math.sin(this.t * 5) * 4, th + 10 + Math.sin(this.t * 5) * 4); ctx.restore();
-        ctx.save(); ctx.font = '18px "Jersey 10", "DotGothic16", monospace'; ctx.fillStyle = '#17151a'; ctx.textBaseline = 'middle'; ctx.fillText(wantRear ? $t('← börja här: kablarna sitter bakom datorn') : $t('← tillbaka till skrivbordet'), tx + tw + 12, ty + th / 2 + 1); ctx.restore();
+        ctx.save(); ctx.font = '18px "Jersey 10", "DotGothic16", monospace'; ctx.fillStyle = '#2a1c1e'; ctx.textBaseline = 'middle'; ctx.fillText(wantRear ? $t('← börja här: kablarna sitter bakom datorn') : $t('← tillbaka till skrivbordet'), tx + tw + 12, ty + th / 2 + 1); ctx.restore();
       }
     }
   }
@@ -491,7 +494,7 @@ export class Desk {
   }
 
   drawStatic(R) {
-    const wood = 0xa06a3f, woodDk = 0x7d4f2c, woodLt = 0xb57b4b;
+    const wood = 0xb06c40, woodDk = 0x7c4630, woodLt = 0xe0a468;
     R.box(0, 32, 0, 13, 0, 6, (f, x, y, W, H) => {
       if (f === 'top') {
         if (x < 0.12 || y < 0.12 || x > W - 0.12 || y > H - 0.12) return woodLt;
@@ -637,9 +640,14 @@ export class Desk {
     const rc = this.rear.getContext('2d');
     drawRear(rc, this.b, { ...this.state, psuOn: d.psuOn }, this.t, Object.fromEntries(Object.entries(d.plugs).filter(([, k]) => k !== 'STRIP')), { ports: this.ports(), plugs: this.PLUGS, era: this.era, rig: this.L });
     ctx.save();
-    ctx.fillStyle = '#17151a'; ctx.fillRect(x0 - 4, y0 - 26, 90 * si + 8, 160 * si + 30);
-    ctx.font = '18px "Jersey 10", "DotGothic16", monospace'; ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
-    ctx.fillText($t('DATORNS BAKSIDA'), x0 + 2, y0 - 13);
+    // trätavla med ljus överkant; rubriken krymper tills den får plats på alla språk
+    const bw = 90 * si + 8, bh = 160 * si + 30, rubrik = $t('DATORNS BAKSIDA');
+    ctx.fillStyle = 'rgba(60,22,38,.4)'; ctx.fillRect(x0 - 2, y0 - 22, bw + 2, bh + 4);
+    for (const [k, c] of [[4, '#4a2a26'], [2, '#b87a50'], [0, '#4a2a26']]) { ctx.fillStyle = c; ctx.fillRect(x0 - 4 - k, y0 - 26 - k, bw + k * 2, bh + k * 2); }
+    ctx.fillStyle = '#dca878'; ctx.fillRect(x0 - 6, y0 - 28, bw + 4, 2);
+    let fs = 18; ctx.fillStyle = '#fff8ec'; ctx.textBaseline = 'middle';
+    do ctx.font = `${fs}px "Jersey 10", "DotGothic16", monospace`; while (ctx.measureText(rubrik).width > bw - 8 && --fs > 9);
+    ctx.fillText(rubrik, x0, y0 - 13);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.rear, x0, y0, 90 * si, 160 * si);
     ctx.restore();
@@ -664,7 +672,7 @@ export class Desk {
     if (!sel && s?.kind === 'power' && deskVisible && !(this.run && !this.run.done)) {
       const [x, y] = this.powerButton();
       ctx.save(); ctx.fillStyle = 'rgba(245,197,66,.45)'; ctx.beginPath(); ctx.arc(x, y, 14 + Math.sin(t * 6) * 3, 0, Math.PI * 2); ctx.fill();
-      ctx.font = '20px "VT323", "DotGothic16", monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#17151a'; ctx.fillText('⏻', x, y + 6); ctx.restore();
+      ctx.font = '20px "VT323", "DotGothic16", monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#2a1c1e'; ctx.fillText('⏻', x, y + 6); ctx.restore();
     }
   }
 }

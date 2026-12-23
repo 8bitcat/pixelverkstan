@@ -11,11 +11,13 @@ const CASE = { u0: 0, u1: 26, v0: 0, v1: 24, z0: 0, z1: 0.5, wall: 5 };
 export function drawMat(R, id) {
   const m = { u0: -1, u1: 26.5, v0: -1, v1: 25 };
   R.box(m.u0, m.u1, m.v0, m.v1, -0.4, 0, (f, x, y) => {
-    if (f !== 'top') return 0x283039;
+    if (f !== 'top') return 0x2c5a58;
+    const W = m.u1 - m.u0, H = m.v1 - m.v0;
+    if (x < 0.35 || y < 0.35 || x > W - 0.35 || y > H - 0.35) return 0x58a894;
     const line = (x % 2) < 0.12 || (y % 2) < 0.12;
-    if (line) return 0x4a5664;
-    if (x > m.u1 - m.u0 - 3.2 && y < 2 && ((x * 4 | 0) % 2)) return 0x46505e; // linjal i hörnet
-    return hash(x * 3 | 0, y * 3 | 0) > 0.93 ? 0x404a57 : 0x39424f;
+    if (line) return 0x4c9484;
+    if (x > m.u1 - m.u0 - 3.2 && y < 2 && ((x * 4 | 0) % 2)) return 0xe8d8a0; // linjal i hörnet
+    return hash(x * 3 | 0, y * 3 | 0) > 0.93 ? 0x428478 : 0x3a786e;
   }, id);
 }
 

@@ -4,10 +4,12 @@
 
 export const rgb = (r, g, b) => (r << 16) | (g << 8) | b;
 export const hex = (s) => parseInt(s.replace('#', ''), 16);
+// ljus drar mot varmt gult och skugga mot plommon (omritningen 2026-12-23), aldrig bara mörkare grått
 export function shade(c, f) {
-  const r = Math.min(255, ((c >> 16) & 255) * f) | 0;
-  const g = Math.min(255, ((c >> 8) & 255) * f) | 0;
-  const b = Math.min(255, (c & 255) * f) | 0;
+  const d = f < 1 ? 1 - f : 0, u = f > 1 ? Math.min(0.5, f - 1) : 0;
+  const r = Math.min(255, ((c >> 16) & 255) * f + d * 17 + u * 16) | 0;
+  const g = Math.min(255, ((c >> 8) & 255) * f * (1 - d * 0.07) + d * 3 + u * 9) | 0;
+  const b = Math.min(255, (c & 255) * f * (1 - u * 0.12) + d * 13) | 0;
   return (r << 16) | (g << 8) | b;
 }
 export function mix(a, b, t) {
@@ -56,6 +58,16 @@ export class Raster {
     if (a >= 1 || d[p + 3] === 0) { d[p] = r; d[p + 1] = g; d[p + 2] = b; d[p + 3] = a >= 1 ? 255 : Math.max(d[p + 3], a * 255); }
     else { d[p] += (r - d[p]) * a; d[p + 1] += (g - d[p + 1]) * a; d[p + 2] += (b - d[p + 2]) * a; }
     if (id) this.ids[i] = id;
+  }
+  // en bildpunkt kontur runt allt som är ritat, i en mörkare varm ton av grannfärgen (sel-out)
+  kontur() {
+    const d = this.data, w = this.w, h = this.h, ut = [];
+    for (let y = 0; y < h; y++) for (let x = 0, p = y * w * 4; x < w; x++, p += 4) {
+      if (d[p + 3]) continue;
+      const q = y + 1 < h && d[p + w * 4 + 3] > 200 ? p + w * 4 : x + 1 < w && d[p + 7] > 200 ? p + 4 : x > 0 && d[p - 1] > 200 ? p - 4 : y > 0 && d[p - w * 4 + 3] > 200 ? p - w * 4 : -1;
+      if (q >= 0) ut.push(p, d[q] * 0.32 + 26, d[q + 1] * 0.28 + 15, d[q + 2] * 0.3 + 18);
+    }
+    for (let i = 0; i < ut.length; i += 4) { const p = ut[i]; d[p] = ut[i + 1]; d[p + 1] = ut[i + 2]; d[p + 2] = ut[i + 3]; d[p + 3] = 255; }
   }
   flush() { this.ctx.putImageData(this.img, 0, 0); return this.canvas; }
   idAt(x, y, radius = 2) {

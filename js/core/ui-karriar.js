@@ -20,7 +20,7 @@ const fmt = (n) => $n(Math.round(n));
 const TX = (game) => game.shop.karriar.T;
 
 // ---------- pixelsprites (12×12, ritade för Pixelverkstan) ----------
-const PAL = { k: '#17151a', y: '#f5c542', Y: '#b8862a', w: '#fff6d8', r: '#e23b4a', R: '#7a1a20', b: '#3d7bd9', B: '#23477e', g: '#45b964', G: '#2a6e3a', o: '#ff9a4d', c: '#7ee8fa', C: '#3aa7c2', s: '#b9b2a6', S: '#5a5560', n: '#b07a3e', N: '#6e4520', e: '#e3dac9', p: '#b58cff', P: '#6a3fb0' };
+const PAL = { k: '#2a1c1e', y: '#f5c542', Y: '#b8862a', w: '#fff6d8', r: '#e23b4a', R: '#7a1a20', b: '#3d7bd9', B: '#23477e', g: '#45b964', G: '#2a6e3a', o: '#ff9a4d', c: '#7ee8fa', C: '#3aa7c2', s: '#b9b2a6', S: '#5a5560', n: '#b07a3e', N: '#6e4520', e: '#e3dac9', p: '#b58cff', P: '#6a3fb0' };
 const SPR = {
   mynt: ['....kkkk....', '..kkyyyykk..', '.kyywyyyyYk.', '.kywyyyyyYk.', 'kyyyykkkyyYk', 'kyyykyyyyyYk', 'kyyyykkyyyYk', 'kyyyyyykyyYk', '.kyykkkyyYk.', '.kYyyyyyYYk.', '..kkYYYYkk..', '....kkkk....'],
   mynt2: ['..kkkkkk....', '.kyyyyyyk...', '.kYYYYYYk...', '.kkkkkkkkkk.', '.kyyyykyyyyk', 'kkkkkkkYYYYk', 'kyyyyyykkkkk', 'kYYYYYYkyyyk', 'kkkkkkkkYYYk', 'kyyyyyyykkkk', 'kYYYYYYYYk..', 'kkkkkkkkkk..'],
@@ -298,7 +298,7 @@ function nattCanvas(cv, game) {
   const n = Math.min(4, (game.staff || []).length);
   for (let i = 0; i < n; i++) { const sx = x0 + 10 + i * 9; px(sx, 37, 5, 11, '#3a2f2a'); px(sx + 1, 33, 3, 4, '#3a2f2a'); }
   const sign = (game.shop.sign || $t('BUTIKEN')).slice(0, 14);
-  px(x0 + 4, 20, w - 8, 7, '#17151a');
+  px(x0 + 4, 20, w - 8, 7, '#2a1c1e');
   ctxText(ctx, SMALL, sign, x0 + Math.round((w - textW(SMALL, sign)) / 2), 21, '#7ee8fa');
   cv.className = 'kar-natt';
 }

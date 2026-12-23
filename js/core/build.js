@@ -8,6 +8,7 @@ import { modalOpen, closeModal, openPartPicker } from './ui.js';
 import { applyBuildOp, newBuild, starsFor } from './build-ops.js';
 import { telefon } from './mobil.js';
 import { $t } from './i18n.js';
+import { arbetsbank } from './bakgrund.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = U.esc;
@@ -591,7 +592,7 @@ export class BuildView {
     Object.assign(this.R, { k: K, hz: K * this.hzRatio, ox: c.x / px, oy: c.y / px, edges: true });
     this.R.clear();
     this.L.drawScene(this.R, this.b, { spin: this.spin, t: this.t });
-    this.R.flush();
+    this.R.kontur(); this.R.flush();
     this.buf = { zoom: c.zoom, x: c.x, y: c.y, px };
     this.dirty = false; this.renderDue = null; this.cablesDirty = true;
   }
@@ -672,23 +673,23 @@ export class BuildView {
           icon = entry ? this.entryIcon(entry, 44, 38) : null;
           if (icon) this.cursorIcons.set(c.drag, icon);
         }
-        if (icon) { ctx.fillStyle = 'rgba(23,21,26,.25)'; ctx.fillRect(x + 12, y + 12, 44, 38); ctx.drawImage(icon, x + 10, y + 10); }
+        if (icon) { ctx.fillStyle = 'rgba(42,28,30,.25)'; ctx.fillRect(x + 12, y + 12, 44, 38); ctx.drawImage(icon, x + 10, y + 10); }
       }
       // pixelpil med spelarens färg
       const A = ['X.........', 'XX........', 'XoX.......', 'XooX......', 'XoooX.....', 'XooooX....', 'XoooooX...', 'XooooooX..', 'XoooooooX.', 'XooooXXXXX', 'XoXooX....', 'XX.XooX...', 'X...XoX...', '.....XX...'];
-      A.forEach((row, j) => { for (let i = 0; i < row.length; i++) { if (row[i] === '.') continue; ctx.fillStyle = row[i] === 'X' ? '#17151a' : c.color; ctx.fillRect(x + i * 2, y + j * 2, 2, 2); } });
+      A.forEach((row, j) => { for (let i = 0; i < row.length; i++) { if (row[i] === '.') continue; ctx.fillStyle = row[i] === 'X' ? '#2a1c1e' : c.color; ctx.fillRect(x + i * 2, y + j * 2, 2, 2); } });
       ctx.font = '16px "VT323", "DotGothic16", monospace';
       const w = Math.ceil(ctx.measureText(c.name).width) + 10;
-      ctx.fillStyle = '#17151a'; ctx.fillRect(x + 14, y + 22, w + 2, 18);
+      ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x + 14, y + 22, w + 2, 18);
       ctx.fillStyle = c.color; ctx.fillRect(x + 15, y + 23, w, 16);
-      ctx.fillStyle = '#17151a'; ctx.textBaseline = 'middle'; ctx.fillText(c.name, x + 20, y + 31);
+      ctx.fillStyle = '#2a1c1e'; ctx.textBaseline = 'middle'; ctx.fillText(c.name, x + 20, y + 31);
       if (c.say && now < c.sayUntil) {
         ctx.font = '18px "VT323", "DotGothic16", monospace';
         const tw = Math.min(260, Math.ceil(ctx.measureText(c.say).width)) + 14, bx = x + 14, by = y - 30;
-        ctx.fillStyle = '#17151a'; ctx.fillRect(bx - 2, by - 2, tw + 4, 26);
+        ctx.fillStyle = '#2a1c1e'; ctx.fillRect(bx - 2, by - 2, tw + 4, 26);
         ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, by, tw, 22);
         ctx.fillStyle = c.color; ctx.fillRect(bx, by, 4, 22);
-        ctx.fillStyle = '#17151a'; ctx.fillText(c.say.length > 40 ? c.say.slice(0, 39) + '…' : c.say, bx + 9, by + 11);
+        ctx.fillStyle = '#2a1c1e'; ctx.fillText(c.say.length > 40 ? c.say.slice(0, 39) + '…' : c.say, bx + 9, by + 11);
       }
       ctx.restore();
     }
@@ -751,7 +752,10 @@ export class BuildView {
       ctx.save(); ctx.translate(sx, 0);
       ctx.drawImage(this.cableCanvas, 0, 0, this.cw, this.ch);
     } else {
-      ctx.fillStyle = '#efe9df'; ctx.fillRect(0, 0, this.cw, this.ch);
+      arbetsbank(ctx, this.cw, this.ch);
+      // mattans skugga på bänken
+      const sk = [[-1, -1], [26.5, -1], [26.5, 25], [-1, 25]].map(([u, v]) => D.proj(this, u, v, -0.4));
+      ctx.fillStyle = 'rgba(70,28,40,.38)'; ctx.beginPath(); sk.forEach(([x, y], i) => (i ? ctx.lineTo(x + 5, y + 10) : ctx.moveTo(x + 5, y + 10))); ctx.fill();
       ctx.save(); ctx.translate(sx, 0);
       // skarpa pixlar när bilden förstoras; mjuk nedskalning på små skärmar
       const bc = this.buf, sc = this.cam.zoom / bc.zoom;

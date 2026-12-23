@@ -25,6 +25,7 @@ import { ikonHtml, delaIkon } from './pixikon.js';
 import { djuplankInit } from './djuplank.js';
 import { $t, $n, $kr, LANG, VALBARA, setLang } from './i18n.js';
 
+import { kvallsgata } from './bakgrund.js';
 const $ = (s) => document.querySelector(s);
 const esc = UI.esc;
 const fmt = (n) => $n(Math.round(n));
@@ -106,6 +107,7 @@ export function init(a) {
 
 // ---------- startskärmen (appen) ----------
 // Stort «Spela» (fortsätt där man var), dagens belöning, Karriären, Extra, Kompisar, Inställningar och Fler spel.
+const GATA = { url: '' };
 export function renderStart() {
   const s = api.senaste?.() || null;   // { year, money, lokalNamn } för den senaste sparningen
   const gava = KA.gavaKlar(), streak = KA.streakNu();
@@ -119,6 +121,8 @@ export function renderStart() {
   const [, spelaTxt] = delaIkon(T.spela);
   const rad = s ? `${ikonHtml('kalender')}${s.year} ${ikonHtml('butik')}${esc(s.lokalNamn)} ${ikonHtml('pengar')}${fmt(s.money)} kr` : T.spelaNy;   // i18n-ok (ikonnamn)
   $('#menu').classList.add('app-meny');
+  if (!GATA.url) { const w = Math.min(560, Math.ceil(innerWidth / 2)), h = Math.min(620, Math.ceil(innerHeight / 2)); GATA.url = `url(${kvallsgata(w, h).toDataURL()})`; }
+  $('#menu').style.backgroundImage = GATA.url;
   $('#menu').innerHTML = `<div class="app-start">
     <div class="app-vanster">
       <img class="app-logga" src="assets/app/logga.png" alt="${esc(APP.namn)}" width="585" height="292">

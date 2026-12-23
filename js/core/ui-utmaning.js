@@ -18,7 +18,7 @@ const stjRad = (n, av = 3) => Array.from({ length: av }, (_, i) => `<i class="ut
 const MEDALJ = ['..rr....bb..', '..rRr..bBb..', '...rRrbBb...', '....rRbB....', '.....kk.....', '....kmmk....', '...kmyymk...', '..kmyyyymk..', '..kmyyyymk..', '...kmyymk...', '....kmmk....', '.....kk.....'];
 const MFARG = { guld: ['#f6d03f', '#c48a1c'], silver: ['#e4e8ee', '#8a8f9c'], brons: ['#e0995a', '#8e5a2c'], ingen: ['#4a4d56', '#2e2c36'] };
 function medaljHtml(typ, px = 4) {
-  const [ljus, mork] = MFARG[typ] || MFARG.ingen, P = { r: '#e2433f', R: '#9c2224', b: '#4a8ae0', B: '#24508e', k: '#17151a', m: mork, y: ljus };
+  const [ljus, mork] = MFARG[typ] || MFARG.ingen, P = { r: '#e2433f', R: '#9c2224', b: '#4a8ae0', B: '#24508e', k: '#2a1c1e', m: mork, y: ljus };
   const c = document.createElement('canvas'); c.width = 12 * px; c.height = 12 * px; c.className = 'utm-medalj';
   const x = c.getContext('2d');
   MEDALJ.forEach((rad, y) => [...rad].forEach((ch, i) => { if (ch === '.') return; x.fillStyle = typ === 'ingen' && /[rRbB]/.test(ch) ? '#3a3d46' : P[ch]; x.fillRect(i * px, y * px, px, px); }));
