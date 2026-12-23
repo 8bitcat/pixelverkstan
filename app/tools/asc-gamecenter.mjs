@@ -23,7 +23,11 @@ function jwt() {
   return `${h}.${p}.${crypto.sign('sha256', Buffer.from(`${h}.${p}`), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
 }
 const API = 'https://api.appstoreconnect.apple.com';
-async function call(method, p, body) {
+async function call(method, p, body, forsok = 0) {
+  try { return await call1(method, p, body); }
+  catch (e) { if (e.status !== 429 || forsok >= 5) throw e; await new Promise((k) => setTimeout(k, (20 + forsok * 20) * 1000)); return call(method, p, body, forsok + 1); }
+}
+async function call1(method, p, body) {
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const txt = await r.text();
   let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
@@ -197,7 +201,10 @@ if (cmd === 'bilder') {
   const d = await detalj();
   if (!d) throw new Error('Game Center är inte påslaget – kör skapa först');
   const harA = await alla(`/v1/gameCenterDetails/${d.id}/gameCenterAchievements?limit=200`);
-  for (const p of PRESTATIONER) {
+  // GC_DEL=1/3: bara var tredje prestation, så att uppladdningen kan köras i tre delar samtidigt
+  const [del, delar] = (process.env.GC_DEL || '1/1').split('/').map(Number);
+  for (const [nr, p] of PRESTATIONER.entries()) {
+    if (nr % delar !== del - 1) continue;
     const a = harA.find((x) => x.attributes.vendorIdentifier === p.id);
     const fil = path.join(mapp, p.id.split('.').pop() + '.png');
     if (!a || !fs.existsSync(fil)) { console.log(`✗ ${p.id}: ${a ? 'bild saknas ' + fil : 'prestationen finns inte'}`); process.exitCode = 1; continue; }
@@ -207,7 +214,8 @@ if (cmd === 'bilder') {
         try {
           const g = (await get(`/v1/gameCenterAchievementLocalizations/${l.id}/gameCenterAchievementImage`)).data;
           // en bild som redan är klar hos Apple byts bara med --om (så att en avbruten körning kan fortsätta)
-          if (g && !OM && ['COMPLETE', 'UPLOAD_COMPLETE'].includes(g.attributes?.assetDeliveryState?.state)) return 'finns redan';
+          // --om hoppar över bilder som redan är den nya filen (samma storlek), så även den kan fortsätta efter ett avbrott
+          if (g && (!OM || g.attributes?.fileSize === buf.length) && ['COMPLETE', 'UPLOAD_COMPLETE'].includes(g.attributes?.assetDeliveryState?.state)) return 'finns redan';
           if (g) await call('DELETE', `/v1/gameCenterAchievementImages/${g.id}`);
         } catch (e) { if (e.status !== 404) throw e; }
         const res = (await call('POST', '/v1/gameCenterAchievementImages', { data: { type: 'gameCenterAchievementImages', attributes: { fileName: path.basename(fil), fileSize: buf.length }, relationships: { gameCenterAchievementLocalization: rel('gameCenterAchievementLocalizations', l.id) } } })).data;

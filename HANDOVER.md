@@ -1,10 +1,16 @@
-# Överlämning – Computer Store Tycoon (2026-12-19 03:00, avslutande)
+# Överlämning – Computer Store Tycoon (2026-12-23, omritningen 1.2.1)
 
 Läs det här först. Mappen är ett eget git-repo.
 - App Store-id 6846566603, bundle-id `io.eightbitcat.computerstoretycoon`.
 - Besluten (rekommenderade val) står i `BESLUT.md`.
 
 ## Läget nu
+
+- **Omritningen (Opus 5.6) är ute som självuppdatering 1.2.1** sedan 23 dec (tagg v1.2.1, main = `omritning`).
+  - Appversionen **1.2.1 (bygge 7)** är inskickad till App Review med AFTER_APPROVAL. Den innehåller nya appikonen, App Store-bilderna (sv + en-US) och 21 Game Center-bilder. Följ med `node app/tools/asc-app.mjs koll`.
+  - Före och efter: https://kingensdator.taildec823.ts.net/rapport/pixelverkstan-omritning/
+  - Arbetsmappen är worktreen `C:\GamesProjects\pixelverkstan-omr` (grenen `omritning`). Nya scenbilder: `node app/build.mjs` och `node tools/omritning.mjs app/www efter <scen,scen>`.
+  - Nya ikoner ritas i `js/core/pixikon-form.js`, bakgrunder i `js/core/bakgrund.js`, appikonen med `app/tools/ikon-rita.py` och prestationsbilderna med `app/tools/gamecenter-rita.mjs`.
 
 - **1.2 är ute** (READY_FOR_SALE sedan 19 dec, bygge 6). Alla 11 köp är APPROVED.
   - main = `app-1.2-med-113` (tagg **v1.2.0**). Spelpaketet ligger på GitHub-releasen v1.2.0, och Pages version.json säger 1.2.0. Appen 1.1 hämtar 1.2-spelet själv.
@@ -26,14 +32,14 @@ Läs det här först. Mappen är ett eget git-repo.
 1. **PPO-ikontestet** (AppIconBygget mot nuvarande ikonen) när skärmbildstestet «Framtiden och bygget först» är slut.
    - Det pågår fortfarande (APPROVED, 66 %, till 17 mars). Släppet av 1.2 avslutade det inte, och Apple vägrar skapa ett nytt test medan det pågår (409).
    - När `node app/tools/asc-ppo.mjs lage` visar det som COMPLETED/STOPPED: `asc-ppo.mjs ikon` och sedan `asc-ppo.mjs ikonstart`.
-   - Stoppa inte skärmbildstestet för att komma åt ikontestet: data går förlorad och testet kan inte startas igen. Byt inte huvudikonen utan testdata.
+   - Stoppa inte skärmbildstestet för att komma åt ikontestet: data går förlorad och testet kan inte startas igen.
+   - Huvudikonen byttes i 1.2.1 (omritningen, samma motiv). `AppIconBygget` och testets varianter är kvar i den gamla stilen till 17 mars 2027. Rita om `AppIconBygget` i nya stilen i nästa bygge, innan ikontestet startas mot den nya ikonen.
 2. När eventet är godkänt behövs inget mer. Avvisas det: rätta texten eller bilderna (`event-snap-utm.mjs`), `asc-event.mjs skapa utmaningar`, `bilder utmaningar app/store/event/utmaningar` och `skicka utmaningar`.
 
 ## Öppna frågor
 
 - Inga till Carl.
 - Små saker att titta på:
-  - «Wholesaler» klipps på HUD-knappen på engelska (gammalt fel).
   - Eventkortet visar tomma montrar.
   - Butiksbilderna finns bara på sv och en-US. Övriga språk visar huvudspråkets. Egna bilder per språk kan göras med `app/tools/skarmbilder.mjs` + `asc-app.mjs bilder`.
   - Topplistorna har inga egna bilder på de nya språken. Det är frivilligt hos Apple.

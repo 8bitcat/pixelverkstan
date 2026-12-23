@@ -178,3 +178,12 @@
   - Servern behövde inget: 1.2-nyheten («Nya utmaningar!», länk `utmaningar`) har legat i den driftsatta servern sedan 17 dec och skickas 48 h efter att App Store visar 1.2. Ingen ny kostnad.
   - Kampanjtexten för 1.2 finns redan på alla 15 språk, så den lämnades orörd. Namnet behålls (appen står inte i NAMNVAL). Inga Apple Ads och inga prisändringar.
   - Worktreen `pixelverkstan-11` är borttagen. `-12` står kvar, eftersom den här sessionen körs där.
+- 2026-12-23 05:00 · **Omritningen (OMRITNING.md, Opus 5.6) – 1.2.1.** Ute som självuppdatering, och som appversion 1.2.1 för ikonen, App Store-bilderna och Game Center-bilderna. Rekommenderade val:
+  - Hela appen är omritad i kod: rum, möbler, figurer, ikoner, menyer, bänk och skrivbord, konsoler, staden, karriären, arkaden, startskärmen, appikonen, 21 prestationsbilder och App Store-bilderna (sv + en-US).
+  - Utanför omfattningen: restaurangen, bilverkstaden och 3D-läget (finns bara på webben) och spelen i spelet (`js/games/*`).
+  - Huvudikonen byts utan ikontest. Motivet är detsamma, men den gamla visade den gamla grafiken.
+  - Skärmbildstestet «Framtiden och bygget först» får fortsätta till 17 mars 2027. Släppet av 1.2 avbröt det inte. Varianternas bilder visar den gamla grafiken så länge.
+  - Långa ord och accentbokstäver i HUD-knapparna («Récompense», «Mağaza») och breda skyltar på tyska, turkiska och polska får nu plats.
+  - Bevis: app-test, i18n-test, e2e, karriar-flow 39, framtid 48, utmaning 33, ljud 54 och sprak-prov för 15 språk är gröna. likhetskoll ger högst 2 %. Röda även före omritningen: kop-test «Återställ köp», app-skarmar «sex rutor» och staden «HUD-knappen».
+  - Före och efter: https://kingensdator.taildec823.ts.net/rapport/pixelverkstan-omritning/
+  - Inskick 2026-12-23: 1.2.1 med bygge 7, inskick 3ca49682, WAITING_FOR_REVIEW, AFTER_APPROVAL. inskickskoll 0 fel. TestFlight: IN_BETA_TESTING, Carl INSTALLED. 336 av 336 Game Center-bilder uppladdade.
