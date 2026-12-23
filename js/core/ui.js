@@ -206,15 +206,15 @@ export function renderHud(game, h, room = null) {
   $('#hud').querySelectorAll('[data-h]').forEach((b) => (b.onclick = () => h[b.dataset.h]()));
   // knappar som bara är en ikon får ett kort ord som syns på telefon (där knapparna är rutor med ikon + ord)
   const KORT = { gava: $t('Belöning'), extra: $t('Extra'), menu: $t('Meny'), chat: $t('Chatt'), city: $t('Staden') };
-  for (const b of $('#hud').querySelectorAll('.hud-r [data-h]')) if (KORT[b.dataset.h]) b.insertAdjacentHTML('beforeend', `<span class="hl-kort">${KORT[b.dataset.h]}</span>`);
+  for (const b of $('#hud').querySelectorAll('.hud-r [data-h]')) if (KORT[b.dataset.h]) b.insertAdjacentHTML('beforeend', `<span class="hl-kort${KORT[b.dataset.h].length > 8 ? ' hl-lang' : ''}">${KORT[b.dataset.h]}</span>`);
   // knapparnas ord i en egen span: på en låg skärm (iPhone liggande) visas bara ikonen (css: #hud .btn .hl)
   for (const b of $('#hud').querySelectorAll('.btn')) {
     for (const n of [...b.childNodes]) {
       if (n.nodeType !== 3) continue;
-      const m = n.textContent.match(/[A-Za-zÅÄÖåäöÉé][A-Za-zÅÄÖåäöÉé ]*[A-Za-zÅÄÖåäöÉé]/);
+      const m = n.textContent.match(/\p{L}[\p{L}\p{M}' ’-]*\p{L}/u);
       if (!m) continue;
       const rest = n.splitText(m.index), efter = rest.splitText(m[0].length);
-      const s = document.createElement('span'); s.className = 'hl'; s.textContent = rest.textContent;
+      const s = document.createElement('span'); s.className = m[0].length > 8 ? 'hl hl-lang' : 'hl'; s.textContent = rest.textContent;
       const antal = b.dataset.h === 'staff' && efter.textContent.match(/^\s*\d+/);   // «Personal 4»: siffran hör till ordet och bryts med det
       if (antal) { s.textContent += ' ' + antal[0].trim(); efter.textContent = efter.textContent.slice(antal[0].length); }
       rest.replaceWith(s);

@@ -108,7 +108,7 @@ export class Floor {
       const [x0, y0, x1] = SC.POSTER, ic = this.icon(this.heroPart, 26, 20);
       rc.drawImage(ic, Math.round((x0 + x1 - 26) / 2), y0 + 5);
     }
-    this.neon = neonSign(shop.sign || '', neon, 2, 4);
+    this.neon = neonSign(shop.sign || '', neon, textW(BIG, shop.sign || '', 2) > 160 ? 1 : 2, 4);
     this.open = neonSign($t('ÖPPET'), 0xff4d6d, 1, 3);
     this.counter = PR.makeCounter(th, art, g.year, items);
     this.back = art?.makeBackCabinet ? art.makeBackCabinet(items, g.year) : PR.makeBackCabinet();
@@ -516,7 +516,8 @@ export class Floor {
     const b = LY.PLAN?.blocked?.[0];
     if (!b || !this.onExpandClick) return;
     const info = this.expandInfo?.() || null, t = this.t;
-    const cx = Math.round((b[0] + b[2] - 8) / 2), x0 = cx - 70, w = 140, y0 = 196, h = 76;
+    const cx = Math.round((b[0] + b[2] - 8) / 2), rub = $t('BYGG UT HÄR'), rs = textW(BIG, rub, 2) > 156 ? 1 : 2,
+      w = Math.max(140, 2 * Math.ceil((textW(BIG, rub, rs) + 16) / 2)), x0 = cx - w / 2, y0 = 196, h = 76;
     // två kedjor från taket och en skylt av plywood med bläckkontur och hårda skuggor
     for (const kx of [x0 + 18, x0 + w - 19]) for (let y = 100; y < y0; y += 4) { ctx.fillStyle = '#5a5f6a'; ctx.fillRect(kx, y, 2, 3); ctx.fillStyle = '#9aa0ac'; ctx.fillRect(kx, y, 1, 1); }
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x0 + 4, y0 + 4, w, h);
@@ -528,7 +529,7 @@ export class Floor {
     // gul-svart avspärrningstejp överst
     for (let x = x0; x < x0 + w; x++) { ctx.fillStyle = ((x - x0 + Math.floor(t * 12)) >> 3) & 1 ? '#2a1c1e' : '#f6d03f'; ctx.fillRect(x, y0 + 4, 1, 6); }
     const mitt = (F, s, y, c, sc = 1) => ctxText(ctx, F, s, Math.round(cx - textW(F, s, sc) / 2), y, c, sc);
-    mitt(BIG, $t('BYGG UT HÄR'), y0 + 16, '#2a1c1e', 2);
+    mitt(BIG, rub, y0 + (rs === 1 ? 20 : 16), '#2a1c1e', rs);
     if (info) {
       mitt(SMALL, info.namn.toUpperCase(), y0 + 36, '#3a2a1a', 2);
       // priset på en grön (har råd) eller grå lapp, blinkar när man har råd

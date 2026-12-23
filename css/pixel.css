@@ -62,6 +62,7 @@
   #hud .hud-r .city-chip { font-size: 17px; flex-wrap: wrap; align-content: center; column-gap: 3px; row-gap: 0; }
   #hud .hud-r .city-chip .hl-kort { flex-basis: 100%; padding-left: 36px; margin-top: -14px; }
   #hud .hud-r [data-h="staff"] .hl { white-space: normal; flex: 1; min-width: 0; }   /* «Personal 4»: siffran får en egen rad i stället för att klippas */
+  #hud .hud-r .hl-lang { font-size: 13px; }   /* långa ord på andra språk: «Récompense», «Belohnung» */
   #hud .hud-r > :last-child:nth-child(odd) { justify-content: center; }
   #hud .hud-l .chip .pxi { width: 32px; height: 32px; }
   #hud .hud-l .fit-chip .pxi { width: 16px; height: 16px; }
@@ -72,6 +73,7 @@
     #hud .hud-r .btn, #hud .hud-r .chip { flex-direction: column; justify-content: center; align-items: center; gap: 0; padding: 2px 1px 1px; min-height: 54px; text-align: center; }
     #hud .hud-r .pxi { width: 28px; height: 28px; }
     #hud .hud-r .hl, #hud .hud-r .hl-kort { font-size: 15px; max-width: 100%; }
+    #hud .hud-r .hl-lang { font-size: 12px; }
     #hud .hud-r .city-chip { flex-wrap: nowrap; font-size: 15px; }
     #hud .hud-r .city-chip .hl-kort { flex-basis: auto; padding-left: 0; margin-top: 0; }
     #hud .hud-r > :last-child:nth-child(odd) { flex-direction: row; gap: 4px; min-height: 44px; }
