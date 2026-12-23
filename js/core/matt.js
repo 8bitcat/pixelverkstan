@@ -49,10 +49,15 @@ function befintlig() {
 // spel (nytt startår, co-op) kopplas på av sig själv.
 function bevaka(spel) {
   let sett = null;
+  // b7 (js/balans8.js): speltiden och åren, så att balansagentens svar kan jämföras med riktiga spelare. Åren räknas bara för
+  // nya installationer som började 1983 (år 1983 = nivå 1) – den som redan spelat har ingen speltid från början.
+  const ny = (() => { try { if (!localStorage.getItem('balans8') && befintlig()) localStorage.setItem('balans8_gammal', '1'); return !localStorage.getItem('balans8_gammal'); } catch { return false; } })();
+  let fore = performance.now();
+  setInterval(() => { const nu = performance.now(); if (!document.hidden && spel()) window.balans8?.tick((nu - fore) / 1000); fore = nu; }, 1000);
   const koppla = (g) => {
     const fran = g.stats?.served || 0;   // en sparning som redan har kunder räknas inte som «första kunden»
     g.on((typ) => {
-      if (typ === 'levelup') h(HANDELSER.aret);
+      if (typ === 'levelup') { h(HANDELSER.aret); if (ny && g.startYear === 1983 && !g.utm && !g.dagens) window.balans8?.niva(g.year - 1982); }
       if (typ !== 'change') return;
       if (!fran && (g.stats?.served || 0) > 0) h(HANDELSER.kunden);
       if ((g.customers || []).some((c) => c.payout && !c.payout.product)) h(HANDELSER.bygget);

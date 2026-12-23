@@ -1,7 +1,7 @@
 // Lärlingsmålen: guiden mitt på skärmen (Carl 2026-12-13: «hintet om att butiken är tom behöver komma upp mitt på
 // skärmen så man får en guide genom spelet, med olika mål för att lära sig»).
 //
-// Nio mål i ordning – köp in, packa upp, ta emot kunden, bygg, sälj tre, ny monter, bygg ut, anställ, Karriären.
+// Nio mål i ordning – köp in, packa upp, ta emot kunden, bygg, ny monter, sälj tre, bygg ut, anställ, Karriären.
 // Varje mål visas först som ett stort kort på golvet (nedre delen, så att disken och dörren syns) (Sune, förra ägaren, berättar vad man gör och pekar på
 // knappen). «Okej!» fäller ihop det till en smal rad längst ner på golvet; tryck på raden för att se kortet igen.
 // Ett klart mål ger en belöning och ett ✓-kort, sedan kommer nästa. Därefter tar Karriären över (årtiondenas mål).
@@ -51,11 +51,6 @@ export const MAL = [
     titel: () => $t('Bygg din första dator'),
     text: () => $t('Tryck på Bygg på beställningen. Sätt i delarna, koppla kablarna och starta datorn vid skrivbordet.'),
     klar: (g) => g.stats.served >= 1 || (g.customers || []).some((c) => c.phase === 'ready') },
-  { id: 'tre', ikon: '⭐', mal: null, belon: 1000,
-    titel: () => $t('Sälj tre datorer'),
-    text: () => $t('Fler kunder kommer. Saknas en del köper du in den hos Grossisten – den kommer i en låda.'),
-    inne: (d) => tryck(d, '[data-btn="buymissing"]', $t('En del saknas i lagret. Tryck här och köp in den – den kommer i en låda, och sedan tar du emot beställningen.')),
-    klar: (g) => g.stats.served >= 3 },
   { id: 'monter', ikon: '🏪', mal: 'fit', belon: 1500,
     titel: () => $t('Ställ ut fler varor'),
     text: () => $t('Kunderna köper det de ser. Tryck på Butiken och ställ en ny monter på en ledig plats.'),
@@ -64,6 +59,11 @@ export const MAL = [
       || tryck(d, '[data-opt^="cat:"]', $t('Välj en hylla och tryck på Köp. Den ställs ut direkt.'))
       || tryck(d, '[data-opt]', $t('Välj något att ställa ut och tryck på Köp.')),
     klar: (g) => fyllda(g) >= 4 || g.lokal >= 2 },
+  { id: 'tre', ikon: '⭐', mal: null, belon: 1000,
+    titel: () => $t('Sälj tre datorer'),
+    text: () => $t('Fler kunder kommer. Saknas en del köper du in den hos Grossisten – den kommer i en låda.'),
+    inne: (d) => tryck(d, '[data-btn="buymissing"]', $t('En del saknas i lagret. Tryck här och köp in den – den kommer i en låda, och sedan tar du emot beställningen.')),
+    klar: (g) => g.stats.served >= 3 },
   { id: 'gatu', ikon: '🏗️', mal: 'fit', flik: 'lokal', belon: 2500,
     titel: () => $t('Bygg ut butiken'),
     text: () => $t('Källarhålan är trång. Tryck på Butiken → Lokalen och flytta upp till Gatuplan: fler platser, fler kunder och plats för personal.'),
@@ -96,10 +96,10 @@ function tryck(dlg, sel, text, ocksaAv = false) {
 }
 
 export function ensureLara(game, sparad = null) {
-  if (sparad && typeof sparad === 'object') { game.lara = { i: Math.max(0, Math.min(MAL.length, sparad.i | 0)), visad: sparad.visad ?? -1, karriar: !!sparad.karriar, klar: !!sparad.klar, igen: !!sparad.igen }; return; }
+  if (sparad && typeof sparad === 'object') { game.lara = { o: 2, i: Math.max(0, Math.min(MAL.length, sparad.i | 0)), visad: sparad.visad ?? -1, karriar: !!sparad.karriar, klar: !!sparad.klar, igen: !!sparad.igen }; return; }
   // äldre sparning utan guide: den som redan kommit en bit behöver den inte
   const veteran = (game.stats?.served || 0) >= 3 || (game.lokal || 1) >= 2;
-  game.lara = { i: 0, visad: -1, karriar: false, klar: veteran };
+  game.lara = { o: 2, i: 0, visad: -1, karriar: false, klar: veteran };
 }
 
 // ---------- logiken: körs varje bildruta i butiken (main.js) ----------
@@ -175,7 +175,7 @@ function gom() {
 // pekar ut knappen: gul ram och en studsande pil (css/pixel.css .lara-mal)
 let markerad = null;
 function markera(sel) {
-  const nu = sel ? document.querySelector(sel) : null;
+  const nu = sel ? document.querySelector(sel + '.btn') || document.querySelector(sel) : null;   // knappen «Butiken», inte siffrorna bredvid
   if (markerad && markerad !== nu) markerad.classList.remove('lara-mal');
   if (nu && !nu.classList.contains('lara-mal')) nu.classList.add('lara-mal');
   markerad = nu;

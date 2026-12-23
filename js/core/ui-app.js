@@ -51,7 +51,14 @@ export function init(a) {
   // det låsta startårets kort visar köpet och priset i stället för bara «Låst» (rapporten 17 dec, u6)
   UI.appKrok.lastStartar = () => { if (!KOP.medLas()) return null; const p = KOP.PRODUKTER.find((x) => x.id === 'allastartar'), pr = p ? KOP.prisFor(p) : ''; return pr ? $t`🔓 Alla startår · ${pr}` : $t('🔓 Alla startår'); };
   // p4 (rapporten 17 dec): Välkomstpaketet visas en gång på resultatrutan efter tredje sålda datorn – samma pris som i Extra
-  UI.appKrok.erbjudande = (game, result) => proffsErbj(game, result) || startpaketErbj(game);
+  // Ordningen (1.2.2): Välkomstpaketet först, sedan Proffsverkstaden, och högst ett erbjudande per pass (tre timmar emellan).
+  const SENAST = 'pixelverkstan_erbj_senast', PASS = 3 * 36e5;
+  UI.appKrok.erbjudande = (game, result) => {
+    try { if (Date.now() - (+localStorage.getItem(SENAST) || 0) < PASS) return null; } catch { return null; }
+    const e = startpaketErbj(game) || proffsErbj(game, result);
+    if (e) try { localStorage.setItem(SENAST, String(Date.now())); } catch { /* ok */ }
+    return e;
+  };
   // p5: bygget tog lång tid – Proffsverkstaden (skruvdragare, testbänk, dubbelt så snabb budbil), högst var tredje dag
   const proffsErbj = (game, result) => {
     const N = 'pixelverkstan_erbj_proffs', DAGAR3 = 3 * 864e5;
@@ -90,6 +97,9 @@ export function init(a) {
   // p5 (rapporten 17 dec): flytten kostar mer än man har – startkapitalet som räcker, med priset, bredvid knappen
   UI.appKrok.kapitalKnapp = (game, saknas) => {
     if (!KOP.medLas() || game.mirror) return '';
+    window.balans8?.valutaSlut();   // 📊 b7: kassan räckte inte till flytten första gången
+    // Startkapitalet kommer sist: först när Välkomstpaketet har visats en gång (eller är köpt)
+    try { if (!KOP.kopt('startpaket') && !localStorage.getItem('pixelverkstan_erbj_startpaket')) return ''; } catch { return ''; }
     const id = KOP.belopp(game, 'startkapital-liten') >= saknas ? 'startkapital-liten' : 'startkapital-stor';
     const pr = KOP.prisFor(KOP.produkt(id));
     return pr ? `<button class="btn btn-small btn-gold kapital-knapp" data-appkop="${id}">${ikonHtml('pengar')} +${$kr(KOP.belopp(game, id))} · ${pr}</button>` : '';   // i18n-ok (ikonnamn)

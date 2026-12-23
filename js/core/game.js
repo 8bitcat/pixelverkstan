@@ -92,7 +92,7 @@ export class Game {
     this.money = s.money; this.stock = { ...s.stock }; this.shown = { ...s.stock }; this.deliveries = [];
     this.stats = { served: 0, declined: 0, lost: 0, earned: 0, stars: 0 };
     this.tutorialStep = 0;
-    this.lara = { i: 0, visad: -1, karriar: false, klar: false };   // lärlingsmålen (core/lara.js)
+    this.lara = { o: 2, i: 0, visad: -1, karriar: false, klar: false };   // lärlingsmålen (core/lara.js)
     this.customers = []; this.orders = [];
     this.fit = this.emptyFit(); this.demand = {}; this.deskPc = null;
     this.models = []; this.bulk = []; this.staff = []; this.staffing = { cands: [], candYear: null, payT: 0 };
@@ -164,9 +164,11 @@ export class Game {
       // slutspelet (äldre sparningar: inget utställt, ingen gala – säsongen börjar där man står)
       this.slut = null; ensureSlut(this, d.slut || null);
       // lärlingsmålen (core/lara.js): äldre sparningar som redan sålt tre datorer eller byggt ut behöver ingen guide
-      const la = d.lara;
-      this.lara = la && typeof la === 'object' ? { i: Math.max(0, la.i | 0), visad: Number.isFinite(la.visad) ? la.visad : -1, karriar: !!la.karriar, klar: !!la.klar, igen: !!la.igen }
-        : { i: 0, visad: -1, karriar: false, klar: (this.stats?.served || 0) >= 3 || this.lokal >= 2 };
+      // o: 2 = ordningen från 1.2.2 (montern före «Sälj tre datorer»). En äldre sparning som stod på montern (mål 6) går till
+      // montern på dess nya plats; «Sälj tre» är redan gjort och bockas av direkt efteråt, så inget mål går förlorat.
+      const la = d.lara && typeof d.lara === 'object' && !d.lara.o && !d.lara.klar && !d.lara.igen && (d.lara.i | 0) === 5 ? { ...d.lara, i: 4, visad: -1 } : d.lara;
+      this.lara = la && typeof la === 'object' ? { o: 2, i: Math.max(0, la.i | 0), visad: Number.isFinite(la.visad) ? la.visad : -1, karriar: !!la.karriar, klar: !!la.klar, igen: !!la.igen }
+        : { o: 2, i: 0, visad: -1, karriar: false, klar: (this.stats?.served || 0) >= 3 || this.lokal >= 2 };
       return true;
     } catch { return false; }
   }
@@ -585,7 +587,15 @@ export class Game {
     return { lokal: this.lokal, bygg: this.career?.skills?.bygg || 1, staff: staff.length, chef: staff.filter((s) => (s.level || 1) >= 2).length + (this.filialer || []).length, filialer: (this.filialer || []).length };
   }
   // erfarenheten ett jobb ger: shop.xpScale jämnar ut tempot (ungefär lika många jobb per år i alla epoker, tools/balans.mjs)
-  xpOf(raw, order = null, result = null) { const xp = this.shop.xpScale ? this.shop.xpScale(raw, order, result) : raw; return this.xpMul > 1 ? Math.round(xp * this.xpMul) : xp; }
+  // personalens jobb och försäljningen ger en del av sin XP 2000–2005 (shop.xpTempo); utmaningarnas tidsgränser räknar som förut
+  xpOf(raw, order = null, result = null) {
+    const xp = (this.shop.xpScale ? this.shop.xpScale(raw, order, result) : raw) * (this.xpMul > 1 ? this.xpMul : 1);
+    const andel = this.utm || this.xpFull || !(result?.staff || !order || order.product) ? 1 : this.shop.xpTempo?.(this.year) ?? 1;
+    if (andel >= 1) return Math.round(xp);
+    const summa = (this._xpRest || 0) + xp * andel, hela = Math.floor(summa + 1e-9);
+    this._xpRest = summa - hela;
+    return hela;
+  }
   // hur många jobb butiken kan ha på gång: verkstadsavdelningen i Varuhuset och uppåt har fler bänkar
   get maxOrders() { return this.shop.fit?.ORDERS_PER_LOKAL?.[this.lokal] || MAX_ORDERS; }
 

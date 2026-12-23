@@ -187,3 +187,4 @@
   - Bevis: app-test, i18n-test, e2e, karriar-flow 39, framtid 48, utmaning 33, ljud 54 och sprak-prov för 15 språk är gröna. likhetskoll ger högst 2 %. Röda även före omritningen: kop-test «Återställ köp», app-skarmar «sex rutor» och staden «HUD-knappen».
   - Före och efter: https://kingensdator.taildec823.ts.net/rapport/pixelverkstan-omritning/
   - Inskick 2026-12-23: 1.2.1 med bygge 7, inskick 3ca49682, WAITING_FOR_REVIEW, AFTER_APPROVAL. inskickskoll 0 fel. TestFlight: IN_BETA_TESTING, Carl INSTALLED. 336 av 336 Game Center-bilder uppladdade.
+- 2026-12-23 · **Balansrundan – 1.2.2 (grenen balans).** Montern före «Sälj tre» i guiden, personalens och diskens XP en tiondel 2000–2005, Välkomstpaketet först och högst ett erbjudande per pass, balans8.js (nivå och speltid i grova steg). Detaljer: docs/BALANS.md.

@@ -22,6 +22,8 @@ import * as UT from './utmaning.js';
 
 const SKU = APP.bundle + '.';
 export const PRODUKTER = [
+  // ordningen i Extra (1.2.2): Välkomstpaketet, det som är kvar för alltid, startkapitalet sist
+  { id: 'startpaket', sku: SKU + 'startpaket', ikon: '🎒', typ: 'las', ny: true, bas: 8000 },
   { id: 'proffsverkstad', sku: SKU + 'proffsverkstad', ikon: '🛠️', typ: 'las' },
   { id: 'allastartar', sku: SKU + 'allastartar', ikon: '📅', typ: 'las' },
   { id: 'supporter', sku: SKU + 'supporter', ikon: '🏅', typ: 'las' },
@@ -30,7 +32,6 @@ export const PRODUKTER = [
   { id: 'robotpaket', sku: SKU + 'robotpaket', ikon: '🤖', typ: 'las', ny: true },
   // 1.1.8 (rapporten p6): Tidsmaskinen – syns i Extra först när Apple har ett pris för den (köpet granskas för sig)
   { id: 'tidsmaskin', sku: SKU + 'tidsmaskin', ikon: '⏳', typ: 'las', ny: true, vantaPris: true },
-  { id: 'startpaket', sku: SKU + 'startpaket', ikon: '🎒', typ: 'las', ny: true, bas: 8000 },
   // 1.2 Utmaningarna (docs/UTMANINGAR.md, E4): 39 kr som Alla startår och Robotpaketet, de gamla köpen är orörda
   { id: 'utmaningspaket', sku: SKU + 'utmaningspaket', ikon: '🏁', typ: 'las', ny2: true },
   { id: 'legendpaket', sku: SKU + 'legendpaket', ikon: '⭐', typ: 'las', ny2: true },
@@ -91,6 +92,16 @@ function geStartpaket(game) {
 }
 let aktuelltSpel = null;
 // main.js anropar när ett spel öppnas (inte för en gäst i samarbetsläget: det är värdens butik)
+// Den som köpte Tidsmaskinen före 1.2.2 behåller den gamla årstakten (dubbel erfarenhet av allt, game.xpFull). Avgörs en gång,
+// första gången köpen läses i den nya versionen.
+const TEMPO = 'pixelverkstan_tempo';
+function gammalTidsmaskin() {
+  try {
+    let v = localStorage.getItem(TEMPO);
+    if (!v) { v = las().kopt.includes('tidsmaskin') ? 'gammal' : 'ny'; localStorage.setItem(TEMPO, v); }
+    return v === 'gammal' && las().kopt.includes('tidsmaskin');
+  } catch { return false; }
+}
 export function vidSpel(game) {
   aktuelltSpel = game || null;
   if (!game || game.mirror) return;
@@ -103,6 +114,7 @@ export function vidSpel(game) {
   game.budbilMul = har('proffsverkstad') ? PROFFS_BUDBIL : 1;
   // 1.1: Robotpaketet (core/staff.js robotkandidaterna), Framtidspaketet (prototyper + Holoskylten), Startpaketet
   game.robotPaket = har('robotpaket');
+  game.xpFull = gammalTidsmaskin();
   game.xpMul = har('tidsmaskin') ? 2 : 1;   // 1.1.8 Tidsmaskinen: dubbel erfarenhet (game.js xpOf)
   if (har('framtidspaket')) {
     for (const id of FR.FRAMTIDSPAKET_PROT) if (FR.gePrototyp(game, id, { tyst: true })) andrat = true;
@@ -221,7 +233,7 @@ async function lasAterbetalda(P, nu) {
 
 let startad = false;
 export function startKop() {
-  synkaStartar();
+  synkaStartar(); gammalTidsmaskin();
   const P = plugg();
   if (!P || startad) return;
   startad = true;

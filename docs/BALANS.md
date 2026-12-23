@@ -94,6 +94,20 @@ efter 2026 (eller tills Legend).
     öppnar när staden har färre än fyra. (`rival.js MIN_OPEN`, `KONKURS_KVAR`, `KONKURS_CHANS`)
 11. **Dagens belöning och uppdragen** blev 1 % av intäkterna när monteringen steg: × 2,5 (`karriar-text.BELONING`).
 
+## 1.2.2 (2026-12-23, balansagenten)
+
+Mätt med tre pass om dagen (`C:/GamesProjects/balansagenten/adaptrar/computerstoretycoon.mjs`, mål i `mal.json` där).
+
+- **Guiden:** «Ställ ut fler varor» (mål 5) kommer före «Sälj tre datorer» (mål 6), så att den första uppgraderingen kommer
+  direkt efter första sålda datorn. `game.lara.o = 2` märker den nya ordningen; äldre sparningar flyttas i `game.js load`.
+- **Årens takt 2000–2005** (`orders.XP_TEMPO`): personalens jobb och försäljningen över disk ger en tiondel av sin XP. Där finns
+  mest att köpa (Imperiet, filialnivåerna, museet). Det spelaren bygger själv ger lika mycket som förut. Utmaningarna och den som köpte
+  Tidsmaskinen före 1.2.2 har den gamla takten (`game.xpFull`).
+- **Varför inte långsammare:** efter 2005 köps mest galakampanjen och turneringen, en gång per år. Längre år ger då längre tid mellan
+  köpen (över 5 minuter), och före 2000 väntar spelaren redan på årtalet för nästa lokal. Mer än 19 dagar kräver nya saker att köpa.
+- **Erbjudanden:** Välkomstpaketet först, sedan Proffsverkstaden, minst tre timmar emellan. Startkapitalets knapp vid flytten visas när
+  Välkomstpaketet har visats. Prov: `tools/erbj-test.mjs`.
+
 ## Kvar och osäkert
 
 - Marginalen är liten: vanlig hela karriären 5,1 h mot gränsen 5 h (en enskild körning gav 4,9 h). Simuleringen är

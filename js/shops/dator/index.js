@@ -136,6 +136,7 @@ export default {
   priceFor: orders.priceFor,
   xpFor: orders.xpFor,
   xpScale: orders.xpScale,
+  xpTempo: orders.xpTempo,
   // restlagret vid årsskiftet (game.clearDeadStock): byggdelar som slutat säljas, 40 % av inköpspriset
   restlager: (p) => !['konsol', 'spel', 'arkad', 'reservdel', 'fardig'].includes(p.cat),
   restlagerAndel: 0.4,
