@@ -1,5 +1,6 @@
 // Pixelmålare för butiksgolvet: färgverktyg, en ImageData-baserad penna med
 // alfablandning och dithering, samt två pixeltypsnitt (3×5 och 5×7).
+import { selout } from './farg.js';
 import { textFilter } from './pixfont.js';   // appen: parodinamnen (shops/dator/parodi.js)
 
 export const hex = (s, fb = 0x888888) => (typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s) ? parseInt(s.slice(1), 16) : fb);
@@ -107,6 +108,28 @@ export class Pix {
       if (e2 >= dy) { e += dy; x0 += sx; }
       if (e2 <= dx) { e += dx; y0 += sy; }
     }
+  }
+  // ---- omritningen: material i platta toner (ramp = [ljus, bas, skugga, mörk, …] ur core/farg.js) ----
+  // block med ljus överkant och vänsterkant, skugga nere och till höger
+  block(x, y, w, h, r) { this.rect(x, y, w, h, r[1]); this.hl(x, y, w, r[0]); this.vl(x, y + 1, h - 2, r[0], 0.6); this.hl(x, y + h - 1, w, r[2]); this.vl(x + w - 1, y + 1, h - 1, r[2]); }
+  // nedsänkt ruta (skugga överst, ljus nederkant)
+  hal(x, y, w, h, r) { this.rect(x, y, w, h, r[2]); this.hl(x, y, w, r[3]); this.vl(x, y, h, r[3]); this.hl(x + 1, y + h - 1, w - 1, r[1]); }
+  oval(cx, cy, rx, ry, c, a = 1) {
+    for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) if (((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1) this.px(x, y, c, a);
+  }
+  // rund form i tre toner: skuggan först, basen och ljuset förskjutna mot ljuset uppe till vänster
+  klot(cx, cy, rx, ry, r) { this.oval(cx, cy, rx, ry, r[2]); this.oval(cx - rx * 0.12, cy - ry * 0.14, rx * 0.84, ry * 0.82, r[1]); this.oval(cx - rx * 0.32, cy - ry * 0.38, rx * 0.38, ry * 0.34, r[0]); }
+  // platt, varm markskugga
+  skugga(cx, cy, rx, ry, a = 0.26) { this.oval(cx, cy, rx, ry, 0x1e1a14, a); }
+  // sel-out: de yttersta pixlarna i formen blir en mörkare ton av sin egen färg (storleken ändras inte)
+  kant(minA = 200) {
+    const { w, h, d } = this, src = new Uint8ClampedArray(d), tat = (x, y) => x >= 0 && y >= 0 && x < w && y < h && src[(y * w + x) * 4 + 3] >= minA;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!tat(x, y) || (tat(x - 1, y) && tat(x + 1, y) && tat(x, y - 1) && tat(x, y + 1))) continue;
+      const i = (y * w + x) * 4, c = selout((src[i] << 16) | (src[i + 1] << 8) | src[i + 2]);
+      d[i] = c >> 16; d[i + 1] = (c >> 8) & 255; d[i + 2] = c & 255;
+    }
+    return this;
   }
   flush() { this.ctx.putImageData(this.img, 0, 0); return this.canvas; }
 }
