@@ -81,7 +81,7 @@ function mix(a, b, t) {
   return (((ar + (((b >> 16) & 255) - ar) * t) | 0) << 16) | (((ag + (((b >> 8) & 255) - ag) * t) | 0) << 8) | ((ab + ((b & 255) - ab) * t) | 0);
 }
 // ljus/bas/skugga/djup – ljusare toner drar lite mot varmt vitt, skuggor mot blålila
-const ramp = (c) => ({ hi: mix(mul(c, 1.12), 0xfff4e0, 0.12), base: c, lo: mix(mul(c, 0.74), 0x2a1f3a, 0.12), dk: mix(mul(c, 0.5), 0x1a1426, 0.2) });
+const ramp = (c) => ({ hi: mix(mul(c, 1.14), 0xffecc0, 0.24), base: c, lo: mix(mul(c, 0.78), 0x5a2c50, 0.16), dk: mix(mul(c, 0.54), 0x34203c, 0.24) });
 
 function norm(L = {}) {
   const n = { ...L };
@@ -328,12 +328,12 @@ function render(L0, dir, frame) {
       // ansikte
       const eye = 0x2a1d1a;
       if (K) { rect(8, eyeRow - 1, 2, 2, eye); rect(14, eyeRow - 1, 2, 2, eye); put(8, eyeRow - 1, 0xffffff); put(14, eyeRow - 1, 0xffffff); }
-      else { rect(9, eyeRow - 1, 1, 2, eye); rect(14, eyeRow - 1, 1, 2, eye); }
+      else { rect(8, eyeRow - 1, 2, 2, eye); rect(14, eyeRow - 1, 2, 2, eye); put(8, eyeRow - 1, 0xfff8ec); put(14, eyeRow - 1, 0xfff8ec); }
       if (!K) { rect(8, eyeRow - 3, 3, 1, hair.lo); rect(13, eyeRow - 3, 3, 1, hair.lo); }
       put(12, eyeRow + 2, skin.lo); // näsa
       const lip = mix(skin.lo, 0xa0303a, 0.35);
-      rect(11, eyeRow + (K ? 3 : 4), 2, 1, lip);
-      if (L.blush || K) { put(8, eyeRow + 2, mix(skin.base, 0xe06070, 0.35)); put(15, eyeRow + 2, mix(skin.lo, 0xe06070, 0.35)); }
+      rect(11, eyeRow + (K ? 3 : 4), 2, 1, lip); if (!K) { put(10, eyeRow + 3, skin.lo); put(13, eyeRow + 3, skin.lo); }
+      { const k = L.blush || K ? 0.5 : 0.26; rect(8, eyeRow + 1, 2, 1, mix(skin.base, 0xf0606c, k)); rect(14, eyeRow + 1, 2, 1, mix(skin.base, 0xe05068, k)); }
       if (L.beard === 'full') { for (let y = eyeRow + 2; y < h0 + headH; y++) { const e = y >= h0 + headH - 1 ? 9 : y >= h0 + headH - 2 ? 8 : 7; rect(e, y, 24 - e * 2, 1, hair.base); } rect(11, eyeRow + 4, 2, 1, lip); put(12, eyeRow + 2, skin.lo); rect(8, eyeRow + 2, 8, 1, hair.lo); rect(10, eyeRow + 2, 4, 1, skin.base); }
       if (L.beard === 'mustache') rect(10, eyeRow + 3, 4, 1, hair.base);
       if (L.beard === 'stubble') for (let y = eyeRow + 3; y < h0 + headH; y++) for (let x = 8; x < 16; x++) if ((x + y) % 2 === 0 && x !== 11 && x !== 12) put(x, y, mix(skin.base, hair.base, 0.35));
@@ -344,7 +344,7 @@ function render(L0, dir, frame) {
       else if (L.glasses) {
         const fc = L.glasses === 'round' ? 0x6b3e1e : 0x1f1f26;
         const lens = mix(skin.base, 0xd8f0ff, 0.45);
-        for (const lx of [8, 13]) { rect(lx, eyeRow - 1, 3, 2, lens); put(lx + 1, eyeRow - 1, 0x2a1d1a); put(lx + 1, eyeRow, 0x2a1d1a); }
+        for (const lx of [8, 13]) { rect(lx, eyeRow - 1, 3, 2, lens); put(lx + 1, eyeRow - 1, 0x2a1d1a); put(lx + 1, eyeRow, 0x2a1d1a); put(lx, eyeRow - 1, 0xfff8ec); }
         rect(8, eyeRow - 2, 3, 1, fc); rect(13, eyeRow - 2, 3, 1, fc); rect(11, eyeRow - 1, 2, 1, fc);
         rect(8, eyeRow + 1, 3, 1, mix(fc, skin.base, 0.45)); rect(13, eyeRow + 1, 3, 1, mix(fc, skin.base, 0.45));
         put(7, eyeRow - 1, fc); put(16, eyeRow - 1, fc);
@@ -575,10 +575,10 @@ function render(L0, dir, frame) {
     }
     put(17, eyeRow + 1, skin.base); put(17, eyeRow + 2, skin.lo); // näsa
     const eye = 0x2a1d1a;
-    if (K) { rect(14, eyeRow - 1, 2, 2, eye); put(15, eyeRow - 1, 0xffffff); } else rect(15, eyeRow - 1, 1, 2, eye);
+    if (K) { rect(14, eyeRow - 1, 2, 2, eye); put(15, eyeRow - 1, 0xffffff); } else { rect(14, eyeRow - 1, 2, 2, eye); put(15, eyeRow - 1, 0xfff8ec); }
     if (!K) rect(14, eyeRow - 3, 3, 1, hair.lo);
     put(16, eyeRow + (K ? 3 : 4), mix(skin.lo, 0xa0303a, 0.35));
-    if (L.blush || K) put(14, eyeRow + 2, mix(skin.base, 0xe06070, 0.35));
+    rect(13, eyeRow + 1, 2, 1, mix(skin.base, 0xf0606c, L.blush || K ? 0.5 : 0.26));
     rect(11, eyeRow - 1, 2, 3, skin.base); put(11, eyeRow, skin.lo); put(12, eyeRow, skin.dk); // öra
     if (L.beard === 'full') { rect(11, eyeRow + 2, 6, h0 + headH - eyeRow - 2, hair.base); put(16, eyeRow + 4, mix(skin.lo, 0xa0303a, 0.35)); rect(11, eyeRow + 2, 1, 2, hair.lo); }
     if (L.beard === 'mustache') rect(15, eyeRow + 3, 3, 1, hair.base);
@@ -650,7 +650,19 @@ function render(L0, dir, frame) {
     if (L.phones) { const pc = ramp(toInt(L.phoneColor, 0x222228)); rect(11, h0 - 2, 2, eyeRow - h0, 0x2a2a30); rect(10, eyeRow - 2, 3, 4, pc.base); put(10, eyeRow - 2, pc.hi); }
   }
 
-  // ---------- kontur ----------
+  // ---------- ljus (omritningen 2026-12-23): glans i håret, kantljus uppifrån vänster, skugga nere till höger ----------
+  const farg = (x, y) => { if (x < 0 || y < 0 || x >= SW || y >= SH) return -1; const i = (y * SW + x) * 4; return d[i + 3] ? (d[i] << 16) | (d[i + 1] << 8) | d[i + 2] : -1; };
+  const satt = (x, y, c) => { const i = (y * SW + x) * 4; d[i] = (c >> 16) & 255; d[i + 1] = (c >> 8) & 255; d[i + 2] = c & 255; d[i + 3] = 255; };
+  if (!L.hat) for (const [x0, y, n] of [[8, headTop + 1, 3], [12, headTop + 1, 1], [8, headTop + 2, 1]]) for (let i = 0; i < n; i++) if (farg(x0 + i, y) === hair.base) satt(x0 + i, y, hair.hi);
+  const fore = Array.from({ length: SW * SH }, (_, i) => farg(i % SW, (i / SW) | 0)), f0 = (x, y) => (x < 0 || y < 0 || x >= SW || y >= SH ? -1 : fore[y * SW + x]);
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
+    const c = f0(x, y);
+    if (c < 0) continue;
+    if (f0(x, y - 1) < 0 && f0(x + 1, y) >= 0) satt(x, y, mix(c, 0xfff0c8, 0.3));
+    else if (f0(x - 1, y) < 0) satt(x, y, mix(c, 0xfff0c8, 0.2));
+    else if (f0(x + 1, y) < 0) satt(x, y, mix(mul(c, 0.86), 0x4a2450, 0.14));
+  }
+  // ---------- kontur: en mörkare, varm ton av grannfärgen (sel-out), aldrig svart ----------
   const src = new Uint8ClampedArray(d);
   for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
     const i = (y * SW + x) * 4;
@@ -662,8 +674,7 @@ function render(L0, dir, frame) {
       const j = (yy * SW + xx) * 4;
       if (src[j + 3]) { best = j; if (dy === -1) break; }
     }
-    if (best < 0) continue;
-    d[i] = src[best] * 0.28 + 14; d[i + 1] = src[best + 1] * 0.24 + 10; d[i + 2] = src[best + 2] * 0.3 + 20; d[i + 3] = 255;
+    if (best >= 0) satt(x, y, mix(mul((src[best] << 16) | (src[best + 1] << 8) | src[best + 2], 0.4), 0x2a1c1e, 0.45));
   }
   cx.putImageData(img, 0, 0);
   return cv;
@@ -686,7 +697,7 @@ export function drawPerson(ctx, fx, fy, L, dir = 'down', frame = 0) {
   if (frame < 0 || frame > 9) frame = 0;
   const x = Math.round(fx), y = Math.round(fy);
   // skugga
-  ctx.fillStyle = 'rgba(20,12,30,.28)';
+  ctx.fillStyle = 'rgba(42,20,40,.28)';
   const kid = L && L.kid;
   ctx.fillRect(x - (kid ? 4 : 5), y - 1, kid ? 8 : 10, 2);
   ctx.fillRect(x - (kid ? 3 : 4), y + 1, kid ? 6 : 8, 1);
@@ -702,15 +713,11 @@ export function portrait(L, bg = '#d8cdb8') {
   ctx.imageSmoothingEnabled = false;
   const base = toInt(bg, 0xd8cdb8);
   ctx.fillStyle = bg; ctx.fillRect(0, 0, 80, 96);
-  // mjuk ljusfläck bakom huvudet + rutmönster
-  const light = '#' + mix(base, 0xffffff, 0.28).toString(16).padStart(6, '0');
-  const dark = '#' + mul(base, 0.92).toString(16).padStart(6, '0');
-  for (let y = 0; y < 96; y += 4) for (let x = 0; x < 80; x += 4) if (((x + y) / 4) % 2 === 0) { ctx.fillStyle = dark; ctx.fillRect(x, y, 4, 4); }
-  ctx.fillStyle = light;
-  for (let y = 0; y < 24; y++) for (let x = 0; x < 20; x++) {
-    const dd = Math.hypot((x - 9.5) / 8, (y - 9) / 9);
-    if (dd < 1 && ((x + y) % 2 === 0 || dd < 0.7)) ctx.fillRect(x * 4, y * 4, 4, 4);
-  }
+  // rummet bakom: ljus rundel bakom huvudet, bröstpanel med list nertill
+  const css = (c) => '#' + c.toString(16).padStart(6, '0'), R = ramp(base);
+  const rad = (r, c) => { ctx.fillStyle = css(c); for (let y = 0; y < 24; y++) for (let x = 0; x < 20; x++) if (Math.hypot(x - 9.5, y - 10) < r) ctx.fillRect(x * 4, y * 4, 4, 4); };
+  rad(12, mix(base, R.hi, 0.45)); rad(9, R.hi);
+  ctx.fillStyle = css(R.lo); ctx.fillRect(0, 76, 80, 20); ctx.fillStyle = css(R.hi); ctx.fillRect(0, 72, 80, 4); ctx.fillStyle = css(R.dk); ctx.fillRect(0, 80, 80, 4);
   const s = spriteFor(look, 'down', 0);
   const top = look.kid ? 9 : 1;
   ctx.drawImage(s, 2, top, 20, 24, 0, 0, 80, 96);
