@@ -33,7 +33,7 @@ function lasLage(agt) {
   window.__test = {
     las: true,
     plugg: {
-      getProducts: async ({ productIdentifiers }) => ({ products: productIdentifiers.map((id) => ({ identifier: id, priceString: /\.stor$/.test(id) ? '99,00 kr' : /\.liten$/.test(id) ? '29,00 kr' : /\.supporter$/.test(id) ? '49,00 kr' : '39,00 kr' })) }),
+      getProducts: async ({ productIdentifiers }) => ({ products: productIdentifiers.map((id) => ({ identifier: id, price: 39, currencyCode: 'SEK', priceString: /\.stor$/.test(id) ? '99,00 kr' : /\.liten$/.test(id) ? '29,00 kr' : /\.supporter$/.test(id) ? '49,00 kr' : '39,00 kr' })) }),
       purchaseProduct: async ({ productIdentifier }) => { window.__kopt.push(productIdentifier); return { productIdentifier, transactionId: 'tx' + (++n) + '-' + Date.now() }; },
       restorePurchases: async () => ({}),
       getPurchases: async () => ({ purchases: (agt || []).map((id, i) => ({ productIdentifier: S + id, transactionId: 'gammal' + i })) }),
@@ -76,7 +76,7 @@ const kopKnapp = async (page, id) => { await page.click(`[data-kop="${id}"]`); a
   const prisText = await page.textContent('[data-kop="allastartar"]');
   ok(/39,00\s?kr/.test(prisText), `Apples pris står på knappen (priceString): «${prisText.trim()}»`);
   // statistikens händelser fångas här (js/stats8.js skickar dem i klump senare)
-  await page.evaluate(() => { window.__h = []; const s = window.stats8; if (s) { const o = s.h.bind(s); s.h = (n) => { window.__h.push(n); return o(n); }; } });
+  await page.evaluate(() => { window.__h = []; const s = window.stats8; if (s) { for (const k of ['h', 'butik', 'kopStart', 'kop', 'aterstall']) { const o = s[k].bind(s); s[k] = (...a) => { window.__h.push([k, ...a]); return o(...a); }; } } });
   ok(/Engångsköp – inga prenumerationer/.test(await page.textContent('.extra-dlg')), 'raden «Engångsköp – inga prenumerationer …» finns');
   await page.screenshot({ path: path.join(OUT, 'kop-last-ar-844x390.png') });
   await kopKnapp(page, 'allastartar');
@@ -118,7 +118,9 @@ const kopKnapp = async (page, id) => { await page.click(`[data-kop="${id}"]`); a
   ok(dubbel[0] && !dubbel[1], 'samma transaktion bokförs bara en gång');
   await page.screenshot({ path: path.join(OUT, 'kop-extra-agt-844x390.png') });
   const h = await page.evaluate(() => window.__h || []);
-  ok(h.filter((n) => n === 'kop').length >= 3, `statistiken fick händelsen kop vid varje köp (${h.join(', ')})`);
+  const kop = h.filter((n) => n[0] === 'kop');
+  ok(kop.length >= 3 && kop.every((k) => /^io\.eightbitcat\./.test(k[1]) && k[2] > 0 && k[3] === 'SEK'), `statistiken fick kop med vara, pris och valuta vid varje köp (${JSON.stringify(kop)})`);
+  ok(h.some((n) => n[0] === 'butik' && n[1]) && h.filter((n) => n[0] === 'kopStart').length >= kop.length, 'statistiken fick butik med plats och kopStart före köpen');
   ok(!page.fel.length, 'inga sidfel' + (page.fel.length ? ': ' + page.fel.join(' | ') : ''));
   await ctx.close();
 }

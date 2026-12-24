@@ -192,3 +192,8 @@
   - Huvudkontoret i Karriären → 👑 Imperiet: fyra avdelningar med 20 nivåer. Det ger något att köpa ända till 2036. Bilden är ritad i kod (`ui-slutspel.kontorCanvas`) i samma stil som stadsdelarna.
   - Montern köps före första bygget i guiden. Spelaren stannar i butiken efter beställningen tills montern står på plats.
   - Åren 2006–2035 går hälften så fort för personalens och diskens försäljning. Inga köp eller priser är ändrade. Detaljer: docs/BALANS.md.
+- 2026-12-24 · **1.2.1 godkänd av Apple, 1.2.2 släppt som självuppdatering.** Rekommenderade val:
+  - 1.2.2 är balansgrenen (16ad4f8): Huvudkontoret med fyra avdelningar och 20 nivåer, lugnare 2000-tal, första uppgraderingen i guiden, Välkomstpaketet först och köpskyddet. `krav.mjs computerstoretycoon` svarar I BALANS.
+  - Tillagt före släppet: stats8 version 2 med köp per vara, pris och plats, spelets egna köp (`spelkop`) och `vantaTills` för priserna. `kolla-kop.mjs` svarar KÖPSKYDDET ÄR MED, MÄTNINGEN ÄR MED, och `prov.mjs` klarar 11 av 11 köp.
+  - App Privacy har fått Purchase History och Other Diagnostic Data (Analytics, inte kopplat till användaren).
+  - Inget nytt App Store-bygge: ändringarna är bara spelkod. Köpen är provade med en låtsasbutik, inte med ett testköp hos Apple.

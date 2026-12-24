@@ -1,4 +1,4 @@
-# Överlämning – Computer Store Tycoon (2026-12-23, omritningen 1.2.1)
+# Överlämning – Computer Store Tycoon (2026-12-24, 1.2.2)
 
 Läs det här först. Mappen är ett eget git-repo.
 - App Store-id 6846566603, bundle-id `io.eightbitcat.computerstoretycoon`.
@@ -6,8 +6,11 @@ Läs det här först. Mappen är ett eget git-repo.
 
 ## Läget nu
 
+- **1.2.2 är ute som självuppdatering** (24 dec, tagg v1.2.2, main = `omritning`): balansen med Huvudkontoret, köpskyddet och mätningen av köp. Detaljer i BESLUT.md. Inget väntar hos Apple.
+  - Nästa App Store-bygge ska vara 1.2.2 eller senare. Köpen är inte provade med ett testköp hos Apple än.
+
 - **Omritningen (Opus 5.6) är ute som självuppdatering 1.2.1** sedan 23 dec (tagg v1.2.1, main = `omritning`).
-  - Appversionen **1.2.1 (bygge 7)** är inskickad till App Review med AFTER_APPROVAL. Den innehåller nya appikonen, App Store-bilderna (sv + en-US) och 21 Game Center-bilder. Följ med `node app/tools/asc-app.mjs koll`.
+  - Appversionen **1.2.1 (bygge 7)** är ute i App Store sedan 24 dec. Den innehåller nya appikonen, App Store-bilderna (sv + en-US) och 21 Game Center-bilder. Följ med `node app/tools/asc-app.mjs koll`.
   - Före och efter: https://kingensdator.taildec823.ts.net/rapport/pixelverkstan-omritning/
   - Arbetsmappen är worktreen `C:\GamesProjects\pixelverkstan-omr` (grenen `omritning`). Nya scenbilder: `node app/build.mjs` och `node tools/omritning.mjs app/www efter <scen,scen>`.
   - Nya ikoner ritas i `js/core/pixikon-form.js`, bakgrunder i `js/core/bakgrund.js`, appikonen med `app/tools/ikon-rita.py` och prestationsbilderna med `app/tools/gamecenter-rita.mjs`.
@@ -15,7 +18,7 @@ Läs det här först. Mappen är ett eget git-repo.
 - **1.2 är ute** (READY_FOR_SALE sedan 19 dec, bygge 6). Alla 11 köp är APPROVED.
   - main = `app-1.2-med-113` (tagg **v1.2.0**). Spelpaketet ligger på GitHub-releasen v1.2.0, och Pages version.json säger 1.2.0. Appen 1.1 hämtar 1.2-spelet själv.
   - 1.2 innehåller 15 språk, Utmaningarna (12 banor, legender), Dagens bygge (topplistan `cst.lb.dagens`), de framhävda köpen (PurchaseIntent), alternativa ikonen AppIconBygget och allt från 1.1.1–1.1.8.
-- **In-App Event «Utmaningarna»** (CHALLENGE, id 6849397769, 20 dec–19 jan) väntar på App Review (inskick a3f0472b). Följ med `node app/tools/asc-event.mjs lage`. «LAN-partyt» (27 dec–6 jan) är APPROVED och «Framtiden öppnar» PUBLISHED.
+- **In-App Event «Utmaningarna»** (CHALLENGE, id 6849397769, 20 dec–19 jan) är PUBLISHED. Följ med `node app/tools/asc-event.mjs lage`. «LAN-partyt» (27 dec–6 jan) är APPROVED och «Framtiden öppnar» PUBLISHED.
 - **Servern:** inget att göra. 1.2-nyheten ligger i den driftsatta servern och skickas 48 h efter att App Store visar 1.2.
 - **Worktrees:** `-11` är borttagen. `-12` står kvar (grenen är = main). `app` i huvudmappen ligger efter main.
   - **Rör inte** de ocommittade ändringarna i `app/tools/asc-gamecenter.mjs` och `asc-iap.mjs` i huvudmappen. De är en annan sessions 429-försök. När de är borta: `git switch app && git merge --ff-only origin/main` där, och sedan `git worktree remove ../pixelverkstan-12`.
