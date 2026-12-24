@@ -184,7 +184,7 @@ if (URL !== '-') {
       return { tabs: m ? m.querySelectorAll('.kar-tabs .tab').length : 0, on: m?.querySelector('.kar-tabs .tab.on')?.dataset.tab, scroll: tabs ? tabs.scrollWidth - tabs.clientWidth : 99, docScroll: document.documentElement.scrollWidth - innerWidth,
         canvases: pane ? pane.querySelectorAll('canvas.slut-cv').length : 0, knappar: pane ? pane.querySelectorAll('[data-slut-upp],[data-slut-pjas],[data-slut-esport],[data-slut-kampanj]').length : 0, text: pane?.innerText || '' };
     });
-    ok(r.tabs === 8 && r.on === 'imperiet', `${lang}: fliken 👑 Imperiet öppen (${r.tabs} flikar)`);
+    ok(r.tabs === 9 && r.on === 'imperiet', `${lang}: fliken 👑 Imperiet öppen (${r.tabs} flikar)`);
     ok(r.scroll <= 1 && r.docScroll <= 1, `${lang} ${w}×${h}: flikarna utan sidledsskroll (${r.scroll}, sidan ${r.docScroll})`);
     ok(r.canvases === 5, `${lang}: fem ritningar (stadsdelar, huvudkontor, museum, pokalskåp, arkadrum) – ${r.canvases}`);
     ok(r.knappar >= 6, `${lang}: knappar för utbyggnad, museet och e-sporten (${r.knappar})`);
@@ -211,8 +211,8 @@ if (URL !== '-') {
     await snap('lokal');
     // Årtionden: slutspelets kapitel sist (sju kapitel sedan 1.1 Framtiden lade till 30-talet)
     await page.evaluate(() => PV.KUI.openKarriar(PV.game, 'kapitel')); await page.waitForTimeout(400);
-    const kap = await page.evaluate(() => { const k = [...document.querySelectorAll('#modal .kar-kapitel')].at(-1); k?.scrollIntoView({ block: 'center' }); return { n: document.querySelectorAll('#modal .kar-kapitel').length, last: k?.innerText || '' }; });
-    ok(kap.n === 7 && /👑/.test(kap.last), `${lang}: Årtionden har slutspelets kapitel sist (${kap.n} kapitel)`);
+    const kap = await page.evaluate(() => { const k = [...document.querySelectorAll('#modal .kar-kapitel')].at(-1); k?.scrollIntoView({ block: 'center' }); return { n: document.querySelectorAll('#modal .kar-kapitel').length, last: k?.innerText || '', krona: !!k?.querySelector('canvas.slut-pokal') }; });
+    ok(kap.n === 7 && kap.krona, `${lang}: Årtionden har slutspelets kapitel sist (${kap.n} kapitel)`);
     await snap('kapitel');
     // galans firanderuta
     await quiet();
