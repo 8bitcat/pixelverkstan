@@ -75,7 +75,7 @@ export function train(game, id, courseId) {
   // kurser som låser upp en färdighet (t.ex. konsolreparation) går att ta även med full stat – men bara en gång
   if (c.unlocks ? s.skills?.[c.unlocks] : s.stats[c.stat] >= 5) { toast(game, c.unlocks ? $t`${s.name} har redan gått ${c.name}.` : $t`${s.name} kan redan allt om ${STATS[c.stat].name.toLowerCase()}.`, 'bad'); return false; }
   if (game.money < c.cost) { toast(game, $t('Inte tillräckligt med pengar!'), 'bad'); return false; }
-  game.money -= c.cost;
+  game.money -= c.cost; game.onSpelkop?.('kurs_' + c.id, c.cost, 'personal');
   release(game, s);
   s.course = { id: c.id, left: c.time, time: c.time };
   toast(game, $t`🎓 ${s.name} går ${c.name} (${c.time} s).`, 'good');

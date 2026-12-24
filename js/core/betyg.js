@@ -43,7 +43,7 @@ export function betygOgonblick(orsak, { fordrojning = 2600 } = {}) {
   if (s.senast && Date.now() - s.senast < DAGAR * 864e5) return false;     // högst var 120:e dag
   s.senast = Date.now(); s.n = (s.n | 0) + 1; s.orsak = String(orsak || '').slice(0, 16);
   spara(s);
-  Matt.h('betyg_fragad');   // 📊
+  Matt.s8('betyg', 'visad');   // 📊
   setTimeout(() => { try { P.requestReview()?.catch?.(() => {}); } catch { /* ok */ } }, fordrojning);
   return true;
 }

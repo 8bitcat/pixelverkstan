@@ -198,7 +198,7 @@ export class Game {
     if (!this.onSale(p)) { this.emit('toast', { text: $t`${p.name} finns inte att köpa ${this.year}.`, kind: 'bad' }); return false; }
     if ((this.fit.arcade || []).length >= 8) { this.emit('toast', { text: $t('Arkadrummet är fullt – sälj en maskin först.'), kind: 'bad' }); return false; }
     if (p.cost > this.money) { this.emit('toast', { text: $t('Inte tillräckligt med pengar!'), kind: 'bad' }); return false; }
-    this.money -= p.cost;
+    this.money -= p.cost; this.onSpelkop?.(id, p.cost, 'arkad');
     (this.fit.arcade ||= []).push(id);
     this.emit('toast', { text: $t`🕹️ ${p.name} står nu i arkadrummet!`, kind: 'good' });
     this.emit('fit'); this.save(); this.emit('change');
@@ -294,7 +294,7 @@ export class Game {
     const list = MOD.partsOf(parts), pi = MOD.priceInfo(list, 0, spec.aud, y);
     const price = Math.max(100, Math.round((+spec.price || pi.suggested) / 10) * 10);
     const prev = spec.prevId ? this.modelOf(spec.prevId) : null;
-    this.money -= camp.cost;
+    this.money -= camp.cost; if (camp.cost) this.onSpelkop?.('kampanj_' + camp.id, camp.cost, 'modell');
     const m = { id: this.nextId++, name, use: spec.use, aud: spec.aud, parts, price, year: y, campaign: camp.id, state: 'recension', reviewAt: this.time + REVIEW_TIME,
       hype: 0.5 + camp.hype + (prev ? 0.25 * (prev.hype || 0) + (prev.review?.hof ? 0.2 : 0) : 0), prevHof: !!prev?.review?.hof, sold: 0, lost: 0, earned: 0, review: null, gen: prev ? (prev.gen || 1) + 1 : 1 };
     if (prev) { prev.state = 'retired'; prev.hype = 0; }
@@ -573,7 +573,7 @@ export class Game {
     if (krav) { this.emit('toast', { text: `🔒 ${it.name} ${krav}.`, kind: 'bad' }); return false; }
     const cost = F.priceFor(it.cost, this.year);
     if (cost > this.money) { this.emit('toast', { text: $t('Inte tillräckligt med pengar!'), kind: 'bad' }); return false; }
-    this.money -= cost;
+    this.money -= cost; this.onSpelkop?.(id, cost, 'butiken');
     this.fit.items[id] = 1;
     this.emit('toast', { text: $t`✨ ${it.name} är på plats!`, kind: 'good' });
     this.emit('fit');
@@ -645,7 +645,7 @@ export class Game {
     if (!S.hasBooth(this.fit, brand)) { this.emit('toast', { text: $t`Kräver ett ${brand.toUpperCase()}-bås nivå 2 under 🏪 Butiken.`, kind: 'bad' }); return false; }
     const fee = Math.round(pr.fee * this.priceIdx / 50) * 50;
     if (this.money < fee) { this.emit('toast', { text: $t('Inte tillräckligt med pengar till första avgiften!'), kind: 'bad' }); return false; }
-    this.money -= fee;
+    this.money -= fee; this.onSpelkop?.('partner_' + brand, fee, 'grossist');
     (this.partners ||= []).push(brand);
     this.emit('toast', { text: $t`${pr.icon} Välkommen till ${pr.name}! −${Math.round(pr.disc * 100)} % på ${brand.toUpperCase()}-delar.`, kind: 'good' });
     this.emit('fit'); this.save(); this.emit('change');
@@ -676,7 +676,7 @@ export class Game {
     if (!this.onSale(p)) { this.emit('toast', { text: p.year > this.year ? $t`${p.name} finns inte förrän ${p.year}.` : $t`${p.name} säljs inte längre.`, kind: 'bad' }); return false; }
     if (!this.canSell(p)) { this.emit('toast', { text: `🔒 ${p.name} ${this.needFor(p)}.`, kind: 'bad' }); return false; }
     if (this.money < cost) { this.emit('toast', { text: $t('Inte tillräckligt med pengar!'), kind: 'bad' }); return false; }
-    this.money -= cost;
+    this.money -= cost; this.onSpelkop?.('del_' + p.cat, cost, 'grossist');
     let box = this.deliveries.find((d) => d.state === 'coming' && d.packUntil > this.time);
     // första lådan i guiden (målet «Butiken är tom!») kommer på 3 s – annars står spelaren och väntar på ingenting (rapporten 17 dec, m3)
     const forsta = this.lara && !this.lara.klar && !this.lara.igen && this.lara.i === 0;

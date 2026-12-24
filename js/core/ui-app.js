@@ -176,6 +176,7 @@ export function hudBtns() {
 // ---------- 💎 Extra ----------
 export async function openExtra(markera = null, { onBack = null } = {}) {
   const g = api?.game?.(), mirror = !!g?.mirror;
+  Matt.s8('butik', markera || (onBack ? 'butiken' : 'meny'));   // 📊 varifrån Extra öppnades
   Matt.h('forsta_extra');   // 📊 p1: första gången Extra (köpen) öppnas
   const nyttKop = FR.arNytt('kop-framtid');   // NYTT-märket på 1.1:s köp, tills Extra öppnats en gång
   FR.settNytt('kop-framtid');

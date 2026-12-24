@@ -4,15 +4,15 @@
 //   - namn som börjar med forsta_ och intro_klar skickas EN gång per installation (tratten), resten varje gång
 //
 // Standardnamnen (samma i alla 8bitcat-appar): intro_klar, forsta_vinst, kop, betyg_fragad, notis_ja, notis_nej,
-// notis_oppnad. Datorbutikens egna: forsta_kunden (första betalande kunden), forsta_bygget (första datorn byggd och
+// notis_oppnad (köpen och betyget går via s8() nedan). Datorbutikens egna: forsta_kunden (första betalande kunden), forsta_bygget (första datorn byggd och
 // startad), forsta_aret (första nya året), forsta_konsolen (första konsolen lagad).
 // 1.1.3 (rapporten p1): forsta_mal1_kop … forsta_mal9_karriar (guidens mål i ordning), forsta_bygget_start (första
-// bygget som påbörjas) och forsta_extra (Extra öppnat första gången). Vilket köp skickas inte – App Privacy oförändrad.
+// bygget som påbörjas) och forsta_extra (Extra öppnat första gången). 1.2.2: köpen skickas med vara, pris och plats (App Privacy: Purchase History).
 //   import * as Matt from './core/matt.js';  Matt.h('kop');
 import { APPLAGE, APP } from './applage.js';
 
 export const HANDELSER = {
-  intro: 'intro_klar', vinst: 'forsta_vinst', kop: 'kop', betyg: 'betyg_fragad',
+  intro: 'intro_klar', vinst: 'forsta_vinst',
   notisJa: 'notis_ja', notisNej: 'notis_nej', notisOppnad: 'notis_oppnad',
   kunden: 'forsta_kunden', bygget: 'forsta_bygget', aret: 'forsta_aret', konsolen: 'forsta_konsolen',
 };
@@ -32,6 +32,13 @@ export function h(namn) {
     try { localStorage.setItem(NYCKEL, JSON.stringify(s)); } catch { /* privat läge */ }
   }
   try { window.stats8.h(namn); } catch { /* statistiken får aldrig störa spelet */ }
+}
+
+// Köpen och de andra standardanropen i stats8 version 2: butik, kopStart, kop, kopAvbrutet, kopVantar, kopFel, aterstall,
+// betyg, flerSpel, spelkop (spelets egna kronor – räknas aldrig som intäkt)
+export function s8(namn, ...a) {
+  if (!aktiv) return;
+  try { window.stats8?.[namn]?.(...a); } catch { /* statistiken får aldrig störa spelet */ }
 }
 
 export const paslagen = () => aktiv;
@@ -55,6 +62,7 @@ function bevaka(spel) {
   let fore = performance.now();
   setInterval(() => { const nu = performance.now(); if (!document.hidden && spel()) window.balans8?.tick((nu - fore) / 1000); fore = nu; }, 1000);
   const koppla = (g) => {
+    g.onSpelkop = (vara, kr, plats) => s8('spelkop', vara, kr, 'kronor', plats);
     const fran = g.stats?.served || 0;   // en sparning som redan har kunder räknas inte som «första kunden»
     g.on((typ) => {
       if (typ === 'levelup') { h(HANDELSER.aret); if (ny && g.startYear === 1983 && !g.utm && !g.dagens) window.balans8?.niva(g.year - 1982); }

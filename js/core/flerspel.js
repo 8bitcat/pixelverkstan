@@ -7,6 +7,7 @@
 import { T } from './apptext.js';
 import { APP } from './applage.js';
 import { oppnaLank } from './betyg.js';
+import * as Matt from './matt.js';
 import { $t } from './i18n.js';
 
 export const FLERSPEL = [
@@ -56,7 +57,7 @@ export function openFlerspel(UI, { onBack = null } = {}) {
   const dlg = UI.openModal(T.flerspelTitel, body, [{ label: onBack ? $t('← Tillbaka') : $t('Stäng'), onClick: () => { UI.closeModal(); onBack?.(); } }]);
   dlg.classList.add('dlg-wide', 'app-dlg');
   const koppla = () => {
-    dlg.querySelectorAll('[data-app]').forEach((b) => (b.onclick = () => { const a = lista.find((x) => x.id === b.dataset.app); if (a) oppnaLank(a.url); }));
+    dlg.querySelectorAll('[data-app]').forEach((b) => (b.onclick = () => { const a = lista.find((x) => x.id === b.dataset.app); if (a) { Matt.s8('flerSpel', a.id); oppnaLank(a.url); } }));
     // Apples ikon går inte att hämta (inget nät): appens egen ikon om den finns, annars bara namnet
     dlg.querySelectorAll('.flerspel-app img').forEach((img) => (img.onerror = () => {
       const a = lista.find((x) => x.id === img.closest('[data-app]')?.dataset.app);

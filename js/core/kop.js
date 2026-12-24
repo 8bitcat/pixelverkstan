@@ -139,7 +139,7 @@ function synkaStartar() {
 }
 
 // ---------- Apple ----------
-let prisMap = null;
+let prisMap = null, beloppMap = {}, prisVantar = null;
 export const priser = () => prisMap;
 export const prisFor = (p) => prisMap?.[p.sku] || '';
 export const priserKlara = () => !!prisMap && PRODUKTER.every((p) => prisMap[p.sku]);
@@ -147,10 +147,14 @@ export async function hamtaPriser() {
   if (priserKlara()) return prisMap;
   const P = plugg();
   if (!P) { if (window.__test?.priser) prisMap = { ...window.__test.priser }; return prisMap; }
+  // vantaTills (js/kopskydd.js): frågar igen tills App Store har svarat. Extra visar «Hämtar pris …» under tiden
+  return (prisVantar ||= hamtaFranApple(P).finally(() => { prisVantar = null; }));
+}
+async function hamtaFranApple(P) {
   try {
-    const r = await P.getProducts({ productIdentifiers: PRODUKTER.map((p) => p.sku), productType: 'inapp' });
+    const r = await P.getProducts({ productIdentifiers: PRODUKTER.map((p) => p.sku), productType: 'inapp', vantaTills: true });
     const m = {};
-    for (const x of r?.products || []) if (x?.identifier && x.priceString) m[x.identifier] = String(x.priceString);
+    for (const x of r?.products || []) if (x?.identifier && x.priceString) { m[x.identifier] = String(x.priceString); beloppMap[x.identifier] = [x.price, x.currencyCode]; }
     if (Object.keys(m).length) prisMap = { ...prisMap, ...m };
   } catch { /* inget nät: knapparna visar «Köp» */ }
   return prisMap;
@@ -181,6 +185,8 @@ export function bokfor(tx) {
 const fmt = (n) => $n(Math.round(n));
 export const tackText = ({ prod, kr }) => (forbruk(prod) ? (kr ? T.tackPengar(fmt(kr)) : T.tackPengarSenare) : T.tack(prod.namn));
 
+// 📊 köpet med vara, pris och miljö (Production/Sandbox), en gång per bokförd transaktion
+function mattKop(tx) { const [kr, valuta] = beloppMap[tx.productIdentifier] || []; Matt.s8('kop', tx.productIdentifier, kr, valuta, undefined, tx.environment); }
 let upptagen = false;
 export async function kopa(id) {
   const P = plugg(), prod = produkt(id);
@@ -188,15 +194,17 @@ export async function kopa(id) {
   if (!prod || upptagen) return { ok: false, text: '' };
   if (!forbruk(prod) && kopt(id)) return { ok: false, text: T.redanDin };
   upptagen = true;
+  Matt.s8('kopStart', prod.sku);
   try {
     const tx = await P.purchaseProduct({ productIdentifier: prod.sku, productType: 'inapp', quantity: 1, isConsumable: forbruk(prod) });
     const r = bokfor(tx);
-    Matt.h('kop');   // 📊 statistiken: bara att ett köp gjordes
+    if (r) mattKop(tx);
     return { ok: true, text: r ? tackText(r) : T.redanDin, prod };
   } catch (e) {
     const msg = String(e?.message || e || '');
-    if (/pending|deferred/i.test(msg)) return { ok: false, text: T.vantarGodkannande };
-    if (/cancel/i.test(msg)) return { ok: false, text: '' };
+    if (/pending|deferred/i.test(msg)) { Matt.s8('kopVantar', prod.sku); return { ok: false, text: T.vantarGodkannande }; }
+    if (/cancel/i.test(msg)) { Matt.s8('kopAvbrutet', prod.sku, undefined, 'avbrutet'); return { ok: false, text: '' }; }
+    Matt.s8('kopFel', prod.sku, undefined, msg.slice(0, 80));
     return { ok: false, text: T.kopFel };
   } finally { upptagen = false; }
 }
@@ -205,6 +213,7 @@ export async function kopa(id) {
 export async function aterstall({ tyst = false } = {}) {
   const P = plugg();
   if (!P) return { n: 0, text: T.baraIAppen };
+  if (!tyst) Matt.s8('aterstall');
   try {
     if (!tyst) await P.restorePurchases();
     const r = await P.getPurchases({ productType: 'inapp', onlyCurrentEntitlements: true });
@@ -237,7 +246,7 @@ export function startKop() {
   const P = plugg();
   if (!P || startad) return;
   startad = true;
-  try { P.addListener?.('transactionUpdated', (tx) => { if (bokfor(tx)) Matt.h('kop'); }); } catch { /* äldre */ }
+  try { P.addListener?.('transactionUpdated', (tx) => { if (bokfor(tx)) mattKop(tx); }); } catch { /* äldre */ }
   setTimeout(() => { aterstall({ tyst: true }).catch(() => {}); }, 3000);
 }
 

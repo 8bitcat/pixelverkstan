@@ -68,7 +68,7 @@ export function openFilial(game, staffId, platsId = null) {
   const plats = ledigaPlatser(game).find((p) => p.id === platsId) || ledigaPlatser(game)[0];
   if (!plats) return false;
   const cost = filialCost(game);
-  game.money -= cost;
+  game.money -= cost; game.onSpelkop?.('filial', cost, 'staden');
   game.staff = game.staff.filter((x) => x !== s);
   const chef = { name: s.name, look: s.look, role: s.role, level: s.level || CHEF_LEVEL, stats: { ...s.stats }, lon: s.lon };
   (game.filialer ||= []).push({ id: game.nextId++, plats: plats.id, chef, year: game.year, earned: 0, niva: 1 });

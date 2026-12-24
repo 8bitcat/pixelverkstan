@@ -55,7 +55,8 @@ export function filialUpp(game, id) {
   if (!D || !f || game.mirror) return false;
   const why = kanUppgradera(game, f);
   if (why) return nej(game, why);
-  game.money -= filialUppCost(game, f);
+  const cost = filialUppCost(game, f);
+  game.money -= cost; game.onSpelkop?.('filial_upp', cost, 'staden');
   f.niva = filialNiva(f) + 1;
   game.emit?.('glad', { orsak: 'filialniva', niva: f.niva });
   game.emit?.('slut', { typ: 'filial', id: f.id, niva: f.niva });
@@ -114,7 +115,7 @@ export function museumKop(game, id) {
   const why = kanKopaPjas(game, id);
   if (why) return nej(game, why);
   const x = pjasInfo(game, id);
-  game.money -= x.cost;
+  game.money -= x.cost; game.onSpelkop?.('museum_' + id, x.cost, 'slutspel');
   st(game).museum[id] = game.year;
   game.emit?.('slut', { typ: 'museum', id });
   const sal = museumLista(game).find((s) => s.id === x.sal);
@@ -176,7 +177,8 @@ export function galaKampanj(game) {
   if (!D || game.mirror) return false;
   const why = kanKampanj(game);
   if (why) return nej(game, why);
-  game.money -= kampanjCost(game);
+  const cost = kampanjCost(game);
+  game.money -= cost; game.onSpelkop?.('galakampanj', cost, 'slutspel');
   st(game).kampanjSeason = seasonNu(game);
   game.emit?.('slut', { typ: 'kampanj' });
   done(game, `📣 ${D.ST.galaKampanj} · −${$kr(kampanjCost(game))}`);
@@ -225,7 +227,8 @@ export function esportSponsra(game, id) {
   const why = kanSponsra(game, id);
   if (why) return nej(game, why);
   const e = D.ESPORT.find((x) => x.id === id), s = st(game);
-  game.money -= esportCost(game, e);
+  const cost = esportCost(game, e);
+  game.money -= cost; game.onSpelkop?.('esport_' + e.id, cost, 'slutspel');
   const rnd = seeded((game.nextId || 1) * 2654435761 + s.esport.length * 97 + seasonNu(game));
   const pool = [...D.LAGNAMN], lag = [];
   while (lag.length < e.lag && pool.length) lag.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
